@@ -28,6 +28,8 @@ public class MapLayout : ScriptableObject
     public Sprite pathCross;
     public Sprite spawn;
     public Sprite platform;
+    [Tooltip("배치 칸 맨 아래 줄 밑에 붙이는 받침 앞면 (기준점 위 가운데)")]
+    public Sprite platformFront;
     public Decor[] decor;
 
     [Header("Objects")]

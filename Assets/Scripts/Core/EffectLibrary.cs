@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "EffectLibrary", menuName = "Random Job Defense/Effect Library")]
 public class EffectLibrary : ScriptableObject
 {
-    [Tooltip("summon_portal: 균열 → 차원문 → 빛기둥 → 착지")]
+    [Tooltip("summon_portal: 균열 → 차원문 (DesignPreview 기준 2프레임)")]
     public Sprite[] summonPortal;
     [Tooltip("combine_resonance: 빛 구슬이 모여 섬광 → 고리")]
     public Sprite[] combineResonance;
@@ -26,16 +26,19 @@ public class EffectLibrary : ScriptableObject
 
     public static EffectLibrary Instance => instance != null ? instance : instance = Resources.Load<EffectLibrary>("EffectLibrary");
 
-    // 한 번 재생하고 사라지는 이펙트. 프레임이 없으면 아무것도 하지 않는다.
-    public static void Play(Sprite[] frames, Vector3 position, int sortingOrder = 50)
+    // 한 번 재생하고 사라지는 이펙트. 프레임이 없으면 아무것도 하지 않고 null. framesPerSecond가 0이면 기본 속도.
+    public static GameObject Play(Sprite[] frames, Vector3 position, int sortingOrder = 50, float framesPerSecond = 0f)
     {
         if (frames == null || frames.Length == 0)
-            return;
+            return null;
 
         GameObject go = Spawn("Effect", position, sortingOrder);
         FrameAnimator animator = go.GetComponent<FrameAnimator>();
+        if (framesPerSecond > 0f)
+            animator.FramesPerSecond = framesPerSecond;
         animator.PlayOnce(frames, null);
         Destroy(go, frames.Length / animator.FramesPerSecond);
+        return go;
     }
 
     // 계속 반복되는 이펙트. 지울 때는 돌려받은 오브젝트를 Destroy한다.

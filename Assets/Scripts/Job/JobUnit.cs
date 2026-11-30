@@ -21,4 +21,11 @@ public class JobUnit : MonoBehaviour
         Animator = TryGetComponent(out FrameAnimator animator) ? animator : gameObject.AddComponent<FrameAnimator>();
         Animator.SetSprite(job.idleSprite != null ? job.idleSprite : placeholderSprite);
     }
+
+    // 다른 칸으로 옮긴다 (선택 모드에서 이동·자리 바꿈).
+    public void MoveTo(int slotIndex, Vector3 position)
+    {
+        SlotIndex = slotIndex;
+        transform.position = position;
+    }
 }

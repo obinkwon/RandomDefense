@@ -57,10 +57,11 @@ public static class HudSetup
         Button fast = Place("Button_Fast", hud, new Vector2(1, 1), new Vector2(-130, -10), 100);
         Button pause = Place("Button_Pause", hud, new Vector2(1, 1), new Vector2(-240, -10), 100);
 
-        // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 취소(조합 모드에서만 보임)
+        // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 판매 · 취소(조합·판매 모드에서만 보임). 순서는 DesignPreview combine-preview.html
         Button summon = Place("Button_Summon", hud, new Vector2(0.5f, 0), new Vector2(0, 8), 110);
         Button combine = TextButton("Button_Combine", "조합", hud, new Vector2(250, 14), 260);
-        Button cancel = TextButton("Button_CancelCombine", "취소", hud, new Vector2(486, 14), 180);
+        Button sell = TextButton("Button_Sell", "판매", hud, new Vector2(530, 14), 260);
+        Button cancel = TextButton("Button_Cancel", "취소", hud, new Vector2(770, 14), 180);
         cancel.gameObject.SetActive(false);
         Button table = TextButton("Button_CombineTable", "조합표", hud, new Vector2(-250, 14), 260);
 
@@ -86,9 +87,9 @@ public static class HudSetup
         so.FindProperty("pauseButton").objectReferenceValue = pause;
         so.FindProperty("fastButton").objectReferenceValue = fast;
         so.FindProperty("combineButton").objectReferenceValue = combine;
+        so.FindProperty("sellButton").objectReferenceValue = sell;
         so.FindProperty("cancelButton").objectReferenceValue = cancel;
         so.FindProperty("toastText").objectReferenceValue = toastText;
-        so.FindProperty("combineModeSprite").objectReferenceValue = LoadSprite("btn_combine_mode");
         so.FindProperty("tableButton").objectReferenceValue = table;
         so.FindProperty("tablePanel").objectReferenceValue = tablePanel;
         so.FindProperty("pauseSprite").objectReferenceValue = LoadSprite("btn_pause");
@@ -113,6 +114,9 @@ public static class HudSetup
                 AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/Effects/unit_select.png");
             summonSo.FindProperty("rangeFillSprite").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/Effects/range_fill.png");
+            summonSo.FindProperty("sellTagSprite").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/Effects/sell_tag.png");
+            summonSo.FindProperty("crystalSprite").objectReferenceValue = LoadSprite("icon_crystal");
             summonSo.ApplyModifiedProperties();
         }
 

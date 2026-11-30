@@ -80,6 +80,18 @@ public static class MapSetup
 
                 if (c == 'S')
                     slots.Add(NewPoint($"Slot_{slots.Count + 1:00}", slotRoot, CellCenter(col, row, width, height)));
+
+                // 한 단 올린 받침: 아래 칸이 받침이 아니면 칸 아래 모서리에 앞면 조각을 붙인다.
+                bool below = row + 1 < height && col < lines[row + 1].Length && (lines[row + 1][col] == 'S' || lines[row + 1][col] == '#');
+                if ((c == 'S' || c == '#') && !below && layout.platformFront != null)
+                {
+                    GameObject front = new GameObject("PlatformFront", typeof(SpriteRenderer));
+                    front.transform.SetParent(map.transform, false);
+                    front.transform.localPosition = new Vector3(col + 0.5f, height - 1 - row, 0f);
+                    SpriteRenderer fr = front.GetComponent<SpriteRenderer>();
+                    fr.sprite = layout.platformFront;
+                    fr.sortingOrder = -90;
+                }
             }
         }
 

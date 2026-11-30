@@ -6,7 +6,7 @@ public class FrameAnimator : MonoBehaviour
 {
     [SerializeField] private float framesPerSecond = 10f;
 
-    public float FramesPerSecond => framesPerSecond;
+    public float FramesPerSecond { get => framesPerSecond; set => framesPerSecond = value; }
 
     private SpriteRenderer spriteRenderer;
     private Sprite[] frames;
