@@ -39,7 +39,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `common-ui.html` | 공통 UI | 정적 |
 | `effects.html` | 공통 이펙트 시안 | 정적 |
 | `effect-frames.html` | 이펙트 프레임 (게임용으로 자름) | 정적 |
-| `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환) | 움직임 |
+| `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 임시 버튼: 보스 등장·히든 조합) | 움직임 |
 | `combo-popup.html` | 조합표 팝업 미리보기 | 움직임 |
 | `combo-table.html` | 조합표 팝업 (단독) | 움직임 |
 | `asset-guide.html` | 게임 에셋으로 넣는 방법 | 정적 |
@@ -52,9 +52,11 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-template.html` | 직업 유닛 참고 템플릿 | 정적 |
 | `enemy-slime.html` | 슬라임 · 기본과 이동 모션 (좌·우) | 정적 |
 | `enemy-slime-king.html` | 슬라임 킹 (보스) · 기본과 이동 모션 (좌·우) | 정적 |
+| `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |
+| `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |
 | `enemy-template.html` | 적 유닛 참고 템플릿 | 정적 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
-| `assets/` | 보드에 쓰인 이미지 163장 (이름 규칙은 아래) | |
+| `assets/` | 보드에 쓰인 이미지 183장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 
