@@ -74,6 +74,14 @@ public static class HudSetup
         toastText.outlineWidth = 0.2f;
         toastText.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
 
+        // 보스 등장 연출: 화면 전체, 누르기를 막지 않는다. 자식은 BossIntro가 처음 재생할 때 만든다.
+        RectTransform bossIntro = NewRect("BossIntro", hud);
+        Stretch(bossIntro);
+        SerializedObject bossSo = new SerializedObject(bossIntro.gameObject.AddComponent<BossIntro>());
+        bossSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        bossSo.FindProperty("bannerSprite").objectReferenceValue = LoadSprite("boss_name_banner");
+        bossSo.ApplyModifiedProperties();
+
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
         RecipeTablePanel tablePanel = BuildRecipeTable(hud);
 
