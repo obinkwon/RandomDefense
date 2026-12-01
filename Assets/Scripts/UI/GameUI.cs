@@ -55,7 +55,7 @@ public class GameUI : MonoBehaviour
 
     private void Start()
     {
-        summonButton.onClick.AddListener(() => SummonManager.Instance.TrySummon());
+        summonButton.onClick.AddListener(OnSummon);
         pauseButton.onClick.AddListener(TogglePause);
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
         combineButton.onClick.AddListener(OnCombine);
@@ -124,13 +124,23 @@ public class GameUI : MonoBehaviour
         toastUntil = Time.unscaledTime + 2f;
     }
 
+    // 빈 칸이 없으면 소환하지 않고 안내만 띄운다 (F-16). 마나 결정은 쓰지 않는다.
+    private void OnSummon()
+    {
+        SummonManager summon = SummonManager.Instance;
+        if (GameManager.Instance.CurrentState == GameState.Playing && !summon.HasEmptySlot)
+            Toast("빈 칸이 없어 소환할 수 없어요");
+        else
+            summon.TrySummon();
+    }
+
     private void OnCombine()
     {
         SummonManager summon = SummonManager.Instance;
         if (!summon.CombineMode)
             summon.SetCombineMode(true);
         else if (summon.PickCount < 2)
-            Toast("재료를 2개 이상 고르세요");
+            Toast("조합할 유닛을 2개 이상 고르세요");
         else if (!summon.CombinePicked())
             Toast("이 재료로 만들 수 있는 조합이 없어요");
     }
@@ -141,7 +151,7 @@ public class GameUI : MonoBehaviour
         if (!summon.SellMode)
             summon.SetSellMode(true);
         else if (!summon.SellPicked())
-            Toast("팔 유닛을 1개 이상 고르세요");
+            Toast("판매할 유닛을 1개 이상 고르세요");
     }
 
     private void TogglePause()

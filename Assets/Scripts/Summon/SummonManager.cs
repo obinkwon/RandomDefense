@@ -64,6 +64,7 @@ public class SummonManager : MonoBehaviour
     public CombinationTable Combinations => combinations;
 
     public int SummonCost => summonCost;
+    public bool HasEmptySlot => FindEmptySlot() >= 0;
     public IReadOnlyList<JobUnit> Occupants => occupants;
 
     private void Awake()

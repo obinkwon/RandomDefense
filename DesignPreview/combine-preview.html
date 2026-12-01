@@ -197,7 +197,7 @@ class Component extends DCLogic {
       sell: () => {
         if (combine) return;
         if (!sellMode) { this.setState({ sellMode: true, sellPicks: (sel !== null && units.includes(sel)) ? [sel] : [], sel: null, msg: null }); return; }
-        if (!sellPicks.length) { this.setState({ msg: '팔 유닛을 1개 이상 고르세요 (게임에서는 토스트 메시지)' }); return; }
+        if (!sellPicks.length) { this.setState({ msg: '판매할 유닛을 1개 이상 고르세요 (게임에서는 토스트 메시지)' }); return; }
         const n = sellPicks.length;
         this.setState({ units: units.filter((u) => !sellPicks.includes(u)), mana: mana + n * 3, sellFx: sellPicks, sellMode: false, sellPicks: [], msg: n + '개 판매: 고른 칸마다 판매 이펙트 + "+3", 마나 결정 +' + n * 3 });
         setTimeout(() => this.setState({ sellFx: null }), 800);
@@ -217,7 +217,7 @@ class Component extends DCLogic {
       tapCombine: () => {
         if (sellMode) return;
         if (!combine) this.setState({ combine: true, sel: null, picks: [], msg: null });
-        else this.setState({ msg: picks.length < 2 ? '재료를 2개 이상 고르세요 (게임에서는 토스트 메시지)' : picks.length + '개로 조합 시도 → 조합 이펙트 후 결과 칸에 상위 직업' });
+        else this.setState({ msg: picks.length < 2 ? '조합할 유닛을 2개 이상 고르세요 (게임에서는 토스트 메시지)' : picks.length + '개로 조합 시도 → 조합 이펙트 후 결과 칸에 상위 직업' });
       },
       cancel: () => this.setState({ sellMode: false, sellPicks: [], combine: false, sel: null, picks: [], msg: null }),
       summon: () => {
