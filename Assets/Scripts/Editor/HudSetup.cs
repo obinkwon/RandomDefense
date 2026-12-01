@@ -23,9 +23,8 @@ public static class HudSetup
             return;
         }
 
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "Counter_Time.prefab") == null
-            || AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "Button_Stone.prefab") == null)
-            UiPrefabBuilder.Build();
+        // 프리팹 모양이 바뀌어도 따로 메뉴를 돌리지 않게 매번 새로 만든다.
+        UiPrefabBuilder.Build();
 
         // 화면 크기와 상관없이 1920×1080 기준으로 맞춘다.
         CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
@@ -74,6 +73,18 @@ public static class HudSetup
         TMP_Text time = counters[3].GetComponentInChildren<TMP_Text>();
         TMP_Text enemy = counters[4].GetComponentInChildren<TMP_Text>();
 
+        // 처음 "0"일 때부터 작게: 적 수 칸에 "100/100"이 들어가는 자동 크기를 다섯 칸에 고정해 씬에 저장한다.
+        // (게임 시작 때 GameUI가 실제 한도로 한 번 더 맞춘다)
+        enemy.text = "100/100";
+        enemy.ForceMeshUpdate();
+        float counterSize = enemy.fontSize;
+        foreach (TMP_Text counter in new[] { crystal, life, stage, time, enemy })
+        {
+            counter.enableAutoSizing = false;
+            counter.fontSize = counterSize;
+            counter.text = "0";
+        }
+
         // 오른쪽 위: 처음엔 < 버튼 하나. 누르면 그 왼쪽에 설정·배속·일시정지(TopMenu)가 펼쳐진다 (오른쪽부터).
         RectTransform menuToggle = NewRect("Button_MenuToggle", hud);
         menuToggle.sizeDelta = new Vector2(100, 100);
@@ -98,18 +109,39 @@ public static class HudSetup
         Button pause = Place("Button_Pause", topMenu, new Vector2(1, 1), new Vector2(-220, 0), 100);
         topMenu.gameObject.SetActive(false);
 
-        // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 판매 · 취소(조합·판매 모드에서만 보임). 순서는 DesignPreview combine-preview.html
-        Button summon = SummonButton(hud);
-        Button combine = TextButton("Button_Combine", "조합", hud, new Vector2(250, 14), 260);
-        Button sell = TextButton("Button_Sell", "판매", hud, new Vector2(530, 14), 260);
-        Button cancel = TextButton("Button_Cancel", "취소", hud, new Vector2(770, 14), 180);
-        cancel.gameObject.SetActive(false);
-        Button table = TextButton("Button_CombineTable", "조합표", hud, new Vector2(-250, 14), 260);
+        // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 판매 · 취소 자리. 기준: DesignPreview combine-preview.html (1200×675 → 1.6배).
+        // 가운데 정렬, 아래에서 6, 높이 107, 간격 51. 폭은 LayoutElement로 정하고 조합·판매 모드에서 GameUI가 넓힌다.
+        RectTransform bottomRow = NewRect("BottomRow", hud);
+        bottomRow.anchorMin = new Vector2(0f, 0f);
+        bottomRow.anchorMax = new Vector2(1f, 0f);
+        bottomRow.pivot = new Vector2(0.5f, 0f);
+        bottomRow.offsetMin = new Vector2(58f, 6f);
+        bottomRow.offsetMax = new Vector2(-58f, 113f);
+        HorizontalLayoutGroup rowLayout = bottomRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+        rowLayout.childAlignment = TextAnchor.MiddleCenter;
+        rowLayout.spacing = 51f;
+        rowLayout.childControlWidth = true;
+        rowLayout.childControlHeight = true;
+        rowLayout.childForceExpandWidth = false;
+        rowLayout.childForceExpandHeight = false;
 
-        // 안내 글자: 아래 버튼 줄 바로 위 가운데
+        Button table = TextButton("Button_CombineTable", "조합표", bottomRow, 256);
+        Button summon = SummonButton(bottomRow);
+        Button combine = TextButton("Button_Combine", "조합", bottomRow, 256);
+        Button sell = TextButton("Button_Sell", "판매", bottomRow, 240);
+        // 취소는 모드일 때만 보이지만 자리는 늘 비워 둬서 다른 버튼이 움직이지 않게 한다.
+        RectTransform cancelSlot = NewRect("CancelSlot", bottomRow);
+        LayoutElement slotSize = cancelSlot.gameObject.AddComponent<LayoutElement>();
+        slotSize.preferredWidth = 192f;
+        slotSize.preferredHeight = 102f;
+        Button cancel = TextButton("Button_Cancel", "취소", cancelSlot, 192);
+        Stretch((RectTransform)cancel.transform);
+        cancel.gameObject.SetActive(false);
+
+        // 안내 글자: 맵(화면) 정가운데
         RectTransform toast = NewRect("Toast", hud);
         toast.sizeDelta = new Vector2(900, 60);
-        Anchor(toast, new Vector2(0.5f, 0), new Vector2(0, 160));
+        Anchor(toast, new Vector2(0.5f, 0.5f), Vector2.zero);
         TMP_Text toastText = Label(toast, "", 32);
         toastText.fontStyle = FontStyles.Bold;
         toastText.outlineWidth = 0.2f;
@@ -325,7 +357,8 @@ public static class HudSetup
         TMP_Text stage = ResultLine(panel, "Stage", -280, 50, 32);
         stage.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
 
-        Button retry = TextButton("Button_Retry", "다시 하기", panel, new Vector2(0, 70), 300);
+        Button retry = TextButton("Button_Retry", "다시 하기", panel, 300);
+        Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(0, 70));
 
         ResultPanel result = root.gameObject.AddComponent<ResultPanel>();
         SerializedObject so = new SerializedObject(result);
@@ -376,25 +409,34 @@ public static class HudSetup
         return rt.GetComponent<Button>();
     }
 
-    // 소환 버튼: Button_StoneIcon 프리팹(돌 테두리 + 가운데 아이콘)에 차원문 아이콘. 199×110.
+    // 소환 버튼: Button_StoneIcon 프리팹(돌 테두리 + 아이콘 + 글자)에 차원문 아이콘과 "소환". 304×102.
     private static Button SummonButton(RectTransform parent)
     {
         RectTransform rt = Instantiate("Button_StoneIcon", parent);
         rt.name = "Button_Summon";
-        Anchor(rt, new Vector2(0.5f, 0), new Vector2(0, 8));
         rt.Find("Icon").GetComponent<Image>().sprite = LoadSprite("icon_summon");
+        rt.GetComponentInChildren<TMP_Text>().text = "소환";
+        Size(rt, 304f);
         return rt.GetComponent<Button>();
     }
 
-    // 글자 버튼: Button_Stone 프리팹(돌 테두리 + 글자). 이름·글자·폭만 바꿔 깐다. 높이 90.
-    private static Button TextButton(string name, string label, RectTransform parent, Vector2 offset, float width)
+    // 글자 버튼: Button_Stone 프리팹(돌 테두리 + 글자). 이름·글자·폭만 바꿔 깐다. 높이 102.
+    private static Button TextButton(string name, string label, RectTransform parent, float width)
     {
         RectTransform rt = Instantiate("Button_Stone", parent);
         rt.name = name;
-        rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
-        Anchor(rt, new Vector2(0.5f, 0), offset);
         rt.GetComponentInChildren<TMP_Text>().text = label;
+        Size(rt, width);
         return rt.GetComponent<Button>();
+    }
+
+    // 버튼 줄(HorizontalLayoutGroup) 안에서 쓸 폭·높이
+    private static void Size(RectTransform rt, float width)
+    {
+        rt.sizeDelta = new Vector2(width, 102f);
+        LayoutElement size = rt.gameObject.AddComponent<LayoutElement>();
+        size.preferredWidth = width;
+        size.preferredHeight = 102f;
     }
 
     // 부모를 꽉 채우는 가운데 정렬 글자

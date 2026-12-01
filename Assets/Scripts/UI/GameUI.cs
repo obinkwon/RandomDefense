@@ -49,6 +49,8 @@ public class GameUI : MonoBehaviour
     private Outline combineOutline;
     private TMP_Text sellLabel;
     private Outline sellOutline;
+    private LayoutElement combineSize;
+    private LayoutElement sellSize;
     private float toastUntil;
 
     [Header("Speed Icon")]
@@ -82,10 +84,23 @@ public class GameUI : MonoBehaviour
         combineOutline.effectColor = new Color(0.184f, 0.49f, 0.878f); // #2f7de0
         combineOutline.effectDistance = new Vector2(4f, -4f);
         sellLabel = sellButton.GetComponentInChildren<TMP_Text>();
+        combineSize = combineButton.GetComponent<LayoutElement>();
+        sellSize = sellButton.GetComponent<LayoutElement>();
         sellOutline = sellButton.gameObject.AddComponent<Outline>();
         sellOutline.effectColor = new Color(0.91f, 0.639f, 0.227f); // #e8a33a
         sellOutline.effectDistance = new Vector2(4f, -4f);
         toastText.gameObject.SetActive(false);
+
+        // 카운터 글자 크기를 하나로: 적 수 칸에 가장 긴 값("한도/한도")이 들어가는 자동 크기를 모두에 고정한다.
+        int limit = StageManager.Instance.EnemyLimit;
+        enemyText.text = $"{limit}/{limit}";
+        enemyText.ForceMeshUpdate();
+        float counterSize = enemyText.fontSize;
+        foreach (TMP_Text counter in new[] { crystalText, lifeText, stageText, timeText, enemyText })
+        {
+            counter.enableAutoSizing = false;
+            counter.fontSize = counterSize;
+        }
     }
 
     private void Update()
@@ -120,6 +135,11 @@ public class GameUI : MonoBehaviour
         bool dim = summon.CombineMode && (int)(Time.unscaledTime / 0.6f) % 2 == 1;
         combineButton.image.color = dim ? new Color(1f, 1f, 1f, 0.8f) : Color.white;
         sellOutline.enabled = summon.SellMode;
+        // 미리보기처럼 모드일 때 버튼이 넓어진다 (조합 160→210, 판매 150→200px의 1.6배).
+        if (combineSize != null)
+            combineSize.preferredWidth = summon.CombineMode ? 336f : 256f;
+        if (sellSize != null)
+            sellSize.preferredWidth = summon.SellMode ? 320f : 240f;
         bool sellDim = summon.SellMode && (int)(Time.unscaledTime / 0.6f) % 2 == 1;
         sellButton.image.color = sellDim ? new Color(1f, 1f, 1f, 0.8f) : Color.white;
         tableButton.image.color = tableOpen ? new Color(1f, 0.85f, 0.4f) : Color.white;

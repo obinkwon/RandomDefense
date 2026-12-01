@@ -21,7 +21,7 @@ public class StageManager : MonoBehaviour
     [Header("Rules")]
     [SerializeField] private float stageDuration = 60f;
     [SerializeField] private int enemyLimit = 100;
-    [SerializeField] private float lifeLossInterval = 10f;
+    [SerializeField] private float lifeLossInterval = 5f;
 
     private int currentStage;
     private float stageTimer;

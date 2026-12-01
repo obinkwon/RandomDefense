@@ -25,19 +25,31 @@ public static class UiPrefabBuilder
         foreach (string name in new[] { "crystal", "barrier", "wave", "time", "monster" })
             Save(MakeCounter("icon_" + name), "Counter_" + Pascal(name));
 
-        // 돌 버튼: 아래쪽 버튼 줄. 돌 테두리(9칸 나눔) 위에 글자(조합표·조합·판매·취소) 또는 아이콘(소환).
+        // 돌 버튼: 아래쪽 버튼 줄. 돌 테두리(9칸 나눔) 위에 글자(조합표·조합·판매·취소) 또는 아이콘+글자(소환).
+        // 기준: DesignPreview combine-preview.html 아래 버튼 (1200×675 → 1.6배). 높이 102, 글자 32.
         // 폭과 글자·아이콘 그림은 HudSetup이 깔 때 정한다.
-        GameObject stone = MakeStone(new Vector2(260, 90));
-        AddLabel(stone, "버튼", 34);
+        GameObject stone = MakeStone(new Vector2(256, 102));
+        AddLabel(stone, "버튼", 32);
         Save(stone, "Button_Stone");
 
-        GameObject stoneIcon = MakeStone(new Vector2(199, 110));
-        GameObject stoneIconImage = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        // 아이콘(58) + 10 간격 + 글자를 가운데에 나란히
+        GameObject stoneIcon = MakeStone(new Vector2(304, 102));
+        HorizontalLayoutGroup row = stoneIcon.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = TextAnchor.MiddleCenter;
+        row.spacing = 10;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+        GameObject stoneIconImage = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         stoneIconImage.transform.SetParent(stoneIcon.transform, false);
-        stoneIconImage.GetComponent<RectTransform>().sizeDelta = new Vector2(78, 78);
+        LayoutElement iconSize = stoneIconImage.GetComponent<LayoutElement>();
+        iconSize.preferredWidth = 58;
+        iconSize.preferredHeight = 58;
         Image iconImage = stoneIconImage.GetComponent<Image>();
         iconImage.preserveAspect = true;
         iconImage.raycastTarget = false;
+        AddLabel(stoneIcon, "버튼", 32);
         Save(stoneIcon, "Button_StoneIcon");
 
         // 패널: 9-slice로 늘려 쓴다
@@ -69,11 +81,12 @@ public static class UiPrefabBuilder
     // 돌 테두리 패널을 9칸 나눔으로 늘린 버튼 (모서리 장식이 찌그러지지 않게).
     private static GameObject MakeStone(Vector2 size)
     {
-        GameObject go = MakeImage("panel_stone");
+        GameObject go = MakeImage("button_frame");
         go.GetComponent<RectTransform>().sizeDelta = size;
         Image frame = go.GetComponent<Image>();
         frame.type = Image.Type.Sliced;
-        frame.pixelsPerUnitMultiplier = 2f;
+        // 모서리 64px를 미리보기처럼 42px(26px × 1.6)로 그린다.
+        frame.pixelsPerUnitMultiplier = 64f / 41.6f;
         go.AddComponent<Button>().targetGraphic = frame;
         return go;
     }
@@ -93,8 +106,12 @@ public static class UiPrefabBuilder
         text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         text.text = value;
         text.fontSize = size;
-        text.color = Color.white;
+        text.fontStyle = FontStyles.Bold;
+        text.color = new Color32(0xf3, 0xe6, 0xd0, 0xff); // 미리보기 #f3e6d0, 어두운 그림자 대신 테두리
+        text.outlineWidth = 0.2f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
         text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false;
     }
 
     private static GameObject MakeButton(string spriteName)
