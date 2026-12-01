@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Art/Sprites/UI 스프라이트로 공통 UI 프리팹을 만든다 (Prefabs/UI). 다시 실행하면 덮어쓴다.
+// Art/Sprites/UI 스프라이트로 공통 UI 프리팹을 만든다 (Prefabs/UI). HUD 배치·타이틀 씬 만들기가 실행할 때마다 다시 만들어 덮어쓴다.
 public static class UiPrefabBuilder
 {
     private const string SpriteDir = "Assets/Art/Sprites/UI/";
@@ -12,7 +12,6 @@ public static class UiPrefabBuilder
     private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
     private const string CounterPanel = "counter_panel";
 
-    [MenuItem("RandomDefense/UI 프리팹 만들기")]
     internal static void Build()
     {
         Directory.CreateDirectory(PrefabDir);

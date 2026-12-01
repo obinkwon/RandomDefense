@@ -88,8 +88,8 @@ public static class TitleSetup
         sub.rectTransform.anchoredPosition = new Vector2(0, 130);
 
         // 시작 버튼
-        RectTransform start = (RectTransform)PrefabUtility.InstantiatePrefab(
-            AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/Button_Stone.prefab"), root);
+        RectTransform start = (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(
+            AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/Button_Stone.prefab"), root)).transform;
         // 프리팹 연결을 풀어야 크기·글자 바꾼 값이 씬에 그대로 저장된다.
         PrefabUtility.UnpackPrefabInstance(start.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
         start.name = "Button_Start";
