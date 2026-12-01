@@ -44,13 +44,31 @@ public static class HudSetup
         RectTransform hud = NewRect("HUD", canvas.transform);
         Stretch(hud);
 
-        // 위쪽 한 줄: 카운터 (왼쪽부터)
-        float x = 20f;
-        TMP_Text crystal = Counter("Counter_Crystal", hud, ref x);
-        TMP_Text life = Counter("Counter_Barrier", hud, ref x);
-        TMP_Text stage = Counter("Counter_Wave", hud, ref x);
-        TMP_Text time = Counter("Counter_Time", hud, ref x);
-        TMP_Text enemy = Counter("Counter_Monster", hud, ref x);
+        // 위쪽 한 줄: 카운터를 화면 가운데에 모은다 (DesignPreview combine-preview.html, 간격 24px × 1.6)
+        RectTransform[] counters =
+        {
+            Counter("Counter_Crystal", hud),
+            Counter("Counter_Barrier", hud),
+            Counter("Counter_Wave", hud),
+            Counter("Counter_Time", hud),
+            Counter("Counter_Monster", hud),
+        };
+        const float counterGap = 38f;
+        float rowWidth = counterGap * (counters.Length - 1);
+        foreach (RectTransform c in counters)
+            rowWidth += c.sizeDelta.x;
+        float x = -rowWidth / 2f;
+        foreach (RectTransform c in counters)
+        {
+            Anchor(c, new Vector2(0.5f, 1), new Vector2(x, -10));
+            c.pivot = new Vector2(0, 1);
+            x += c.sizeDelta.x + counterGap;
+        }
+        TMP_Text crystal = counters[0].GetComponentInChildren<TMP_Text>();
+        TMP_Text life = counters[1].GetComponentInChildren<TMP_Text>();
+        TMP_Text stage = counters[2].GetComponentInChildren<TMP_Text>();
+        TMP_Text time = counters[3].GetComponentInChildren<TMP_Text>();
+        TMP_Text enemy = counters[4].GetComponentInChildren<TMP_Text>();
 
         // 오른쪽 위: 설정, 배속, 일시정지 (오른쪽부터)
         Button settings = Place("Button_Settings", hud, new Vector2(1, 1), new Vector2(-20, -10), 100);
@@ -264,13 +282,11 @@ public static class HudSetup
         return image;
     }
 
-    private static TMP_Text Counter(string prefab, RectTransform parent, ref float x)
+    private static RectTransform Counter(string prefab, RectTransform parent)
     {
         RectTransform rt = Instantiate(prefab, parent);
         FitHeight(rt, 100);
-        Anchor(rt, new Vector2(0, 1), new Vector2(x, -10));
-        x += rt.sizeDelta.x + 16f;
-        return rt.GetComponentInChildren<TMP_Text>();
+        return rt;
     }
 
     private static Button Place(string prefab, RectTransform parent, Vector2 corner, Vector2 offset, float height)
