@@ -18,6 +18,15 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text enemyText;
 
+    [Tooltip("카운터 5개를 담은 가운데 줄. 오른쪽 위 버튼과 겹치면 왼쪽으로 민다.")]
+    [SerializeField] private RectTransform counterRow;
+
+    [Header("Top Menu (오른쪽 위)")]
+    [Tooltip("< 버튼. 누르면 일시정지·배속·설정이 왼쪽으로 펼쳐진다.")]
+    [SerializeField] private Button menuToggle;
+    [SerializeField] private RectTransform menuChevron;
+    [SerializeField] private GameObject topMenu;
+
     [Header("Buttons")]
     [SerializeField] private Button summonButton;
     [SerializeField] private Button pauseButton;
@@ -55,6 +64,8 @@ public class GameUI : MonoBehaviour
 
     private void Start()
     {
+        menuToggle.onClick.AddListener(() => SetMenuOpen(!topMenu.activeSelf));
+        SetMenuOpen(false);
         summonButton.onClick.AddListener(OnSummon);
         pauseButton.onClick.AddListener(TogglePause);
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
@@ -115,6 +126,36 @@ public class GameUI : MonoBehaviour
 
         if (toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
             toastText.gameObject.SetActive(false);
+
+        AvoidTopButtons();
+    }
+
+    // 펼치면 < 가 > 로 뒤집힌다.
+    private void SetMenuOpen(bool open)
+    {
+        topMenu.SetActive(open);
+        menuChevron.localScale = new Vector3(open ? -1f : 1f, 1f, 1f);
+    }
+
+    // 카운터 줄은 화면 가운데에 두되, 오른쪽 위 버튼(접힘: < 하나, 펼침: 메뉴까지)과 12px 안으로 붙으면 그만큼 왼쪽으로 민다.
+    // 화면 비율이 바뀌어도 맞도록 매 프레임 실제 위치로 계산한다.
+    private void AvoidTopButtons()
+    {
+        RectTransform parent = (RectTransform)counterRow.parent;
+        RectTransform leftmost = topMenu.activeSelf ? (RectTransform)topMenu.transform : (RectTransform)menuToggle.transform;
+        float buttonsLeft = LeftEdge(leftmost, parent);
+        float rowRight = parent.rect.center.x + counterRow.rect.width / 2f;
+        float shift = Mathf.Max(0f, rowRight - (buttonsLeft - 12f));
+        counterRow.anchoredPosition = new Vector2(-shift, counterRow.anchoredPosition.y);
+    }
+
+    // rt의 왼쪽 끝을 parent 좌표로.
+    private static readonly Vector3[] corners = new Vector3[4];
+
+    private static float LeftEdge(RectTransform rt, RectTransform parent)
+    {
+        rt.GetWorldCorners(corners);
+        return parent.InverseTransformPoint(corners[0]).x;
     }
 
     private void Toast(string message)

@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 열린 씬의 Canvas에 HUD를 깐다. 위쪽 한 줄: 카운터 / 오른쪽 위: 일시정지·배속·설정 / 아래쪽 한 줄: 소환·조합·조합표.
+// 열린 씬의 Canvas에 HUD를 깐다. 위쪽 가운데: 카운터 / 오른쪽 위: < 버튼(누르면 일시정지·배속·설정) / 아래쪽 한 줄: 소환·조합·조합표.
 // 1920×1080 기준, 맵 한 칸 = 120px이라 위아래 한 줄 안에 들어가게 높이를 맞춘다.
 public static class HudSetup
 {
@@ -44,24 +44,27 @@ public static class HudSetup
         RectTransform hud = NewRect("HUD", canvas.transform);
         Stretch(hud);
 
-        // 위쪽 한 줄: 카운터를 화면 가운데에 모은다 (DesignPreview combine-preview.html, 간격 24px × 1.6)
+        // 위쪽 한 줄: 카운터를 화면 가운데 한 줄(CounterRow)에 모은다 (DesignPreview combine-preview.html, 간격 24px × 1.6).
+        // 오른쪽 위 버튼을 펼쳐 겹치게 되면 GameUI가 이 줄을 왼쪽으로 민다.
+        RectTransform counterRow = NewRect("CounterRow", hud);
+        Anchor(counterRow, new Vector2(0.5f, 1), new Vector2(0, -10));
         RectTransform[] counters =
         {
-            Counter("Counter_Crystal", hud),
-            Counter("Counter_Barrier", hud),
-            Counter("Counter_Wave", hud),
-            Counter("Counter_Time", hud),
-            Counter("Counter_Monster", hud),
+            Counter("Counter_Crystal", counterRow),
+            Counter("Counter_Barrier", counterRow),
+            Counter("Counter_Wave", counterRow),
+            Counter("Counter_Time", counterRow),
+            Counter("Counter_Monster", counterRow),
         };
         const float counterGap = 38f;
         float rowWidth = counterGap * (counters.Length - 1);
         foreach (RectTransform c in counters)
             rowWidth += c.sizeDelta.x;
-        float x = -rowWidth / 2f;
+        counterRow.sizeDelta = new Vector2(rowWidth, 100);
+        float x = 0f;
         foreach (RectTransform c in counters)
         {
-            Anchor(c, new Vector2(0.5f, 1), new Vector2(x, -10));
-            c.pivot = new Vector2(0, 1);
+            Anchor(c, new Vector2(0, 1), new Vector2(x, 0));
             x += c.sizeDelta.x + counterGap;
         }
         TMP_Text crystal = counters[0].GetComponentInChildren<TMP_Text>();
@@ -70,13 +73,32 @@ public static class HudSetup
         TMP_Text time = counters[3].GetComponentInChildren<TMP_Text>();
         TMP_Text enemy = counters[4].GetComponentInChildren<TMP_Text>();
 
-        // 오른쪽 위: 설정, 배속, 일시정지 (오른쪽부터)
-        Button settings = Place("Button_Settings", hud, new Vector2(1, 1), new Vector2(-20, -10), 100);
-        Button fast = Place("Button_Fast", hud, new Vector2(1, 1), new Vector2(-130, -10), 100);
-        Button pause = Place("Button_Pause", hud, new Vector2(1, 1), new Vector2(-240, -10), 100);
+        // 오른쪽 위: 처음엔 < 버튼 하나. 누르면 그 왼쪽에 설정·배속·일시정지(TopMenu)가 펼쳐진다 (오른쪽부터).
+        RectTransform menuToggle = NewRect("Button_MenuToggle", hud);
+        menuToggle.sizeDelta = new Vector2(100, 100);
+        Anchor(menuToggle, new Vector2(1, 1), new Vector2(-20, -10));
+        Image toggleImage = menuToggle.gameObject.AddComponent<Image>();
+        toggleImage.sprite = LoadSprite("btn_empty");
+        toggleImage.preserveAspect = true;
+        Button toggleButton = menuToggle.gameObject.AddComponent<Button>();
+        toggleButton.targetGraphic = toggleImage;
+        RectTransform chevron = NewRect("Chevron", menuToggle);
+        chevron.sizeDelta = new Vector2(36, 48);
+        Image chevronImage = chevron.gameObject.AddComponent<Image>();
+        chevronImage.sprite = LoadSprite("symbol_lt");
+        chevronImage.preserveAspect = true;
+        chevronImage.raycastTarget = false;
+
+        RectTransform topMenu = NewRect("TopMenu", hud);
+        topMenu.sizeDelta = new Vector2(320, 100);
+        Anchor(topMenu, new Vector2(1, 1), new Vector2(-130, -10));
+        Button settings = Place("Button_Settings", topMenu, new Vector2(1, 1), Vector2.zero, 100);
+        Button fast = Place("Button_Fast", topMenu, new Vector2(1, 1), new Vector2(-110, 0), 100);
+        Button pause = Place("Button_Pause", topMenu, new Vector2(1, 1), new Vector2(-220, 0), 100);
+        topMenu.gameObject.SetActive(false);
 
         // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 판매 · 취소(조합·판매 모드에서만 보임). 순서는 DesignPreview combine-preview.html
-        Button summon = Place("Button_Summon", hud, new Vector2(0.5f, 0), new Vector2(0, 8), 110);
+        Button summon = SummonButton(hud);
         Button combine = TextButton("Button_Combine", "조합", hud, new Vector2(250, 14), 260);
         Button sell = TextButton("Button_Sell", "판매", hud, new Vector2(530, 14), 260);
         Button cancel = TextButton("Button_Cancel", "취소", hud, new Vector2(770, 14), 180);
@@ -110,6 +132,10 @@ public static class HudSetup
         so.FindProperty("timeText").objectReferenceValue = time;
         so.FindProperty("enemyText").objectReferenceValue = enemy;
         so.FindProperty("summonButton").objectReferenceValue = summon;
+        so.FindProperty("counterRow").objectReferenceValue = counterRow;
+        so.FindProperty("menuToggle").objectReferenceValue = toggleButton;
+        so.FindProperty("menuChevron").objectReferenceValue = chevron;
+        so.FindProperty("topMenu").objectReferenceValue = topMenu;
         so.FindProperty("pauseButton").objectReferenceValue = pause;
         so.FindProperty("fastButton").objectReferenceValue = fast;
         so.FindProperty("combineButton").objectReferenceValue = combine;
@@ -295,6 +321,25 @@ public static class HudSetup
         FitHeight(rt, height);
         Anchor(rt, corner, offset);
         return rt.GetComponent<Button>();
+    }
+
+    // 소환 버튼: 다른 아래 버튼과 같은 돌 테두리(9칸 나눔) 위에 가운데 차원문 아이콘만. 크기는 예전 소환 버튼과 같은 199×110.
+    private static Button SummonButton(RectTransform parent)
+    {
+        RectTransform rt = NewRect("Button_Summon", parent);
+        rt.sizeDelta = new Vector2(199, 110);
+        Image frame = Sliced(rt, "panel_stone", 2f);
+        Anchor(rt, new Vector2(0.5f, 0), new Vector2(0, 8));
+        Button button = rt.gameObject.AddComponent<Button>();
+        button.targetGraphic = frame;
+
+        RectTransform icon = NewRect("Icon", rt);
+        icon.sizeDelta = new Vector2(78, 78);
+        Image iconImage = icon.gameObject.AddComponent<Image>();
+        iconImage.sprite = LoadSprite("icon_summon");
+        iconImage.preserveAspect = true;
+        iconImage.raycastTarget = false;
+        return button;
     }
 
     private static Button TextButton(string name, string label, RectTransform parent, Vector2 offset, float width)
