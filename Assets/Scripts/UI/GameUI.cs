@@ -171,6 +171,8 @@ public class GameUI : MonoBehaviour
         SummonManager summon = SummonManager.Instance;
         if (GameManager.Instance.CurrentState == GameState.Playing && !summon.HasEmptySlot)
             Toast("빈 칸이 없어 소환할 수 없어요");
+        else if (GameManager.Instance.CurrentState == GameState.Playing && ManaCrystalManager.Instance.CurrentCrystals < summon.SummonCost)
+            Toast("마나 결정이 부족합니다");
         else
             summon.TrySummon();
     }
