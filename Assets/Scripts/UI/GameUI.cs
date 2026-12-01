@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-// 인게임 HUD: 위쪽 카운터, 오른쪽 위 진행 버튼, 아래쪽 조합표·소환·조합(·취소) 버튼.
+// 인게임 HUD: 위쪽 카운터, 오른쪽 위 진행 버튼, 아래쪽 조합표·소환·조합·판매·취소 버튼 (취소는 늘 보이고 모드일 때만 눌린다).
 // 조합: 조합 버튼으로 조합 모드에 들어가 필드 직업을 눌러 재료를 고르고(최대 4), "조합하기"로 조합한다.
 // 조합 모드 동안 조합 버튼은 "조합하기"로 바뀌고 마나 결정 색 테두리로 깜빡인다. 고른 개수는 숨긴다 (히든 재료 수가 드러나지 않게).
 // 기준: DesignPreview/combine-preview.html
@@ -94,6 +94,7 @@ public class GameUI : MonoBehaviour
         // 카운터 글자 크기를 하나로: 적 수 칸에 가장 긴 값("한도/한도")이 들어가는 자동 크기를 모두에 고정한다.
         int limit = StageManager.Instance.EnemyLimit;
         enemyText.text = $"{limit}/{limit}";
+        enemyText.enableAutoSizing = true; // HudSetup이 꺼서 저장해 두므로 잴 때만 켠다
         enemyText.ForceMeshUpdate();
         float counterSize = enemyText.fontSize;
         foreach (TMP_Text counter in new[] { crystalText, lifeText, stageText, timeText, enemyText })
@@ -125,11 +126,14 @@ public class GameUI : MonoBehaviour
         combineLabel.text = summon.CombineMode ? "조합하기" : "조합";
         sellLabel.text = summon.SellMode ? $"판매하기 +{summon.SellTotal}" : "판매";
         summonButton.interactable = !summon.CombineMode && !summon.SellMode;
-        cancelButton.gameObject.SetActive(summon.CombineMode || summon.SellMode);
         // 한 모드에 있는 동안 다른 모드 버튼은 흐리게 막는다.
+        // 한 모드에 있는 동안 다른 모드 버튼은 흐리게 막는다. 취소는 모드일 때만 또렷해진다.
         combineButton.interactable = !tableOpen && !summon.SellMode;
         sellButton.interactable = !tableOpen && !summon.CombineMode;
-        cancelButton.interactable = !tableOpen;
+        cancelButton.interactable = !tableOpen && (summon.CombineMode || summon.SellMode);
+        // 막힌 버튼은 테두리만 흐려지므로 글자도 같이 흐리게 한다.
+        foreach (Button button in new[] { combineButton, sellButton, cancelButton })
+            button.GetComponentInChildren<TMP_Text>().alpha = button.interactable ? 1f : 0.5f;
         // 조합 모드면 파란 테두리를 두르고 0.6초마다 살짝 흐려진다.
         combineOutline.enabled = summon.CombineMode;
         bool dim = summon.CombineMode && (int)(Time.unscaledTime / 0.6f) % 2 == 1;

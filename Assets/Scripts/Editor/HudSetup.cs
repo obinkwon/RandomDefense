@@ -109,7 +109,7 @@ public static class HudSetup
         Button pause = Place("Button_Pause", topMenu, new Vector2(1, 1), new Vector2(-220, 0), 100);
         topMenu.gameObject.SetActive(false);
 
-        // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 판매 · 취소 자리. 기준: DesignPreview combine-preview.html (1200×675 → 1.6배).
+        // 아래쪽 한 줄: 조합표 · 소환 · 조합 · 판매 · 취소. 기준: DesignPreview combine-preview.html (1200×675 → 1.6배).
         // 가운데 정렬, 아래에서 6, 높이 107, 간격 51. 폭은 LayoutElement로 정하고 조합·판매 모드에서 GameUI가 넓힌다.
         RectTransform bottomRow = NewRect("BottomRow", hud);
         bottomRow.anchorMin = new Vector2(0f, 0f);
@@ -129,14 +129,8 @@ public static class HudSetup
         Button summon = SummonButton(bottomRow);
         Button combine = TextButton("Button_Combine", "조합", bottomRow, 256);
         Button sell = TextButton("Button_Sell", "판매", bottomRow, 240);
-        // 취소는 모드일 때만 보이지만 자리는 늘 비워 둬서 다른 버튼이 움직이지 않게 한다.
-        RectTransform cancelSlot = NewRect("CancelSlot", bottomRow);
-        LayoutElement slotSize = cancelSlot.gameObject.AddComponent<LayoutElement>();
-        slotSize.preferredWidth = 192f;
-        slotSize.preferredHeight = 102f;
-        Button cancel = TextButton("Button_Cancel", "취소", cancelSlot, 192);
-        Stretch((RectTransform)cancel.transform);
-        cancel.gameObject.SetActive(false);
+        // 취소는 늘 보인다. 조합·판매 모드가 아닐 때는 흐리게 막혀 있다 (GameUI).
+        Button cancel = TextButton("Button_Cancel", "취소", bottomRow, 192);
 
         // 안내 글자: 맵(화면) 정가운데
         RectTransform toast = NewRect("Toast", hud);

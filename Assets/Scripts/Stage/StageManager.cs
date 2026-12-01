@@ -15,8 +15,8 @@ public class StageManager : MonoBehaviour
     [Tooltip("10, 20 ... 스테이지에 나오는 보스")]
     [SerializeField] private EnemyData[] bosses;
 
-    // ponytail: 적 이미지가 슬라임뿐이라 슬라임 구간(1~9스테이지)까지만 진행. 적 이미지가 생기면 값을 올리거나 지운다.
-    [SerializeField] private int stageCap = 9;
+    // ponytail: 적 이미지가 슬라임·슬라임 킹·고블린·고블린 족장뿐이라 20스테이지까지만 진행. 오크 이미지가 생기면 값을 올리거나 지운다.
+    [SerializeField] private int stageCap = 20;
 
     [Header("Rules")]
     [SerializeField] private float stageDuration = 60f;
