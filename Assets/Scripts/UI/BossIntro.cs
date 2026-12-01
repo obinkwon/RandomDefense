@@ -46,7 +46,8 @@ public class BossIntro : MonoBehaviour
         bannerText.text = bossName;
         SetVisible(true);
 
-        for (float time = 0f; time < Duration; time += Time.deltaTime)
+        // UI 연출이라 배속·일시정지와 상관없이 실제 시간으로 흐른다 (N-04).
+        for (float time = 0f; time < Duration; time += Time.unscaledDeltaTime)
         {
             Apply(time / Duration);
             yield return null;

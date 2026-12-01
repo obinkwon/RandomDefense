@@ -36,10 +36,12 @@ public class GameManager : MonoBehaviour
         ApplyTimeScale();
     }
 
+    // 일시정지·게임 오버·클리어 중에는 값만 바꿔 두고, 게임이 다시 돌 때 적용한다.
     public void SetFast(bool fast)
     {
         isFast = fast;
-        ApplyTimeScale();
+        if (currentState == GameState.Playing)
+            ApplyTimeScale();
     }
 
     // ponytail: 멀티 미구현이라 일시정지를 항상 허용. 멀티 추가 시 싱글에서만 허용 (F-12).
