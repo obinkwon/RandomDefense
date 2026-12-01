@@ -73,7 +73,7 @@ public class StageManager : MonoBehaviour
         // 보스 스테이지 제한 시간 안에 보스를 못 잡으면 패배 (F-09).
         if (IsBossAlive())
         {
-            GameManager.Instance.GameOver();
+            GameManager.Instance.GameOver(true);
             return;
         }
 

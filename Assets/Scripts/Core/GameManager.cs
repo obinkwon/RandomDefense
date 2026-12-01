@@ -18,6 +18,7 @@ public class GameManager : MonoBehaviour
     public GameState CurrentState => currentState;
     public int Life => life;
     public bool IsFast => isFast;
+    public bool LostToBoss { get; private set; }
 
     private void Awake()
     {
@@ -81,8 +82,10 @@ public class GameManager : MonoBehaviour
         Debug.Log("클리어");
     }
 
-    public void GameOver()
+    // bossEscaped: 보스 스테이지 제한 시간 안에 보스를 못 잡아서 진 경우 (결과 화면 문구가 달라진다).
+    public void GameOver(bool bossEscaped = false)
     {
+        LostToBoss = bossEscaped;
         currentState = GameState.GameOver;
         Time.timeScale = 0f;
         Debug.Log("게임 오버");

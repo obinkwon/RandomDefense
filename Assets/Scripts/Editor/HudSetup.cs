@@ -23,7 +23,8 @@ public static class HudSetup
             return;
         }
 
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "Counter_Time.prefab") == null)
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "Counter_Time.prefab") == null
+            || AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "Button_Stone.prefab") == null)
             UiPrefabBuilder.Build();
 
         // 화면 크기와 상관없이 1920×1080 기준으로 맞춘다.
@@ -124,6 +125,9 @@ public static class HudSetup
 
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
         RecipeTablePanel tablePanel = BuildRecipeTable(hud);
+
+        // 클리어·게임 오버 화면: 조합표보다도 위에 그린다.
+        BuildResult(hud);
 
         SerializedObject so = new SerializedObject(gameUI);
         so.FindProperty("crystalText").objectReferenceValue = crystal;
@@ -298,6 +302,55 @@ public static class HudSetup
         return table;
     }
 
+    // 클리어·게임 오버 화면 (F-10). 화면 전체를 어둡게 가리고(뒤 버튼·필드는 눌리지 않음) 가운데에 결과 창.
+    // 제목·문구는 ResultPanel이 띄울 때 정한다. Result는 켜 두고 안의 Window만 켜고 끈다.
+    private static void BuildResult(RectTransform hud)
+    {
+        RectTransform root = NewRect("Result", hud);
+        Stretch(root);
+
+        RectTransform window = NewRect("Window", root);
+        Stretch(window);
+        window.gameObject.AddComponent<Image>().color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+
+        RectTransform panel = NewRect("Panel", window);
+        panel.sizeDelta = new Vector2(900, 560);
+        Sliced(panel, "frame_panel", 1.5f);
+
+        TMP_Text title = ResultLine(panel, "Title", -70, 110, 72);
+        title.fontStyle = FontStyles.Bold;
+        title.outlineWidth = 0.2f;
+        title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        TMP_Text message = ResultLine(panel, "Message", -200, 60, 40);
+        TMP_Text stage = ResultLine(panel, "Stage", -280, 50, 32);
+        stage.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+
+        Button retry = TextButton("Button_Retry", "다시 하기", panel, new Vector2(0, 70), 300);
+
+        ResultPanel result = root.gameObject.AddComponent<ResultPanel>();
+        SerializedObject so = new SerializedObject(result);
+        so.FindProperty("window").objectReferenceValue = window.gameObject;
+        so.FindProperty("titleText").objectReferenceValue = title;
+        so.FindProperty("messageText").objectReferenceValue = message;
+        so.FindProperty("stageText").objectReferenceValue = stage;
+        so.FindProperty("retryButton").objectReferenceValue = retry;
+        so.ApplyModifiedProperties();
+
+        window.gameObject.SetActive(false);
+    }
+
+    // 결과 창 위에서부터 top만큼 내려온 곳에 가로로 꽉 찬 한 줄 글자
+    private static TMP_Text ResultLine(RectTransform panel, string name, float top, float height, float size)
+    {
+        RectTransform rt = NewRect(name, panel);
+        rt.anchorMin = new Vector2(0, 1);
+        rt.anchorMax = new Vector2(1, 1);
+        rt.pivot = new Vector2(0.5f, 1);
+        rt.sizeDelta = new Vector2(-120, height);
+        rt.anchoredPosition = new Vector2(0, top);
+        return Label(rt, "", size);
+    }
+
     // 9칸 나눔 액자를 부모 크기에 맞춰 깐다. multiplier가 클수록 모서리가 작게 그려진다.
     private static Image Sliced(RectTransform rt, string sprite, float multiplier)
     {
@@ -323,37 +376,25 @@ public static class HudSetup
         return rt.GetComponent<Button>();
     }
 
-    // 소환 버튼: 다른 아래 버튼과 같은 돌 테두리(9칸 나눔) 위에 가운데 차원문 아이콘만. 크기는 예전 소환 버튼과 같은 199×110.
+    // 소환 버튼: Button_StoneIcon 프리팹(돌 테두리 + 가운데 아이콘)에 차원문 아이콘. 199×110.
     private static Button SummonButton(RectTransform parent)
     {
-        RectTransform rt = NewRect("Button_Summon", parent);
-        rt.sizeDelta = new Vector2(199, 110);
-        Image frame = Sliced(rt, "panel_stone", 2f);
+        RectTransform rt = Instantiate("Button_StoneIcon", parent);
+        rt.name = "Button_Summon";
         Anchor(rt, new Vector2(0.5f, 0), new Vector2(0, 8));
-        Button button = rt.gameObject.AddComponent<Button>();
-        button.targetGraphic = frame;
-
-        RectTransform icon = NewRect("Icon", rt);
-        icon.sizeDelta = new Vector2(78, 78);
-        Image iconImage = icon.gameObject.AddComponent<Image>();
-        iconImage.sprite = LoadSprite("icon_summon");
-        iconImage.preserveAspect = true;
-        iconImage.raycastTarget = false;
-        return button;
+        rt.Find("Icon").GetComponent<Image>().sprite = LoadSprite("icon_summon");
+        return rt.GetComponent<Button>();
     }
 
+    // 글자 버튼: Button_Stone 프리팹(돌 테두리 + 글자). 이름·글자·폭만 바꿔 깐다. 높이 90.
     private static Button TextButton(string name, string label, RectTransform parent, Vector2 offset, float width)
     {
-        // 돌 테두리 패널을 9칸 나눔으로 늘려서 글자 버튼 틀로 쓴다 (모서리 장식이 찌그러지지 않게).
-        RectTransform rt = NewRect(name, parent);
-        rt.sizeDelta = new Vector2(width, 90);
-        Image frame = Sliced(rt, "panel_stone", 2f);
+        RectTransform rt = Instantiate("Button_Stone", parent);
+        rt.name = name;
+        rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
         Anchor(rt, new Vector2(0.5f, 0), offset);
-        Button button = rt.gameObject.AddComponent<Button>();
-        button.targetGraphic = frame;
-        // "조합하기 0/4"도 돌 테두리 안에 들어가는 크기
-        Label(rt, label, 34);
-        return button;
+        rt.GetComponentInChildren<TMP_Text>().text = label;
+        return rt.GetComponent<Button>();
     }
 
     // 부모를 꽉 채우는 가운데 정렬 글자

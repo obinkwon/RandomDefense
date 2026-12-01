@@ -25,6 +25,21 @@ public static class UiPrefabBuilder
         foreach (string name in new[] { "crystal", "barrier", "wave", "time", "monster" })
             Save(MakeCounter("icon_" + name), "Counter_" + Pascal(name));
 
+        // 돌 버튼: 아래쪽 버튼 줄. 돌 테두리(9칸 나눔) 위에 글자(조합표·조합·판매·취소) 또는 아이콘(소환).
+        // 폭과 글자·아이콘 그림은 HudSetup이 깔 때 정한다.
+        GameObject stone = MakeStone(new Vector2(260, 90));
+        AddLabel(stone, "버튼", 34);
+        Save(stone, "Button_Stone");
+
+        GameObject stoneIcon = MakeStone(new Vector2(199, 110));
+        GameObject stoneIconImage = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        stoneIconImage.transform.SetParent(stoneIcon.transform, false);
+        stoneIconImage.GetComponent<RectTransform>().sizeDelta = new Vector2(78, 78);
+        Image iconImage = stoneIconImage.GetComponent<Image>();
+        iconImage.preserveAspect = true;
+        iconImage.raycastTarget = false;
+        Save(stoneIcon, "Button_StoneIcon");
+
         // 패널: 9-slice로 늘려 쓴다
         foreach (string name in new[] { "panel_wide", "panel_long", "panel_steel" })
         {
@@ -49,6 +64,37 @@ public static class UiPrefabBuilder
         image.sprite = sprite;
         image.SetNativeSize();
         return go;
+    }
+
+    // 돌 테두리 패널을 9칸 나눔으로 늘린 버튼 (모서리 장식이 찌그러지지 않게).
+    private static GameObject MakeStone(Vector2 size)
+    {
+        GameObject go = MakeImage("panel_stone");
+        go.GetComponent<RectTransform>().sizeDelta = size;
+        Image frame = go.GetComponent<Image>();
+        frame.type = Image.Type.Sliced;
+        frame.pixelsPerUnitMultiplier = 2f;
+        go.AddComponent<Button>().targetGraphic = frame;
+        return go;
+    }
+
+    // 부모를 꽉 채우는 가운데 정렬 흰 글자
+    private static void AddLabel(GameObject parent, string value, float size)
+    {
+        GameObject label = new GameObject("Label", typeof(RectTransform));
+        label.transform.SetParent(parent.transform, false);
+        RectTransform rect = label.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI text = label.AddComponent<TextMeshProUGUI>();
+        text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        text.text = value;
+        text.fontSize = size;
+        text.color = Color.white;
+        text.alignment = TextAlignmentOptions.Center;
     }
 
     private static GameObject MakeButton(string spriteName)

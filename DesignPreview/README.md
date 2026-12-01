@@ -39,7 +39,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `common-ui.html` | 공통 UI | 정적 |
 | `effects.html` | 공통 이펙트 시안 | 정적 |
 | `effect-frames.html` | 이펙트 프레임 (게임용으로 자름) | 정적 |
-| `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합) | 움직임 |
+| `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
 | `combo-popup.html` | 조합표 팝업 미리보기 | 움직임 |
 | `combo-table.html` | 조합표 팝업 (단독) | 움직임 |
 | `asset-guide.html` | 게임 에셋으로 넣는 방법 | 정적 |
@@ -56,7 +56,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |
 | `enemy-template.html` | 적 유닛 참고 템플릿 | 정적 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
-| `assets/` | 보드에 쓰인 이미지 188장 (이름 규칙은 아래) | |
+| `assets/` | 보드에 쓰인 이미지 186장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 
@@ -71,7 +71,6 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `fx_` | 이펙트 프레임과 시트 | `fx_sell_1`, `fx_boss_crack_sheet` |
 | `unit_` | 직업 캐릭터 | `unit_archer_attack2_left`, `unit_base_body_right` |
 | `enemy_` | 적 캐릭터 | `enemy_slime_king_move3` |
-| `ref_` | 참고 템플릿에 쓰는 기준 이미지 | `ref_swordsman_idle`, `ref_base_body` |
 
 - 9분할 조각은 끝에 위치를 붙인다: `tl` `t` `tr` `l` `c` `r` `bl` `b` `br` (왼쪽 위부터 오른쪽 아래까지).
 - `_left`는 왼쪽을 보는 반전본, `_sheet`는 2×2 4프레임이 한 장에 든 원본, `_old`는 대체된 이전 시안, `_source`는 자르기 전 원본이다.
