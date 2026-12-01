@@ -21,13 +21,6 @@ public static class UiPrefabBuilder
         foreach (string name in new[] { "play", "pause", "fast", "normal_speed", "settings", "close" })
             Save(MakeButton("btn_" + name), "Button_" + Pascal(name));
 
-        // 소환 버튼: 빈 카운터 패널 + 가운데 차원문 아이콘
-        GameObject summon = MakeImage(CounterPanel);
-        summon.GetComponent<Image>().preserveAspect = true;
-        summon.AddComponent<Button>();
-        AddIcon(summon, "icon_summon", new Vector2(0.3f, 0.14f), new Vector2(0.7f, 0.86f));
-        Save(summon, "Button_Summon");
-
         // 카운터: 빈 카운터 패널 + 왼쪽 아이콘 + 오른쪽 숫자
         foreach (string name in new[] { "crystal", "barrier", "wave", "time", "monster" })
             Save(MakeCounter("icon_" + name), "Counter_" + Pascal(name));
