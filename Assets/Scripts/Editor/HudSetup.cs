@@ -165,6 +165,7 @@ public static class HudSetup
         so.FindProperty("counterRow").objectReferenceValue = counterRow;
         so.FindProperty("menuToggle").objectReferenceValue = toggleButton;
         so.FindProperty("menuChevron").objectReferenceValue = chevron;
+        so.FindProperty("closeSprite").objectReferenceValue = LoadSprite("btn_close");
         so.FindProperty("topMenu").objectReferenceValue = topMenu.gameObject; // 칸 타입이 GameObject라 RectTransform을 넣으면 비어 버린다
         so.FindProperty("pauseButton").objectReferenceValue = pause;
         so.FindProperty("fastButton").objectReferenceValue = fast;

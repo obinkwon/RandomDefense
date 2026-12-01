@@ -26,6 +26,9 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Button menuToggle;
     [SerializeField] private RectTransform menuChevron;
     [SerializeField] private GameObject topMenu;
+    [Tooltip("펼쳤을 때 토글 버튼 그림 (X). 배속 > 아이콘과 헷갈리지 않게.")]
+    [SerializeField] private Sprite closeSprite;
+    private Sprite menuSprite;
 
     [Header("Buttons")]
     [SerializeField] private Button summonButton;
@@ -66,6 +69,7 @@ public class GameUI : MonoBehaviour
 
     private void Start()
     {
+        menuSprite = menuToggle.image.sprite;
         menuToggle.onClick.AddListener(() => SetMenuOpen(!topMenu.activeSelf));
         SetMenuOpen(false);
         summonButton.onClick.AddListener(OnSummon);
@@ -154,11 +158,12 @@ public class GameUI : MonoBehaviour
         AvoidTopButtons();
     }
 
-    // 펼치면 < 가 > 로 뒤집힌다.
+    // 펼치면 < 대신 X 버튼이 된다.
     private void SetMenuOpen(bool open)
     {
         topMenu.SetActive(open);
-        menuChevron.localScale = new Vector3(open ? -1f : 1f, 1f, 1f);
+        menuToggle.image.sprite = open ? closeSprite : menuSprite;
+        menuChevron.gameObject.SetActive(!open);
     }
 
     // 카운터 줄은 화면 가운데에 두되, 오른쪽 위 버튼(접힘: < 하나, 펼침: 메뉴까지)과 12px 안으로 붙으면 그만큼 왼쪽으로 민다.
