@@ -31,6 +31,7 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text infoRole;
     [SerializeField] private TMP_Text infoDamage;
     [SerializeField] private TMP_Text infoSpeed;
+    [SerializeField] private TMP_Text infoPrice;
 
     [Header("Top Menu (오른쪽 위)")]
     [Tooltip("< 버튼. 누르면 일시정지·배속·설정이 왼쪽으로 펼쳐진다.")]
@@ -202,6 +203,8 @@ public class GameUI : MonoBehaviour
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
         infoDamage.text = $"공격력 {job.attackDamage + job.spellPower:0.##} · 사거리 {job.attackRange:0.##}칸";
         infoSpeed.text = $"공격 속도  1초에 {job.attackSpeed:0.##}번";
+        if (infoPrice != null)
+            infoPrice.text = job.sellPrice.ToString();
     }
 
     // 펼치면 < 대신 X 버튼이 된다.

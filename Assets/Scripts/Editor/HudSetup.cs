@@ -393,7 +393,8 @@ public static class HudSetup
         panel.pivot = new Vector2(0.5f, 1);
         panel.sizeDelta = new Vector2(0, 122);
         panel.anchoredPosition = new Vector2(0, 7);
-        Sliced(panel, "frame_panel", 1.5f);
+        // 카운터와 같은 패널. 모서리도 카운터와 같은 크기로 그린다 (원본 높이 207을 100으로 줄인 비율).
+        Sliced(panel, "counter_panel", 2.07f);
 
         RectTransform portraitRect = InfoLine(panel, "Portrait", 38, 0, 83, 83);
         Image portrait = portraitRect.gameObject.AddComponent<Image>();
@@ -422,8 +423,15 @@ public static class HudSetup
         grade.color = Color.white;
 
         TMP_Text role = InfoText(InfoLine(panel, "Role", 159, -21, 400, 34), 22);
-        TMP_Text damage = InfoText(InfoLine(panel, "Damage", 580, 21, 600, 34), 22);
-        TMP_Text speed = InfoText(InfoLine(panel, "Speed", 580, -21, 600, 34), 22);
+        TMP_Text damage = InfoText(InfoLine(panel, "Damage", 440, 21, 340, 34), 22);
+        TMP_Text speed = InfoText(InfoLine(panel, "Speed", 440, -21, 340, 34), 22);
+
+        // 판매 가격: 글자 아래에 마나 결정 아이콘과 개수
+        InfoText(InfoLine(panel, "PriceLabel", 800, 21, 200, 34), 22).text = "판매 가격";
+        Image priceIcon = InfoLine(panel, "PriceIcon", 800, -21, 32, 32).gameObject.AddComponent<Image>();
+        priceIcon.sprite = LoadSprite("icon_crystal");
+        priceIcon.preserveAspect = true;
+        TMP_Text price = InfoText(InfoLine(panel, "Price", 840, -21, 160, 34), 22);
 
         so.FindProperty("infoPanel").objectReferenceValue = panel.gameObject;
         so.FindProperty("infoPortrait").objectReferenceValue = portrait;
@@ -433,6 +441,7 @@ public static class HudSetup
         so.FindProperty("infoRole").objectReferenceValue = role;
         so.FindProperty("infoDamage").objectReferenceValue = damage;
         so.FindProperty("infoSpeed").objectReferenceValue = speed;
+        so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
     }
 
