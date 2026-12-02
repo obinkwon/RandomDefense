@@ -47,6 +47,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `effect-template.html` | 이펙트 참고 템플릿 | 정적 |
 | `unit-swordsman.html` | 검사 · 대기와 공격 모션 (좌·우) | 정적 |
 | `unit-archer.html` | 궁수 · 대기와 공격 모션 (좌·우) | 정적 |
+| `unit-motion.html` | 공격 모션 비교 (지금 게임 방식 vs 숨쉬기·장별 시간·타격 밀림 개선안) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |
 | `unit-concept.html` | 요리사 유닛 스프라이트 시안 1·2 (초기 화풍 비교) | 정적 |
 | `unit-template.html` | 직업 유닛 참고 템플릿 | 정적 |

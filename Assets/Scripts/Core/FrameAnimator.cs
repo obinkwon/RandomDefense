@@ -12,6 +12,8 @@ public class FrameAnimator : MonoBehaviour
     private Sprite[] frames;
     private Sprite restSprite;
     private bool loop;
+    // 장마다 보여 줄 시간(초). null이면 framesPerSecond로 똑같이 넘긴다.
+    private float[] durations;
 
     // 지금 그리는 프레임 번호. 재생 중이 아니면 -1.
     public int FrameIndex { get; private set; } = -1;
@@ -32,20 +34,22 @@ public class FrameAnimator : MonoBehaviour
 
     public void PlayLoop(Sprite[] newFrames)
     {
-        Play(newFrames, true, null);
+        Play(newFrames, true, null, null);
     }
 
-    public void PlayOnce(Sprite[] newFrames, Sprite rest)
+    // frameTimes: 장마다 보여 줄 시간(초). 장 수와 다르면 무시하고 framesPerSecond로 똑같이 넘긴다.
+    public void PlayOnce(Sprite[] newFrames, Sprite rest, float[] frameTimes = null)
     {
-        Play(newFrames, false, rest);
+        Play(newFrames, false, rest, frameTimes);
     }
 
-    private void Play(Sprite[] newFrames, bool repeat, Sprite rest)
+    private void Play(Sprite[] newFrames, bool repeat, Sprite rest, float[] frameTimes)
     {
         if (newFrames == null || newFrames.Length == 0)
             return;
 
         frames = newFrames;
+        durations = frameTimes != null && frameTimes.Length == newFrames.Length ? frameTimes : null;
         loop = repeat;
         restSprite = rest;
         timer = 0f;
@@ -59,14 +63,14 @@ public class FrameAnimator : MonoBehaviour
             return;
 
         timer += Time.deltaTime;
-        int index = (int)(timer * framesPerSecond);
+        int index = IndexAt(timer);
 
         if (index >= frames.Length)
         {
             if (loop)
             {
-                timer %= frames.Length / framesPerSecond;
-                index %= frames.Length;
+                timer %= TotalTime();
+                index = Mathf.Min(IndexAt(timer), frames.Length - 1);
             }
             else
             {
@@ -77,5 +81,32 @@ public class FrameAnimator : MonoBehaviour
 
         FrameIndex = index;
         spriteRenderer.sprite = frames[index];
+    }
+
+    // time 시점에 그릴 장 번호. 마지막 장을 지났으면 frames.Length 이상.
+    private int IndexAt(float time)
+    {
+        if (durations == null)
+            return (int)(time * framesPerSecond);
+
+        for (int i = 0; i < durations.Length; i++)
+        {
+            time -= durations[i];
+            if (time < 0f)
+                return i;
+        }
+
+        return durations.Length;
+    }
+
+    private float TotalTime()
+    {
+        if (durations == null)
+            return frames.Length / framesPerSecond;
+
+        float total = 0f;
+        foreach (float duration in durations)
+            total += duration;
+        return total;
     }
 }
