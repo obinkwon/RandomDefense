@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홈 화면 미리보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:1232px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0 6px;font-size:26px}
+p{margin:0;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.controls button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.controls button:hover{border-color:var(--accent)}
+
+/* 게임 화면: 1920×1080 좌표 그대로 그리고, 칸 너비에 맞게 줄인다 (기본 1200×675 = 1/1.6) */
+.frame{width:100%;max-width:1200px;aspect-ratio:16/9;position:relative;overflow:hidden;background:#141210;border-radius:8px}
+.screen{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:'Noto Sans KR',sans-serif}
+.screen img{position:absolute;display:block;image-rendering:pixelated;pointer-events:none}
+.shade{position:absolute;inset:0;background:rgba(13,8,5,.3)}
+.banner{position:absolute;left:440px;top:100px;width:1040px;height:280px}
+.banner img{position:static;width:100%;height:100%;object-fit:contain}
+.title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:700;color:#ffe2a8;
+  text-shadow:4px 0 #1d140d,-4px 0 #1d140d,0 4px #1d140d,0 -4px #1d140d,3px 3px #1d140d,-3px 3px #1d140d,3px -3px #1d140d,-3px -3px #1d140d}
+.sub{position:absolute;left:260px;top:380px;width:1400px;height:60px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:#f3e6d0;
+  text-shadow:2px 0 #1d140d,-2px 0 #1d140d,0 2px #1d140d,0 -2px #1d140d}
+
+/* 돌 버튼 (Button_Stone 프리팹: 9분할 돌 테두리 + 글자 34) */
+.stone{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;transition:transform .08s}
+.stone:active{transform:scale(.96)}
+.stone:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
+.n9{position:absolute;inset:0;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;grid-template-rows:42px minmax(0,1fr) 42px;pointer-events:none}
+.n9 img{position:static;width:100%;height:100%;object-fit:fill}
+.lbl{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.15;color:#f3e6d0;font-size:34px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
+.diff{display:none}
+.diff .note{font-size:20px;color:#d9c7a8;text-shadow:2px 2px 0 #1d140d}
+.pick .start{display:none}
+.pick .diff{display:flex}
+
+.fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:auto;display:flex;align-items:center;justify-content:center;color:#f3e6d0;font-size:40px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 홈 화면 (Title 씬)</p>
+<h1>홈 화면 미리보기</h1>
+<p class="muted">게임의 홈 화면(<code>Editor/TitleSetup.cs</code>가 만드는 화면)을 옮겼어요. 처음엔 검은 화면에서 밝아지고, <b>게임 시작</b>을 누르면 그 자리에 난이도 버튼 3개(쉬움·보통·어려움)가 나와요. 난이도를 누르면 검게 어두워지며 게임으로 넘어가는 자리에서 멈춰요.</p>
+</header>
+
+<div class="controls">
+  <button type="button" id="restart">처음부터 (검은 화면에서 밝아지기)</button>
+  <button type="button" id="back">게임 시작 버튼으로 돌아가기</button>
+</div>
+
+<div class="frame" id="frame">
+  <div class="screen" id="screen">
+    <div id="ground"></div>
+    <div class="shade"></div>
+
+    <div class="banner"><img src="assets/ui_boss_name_banner.png" alt=""><div class="title">랜덤 직업 디펜스</div></div>
+    <div class="sub">오늘도 몬스터가 몰려온다. 차원문을 열 시간이다.</div>
+
+    <div id="buttons"></div>
+
+    <div class="fade" id="fade"><span id="fadeText"></span></div>
+  </div>
+</div>
+
+<p class="muted">바닥 풀 타일 3종은 게임처럼 섞어 깔았지만, 섞는 순서는 Unity와 달라서 자리가 똑같지는 않아요. 캐릭터 그림은 게임 파일(배경 없는 버전)을 <code>assets/*_game.png</code>로 복사해 썼어요.</p>
+</main>
+
+<script>
+(function () {
+  var W = 1920, H = 1080, CELL = 160;
+  var screen = document.getElementById('screen');
+  var ground = document.getElementById('ground');
+
+  // Unity의 anchoredPosition(가운데 기준, y 위쪽)을 화면 좌표로 바꿔 그림을 둔다.
+  function put(parent, src, x, y, w, h, opt) {
+    opt = opt || {};
+    var img = document.createElement('img');
+    img.src = 'assets/' + src + '.png';
+    img.alt = '';
+    img.style.width = w + 'px';
+    img.style.height = h + 'px';
+    img.style.left = (W / 2 + x - w / 2) + 'px';
+    img.style.top = (H / 2 - y - h / 2) + 'px';
+    if (opt.contain) img.style.objectFit = 'contain';
+    var t = [];
+    if (opt.flip) t.push('scaleX(-1)');
+    if (opt.rotate) t.push('rotate(' + opt.rotate + 'deg)');
+    if (t.length) img.style.transform = t.join(' ');
+    parent.appendChild(img);
+    return img;
+  }
+  function tile(src, x, y, cells) { return put(ground, src, x, y, CELL * cells, CELL * cells); }
+
+  // 바닥: 풀 타일 3종을 가로 14칸 × 세로 9칸 (화면 밖까지)
+  var seed = 7;
+  function rand3() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % 3; }
+  for (var gy = -4; gy <= 4; gy++)
+    for (var gx = -7; gx <= 6; gx++)
+      tile('map_field_' + (rand3() + 1), (gx + 0.5) * CELL, gy * CELL, 1);
+
+  // 길: 왼쪽 소환진에서 오른쪽 균열까지
+  for (var px = -400; px <= 400; px += 160) put(ground, 'map_path_straight_1', px, -320, CELL, CELL, { rotate: -90 });
+  tile('map_tree', -880, 320, 1);
+  tile('map_bush', -880, -160, 1);
+  tile('map_dead_tree', 880, 320, 1);
+  tile('map_debris_1', 240, -160, 1);
+  tile('map_debris_2', 880, -160, 1);
+
+  // 오른쪽: 무너진 탑, 균열, 쏟아지는 몬스터 (원래 그림 크기 × 배율)
+  tile('map_rift', 640, -320, 2);
+  put(ground, 'map_tower_ruin', 560, 80, 149 * 2.2, 199 * 2.2);
+  put(ground, 'enemy_goblin_chief_idle_game', 860, -300, 133 * 1.4, 166 * 1.4);
+  put(ground, 'enemy_slime_king_idle_game', 740, -430, 126 * 1.6, 142 * 1.6);
+  put(ground, 'enemy_slime_idle_game', 480, -450, 105 * 1.4, 108 * 1.4);
+  put(ground, 'enemy_goblin_idle_game', 360, -300, 79 * 1.4, 102 * 1.4);
+
+  // 봉인석을 들고 도망치는 고블린
+  put(ground, 'enemy_goblin_idle_game', 120, -60, 79 * 1.2, 102 * 1.2, { flip: true });
+  put(ground, 'icon_crystal', 130, 20, 56, 56, { contain: true });
+
+  // 왼쪽: 소환진 위의 직업자
+  tile('map_summon_circle', -640, -320, 2);
+  put(ground, 'unit_swordsman_idle_game', -700, -280, 78 * 1.6, 132 * 1.6);
+  put(ground, 'unit_archer_idle_game', -580, -280, 124 * 1.6, 111 * 1.6, { flip: true });
+
+  // ---- 버튼 ----
+  var buttons = document.getElementById('buttons');
+  var N9 = ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'];
+
+  function stone(cls, x, y, w, h, label, note, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'stone ' + cls;
+    b.style.width = w + 'px';
+    b.style.height = h + 'px';
+    b.style.left = (W / 2 + x - w / 2) + 'px';
+    b.style.top = (H / 2 - y - h / 2) + 'px';
+    var n9 = '<div class="n9" aria-hidden="true">' + N9.map(function (p) {
+      return '<img src="assets/ui_button_frame_' + p + '.png" alt="">';
+    }).join('') + '</div>';
+    b.innerHTML = n9 + '<span class="lbl">' + label + (note ? '<span class="note">' + note + '</span>' : '') + '</span>';
+    b.addEventListener('click', onClick);
+    buttons.appendChild(b);
+    return b;
+  }
+
+  // 처음: 게임 시작 (400×112, y -60). 누르면 같은 줄에 난이도 3개 (각 320×112, 간격 40).
+  stone('start', 0, -60, 400, 112, '게임 시작', null, function () { setPick(true); });
+  var DIFF = [
+    { name: '쉬움', note: '30 스테이지' },
+    { name: '보통', note: '40 스테이지' },
+    { name: '어려움', note: '50 스테이지' }
+  ];
+  DIFF.forEach(function (d, i) {
+    stone('diff', (i - 1) * 360, -60, 320, 112, d.name, d.note, function () { go(d.name); });
+  });
+
+  var picking = false;
+  function setPick(on) {
+    picking = on;
+    screen.classList.toggle('pick', on);
+  }
+
+  // ---- 검은 화면 페이드 (TitleScreen: 0.8초) ----
+  var fade = document.getElementById('fade');
+  var fadeText = document.getElementById('fadeText');
+  var anim = null;
+  function fadeTo(target, done) {
+    if (anim) cancelAnimationFrame(anim);
+    var start = Number(fade.style.opacity === '' ? 1 : fade.style.opacity);
+    var t0 = performance.now();
+    fade.style.pointerEvents = 'auto';
+    function step(now) {
+      var k = Math.min(1, (now - t0) / 800);
+      fade.style.opacity = String(start + (target - start) * k);
+      if (k < 1) { anim = requestAnimationFrame(step); return; }
+      anim = null;
+      fade.style.pointerEvents = target > 0 ? 'auto' : 'none';
+      if (done) done();
+    }
+    anim = requestAnimationFrame(step);
+  }
+
+  function go(name) {
+    fadeText.textContent = '';
+    fadeTo(1, function () {
+      fadeText.textContent = name + ' 난이도로 게임 시작 (미리보기는 여기까지)';
+    });
+  }
+
+  function restart() {
+    setPick(false);
+    fadeText.textContent = '';
+    fade.style.opacity = '1';
+    fadeTo(0);
+  }
+
+  document.getElementById('restart').addEventListener('click', restart);
+  document.getElementById('back').addEventListener('click', function () {
+    setPick(false);
+    fadeText.textContent = '';
+    fadeTo(0);
+  });
+
+  // ---- 칸 너비에 맞게 줄이기 ----
+  var frame = document.getElementById('frame');
+  function fit() { screen.style.transform = 'scale(' + (frame.clientWidth / W) + ')'; }
+  window.addEventListener('resize', fit);
+  fit();
+
+  restart();
+})();
+</script>
+</body>
+</html>

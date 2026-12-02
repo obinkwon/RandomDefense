@@ -14,6 +14,8 @@ public static class TitleSetup
     private const string ScenePath = "Assets/Scenes/Title.unity";
     private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
     private const float Cell = 160f;
+    // Assets/Data/Stages의 난이도 파일 이름. 버튼은 이 순서로 왼쪽부터 놓는다.
+    private static readonly string[] DifficultyNames = { "Easy", "Normal", "Hard" };
 
     [MenuItem("RandomDefense/타이틀 씬 만들기")]
     public static void Build()
@@ -87,15 +89,28 @@ public static class TitleSetup
         sub.rectTransform.sizeDelta = new Vector2(1400, 60);
         sub.rectTransform.anchoredPosition = new Vector2(0, 130);
 
-        // 시작 버튼
-        RectTransform start = (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(
-            AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/Button_Stone.prefab"), root)).transform;
-        // 프리팹 연결을 풀어야 크기·글자 바꾼 값이 씬에 그대로 저장된다.
-        PrefabUtility.UnpackPrefabInstance(start.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-        start.name = "Button_Start";
-        start.sizeDelta = new Vector2(400, 112);
-        start.anchoredPosition = new Vector2(0, -60);
-        start.GetComponentInChildren<TMP_Text>().text = "게임 시작";
+        // 시작 버튼. 누르면 같은 자리에 난이도 버튼 3개가 나온다 (TitleScreen).
+        RectTransform start = StoneButton("Button_Start", root, new Vector2(400, 112), new Vector2(0, -60), "게임 시작");
+
+        RectTransform difficultyGroup = NewRect("DifficultyButtons", root);
+        DifficultyData[] difficulties = DifficultyNames
+            .Select(n => AssetDatabase.LoadAssetAtPath<DifficultyData>("Assets/Data/Stages/" + n + ".asset"))
+            .ToArray();
+        Button[] difficultyButtons = new Button[difficulties.Length];
+        for (int i = 0; i < difficulties.Length; i++)
+        {
+            DifficultyData data = difficulties[i];
+            if (data == null)
+                Debug.LogWarning("난이도 데이터 없음: " + DifficultyNames[i]);
+            string label = data != null
+                ? $"{data.displayName}\n<size=20><color=#d9c7a8>{data.maxStage} 스테이지</color></size>"
+                : DifficultyNames[i];
+            RectTransform button = StoneButton("Button_" + DifficultyNames[i], difficultyGroup,
+                new Vector2(320, 112), new Vector2((i - 1) * 360, -60), label);
+            button.GetComponentInChildren<TMP_Text>().lineSpacing = -20f;
+            difficultyButtons[i] = button.GetComponent<Button>();
+        }
+        difficultyGroup.gameObject.SetActive(false);
 
         // 처음엔 검은 화면에서 밝아진다 (TitleScreen)
         Image black = NewImage("Fade", root);
@@ -107,6 +122,9 @@ public static class TitleSetup
         TitleScreen screen = canvasObject.AddComponent<TitleScreen>();
         SerializedObject so = new SerializedObject(screen);
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
+        so.FindProperty("difficultyGroup").objectReferenceValue = difficultyGroup.gameObject;
+        SetArray(so.FindProperty("difficultyButtons"), difficultyButtons);
+        SetArray(so.FindProperty("difficulties"), difficulties);
         so.FindProperty("fade").objectReferenceValue = fade;
         so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -121,6 +139,27 @@ public static class TitleSetup
         List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.Where(s => s.path != path).ToList();
         scenes.Insert(0, new EditorBuildSettingsScene(path, true));
         EditorBuildSettings.scenes = scenes.ToArray();
+    }
+
+    // Button_Stone 프리팹을 놓고 크기·자리·글자를 바꾼다.
+    private static RectTransform StoneButton(string name, RectTransform parent, Vector2 size, Vector2 position, string label)
+    {
+        RectTransform button = (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(
+            AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/Button_Stone.prefab"), parent)).transform;
+        // 프리팹 연결을 풀어야 크기·글자 바꾼 값이 씬에 그대로 저장된다.
+        PrefabUtility.UnpackPrefabInstance(button.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+        button.name = name;
+        button.sizeDelta = size;
+        button.anchoredPosition = position;
+        button.GetComponentInChildren<TMP_Text>().text = label;
+        return button;
+    }
+
+    private static void SetArray(SerializedProperty property, Object[] values)
+    {
+        property.arraySize = values.Length;
+        for (int i = 0; i < values.Length; i++)
+            property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
     }
 
     // Art/Sprites 기준 경로의 그림을 원래 크기 × scale로 둔다. scale 0이면 크기는 부른 쪽이 정한다.

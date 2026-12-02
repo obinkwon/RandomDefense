@@ -39,6 +39,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `common-ui.html` | 공통 UI | 정적 |
 | `effects.html` | 공통 이펙트 시안 | 정적 |
 | `effect-frames.html` | 이펙트 프레임 (게임용으로 자름) | 정적 |
+| `title-preview.html` | 홈 화면 미리보기 (검은 화면에서 밝아짐, 게임 시작 → 난이도 3개) | 움직임 |
 | `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
 | `combo-popup.html` | 조합표 팝업 미리보기 | 움직임 |
 | `combo-table.html` | 조합표 팝업 (단독) | 움직임 |
@@ -57,7 +58,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |
 | `enemy-template.html` | 적 유닛 참고 템플릿 | 정적 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
-| `assets/` | 보드에 쓰인 이미지 186장 (이름 규칙은 아래) | |
+| `assets/` | 보드에 쓰인 이미지 192장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 
@@ -76,6 +77,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 - 9분할 조각은 끝에 위치를 붙인다: `tl` `t` `tr` `l` `c` `r` `bl` `b` `br` (왼쪽 위부터 오른쪽 아래까지).
 - `_left`는 왼쪽을 보는 반전본, `_sheet`는 2×2 4프레임이 한 장에 든 원본, `_old`는 대체된 이전 시안, `_source`는 자르기 전 원본이다.
 - 시안 버전은 `_v1`~`_v4`로 붙인다.
+- `_game`은 게임 파일(`Assets/Art/Sprites/`)을 그대로 복사한 배경 없는 그림이다. 홈 화면 미리보기처럼 캐릭터를 배경 위에 올릴 때 쓴다.
 - 게임에 들어간 파일(`Assets/Art/Sprites/`)과는 따로다. 이름이 비슷해도 크기나 배경이 다를 수 있다.
 
 ## 원본이 바뀌었을 때

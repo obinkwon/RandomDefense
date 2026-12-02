@@ -15,9 +15,6 @@ public class StageManager : MonoBehaviour
     [Tooltip("10, 20 ... 스테이지에 나오는 보스")]
     [SerializeField] private EnemyData[] bosses;
 
-    // ponytail: 적 이미지가 슬라임·슬라임 킹·고블린·고블린 족장뿐이라 20스테이지까지만 진행. 오크 이미지가 생기면 값을 올리거나 지운다.
-    [SerializeField] private int stageCap = 20;
-
     [Header("Rules")]
     [SerializeField] private float stageDuration = 60f;
     [SerializeField] private int enemyLimit = 100;
@@ -28,7 +25,9 @@ public class StageManager : MonoBehaviour
     private float lifeLossTimer;
 
     public int CurrentStage => currentStage;
-    public int MaxStage => Mathf.Min(difficulty.maxStage, stageCap);
+    // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
+    // ponytail: 오크(21~) 이후 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
+    public int MaxStage => difficulty.maxStage;
     public float RemainingTime => stageTimer;
     public int EnemyLimit => enemyLimit;
     public bool IsLastStage => currentStage >= MaxStage;
@@ -36,6 +35,9 @@ public class StageManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        if (DifficultyData.Selected != null)
+            difficulty = DifficultyData.Selected;
     }
 
     public void SetDifficulty(DifficultyData data)
