@@ -17,6 +17,8 @@ public class SettingsPanel : MonoBehaviour
 
     private bool pausedByPanel;
 
+    public bool IsOpen => window.activeSelf;
+
     private void Awake()
     {
         window.SetActive(false);

@@ -48,13 +48,16 @@ public static class HudSetup
         // 오른쪽 위 버튼을 펼쳐 겹치게 되면 GameUI가 이 줄을 왼쪽으로 민다.
         RectTransform counterRow = NewRect("CounterRow", hud);
         Anchor(counterRow, new Vector2(0.5f, 1), new Vector2(0, -10));
+        // 카운터는 한 묶음으로 두어, 직업을 고르면 통째로 숨기고 그 자리에 직업 정보를 띄운다.
+        RectTransform counterGroup = NewRect("Counters", counterRow);
+        Stretch(counterGroup);
         RectTransform[] counters =
         {
-            Counter("Counter_Crystal", counterRow),
-            Counter("Counter_Barrier", counterRow),
-            Counter("Counter_Wave", counterRow),
-            Counter("Counter_Time", counterRow),
-            Counter("Counter_Monster", counterRow),
+            Counter("Counter_Crystal", counterGroup),
+            Counter("Counter_Barrier", counterGroup),
+            Counter("Counter_Wave", counterGroup),
+            Counter("Counter_Time", counterGroup),
+            Counter("Counter_Monster", counterGroup),
         };
         const float counterGap = 38f;
         float rowWidth = counterGap * (counters.Length - 1);
@@ -152,8 +155,11 @@ public static class HudSetup
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
         RecipeTablePanel tablePanel = BuildRecipeTable(hud);
 
+        // 일시정지 팻말: 조합표 위, 설정 창 아래
+        Button pausePanel = BuildPause(hud);
+
         // 설정 창: 조합표 위, 결과 화면 아래
-        BuildSettings(hud, settings);
+        SettingsPanel settingsPanel = BuildSettings(hud, settings);
 
         // 클리어·게임 오버 화면: 조합표보다도 위에 그린다.
         BuildResult(hud);
@@ -166,6 +172,8 @@ public static class HudSetup
         so.FindProperty("enemyText").objectReferenceValue = enemy;
         so.FindProperty("summonButton").objectReferenceValue = summon;
         so.FindProperty("counterRow").objectReferenceValue = counterRow;
+        so.FindProperty("counterGroup").objectReferenceValue = counterGroup.gameObject;
+        BuildJobInfo(counterRow, so);
         so.FindProperty("menuToggle").objectReferenceValue = toggleButton;
         so.FindProperty("menuChevron").objectReferenceValue = chevron;
         so.FindProperty("closeSprite").objectReferenceValue = LoadSprite("btn_close");
@@ -178,6 +186,8 @@ public static class HudSetup
         so.FindProperty("toastText").objectReferenceValue = toastText;
         so.FindProperty("tableButton").objectReferenceValue = table;
         so.FindProperty("tablePanel").objectReferenceValue = tablePanel;
+        so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
+        so.FindProperty("pausePanel").objectReferenceValue = pausePanel;
         so.FindProperty("pauseSprite").objectReferenceValue = LoadSprite("btn_pause");
         so.FindProperty("playSprite").objectReferenceValue = LoadSprite("btn_play");
         so.FindProperty("fastSprite").objectReferenceValue = LoadSprite("btn_fast");
@@ -374,9 +384,113 @@ public static class HudSetup
         window.gameObject.SetActive(false);
     }
 
+    // 직업 정보 (combine-preview.html "C 상단 카운터 자리", 1.6배). 카운터 줄과 같은 폭으로, 줄을 따라 움직인다.
+    private static void BuildJobInfo(RectTransform counterRow, SerializedObject so)
+    {
+        RectTransform panel = NewRect("JobInfo", counterRow);
+        panel.anchorMin = new Vector2(0, 1);
+        panel.anchorMax = new Vector2(1, 1);
+        panel.pivot = new Vector2(0.5f, 1);
+        panel.sizeDelta = new Vector2(0, 122);
+        panel.anchoredPosition = new Vector2(0, 7);
+        Sliced(panel, "frame_panel", 1.5f);
+
+        RectTransform portraitRect = InfoLine(panel, "Portrait", 38, 0, 83, 83);
+        Image portrait = portraitRect.gameObject.AddComponent<Image>();
+        portrait.preserveAspect = true;
+
+        // 이름과 등급 꼬리표는 글자 길이만큼 이어 붙인다.
+        RectTransform nameLine = InfoLine(panel, "NameLine", 159, 21, 400, 42);
+        HorizontalLayoutGroup row = nameLine.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.spacing = 13;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+        TMP_Text name = InfoText(nameLine, 32);
+        name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        RectTransform tagRect = NewRect("GradeTag", nameLine);
+        Image tag = tagRect.gameObject.AddComponent<Image>();
+        HorizontalLayoutGroup tagPadding = tagRect.gameObject.AddComponent<HorizontalLayoutGroup>();
+        tagPadding.padding = new RectOffset(13, 13, 2, 2);
+        tagPadding.childControlWidth = true;
+        tagPadding.childControlHeight = true;
+        tagPadding.childForceExpandWidth = false;
+        tagPadding.childForceExpandHeight = false;
+        TMP_Text grade = InfoText(tagRect, 21);
+        grade.color = Color.white;
+
+        TMP_Text role = InfoText(InfoLine(panel, "Role", 159, -21, 400, 34), 22);
+        TMP_Text damage = InfoText(InfoLine(panel, "Damage", 580, 21, 600, 34), 22);
+        TMP_Text speed = InfoText(InfoLine(panel, "Speed", 580, -21, 600, 34), 22);
+
+        so.FindProperty("infoPanel").objectReferenceValue = panel.gameObject;
+        so.FindProperty("infoPortrait").objectReferenceValue = portrait;
+        so.FindProperty("infoName").objectReferenceValue = name;
+        so.FindProperty("infoGradeTag").objectReferenceValue = tag;
+        so.FindProperty("infoGrade").objectReferenceValue = grade;
+        so.FindProperty("infoRole").objectReferenceValue = role;
+        so.FindProperty("infoDamage").objectReferenceValue = damage;
+        so.FindProperty("infoSpeed").objectReferenceValue = speed;
+        panel.gameObject.SetActive(false);
+    }
+
+    // 정보 창 왼쪽 가운데에서 (x, y)만큼 띄운 칸
+    private static RectTransform InfoLine(RectTransform panel, string name, float x, float y, float width, float height)
+    {
+        RectTransform rt = NewRect(name, panel);
+        rt.anchorMin = rt.anchorMax = new Vector2(0, 0.5f);
+        rt.pivot = new Vector2(0, 0.5f);
+        rt.sizeDelta = new Vector2(width, height);
+        rt.anchoredPosition = new Vector2(x, y);
+        return rt;
+    }
+
+    private static TMP_Text InfoText(RectTransform parent, float size)
+    {
+        TMP_Text text = Label(parent, "", size);
+        text.fontStyle = FontStyles.Bold;
+        text.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+        text.outlineWidth = 0.2f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        text.alignment = TextAlignmentOptions.Left;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        return text;
+    }
+
+    // 일시정지 팻말. 설정 창처럼 화면 전체를 어둡게 가리고 가운데에 현판. 어디를 눌러도 이어서 진행한다 (GameUI).
+    private static Button BuildPause(RectTransform hud)
+    {
+        RectTransform root = NewRect("Pause", hud);
+        Stretch(root);
+        Image dim = root.gameObject.AddComponent<Image>();
+        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        Button overlay = root.gameObject.AddComponent<Button>();
+        overlay.targetGraphic = dim;
+        overlay.transition = Selectable.Transition.None;
+
+        RectTransform sign = NewRect("Sign", root);
+        sign.sizeDelta = new Vector2(832, 224);
+        sign.gameObject.AddComponent<Image>().sprite = LoadSprite("boss_name_banner");
+        TMP_Text title = Label(sign, "일시정지", 64);
+        title.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        title.fontStyle = FontStyles.Bold;
+        title.outlineWidth = 0.2f;
+        title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+
+        RectTransform hint = NewRect("Hint", root);
+        hint.sizeDelta = new Vector2(900, 60);
+        hint.anchoredPosition = new Vector2(0, -160);
+        Label(hint, "화면을 누르면 이어서 진행해요", 32).color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+
+        root.gameObject.SetActive(false);
+        return overlay;
+    }
+
     // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 가운데 "메인 화면으로" 버튼.
     // Settings는 켜 두고 안의 Window만 켜고 끈다. 여는 버튼은 오른쪽 위 메뉴의 Button_Settings.
-    private static void BuildSettings(RectTransform hud, Button openButton)
+    private static SettingsPanel BuildSettings(RectTransform hud, Button openButton)
     {
         RectTransform root = NewRect("Settings", hud);
         Stretch(root);
@@ -418,6 +532,7 @@ public static class HudSetup
         so.ApplyModifiedProperties();
 
         window.gameObject.SetActive(false);
+        return settings;
     }
 
     // 결과 창 위에서부터 top만큼 내려온 곳에 가로로 꽉 찬 한 줄 글자

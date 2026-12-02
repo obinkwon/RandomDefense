@@ -21,6 +21,17 @@ public class GameUI : MonoBehaviour
     [Tooltip("카운터 5개를 담은 가운데 줄. 오른쪽 위 버튼과 겹치면 왼쪽으로 민다.")]
     [SerializeField] private RectTransform counterRow;
 
+    [Header("Job Info (직업을 고르면 카운터 자리에)")]
+    [SerializeField] private GameObject counterGroup;
+    [SerializeField] private GameObject infoPanel;
+    [SerializeField] private Image infoPortrait;
+    [SerializeField] private TMP_Text infoName;
+    [SerializeField] private Image infoGradeTag;
+    [SerializeField] private TMP_Text infoGrade;
+    [SerializeField] private TMP_Text infoRole;
+    [SerializeField] private TMP_Text infoDamage;
+    [SerializeField] private TMP_Text infoSpeed;
+
     [Header("Top Menu (오른쪽 위)")]
     [Tooltip("< 버튼. 누르면 일시정지·배속·설정이 왼쪽으로 펼쳐진다.")]
     [SerializeField] private Button menuToggle;
@@ -41,6 +52,9 @@ public class GameUI : MonoBehaviour
 
     [Header("Panels")]
     [SerializeField] private RecipeTablePanel tablePanel;
+    [SerializeField] private SettingsPanel settingsPanel;
+    [Tooltip("일시정지 팻말: 화면 전체를 덮는 어두운 막. 누르면 이어서 진행한다.")]
+    [SerializeField] private Button pausePanel;
     [Tooltip("잠깐 떴다 사라지는 안내 글자")]
     [SerializeField] private TMP_Text toastText;
 
@@ -74,6 +88,8 @@ public class GameUI : MonoBehaviour
         SetMenuOpen(false);
         summonButton.onClick.AddListener(OnSummon);
         pauseButton.onClick.AddListener(TogglePause);
+        if (pausePanel != null)
+            pausePanel.onClick.AddListener(() => GameManager.Instance.ResumeGame());
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
         combineButton.onClick.AddListener(OnCombine);
         sellButton.onClick.AddListener(OnSell);
@@ -122,10 +138,14 @@ public class GameUI : MonoBehaviour
         enemyText.text = $"{stage.CountTowardLimit()}/{stage.EnemyLimit}";
 
         pauseButton.image.sprite = game.CurrentState == GameState.Paused ? playSprite : pauseSprite;
+        // 설정 창도 게임을 멈추지만 그때는 설정 창만 보인다.
+        if (pausePanel != null)
+            pausePanel.gameObject.SetActive(game.CurrentState == GameState.Paused && !settingsPanel.IsOpen);
         // 버튼은 누르면 바뀔 상태를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
         fastButton.image.sprite = game.IsFast ? normalSprite : fastSprite;
 
         SummonManager summon = SummonManager.Instance;
+        UpdateInfo(summon.SelectedUnit);
         bool tableOpen = tablePanel.IsOpen;
         combineLabel.text = summon.CombineMode ? "조합하기" : "조합";
         sellLabel.text = summon.SellMode ? $"판매하기 +{summon.SellTotal}" : "판매";
@@ -156,6 +176,32 @@ public class GameUI : MonoBehaviour
             toastText.gameObject.SetActive(false);
 
         AvoidTopButtons();
+    }
+
+    // JobGrade, JobRole 순서
+    private static readonly string[] GradeNames = { "일반", "고급", "희귀", "영웅", "히든" };
+    private static readonly string[] RoleNames = { "단일 딜", "다중 딜", "광역", "둔화", "버프" };
+
+    // 직업 정보 (DesignPreview combine-preview.html "C 상단 카운터 자리"). 떠 있는 동안 카운터를 가린다.
+    private void UpdateInfo(JobUnit unit)
+    {
+        if (infoPanel == null)
+            return;
+
+        infoPanel.SetActive(unit != null);
+        counterGroup.SetActive(unit == null);
+        if (unit == null)
+            return;
+
+        JobData job = unit.JobData;
+        infoPortrait.sprite = unit.Portrait;
+        infoName.text = job.jobName;
+        infoGrade.text = GradeNames[(int)job.grade];
+        infoGradeTag.color = RecipeTablePanel.GradeColor(job.grade);
+        infoRole.text = "역할  " + RoleNames[(int)job.role];
+        // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
+        infoDamage.text = $"공격력 {job.attackDamage + job.spellPower:0.##} · 사거리 {job.attackRange:0.##}칸";
+        infoSpeed.text = $"공격 속도  1초에 {job.attackSpeed:0.##}번";
     }
 
     // 펼치면 < 대신 X 버튼이 된다.

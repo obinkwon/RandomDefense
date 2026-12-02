@@ -44,6 +44,8 @@ public class SummonManager : MonoBehaviour
     private readonly HashSet<int> summoning = new HashSet<int>();
     private readonly List<GameObject> sellTags = new List<GameObject>();
 
+    // 일반 모드에서 고른 직업 (없으면 null)
+    public JobUnit SelectedUnit => selected >= 0 ? occupants[selected] : null;
     public bool CombineMode { get; private set; }
     public bool SellMode { get; private set; }
     public int PickCount => picks.Count;

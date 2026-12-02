@@ -29,6 +29,8 @@ public class TitleScreen : MonoBehaviour
 
     private void Start()
     {
+        // 검은 판이 클릭을 받아야 화면이 바뀌는 동안 뒤 버튼이 눌리지 않는다.
+        fade.GetComponent<Image>().raycastTarget = true;
         difficultyGroup.SetActive(false);
         startButton.onClick.AddListener(ShowDifficulties);
 
@@ -49,6 +51,10 @@ public class TitleScreen : MonoBehaviour
 
     private void StartGame(DifficultyData data)
     {
+        // 키보드·패드로 누르는 것은 검은 판이 못 막는다.
+        if (fade.blocksRaycasts)
+            return;
+
         DifficultyData.Selected = data;
         StartCoroutine(Fade(1f, () => SceneManager.LoadScene(gameScene)));
     }

@@ -8,6 +8,8 @@ public class JobUnit : MonoBehaviour
     [SerializeField] private Sprite placeholderSprite;
 
     public JobData JobData => jobData;
+    // 직업 이미지가 없으면 임시 이미지
+    public Sprite Portrait => jobData.idleSprite != null ? jobData.idleSprite : placeholderSprite;
     public int SlotIndex { get; private set; } = -1;
     public FrameAnimator Animator { get; private set; }
 
@@ -19,7 +21,7 @@ public class JobUnit : MonoBehaviour
 
         // 프리팹에 없으면 붙인다. 직업 스프라이트가 없으면 임시 이미지를 쓴다.
         Animator = TryGetComponent(out FrameAnimator animator) ? animator : gameObject.AddComponent<FrameAnimator>();
-        Animator.SetSprite(job.idleSprite != null ? job.idleSprite : placeholderSprite);
+        Animator.SetSprite(Portrait);
     }
 
     // 다른 칸으로 옮긴다 (선택 모드에서 이동·자리 바꿈).

@@ -18,7 +18,9 @@ public class StageManager : MonoBehaviour
     [Header("Rules")]
     [SerializeField] private float stageDuration = 60f;
     [SerializeField] private int enemyLimit = 100;
-    [SerializeField] private float lifeLossInterval = 5f;
+    // 이름을 바꿔 씬에 남은 옛 값(10초)을 쓰지 않게 했다.
+    [Tooltip("적이 한계 수 이상일 때 라이프가 1 줄어드는 간격(초)")]
+    [SerializeField] private float lifeLossSeconds = 5f;
 
     private int currentStage;
     private float stageTimer;
@@ -137,9 +139,9 @@ public class StageManager : MonoBehaviour
 
         lifeLossTimer += Time.deltaTime;
 
-        if (lifeLossTimer >= lifeLossInterval)
+        if (lifeLossTimer >= lifeLossSeconds)
         {
-            lifeLossTimer -= lifeLossInterval;
+            lifeLossTimer -= lifeLossSeconds;
             GameManager.Instance.LoseLife();
         }
     }
