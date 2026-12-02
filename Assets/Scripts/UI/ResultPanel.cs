@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 클리어·게임 오버 화면 (F-10). 게임이 끝나면 화면을 어둡게 가리고 결과 창을 띄운다.
-// 문구는 Planning/04_스토리.md 기준. 메인 화면이 아직 없어서 버튼은 "다시 하기"(씬 다시 불러오기) 하나.
+// 문구는 Planning/04_스토리.md 기준. 버튼은 "메인 화면"(Title 씬)과 "다시 하기"(같은 난이도로 씬 다시 불러오기).
 // 이 오브젝트는 켜 둔 채 두고, 안의 window만 켜고 끈다. 창은 HudSetup이 깐다.
 public class ResultPanel : MonoBehaviour
 {
@@ -13,6 +13,8 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private TMP_Text messageText;
     [SerializeField] private TMP_Text stageText;
     [SerializeField] private Button retryButton;
+    [SerializeField] private Button homeButton;
+    [SerializeField] private string homeScene = "Title";
 
     private static readonly Color ClearColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
     private static readonly Color DefeatColor = new Color32(0xff, 0x8a, 0x7a, 0xff);
@@ -23,6 +25,8 @@ public class ResultPanel : MonoBehaviour
     {
         window.SetActive(false);
         retryButton.onClick.AddListener(Retry);
+        if (homeButton != null)
+            homeButton.onClick.AddListener(GoHome);
     }
 
     private void Update()
@@ -67,5 +71,12 @@ public class ResultPanel : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    // 홈 화면으로 돌아간다. 난이도는 홈 화면에서 다시 고른다.
+    private void GoHome()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(homeScene);
     }
 }

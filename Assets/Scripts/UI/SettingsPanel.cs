@@ -1,0 +1,57 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// 설정 창. 오른쪽 위 메뉴의 설정 버튼으로 연다. 창은 HudSetup이 깐다.
+// 지금은 "메인 화면으로"(게임을 그만두고 Title 씬으로) 버튼만 있다. 소리 설정 등은 나중에 이 창에 더한다.
+// 열려 있는 동안은 게임을 멈추고, 닫으면 원래대로 돌린다. 이미 일시정지 중이었으면 닫아도 멈춘 채로 둔다.
+public class SettingsPanel : MonoBehaviour
+{
+    [SerializeField] private GameObject window;
+    [SerializeField] private Button openButton;
+    [SerializeField] private Button closeButton;
+    [Tooltip("창 뒤를 어둡게 가리는 막. 누르면 창이 닫힌다.")]
+    [SerializeField] private Button overlay;
+    [SerializeField] private Button homeButton;
+    [SerializeField] private string homeScene = "Title";
+
+    private bool pausedByPanel;
+
+    private void Awake()
+    {
+        window.SetActive(false);
+        openButton.onClick.AddListener(Open);
+        closeButton.onClick.AddListener(Close);
+        overlay.onClick.AddListener(Close);
+        homeButton.onClick.AddListener(GoHome);
+    }
+
+    public void Open()
+    {
+        GameManager game = GameManager.Instance;
+        if (game == null || (game.CurrentState != GameState.Playing && game.CurrentState != GameState.Paused))
+            return;
+
+        pausedByPanel = game.CurrentState == GameState.Playing;
+        if (pausedByPanel)
+            game.PauseGame();
+
+        window.SetActive(true);
+    }
+
+    public void Close()
+    {
+        window.SetActive(false);
+
+        if (pausedByPanel && GameManager.Instance != null)
+            GameManager.Instance.ResumeGame();
+        pausedByPanel = false;
+    }
+
+    // 하던 게임을 그만두고 홈 화면으로 간다. 난이도는 홈 화면에서 다시 고른다.
+    private void GoHome()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(homeScene);
+    }
+}

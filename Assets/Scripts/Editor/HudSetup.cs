@@ -152,6 +152,9 @@ public static class HudSetup
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
         RecipeTablePanel tablePanel = BuildRecipeTable(hud);
 
+        // 설정 창: 조합표 위, 결과 화면 아래
+        BuildSettings(hud, settings);
+
         // 클리어·게임 오버 화면: 조합표보다도 위에 그린다.
         BuildResult(hud);
 
@@ -352,8 +355,11 @@ public static class HudSetup
         TMP_Text stage = ResultLine(panel, "Stage", -280, 50, 32);
         stage.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
 
+        // 아래 버튼 두 개 (각 300, 간격 40): 왼쪽 메인 화면, 오른쪽 다시 하기
+        Button home = TextButton("Button_Home", "메인 화면", panel, 300);
+        Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(-170, 70));
         Button retry = TextButton("Button_Retry", "다시 하기", panel, 300);
-        Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(0, 70));
+        Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(170, 70));
 
         ResultPanel result = root.gameObject.AddComponent<ResultPanel>();
         SerializedObject so = new SerializedObject(result);
@@ -362,6 +368,53 @@ public static class HudSetup
         so.FindProperty("messageText").objectReferenceValue = message;
         so.FindProperty("stageText").objectReferenceValue = stage;
         so.FindProperty("retryButton").objectReferenceValue = retry;
+        so.FindProperty("homeButton").objectReferenceValue = home;
+        so.ApplyModifiedProperties();
+
+        window.gameObject.SetActive(false);
+    }
+
+    // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 가운데 "메인 화면으로" 버튼.
+    // Settings는 켜 두고 안의 Window만 켜고 끈다. 여는 버튼은 오른쪽 위 메뉴의 Button_Settings.
+    private static void BuildSettings(RectTransform hud, Button openButton)
+    {
+        RectTransform root = NewRect("Settings", hud);
+        Stretch(root);
+
+        RectTransform window = NewRect("Window", root);
+        Stretch(window);
+        // 막은 창(Panel)과 형제로 둔다. 창의 부모에 버튼을 달면 창을 눌러도 닫혀 버린다.
+        RectTransform dimRect = NewRect("Dim", window);
+        Stretch(dimRect);
+        Image dim = dimRect.gameObject.AddComponent<Image>();
+        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        Button overlay = dimRect.gameObject.AddComponent<Button>();
+        overlay.targetGraphic = dim;
+        overlay.transition = Selectable.Transition.None;
+
+        RectTransform panel = NewRect("Panel", window);
+        panel.sizeDelta = new Vector2(700, 400);
+        Sliced(panel, "frame_panel", 1.5f);
+
+        TMP_Text title = ResultLine(panel, "Title", -60, 90, 56);
+        title.text = "설정";
+        title.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        title.fontStyle = FontStyles.Bold;
+        title.outlineWidth = 0.2f;
+        title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+
+        Button close = Place("Button_Close", panel, new Vector2(1, 1), new Vector2(-40, -40), 77);
+
+        Button home = TextButton("Button_Home", "메인 화면으로", panel, 360);
+        Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(0, 80));
+
+        SettingsPanel settings = root.gameObject.AddComponent<SettingsPanel>();
+        SerializedObject so = new SerializedObject(settings);
+        so.FindProperty("window").objectReferenceValue = window.gameObject;
+        so.FindProperty("openButton").objectReferenceValue = openButton;
+        so.FindProperty("closeButton").objectReferenceValue = close;
+        so.FindProperty("overlay").objectReferenceValue = overlay;
+        so.FindProperty("homeButton").objectReferenceValue = home;
         so.ApplyModifiedProperties();
 
         window.gameObject.SetActive(false);
