@@ -72,7 +72,7 @@ public static class TitleSetup
 
         // 왼쪽: 소환진(2×2칸) 위의 직업자
         Tile("summon_circle", ground, new Vector2(-640, -320), 2);
-        Pic("Units/swordsman_idle", ground, new Vector2(-700, -280), 1.6f);
+        Pic("Units/swordsman_idle", ground, new Vector2(-700, -280), 2.23f);
         Pic("Units/archer_idle", ground, new Vector2(-580, -280), 1.6f).rectTransform.localScale = new Vector3(-1, 1, 1);
 
         // 글자가 잘 보이게 위쪽을 살짝 어둡게

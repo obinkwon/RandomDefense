@@ -67,8 +67,13 @@ public class JobData : ScriptableObject
     public float magicPenetration;
 
     [Header("Sprites")]
+    [Tooltip("기본 이미지. 정보 팝업 등에 쓰고, 필드에서는 쓰지 않는다")]
     public Sprite idleSprite;
+    [Tooltip("공격 1~4. 필드에서는 4(쉬는 자세)-1-2-3-4 순서로 반복한다")]
     public Sprite[] attackFrames;
+
+    // 공격하지 않을 때 필드에서 보이는 그림: 공격 마지막 장. 공격 그림이 없으면 기본 이미지.
+    public Sprite RestSprite => attackFrames != null && attackFrames.Length > 0 ? attackFrames[attackFrames.Length - 1] : idleSprite;
 
     [Header("Special Attack")]
     public string skillName;

@@ -9,7 +9,7 @@ public class JobAttack : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private float attackTimer;
 
-    // 공격 4장을 보여 줄 시간(초): 준비 → 빠른 휘두르기 → 타격 장면에서 잠깐 멈춤 → 마무리.
+    // 공격 4장을 보여 줄 시간(초): 준비 → 빠른 휘두르기 → 타격 장면에서 잠깐 멈춤 → 마무리(쉬는 자세).
     // 미리보기 DesignPreview/unit-motion.html의 "② 장마다 다른 시간"과 같은 값. 4장이 아니면 10프레임/초로 똑같이 넘긴다.
     private static readonly float[] AttackFrameTimes = { 0.08f, 0.06f, 0.14f, 0.10f };
 
@@ -47,7 +47,7 @@ public class JobAttack : MonoBehaviour
             target.TakeDamage(damage);
 
         // ponytail: 특수공격(skill 열)과 버프 효과는 데이터만 있고 동작은 미구현. 직업별 컴포넌트로 추가 예정.
-        unit.Animator.PlayOnce(job.attackFrames, job.idleSprite, AttackFrameTimes);
+        unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / job.attackSpeed;
     }
 

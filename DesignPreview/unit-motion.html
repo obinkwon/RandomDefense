@@ -41,7 +41,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 <header>
 <p class="muted">랜덤직업디펜스 · 직업 유닛 · 움직임 비교</p>
 <h1>공격 모션 비교 (지금 vs 개선안)</h1>
-<p class="muted">같은 4장 그림으로 재생 방식만 바꿨어요. 왼쪽은 지금 게임과 같은 방식(4장을 0.1초씩, 끝나면 멈춘 대기 그림), 오른쪽은 개선안이에요. 처음에는 ② 장마다 다른 시간만 켜져 있고, ①·③은 아래에서 켜서 함께 볼 수 있어요.</p>
+<p class="muted">같은 4장 그림으로 재생 방식만 바꿨어요. 왼쪽은 지금 게임과 같은 방식(4장을 0.1초씩, 쉴 때는 공격 4 그림, 4-1-2-3-4 순서), 오른쪽은 개선안이에요. 처음에는 ② 장마다 다른 시간만 켜져 있고, ①·③은 아래에서 켜서 함께 볼 수 있어요.</p>
 </header>
 
 <div class="controls">
@@ -49,7 +49,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
   <label><input id="slow" type="checkbox"> 느리게 보기 (0.25배)</label>
   <span style="flex-basis:100%;height:0"></span>
   <strong style="font-size:14px">개선안:</strong>
-  <label><input id="optBreath" type="checkbox"> ① 대기 숨쉬기</label>
+  <label><input id="optBreath" type="checkbox"> ① 쉴 때 숨쉬기</label>
   <label><input id="optTiming" type="checkbox" checked> ② 장마다 다른 시간</label>
   <label><input id="optNudge" type="checkbox"> ③ 맞는 순간 밀림</label>
 </div>
@@ -63,7 +63,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 <section style="display:flex;flex-direction:column;gap:8px">
 <h2 style="margin:0;font-size:16px">개선안이 하는 일</h2>
 <ul>
-  <li><b>① 대기 숨쉬기</b>: 대기 중에 1.4초 주기로 위아래 0~3px(그림 기준 약 1픽셀)씩 정수 단위로 움직여요. 발밑 피벗은 그대로예요.</li>
+  <li><b>① 쉴 때 숨쉬기</b>: 쉬는 동안(공격 4) 1.4초 주기로 위아래 0~3px(그림 기준 약 1픽셀)씩 정수 단위로 움직여요. 발밑 피벗은 그대로예요.</li>
   <li><b>② 장마다 다른 시간</b>: 4장을 0.1초씩 똑같이 넘기지 않고 <code>0.08 / 0.06 / 0.14 / 0.10</code>초로 넘겨요. 준비 → 빠른 휘두르기 → 타격 장면에서 잠깐 멈춤 → 마무리 순서예요. 전체 길이는 0.38초로 지금(0.4초)과 거의 같아요.</li>
   <li><b>③ 맞는 순간 밀림</b>: 3번째 장(검사 타격, 궁수 발사)이 나올 때 0.06초 동안 검사는 앞으로 4px, 궁수는 반동으로 뒤로 3px 밀렸다가 돌아와요.</li>
 </ul>
@@ -77,7 +77,8 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
     { id: 'swordsman', name: '검사', nudge: 4 },
     { id: 'archer', name: '궁수', nudge: -3 }
   ];
-  var FRAME_NAMES = ['대기', '공격 1', '공격 2', '공격 3', '공격 4'];
+  // 0번은 쉬는 자세 = 공격 4. 기본 이미지(idle)는 필드에서 쓰지 않는다.
+  var FRAME_NAMES = ['공격 4 (쉬는 자세)', '공격 1', '공격 2', '공격 3', '공격 4'];
   var EVEN = [0.1, 0.1, 0.1, 0.1];
   var SHAPED = [0.08, 0.06, 0.14, 0.10];
   var HIT_FRAME = 2;       // 3번째 장
@@ -90,7 +91,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
   var players = [];
 
   function src(id, frame) {
-    return 'assets/unit_' + id + '_' + (frame === 0 ? 'idle' : 'attack' + frame) + '.png';
+    return 'assets/unit_' + id + '_' + 'attack' + (frame === 0 ? 4 : frame) + '.png';
   }
 
   // 그림을 미리 불러 둬서 첫 재생 때 깜빡이지 않게 한다.
@@ -142,7 +143,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
       acc += durations[i];
       if (t < acc) return { frame: i + 1, start: acc - durations[i] };
     }
-    return null; // 공격 끝 → 대기
+    return null; // 공격 끝 → 쉬는 자세(공격 4)
   }
 
   function tick(now) {
