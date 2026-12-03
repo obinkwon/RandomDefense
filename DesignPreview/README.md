@@ -40,8 +40,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `effects.html` | 공통 이펙트 시안 | 정적 |
 | `effect-frames.html` | 이펙트 프레임 (게임용으로 자름) | 정적 |
 | `title-preview.html` | 홈 화면 미리보기 (검은 화면에서 밝아짐, 게임 시작 → 난이도 3개) | 움직임 |
-| `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
-| `combo-popup.html` | 조합표 팝업 미리보기 | 움직임 |
+| `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환·조합표, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
 | `asset-guide.html` | 게임 에셋으로 넣는 방법 | 정적 |
 | `effect-template.html` | 이펙트 참고 템플릿 | 정적 |
 | `unit-swordsman.html` | 검사 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |
