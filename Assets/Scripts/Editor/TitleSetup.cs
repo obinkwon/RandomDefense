@@ -64,10 +64,10 @@ public static class TitleSetup
         Pic("Enemy/goblin_chief_idle", ground, new Vector2(860, -300), 1.4f);
         Pic("Enemy/slime_king_idle", ground, new Vector2(740, -430), 2.23f);
         Pic("Enemy/slime_idle", ground, new Vector2(480, -450), 2.23f);
-        Pic("Enemy/goblin_idle", ground, new Vector2(360, -300), 1.4f);
+        Pic("Enemy/goblin_idle", ground, new Vector2(360, -300), 2.23f);
 
         // 탑을 무너뜨린 범인: 봉인석을 들고 도망치는 고블린
-        Pic("Enemy/goblin_idle", ground, new Vector2(120, -60), 1.2f).rectTransform.localScale = new Vector3(-1, 1, 1);
+        Pic("Enemy/goblin_idle", ground, new Vector2(120, -60), 1.9f).rectTransform.localScale = new Vector3(-1, 1, 1);
         Pic("UI/icon_crystal", ground, new Vector2(130, 20), 0f).rectTransform.sizeDelta = new Vector2(56, 56);
 
         // 왼쪽: 소환진(2×2칸) 위의 직업자
