@@ -48,10 +48,9 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `effect-template.html` | 이펙트 참고 템플릿 | 정적 |
 | `unit-swordsman.html` | 검사 · 기본과 공격 모션 (좌·우) | 정적 |
 | `unit-archer.html` | 궁수 · 기본과 공격 모션 (좌·우) | 정적 |
-| `unit-motion.html` | 공격 모션 비교 (지금 게임 방식 vs 숨쉬기·장별 시간·타격 밀림 개선안) | 움직임 |
+| `unit-farmer.html` | 농부 · 기본과 공격 모션 (좌·우) | 정적 |
+| `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |
-| `unit-concept.html` | 요리사 유닛 스프라이트 시안 1·2 (초기 화풍 비교) | 정적 |
-| `unit-template.html` | 직업 유닛 참고 템플릿 | 정적 |
 | `enemy-slime.html` | 슬라임 · 기본과 이동 모션 (좌·우) | 정적 |
 | `enemy-slime-king.html` | 슬라임 킹 (보스) · 기본과 이동 모션 (좌·우) | 정적 |
 | `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |

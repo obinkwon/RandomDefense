@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 이펙트 프레임 모음. Assets/Resources/EffectLibrary.asset 하나를 두고 어디서든 EffectLibrary.Instance로 쓴다.
-// 원본: ArtSource/effects (2×2 시트를 4프레임으로 자르고 배경을 투명하게 지움). 이름과 용도는 "랜덤직업디펜스 공통 이펙트 시안" 기준.
+// 2×2 시트를 4프레임으로 자르고 배경을 투명하게 지웠다. 이름과 용도는 "랜덤직업디펜스 공통 이펙트 시안" 기준.
 [CreateAssetMenu(fileName = "EffectLibrary", menuName = "Random Job Defense/Effect Library")]
 public class EffectLibrary : ScriptableObject
 {

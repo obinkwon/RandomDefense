@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>공격 모션 비교</title>
+<title>직업별 공격 모션</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563;--accent:#1d4ed8}
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
 main{max-width:1000px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:24px}
@@ -17,173 +17,116 @@ p{margin:0;line-height:1.6}
 .controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
 .controls label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .controls input[type=range]{width:140px}
-.grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:stretch}
-.head{font-weight:700;font-size:15px;align-self:end;padding:0 4px}
-.name{font-weight:700;font-size:16px;align-self:center;padding-right:8px}
-.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.cell.better{border:2px solid var(--accent)}
-.stage{width:220px;height:220px;max-width:100%;background:#fff;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.stage img{width:200px;height:200px;image-rendering:pixelated;display:block;will-change:transform}
-.frame{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
-ul{margin:0;padding-left:20px;line-height:1.7;font-size:14px}
-code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
-@media (max-width:640px){
-  .grid{grid-template-columns:1fr 1fr}
-  .name{grid-column:1/-1;padding-top:8px}
-  .head.blank{display:none}
-  .stage{width:100%;height:auto;aspect-ratio:1}
-  .stage img{width:90%;height:auto}
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cell h2{margin:0;font-size:18px}
+.cell img{width:256px;height:256px;image-rendering:pixelated;display:block}
+.cell ol{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;color:var(--muted)}
+.cell li{padding:6px 10px;border-radius:8px}
+.cell li.on{background:#e0e7ff;color:var(--fg)}
 </style>
 </head>
 <body>
 <main>
 <header>
-<p class="muted">랜덤직업디펜스 · 직업 유닛 · 움직임 비교</p>
-<h1>공격 모션 비교 (지금 vs 개선안)</h1>
-<p class="muted">같은 4장 그림으로 재생 방식만 바꿨어요. 왼쪽은 지금 게임과 같은 방식(4장을 0.1초씩, 쉴 때는 공격 4 그림, 4-1-2-3-4 순서), 오른쪽은 개선안이에요. 처음에는 ② 장마다 다른 시간만 켜져 있고, ①·③은 아래에서 켜서 함께 볼 수 있어요.</p>
+<p class="muted">랜덤직업디펜스 · 직업 유닛 · 움직임</p>
+<h1>직업별 공격 모션</h1>
+<p class="muted">직업마다 어떻게 공격하는지 게임과 같은 순서와 시간으로 보여 줘요. 쉴 때는 공격 4 자세로 서 있어요.</p>
 </header>
 
 <div class="controls">
   <label>공격 속도 <input id="speed" type="range" min="0.4" max="1.2" step="0.1" value="1"> <span id="speedText">1.0</span>회/초</label>
   <label><input id="slow" type="checkbox"> 느리게 보기 (0.25배)</label>
-  <span style="flex-basis:100%;height:0"></span>
-  <strong style="font-size:14px">개선안:</strong>
-  <label><input id="optBreath" type="checkbox"> ① 쉴 때 숨쉬기</label>
-  <label><input id="optTiming" type="checkbox" checked> ② 장마다 다른 시간</label>
-  <label><input id="optNudge" type="checkbox"> ③ 맞는 순간 밀림</label>
+  <label><input id="left" type="checkbox"> 왼쪽 방향 보기</label>
 </div>
 
-<div class="grid" id="grid">
-  <div class="head blank"></div>
-  <div class="head">지금 (게임 방식)</div>
-  <div class="head">개선안</div>
-</div>
-
-<section style="display:flex;flex-direction:column;gap:8px">
-<h2 style="margin:0;font-size:16px">개선안이 하는 일</h2>
-<ul>
-  <li><b>① 쉴 때 숨쉬기</b>: 쉬는 동안(공격 4) 1.4초 주기로 위아래 0~3px(그림 기준 약 1픽셀)씩 정수 단위로 움직여요. 발밑 피벗은 그대로예요.</li>
-  <li><b>② 장마다 다른 시간</b>: 4장을 0.1초씩 똑같이 넘기지 않고 <code>0.08 / 0.06 / 0.14 / 0.10</code>초로 넘겨요. 준비 → 빠른 휘두르기 → 타격 장면에서 잠깐 멈춤 → 마무리 순서예요. 전체 길이는 0.38초로 지금(0.4초)과 거의 같아요.</li>
-  <li><b>③ 맞는 순간 밀림</b>: 3번째 장(검사 타격, 궁수 발사)이 나올 때 0.06초 동안 검사는 앞으로 4px, 궁수는 반동으로 뒤로 3px 밀렸다가 돌아와요.</li>
-</ul>
-<p class="muted">②는 게임에 적용됐어요(<code>FrameAnimator.cs</code>, <code>JobAttack.cs</code>). ①·③은 아직 미리보기에만 있어요.</p>
-</section>
+<div class="grid" id="grid"></div>
 </main>
 
 <script>
 (function () {
+  // 새 직업은 여기에 추가한다. 그림은 assets/unit_<id>_attack1~4.png, _left.png
   var UNITS = [
-    { id: 'swordsman', name: '검사', nudge: 4 },
-    { id: 'archer', name: '궁수', nudge: -3 }
+    { id: "swordsman", name: "검사", attack: "한손검 내려 베기", steps: [
+      ["준비", "검 든 손을 머리 옆으로 치켜듦"],
+      ["내려 베기", "같은 팔이 앞으로 나오며 내려 벰"],
+      ["타격", "검끝을 앞쪽 아래까지 벤 순간"],
+      ["복귀", "검을 거두며 쉬는 자세로"]
+    ] },
+    { id: "archer", name: "궁수", attack: "활시위를 당겨 화살 쏘기", steps: [
+      ["준비", "화살을 걸고 활을 듦"],
+      ["당기기", "시위를 가슴 앞까지 당겨 조준"],
+      ["발사", "시위를 놓고 손이 뒤로 펴짐"],
+      ["복귀", "활을 내리며 쉬는 자세로"]
+    ] },
+    { id: "farmer", name: "농부", attack: "호미로 내려 찍기", steps: [
+      ["준비", "호미 든 손을 머리 옆으로 치켜듦"],
+      ["휘두르기", "같은 팔이 앞으로 나오며 휘두름"],
+      ["내려 찍기", "호미 끝을 앞쪽 아래까지 내려 찍은 순간"],
+      ["복귀", "호미를 거두며 쉬는 자세로"]
+    ] }
   ];
-  // 0번은 쉬는 자세 = 공격 4. 기본 이미지(idle)는 필드에서 쓰지 않는다.
-  var FRAME_NAMES = ['공격 4 (쉬는 자세)', '공격 1', '공격 2', '공격 3', '공격 4'];
-  var EVEN = [0.1, 0.1, 0.1, 0.1];
-  var SHAPED = [0.08, 0.06, 0.14, 0.10];
-  var HIT_FRAME = 2;       // 3번째 장
-  var NUDGE_TIME = 0.06;
-  var BREATH_PERIOD = 1.4;
-  var BREATH_PX = 3;
+  var DURATIONS = [0.08, 0.06, 0.14, 0.10];
 
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $('grid');
-  var players = [];
 
-  function src(id, frame) {
-    return 'assets/unit_' + id + '_' + 'attack' + (frame === 0 ? 4 : frame) + '.png';
+  function src(id, frame, left) {
+    return 'assets/unit_' + id + '_attack' + frame + (left ? '_left' : '') + '.png';
   }
 
   // 그림을 미리 불러 둬서 첫 재생 때 깜빡이지 않게 한다.
-  UNITS.forEach(function (u) {
-    for (var f = 0; f <= 4; f++) { var im = new Image(); im.src = src(u.id, f); }
-  });
-
-  function makeCell(unit, improved) {
-    var cell = document.createElement('div');
-    cell.className = 'cell' + (improved ? ' better' : '');
-    var stage = document.createElement('div');
-    stage.className = 'stage';
-    var img = document.createElement('img');
-    img.alt = unit.name + (improved ? ' 개선안 모션' : ' 지금 모션');
-    img.src = src(unit.id, 0);
-    stage.appendChild(img);
-    var label = document.createElement('div');
-    label.className = 'frame';
-    cell.appendChild(stage);
-    cell.appendChild(label);
-    return { cell: cell, img: img, label: label, unit: unit, improved: improved, frame: 0, shown: -1 };
-  }
-
-  UNITS.forEach(function (u) {
-    var name = document.createElement('div');
-    name.className = 'name';
-    name.textContent = u.name;
-    grid.appendChild(name);
-    [false, true].forEach(function (improved) {
-      var p = makeCell(u, improved);
-      grid.appendChild(p.cell);
-      players.push(p);
+  var cache = [];
+  var players = UNITS.map(function (u) {
+    for (var f = 1; f <= 4; f++) [false, true].forEach(function (left) {
+      var im = new Image();
+      im.src = src(u.id, f, left);
+      cache.push(im);
     });
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    var name = document.createElement('h2');
+    name.textContent = u.name + " · " + u.attack;
+    var img = document.createElement('img');
+    img.alt = u.name + ' 공격 모션';
+    var list = document.createElement("ol");
+    var items = u.steps.map(function (s, i) {
+      var li = document.createElement("li");
+      var b = document.createElement("b");
+      b.textContent = "공격 " + (i + 1) + " · " + s[0];
+      li.append(b, document.createElement("br"), s[1] + " (" + DURATIONS[i].toFixed(2) + "초)");
+      list.appendChild(li);
+      return li;
+    });
+    cell.append(name, img, list);
+    $('grid').appendChild(cell);
+    return { unit: u, img: img, items: items, shown: '' };
   });
 
-  var speedInput = $('speed');
-  speedInput.addEventListener('input', function () {
-    $('speedText').textContent = Number(speedInput.value).toFixed(1);
+  $('speed').addEventListener('input', function () {
+    $('speedText').textContent = Number(this.value).toFixed(1);
   });
 
-  // 시간은 둘이 같은 시계를 쓴다 → 같은 순간에 공격이 시작돼서 비교하기 쉽다.
-  var clock = 0;
-  var cycleStart = 0;
+  var t = 0; // 이번 공격이 시작된 뒤 지난 시간
   var last = performance.now();
-
-  function frameAt(t, durations) {
-    var acc = 0;
-    for (var i = 0; i < durations.length; i++) {
-      acc += durations[i];
-      if (t < acc) return { frame: i + 1, start: acc - durations[i] };
-    }
-    return null; // 공격 끝 → 쉬는 자세(공격 4)
-  }
 
   function tick(now) {
     var dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if ($('slow').checked) dt *= 0.25;
-    clock += dt;
+    t += $('slow').checked ? dt * 0.25 : dt;
+    if (t >= 1 / Number($('speed').value)) t = 0;
 
-    var interval = 1 / Number(speedInput.value);
-    if (clock - cycleStart >= interval) cycleStart = clock;
-    var t = clock - cycleStart; // 이번 공격이 시작된 뒤 지난 시간
-
-    var breath = $('optBreath').checked;
-    var timing = $('optTiming').checked;
-    var nudge = $('optNudge').checked;
+    // 공격이 끝나면 쉬는 자세(공격 4)
+    var frame = 4, acc = 0;
+    for (var i = 0; i < 4; i++) {
+      acc += DURATIONS[i];
+      if (t < acc) { frame = i + 1; break; }
+    }
 
     players.forEach(function (p) {
-      var durations = p.improved && timing ? SHAPED : EVEN;
-      var hit = frameAt(t, durations);
-      var frame = hit ? hit.frame : 0;
-      var x = 0, y = 0;
-
-      if (p.improved) {
-        if (frame === 0 && breath) {
-          // 공격이 끝난 순간부터 숨쉬기를 0에서 다시 시작해 툭 튀지 않게 한다.
-          var total = durations.reduce(function (a, b) { return a + b; }, 0);
-          var phase = (t - total) / BREATH_PERIOD;
-          y = -Math.round(BREATH_PX * (1 - Math.cos(phase * Math.PI * 2)) / 2);
-        }
-        if (nudge && frame === HIT_FRAME + 1 && t - hit.start < NUDGE_TIME) x = p.unit.nudge;
-      }
-
-      if (frame !== p.shown) {
-        p.img.src = src(p.unit.id, frame);
-        p.label.textContent = FRAME_NAMES[frame];
-        p.shown = frame;
-      }
-      p.img.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      var url = src(p.unit.id, frame, $('left').checked);
+      if (url !== p.shown) { p.img.src = url; p.shown = url; }
+      p.items.forEach(function (li, i) { li.classList.toggle("on", i === frame - 1); });
     });
-
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
