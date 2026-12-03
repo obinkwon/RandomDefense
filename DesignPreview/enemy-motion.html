@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>적별 이동 모션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:1000px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 8px;font-size:28px}
+p{margin:0;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.controls label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.controls input[type=range]{width:140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cell h2{margin:0;font-size:18px}
+.stage{width:256px;height:256px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage img{width:256px;height:256px;image-rendering:pixelated;display:block}
+.stage.old img{width:200px;height:200px}
+.stage.boss{align-items:flex-end}
+.stage.boss img{width:384px;height:384px;flex:none;margin-bottom:-10px}
+.old-note{font-size:12px;color:var(--muted)}
+.cell ol{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;color:var(--muted)}
+.cell li{padding:6px 10px;border-radius:8px}
+.cell li.on{background:#e0e7ff;color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 적 유닛 · 움직임</p>
+<h1>적별 이동 모션</h1>
+<p class="muted">게임처럼 이동 1 → 2 → 3 → 4를 0.1초씩 계속 반복해요. 슬라임과 슬라임 킹은 도약·공중 장에서만 앞으로 가요.</p>
+</header>
+
+<div class="controls">
+  <label>앞으로 가는 속도 <input id="speed" type="range" min="20" max="160" step="10" value="80"></label>
+  <label><input id="slow" type="checkbox"> 느리게 보기 (0.25배)</label>
+  <label><input id="walk" type="checkbox"> 앞으로 움직이며 보기</label>
+  <label><input id="left" type="checkbox"> 왼쪽 방향 보기</label>
+</div>
+
+<div class="grid" id="grid"></div>
+</main>
+
+<script>
+(function () {
+  // 새 적은 여기에 추가한다. 그림은 assets/enemy_<id>_move1~4.png, _left.png
+  // old: 새 규칙(Guide/06)으로 다시 만들기 전 그림, hop: 도약·공중 장에서만 앞으로 감
+  var ENEMIES = [
+    { id: "slime", name: "슬라임", move: "통통 튀기", hop: true, steps: [
+      ["눌림", "뛰기 직전 납작하게"],
+      ["도약", "위로 길쭉하게 늘어남"],
+      ["공중", "둥근 모양으로 떠오름"],
+      ["착지", "내려앉으며 살짝 퍼짐"]
+    ] },
+    { id: "slime_king", name: "슬라임 킹 (보스)", move: "통통 튀기", hop: true, boss: true, steps: [
+      ["눌림", "뛰기 직전 납작하게"],
+      ["도약", "위로 길쭉하게 늘어남"],
+      ["공중", "둥근 모양으로 떠오름"],
+      ["착지", "내려앉으며 살짝 퍼짐"]
+    ] },
+    { id: "goblin", name: "고블린", move: "종종걸음", old: true, steps: [
+      ["디딤", "몸을 숙이고 앞발을 내디딤"],
+      ["낮춤", "가장 낮게 숙이며 다리가 지나감"],
+      ["박차기", "뒷발로 박차며 살짝 뜸"],
+      ["반대 디딤", "반대 발을 내디딤"]
+    ] },
+    { id: "goblin_chief", name: "고블린 족장 (보스)", move: "성큼성큼 걷기", old: true, steps: [
+      ["디딤", "앞발을 크게 내디딤"],
+      ["지나감", "디딘 다리에 무게를 싣고 뒷다리가 지나감"],
+      ["반대 디딤", "반대 발을 크게 내디딤"],
+      ["지나감", "반대 다리로 무게가 넘어감"]
+    ] }
+  ];
+  var FRAME = 0.1;
+  var RANGE = 70; // 카드 안에서 가운데에서 좌우로 움직이는 거리(px)
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function src(id, frame, left) {
+    return 'assets/enemy_' + id + '_move' + frame + (left ? '_left' : '') + '.png';
+  }
+
+  // 그림을 미리 불러 둬서 첫 재생 때 깜빡이지 않게 한다.
+  var cache = [];
+  var players = ENEMIES.map(function (e) {
+    for (var f = 1; f <= 4; f++) [false, true].forEach(function (left) {
+      var im = new Image();
+      im.src = src(e.id, f, left);
+      cache.push(im);
+    });
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    var name = document.createElement('h2');
+    name.textContent = e.name + ' · ' + e.move;
+    var stage = document.createElement('div');
+    stage.className = 'stage' + (e.old ? ' old' : '') + (e.boss ? ' boss' : '');
+    var img = document.createElement('img');
+    img.alt = e.name + ' 이동 모션';
+    stage.appendChild(img);
+    var note = document.createElement('div');
+    note.className = 'old-note';
+    note.textContent = e.old ? '예전 그림 (새 규칙으로 다시 만들기 전)' : '새 규칙으로 만든 그림';
+    var list = document.createElement('ol');
+    var items = e.steps.map(function (s, i) {
+      var li = document.createElement('li');
+      var b = document.createElement('b');
+      b.textContent = '이동 ' + (i + 1) + ' · ' + s[0];
+      li.append(b, document.createElement('br'), s[1]);
+      list.appendChild(li);
+      return li;
+    });
+    cell.append(name, stage, note, list);
+    $('grid').appendChild(cell);
+    return { e: e, img: img, items: items, shown: '', x: 0 };
+  });
+
+  var t = 0;
+  var last = performance.now();
+
+  function tick(now) {
+    var dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if ($('slow').checked) dt *= 0.25;
+    t = (t + dt) % (FRAME * 4);
+    var frame = Math.min(4, Math.floor(t / FRAME) + 1);
+    var left = $('left').checked;
+
+    players.forEach(function (p) {
+      if ($('walk').checked) {
+        var factor = p.e.hop ? (frame === 2 || frame === 3 ? 2 : 0) : 1;
+        p.x += dt * Number($('speed').value) * factor;
+        var range = p.e.boss ? 20 : RANGE; // 보스는 커서 카드 밖으로 잘리지 않게 조금만
+        if (p.x > range) p.x = -range;
+      } else {
+        p.x = 0;
+      }
+      p.img.style.transform = 'translateX(' + Math.round(left ? -p.x : p.x) + 'px)';
+
+      var url = src(p.e.id, frame, left);
+      if (url !== p.shown) { p.img.src = url; p.shown = url; }
+      p.items.forEach(function (li, i) { li.classList.toggle('on', i === frame - 1); });
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
