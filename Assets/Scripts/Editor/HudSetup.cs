@@ -98,7 +98,7 @@ public static class HudSetup
         Button toggleButton = menuToggle.gameObject.AddComponent<Button>();
         toggleButton.targetGraphic = toggleImage;
         RectTransform chevron = NewRect("Chevron", menuToggle);
-        chevron.sizeDelta = new Vector2(36, 48);
+        chevron.sizeDelta = new Vector2(52, 52); // btn_* 안의 아이콘(96/184)과 같은 비율
         Image chevronImage = chevron.gameObject.AddComponent<Image>();
         chevronImage.sprite = LoadSprite("symbol_lt");
         chevronImage.preserveAspect = true;
@@ -240,7 +240,7 @@ public static class HudSetup
         panel.pivot = new Vector2(0.5f, 1);
         panel.offsetMin = new Vector2(58, -134 - 779);
         panel.offsetMax = new Vector2(-58, -134);
-        Sliced(panel, "frame_panel", 1.5f);
+        Tiled(panel, "frame_panel", 3.2f);
 
         // 머리줄: 제목, 재료 거르기 칩, 닫기
         RectTransform header = NewRect("Header", panel);
@@ -265,7 +265,7 @@ public static class HudSetup
         chip.pivot = new Vector2(0, 0.5f);
         chip.sizeDelta = new Vector2(320, 70);
         chip.anchoredPosition = new Vector2(160, 0);
-        Image chipImage = Sliced(chip, "frame_card", 3f);
+        Image chipImage = Tiled(chip, "frame_panel", 1.6f);
         Button chipButton = chip.gameObject.AddComponent<Button>();
         chipButton.targetGraphic = chipImage;
         Label(chip, "재료:", 22);
@@ -332,7 +332,8 @@ public static class HudSetup
         so.FindProperty("closeButton").objectReferenceValue = close;
         so.FindProperty("overlay").objectReferenceValue = overlay;
         so.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        so.FindProperty("cardFrame").objectReferenceValue = LoadSprite("frame_card");
+        so.FindProperty("cardFrame").objectReferenceValue = LoadSprite("frame_panel");
+        so.FindProperty("tabFrame").objectReferenceValue = LoadSprite("button_frame");
         so.FindProperty("lessThan").objectReferenceValue = LoadSprite("symbol_lt");
         so.FindProperty("plus").objectReferenceValue = LoadSprite("symbol_plus");
         so.FindProperty("question").objectReferenceValue = LoadSprite("symbol_question");
@@ -355,7 +356,7 @@ public static class HudSetup
 
         RectTransform panel = NewRect("Panel", window);
         panel.sizeDelta = new Vector2(900, 560);
-        Sliced(panel, "frame_panel", 1.5f);
+        Tiled(panel, "frame_panel", 3.2f);
 
         TMP_Text title = ResultLine(panel, "Title", -70, 110, 72);
         title.fontStyle = FontStyles.Bold;
@@ -393,8 +394,7 @@ public static class HudSetup
         panel.pivot = new Vector2(0.5f, 1);
         panel.sizeDelta = new Vector2(0, 122);
         panel.anchoredPosition = new Vector2(0, 7);
-        // 카운터와 같은 패널. 모서리도 카운터와 같은 크기로 그린다 (원본 높이 207을 100으로 줄인 비율).
-        Sliced(panel, "counter_panel", 2.07f);
+        Tiled(panel, "counter_panel", 3.2f);
 
         RectTransform portraitRect = InfoLine(panel, "Portrait", 38, 0, 83, 83);
         Image portrait = portraitRect.gameObject.AddComponent<Image>();
@@ -411,11 +411,11 @@ public static class HudSetup
         TMP_Text speed = InfoText(InfoLine(panel, "Speed", 440, -21, 340, 34), 22);
 
         // 판매 가격: 글자 아래에 마나 결정 아이콘과 개수
-        InfoText(InfoLine(panel, "PriceLabel", 800, 21, 200, 34), 22).text = "판매 가격";
-        Image priceIcon = InfoLine(panel, "PriceIcon", 800, -21, 32, 32).gameObject.AddComponent<Image>();
+        InfoText(InfoLine(panel, "PriceLabel", 1150, 21, 200, 34), 22).text = "판매 가격";
+        Image priceIcon = InfoLine(panel, "PriceIcon", 1150, -21, 32, 32).gameObject.AddComponent<Image>();
         priceIcon.sprite = LoadSprite("icon_crystal");
         priceIcon.preserveAspect = true;
-        TMP_Text price = InfoText(InfoLine(panel, "Price", 840, -21, 160, 34), 22);
+        TMP_Text price = InfoText(InfoLine(panel, "Price", 1190, -21, 160, 34), 22);
 
         so.FindProperty("infoPanel").objectReferenceValue = panel.gameObject;
         so.FindProperty("infoPortrait").objectReferenceValue = portrait;
@@ -477,8 +477,12 @@ public static class HudSetup
         overlay.transition = Selectable.Transition.None;
 
         RectTransform sign = NewRect("Sign", root);
-        sign.sizeDelta = new Vector2(832, 224);
-        sign.gameObject.AddComponent<Image>().sprite = LoadSprite("boss_name_banner");
+        sign.sizeDelta = new Vector2(832, 230.4f);
+        // 양 끝 보석은 그대로, 가운데만 늘린다 (세로 36칸 × 6.4)
+        Image signImage = sign.gameObject.AddComponent<Image>();
+        signImage.sprite = LoadSprite("boss_name_banner");
+        signImage.type = Image.Type.Sliced;
+        signImage.pixelsPerUnitMultiplier = 1f / 6.4f;
         TMP_Text title = Label(sign, "일시정지", 64);
         title.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
         title.fontStyle = FontStyles.Bold;
@@ -514,7 +518,7 @@ public static class HudSetup
 
         RectTransform panel = NewRect("Panel", window);
         panel.sizeDelta = new Vector2(700, 400);
-        Sliced(panel, "frame_panel", 1.5f);
+        Tiled(panel, "frame_panel", 3.2f);
 
         TMP_Text title = ResultLine(panel, "Title", -60, 90, 56);
         title.text = "설정";
@@ -553,13 +557,13 @@ public static class HudSetup
         return Label(rt, "", size);
     }
 
-    // 9칸 나눔 액자를 부모 크기에 맞춰 깐다. multiplier가 클수록 모서리가 작게 그려진다.
-    private static Image Sliced(RectTransform rt, string sprite, float multiplier)
+    // 9칸 나눔 액자를 부모 크기에 맞춰 깐다. 변은 늘리지 않고 반복한다. pixel은 그림 한 칸이 화면에서 차지하는 크기 (미리보기 2배 × 1.6 = 3.2).
+    private static Image Tiled(RectTransform rt, string sprite, float pixel)
     {
         Image image = rt.gameObject.AddComponent<Image>();
         image.sprite = LoadSprite(sprite);
-        image.type = Image.Type.Sliced;
-        image.pixelsPerUnitMultiplier = multiplier;
+        image.type = Image.Type.Tiled;
+        image.pixelsPerUnitMultiplier = 1f / pixel;
         return image;
     }
 

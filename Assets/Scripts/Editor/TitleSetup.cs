@@ -82,7 +82,10 @@ public static class TitleSetup
 
         // 제목 현판
         Image banner = Pic("UI/boss_name_banner", root, new Vector2(0, 300), 0f);
-        banner.rectTransform.sizeDelta = new Vector2(1040, 280);
+        banner.rectTransform.sizeDelta = new Vector2(1040, 288);
+        // 양 끝 보석은 그대로, 가운데만 늘린다 (세로 36칸 × 8)
+        banner.type = Image.Type.Sliced;
+        banner.pixelsPerUnitMultiplier = 1f / 8f;
         TMP_Text title = Text("Title", banner.rectTransform, "랜덤 직업 디펜스", 84, new Color(1f, 0.886f, 0.659f));
         Stretch(title.rectTransform);
         TMP_Text sub = Text("Subtitle", root, "오늘도 몬스터가 몰려온다. 차원문을 열 시간이다.", 36, new Color(0.953f, 0.902f, 0.816f));

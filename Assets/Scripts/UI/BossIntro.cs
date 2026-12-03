@@ -125,18 +125,20 @@ public class BossIntro : MonoBehaviour
         crackRect.anchorMin = crackRect.anchorMax = new Vector2(0.5f, 0.56f);
         crackRect.sizeDelta = new Vector2(512f, 512f);
 
-        // 현판: 위쪽 모서리가 화면 위에서 40% 지점, 832×224
+        // 현판: 위쪽 모서리가 화면 위에서 40% 지점, 832×230 (세로 36칸 × 6.4). 양 끝 보석은 그대로, 가운데만 늘린다
         GameObject bannerObject = new GameObject("Banner", typeof(RectTransform), typeof(CanvasGroup));
         bannerObject.transform.SetParent(transform, false);
         banner = (RectTransform)bannerObject.transform;
         banner.anchorMin = banner.anchorMax = new Vector2(0.5f, 0.6f);
         banner.pivot = new Vector2(0.5f, 1f);
-        banner.sizeDelta = new Vector2(832f, 224f);
+        banner.sizeDelta = new Vector2(832f, 230.4f);
         bannerGroup = bannerObject.GetComponent<CanvasGroup>();
         bannerGroup.blocksRaycasts = false;
         Image bannerImage = NewImage("Frame", banner);
         Stretch(bannerImage.rectTransform);
         bannerImage.sprite = bannerSprite;
+        bannerImage.type = Image.Type.Sliced;
+        bannerImage.pixelsPerUnitMultiplier = 1f / 6.4f;
 
         TextMeshProUGUI text = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         text.transform.SetParent(banner, false);

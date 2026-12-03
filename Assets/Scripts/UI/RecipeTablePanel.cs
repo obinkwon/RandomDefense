@@ -22,6 +22,7 @@ public class RecipeTablePanel : MonoBehaviour
     [Header("Art")]
     [SerializeField] private TMP_FontAsset font;
     [SerializeField] private Sprite cardFrame;
+    [SerializeField] private Sprite tabFrame;
     [SerializeField] private Sprite lessThan;
     [SerializeField] private Sprite plus;
     [SerializeField] private Sprite question;
@@ -123,7 +124,7 @@ public class RecipeTablePanel : MonoBehaviour
 
         RectTransform rt = NewRect("Tab_" + label, tabs);
         rt.sizeDelta = new Vector2(0, 90);
-        Image frame = Frame(rt, cardFrame, 3f);
+        Image frame = Frame(rt, tabFrame, 2.7f);
         frame.color = on ? Color.white : new Color(0.75f, 0.75f, 0.75f);
         if (on)
         {
@@ -133,7 +134,7 @@ public class RecipeTablePanel : MonoBehaviour
         }
 
         RectTransform tint = NewRect("Tint", rt);
-        Stretch(tint, 27, 29, 27, 24);
+        Stretch(tint, 21, 18, 21, 18);
         Color c = GradeColor(grade);
         c.a = on ? 0.7f : 0.18f;
         tint.gameObject.AddComponent<Image>().color = c;
@@ -155,7 +156,7 @@ public class RecipeTablePanel : MonoBehaviour
         bool found = CombinationTable.IsFound(recipe.result);
 
         RectTransform card = NewRect("Card", list.transform);
-        Frame(card, cardFrame, 3f);
+        Frame(card, cardFrame, 1.6f);
 
         RectTransform strip = NewRect("Strip", card);
         strip.anchorMin = new Vector2(0, 0);
@@ -213,7 +214,7 @@ public class RecipeTablePanel : MonoBehaviour
         else
         {
             RectTransform q = NewRect("Question", inner);
-            Stretch(q, size * 0.2f, size * 0.2f, size * 0.2f, size * 0.2f);
+            Stretch(q, size * 0.15f, size * 0.15f, size * 0.15f, size * 0.15f);
             Image qi = q.gameObject.AddComponent<Image>();
             qi.sprite = question;
             qi.preserveAspect = true;
@@ -246,15 +247,15 @@ public class RecipeTablePanel : MonoBehaviour
         image.raycastTarget = false;
     }
 
-    // 9칸 나눔(Sliced) 액자. multiplier가 클수록 모서리가 작게 그려진다.
-    private static Image Frame(RectTransform parent, Sprite sprite, float multiplier)
+    // 9칸 나눔 액자. 변은 늘리지 않고 반복한다. pixel은 그림 한 칸이 화면에서 차지하는 크기.
+    private static Image Frame(RectTransform parent, Sprite sprite, float pixel)
     {
         RectTransform rt = NewRect("Frame", parent);
         Stretch(rt, 0, 0, 0, 0);
         Image image = rt.gameObject.AddComponent<Image>();
         image.sprite = sprite;
-        image.type = Image.Type.Sliced;
-        image.pixelsPerUnitMultiplier = multiplier;
+        image.type = Image.Type.Tiled;
+        image.pixelsPerUnitMultiplier = 1f / pixel;
         return image;
     }
 

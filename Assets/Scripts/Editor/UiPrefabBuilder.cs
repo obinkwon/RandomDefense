@@ -79,15 +79,15 @@ public static class UiPrefabBuilder
         return go;
     }
 
-    // 돌 테두리 패널을 9칸 나눔으로 늘린 버튼 (모서리 장식이 찌그러지지 않게).
+    // 돌 테두리 패널을 9칸으로 나눠 깐 버튼 (모서리 장식이 찌그러지지 않게).
     private static GameObject MakeStone(Vector2 size)
     {
         GameObject go = MakeImage("button_frame");
         go.GetComponent<RectTransform>().sizeDelta = size;
         Image frame = go.GetComponent<Image>();
-        frame.type = Image.Type.Sliced;
-        // 모서리 64px를 미리보기처럼 42px(26px × 1.6)로 그린다.
-        frame.pixelsPerUnitMultiplier = 64f / 41.6f;
+        // 변의 돌은 늘리지 않고 반복한다. 그림 한 칸 = 3.2 (미리보기 2배 × 1.6).
+        frame.type = Image.Type.Tiled;
+        frame.pixelsPerUnitMultiplier = 1f / 3.2f;
         go.AddComponent<Button>().targetGraphic = frame;
         return go;
     }
@@ -166,17 +166,21 @@ public static class UiPrefabBuilder
     private static GameObject MakeCounter(string iconName)
     {
         GameObject go = MakeImage(CounterPanel);
-        go.GetComponent<Image>().preserveAspect = true;
+        // 미리보기 150×62 → 1.6배. 변은 늘리지 않고 반복한다.
+        go.GetComponent<RectTransform>().sizeDelta = new Vector2(240, 100);
+        Image frame = go.GetComponent<Image>();
+        frame.type = Image.Type.Tiled;
+        frame.pixelsPerUnitMultiplier = 1f / 3.2f;
 
-        // 왼쪽 40%: 아이콘
-        AddIcon(go, iconName, new Vector2(0.07f, 0.18f), new Vector2(0.38f, 0.82f));
+        // 왼쪽 32에서 시작하는 51×51 아이콘
+        AddIcon(go, iconName, new Vector2(32f / 240f, 0.245f), new Vector2(83f / 240f, 0.755f));
 
         GameObject label = new GameObject("Value", typeof(RectTransform));
         label.transform.SetParent(go.transform, false);
 
-        // 나머지: 숫자
+        // 아이콘 오른쪽: 숫자 (미리보기처럼 왼쪽 맞춤)
         RectTransform rect = label.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.4f, 0.15f);
+        rect.anchorMin = new Vector2(93f / 240f, 0.15f);
         rect.anchorMax = new Vector2(0.92f, 0.85f);
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
@@ -184,10 +188,11 @@ public static class UiPrefabBuilder
         TextMeshProUGUI text = label.AddComponent<TextMeshProUGUI>();
         text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         text.text = "0";
-        text.color = Color.white;
+        text.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+        text.fontStyle = FontStyles.Bold;
         text.enableAutoSizing = true;
-        text.fontSizeMax = 72;
-        text.alignment = TextAlignmentOptions.Right;
+        text.fontSizeMax = 26; // 미리보기 16 × 1.6
+        text.alignment = TextAlignmentOptions.Left;
         return go;
     }
 
