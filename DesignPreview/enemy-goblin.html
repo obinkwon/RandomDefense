@@ -14,13 +14,13 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 </head>
 <body>
 <div class="board">
-<div style="width: 1400px; height: 940px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="width: 1400px; height: 620px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 적 유닛 · 일반 적 · 시안 (2026-11-30, 배경 제거·축소 전)</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">고블린 · 기본과 이동 모션 (종종걸음)</h1>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #374151">오른쪽 방향 (원본)</h2>
+<label style="align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #374151; cursor: pointer"><input id="left" type="checkbox"> 왼쪽 방향 보기 (좌우 반전)</label>
 <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
 <div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
 <div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/enemy_goblin_idle.png" alt="고블린 기본 모습" style="width: 184px; height: 184px; object-fit: contain"></div>
@@ -54,32 +54,26 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 </div>
 </div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #374151">왼쪽 방향 (좌우 반전 · 게임에서는 flipX로 대체 가능)</h2>
-<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
-<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/enemy_goblin_idle_left.png" alt="왼쪽을 보는 고블린 기본" style="width: 184px; height: 184px; object-fit: contain"></div>
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">기본</h3>
-</div>
-<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/enemy_goblin_move1_left.png" alt="왼쪽을 보는 고블린 이동 1 · 디딤" style="width: 184px; height: 184px; object-fit: contain"></div>
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 1 · 디딤</h3>
-</div>
-<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/enemy_goblin_move2_left.png" alt="왼쪽을 보는 고블린 이동 2 · 낮춤" style="width: 184px; height: 184px; object-fit: contain"></div>
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 2 · 낮춤</h3>
-</div>
-<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/enemy_goblin_move3_left.png" alt="왼쪽을 보는 고블린 이동 3 · 박차기" style="width: 184px; height: 184px; object-fit: contain"></div>
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 3 · 박차기</h3>
-</div>
-<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/enemy_goblin_move4_left.png" alt="왼쪽을 보는 고블린 이동 4 · 반대 디딤" style="width: 184px; height: 184px; object-fit: contain"></div>
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 4 · 반대 디딤</h3>
 </div>
 </div>
-</div>
-</div>
-</div>
+<script>
+(function () {
+  var box = document.getElementById('left');
+  var imgs = [].slice.call(document.querySelectorAll('.board img'));
+  // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
+  var sets = imgs.map(function (img) {
+    var right = img.getAttribute('src');
+    var left = right.replace('.png', '_left.png');
+    var pre = new Image();
+    pre.src = left;
+    return { img: img, right: right, left: left, pre: pre };
+  });
+  function apply() {
+    sets.forEach(function (s) { s.img.src = box.checked ? s.left : s.right; });
+  }
+  box.addEventListener('change', apply);
+  apply(); // 새로고침 뒤에도 체크 상태와 그림을 맞춘다
+})();
+</script>
 </body>
 </html>

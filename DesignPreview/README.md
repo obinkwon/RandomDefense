@@ -26,7 +26,7 @@
 3. 목록에서 보고 싶은 보드를 누른다.
 4. 다 보면 서버를 띄운 창에서 `Ctrl+C`로 끈다.
 
-`index.html`을 더블클릭해서 바로 열면 정적 시안은 보이지만, 움직이는 미리보기 3개는 빈 화면이 된다. 이때는 위 방법으로 연다.
+`index.html`을 더블클릭해서 바로 열면 정적 시안은 보이지만, 움직이는 미리보기 중 `dc-lite.js`를 쓰는 것은 빈 화면이 된다. 이때는 위 방법으로 연다.
 
 Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 설정으로 같은 서버를 띄울 수 있다.
 
@@ -42,7 +42,6 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `title-preview.html` | 홈 화면 미리보기 (검은 화면에서 밝아짐, 게임 시작 → 난이도 3개) | 움직임 |
 | `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
 | `combo-popup.html` | 조합표 팝업 미리보기 | 움직임 |
-| `combo-table.html` | 조합표 팝업 (단독) | 움직임 |
 | `asset-guide.html` | 게임 에셋으로 넣는 방법 | 정적 |
 | `asset-template.html` | 참고 템플릿 | 정적 |
 | `effect-template.html` | 이펙트 참고 템플릿 | 정적 |
@@ -53,11 +52,10 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |
 | `enemy-motion.html` | 적별 이동 모션 (적마다 이동 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
-| `enemy-slime.html` | 슬라임 · 기본과 이동 모션 (좌·우) | 정적 |
-| `enemy-slime-king.html` | 슬라임 킹 (보스) · 기본과 이동 모션 (좌·우) | 정적 |
-| `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |
-| `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 정적 |
-| `enemy-template.html` | 적 유닛 참고 템플릿 | 정적 |
+| `enemy-slime.html` | 슬라임 · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
+| `enemy-slime-king.html` | 슬라임 킹 (보스) · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
+| `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 왼쪽 방향 체크박스 |
+| `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 왼쪽 방향 체크박스 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
 | `assets/` | 보드에 쓰인 이미지 192장 (이름 규칙은 아래) | |
 

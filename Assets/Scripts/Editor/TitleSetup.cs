@@ -62,7 +62,7 @@ public static class TitleSetup
         Tile("rift", ground, new Vector2(640, -320), 2);
         Pic("Maps/Objects/tower", ground, new Vector2(560, 80), 2.2f);
         Pic("Enemy/goblin_chief_idle", ground, new Vector2(860, -300), 1.4f);
-        Pic("Enemy/slime_king_idle", ground, new Vector2(740, -430), 1.6f);
+        Pic("Enemy/slime_king_idle", ground, new Vector2(740, -430), 2.23f);
         Pic("Enemy/slime_idle", ground, new Vector2(480, -450), 2.23f);
         Pic("Enemy/goblin_idle", ground, new Vector2(360, -300), 1.4f);
 
