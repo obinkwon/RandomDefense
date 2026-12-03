@@ -17,7 +17,7 @@ body{margin:0}
 </head>
 <body>
 <div class="board">
-<div style="width: 1400px; height: 2380px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 20px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="width: 1400px; height: 2126px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 20px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 이펙트</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">공통 이펙트</h1>
@@ -29,7 +29,7 @@ body{margin:0}
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">균열 → 차원문 2프레임만 재생한 뒤 직업 등장. 소환한 칸에서 재생</p>
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_summon_portal_1~2.png</p>
 </div>
-<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_summon_portal_1.png?v=2" alt="소환 · summon_portal 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_summon_portal_2.png?v=2" alt="소환 · summon_portal 2프레임" class="fx-img"><span class="fx-n">2</span></div><div style="grid-column: span 2; display: flex; align-items: center; padding: 0 8px"><p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9a3412">3·4프레임(빛기둥·착지)은 제외 (fx_summon_portal_3·4.png 사용 안 함)</p></div></div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_summon_portal_1.png?v=4" alt="소환 · summon_portal 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_summon_portal_2.png?v=4" alt="소환 · summon_portal 2프레임" class="fx-img"><span class="fx-n">2</span></div><div style="grid-column: span 2; display: flex; align-items: center; padding: 0 8px"><p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9a3412">3·4프레임(빛기둥·착지)은 제외 (fx_summon_portal_3·4.png 사용 안 함)</p></div></div>
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
@@ -73,14 +73,6 @@ body{margin:0}
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">보스 ② 균열</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">가는 금 → 길어짐 → 벌어짐 → 파편. 보스 등장 때 필드 가운데</p>
-<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_boss_crack_1~4.png</p>
-</div>
-<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_boss_crack_1.png" alt="보스 ② 균열 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_boss_crack_2.png" alt="보스 ② 균열 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_boss_crack_3.png" alt="보스 ② 균열 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_boss_crack_4.png" alt="보스 ② 균열 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
-</div>
-<div class="fx-row">
-<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">유닛 선택 · unit_select</h3>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">한 장. 일반 모드에서 누른 유닛을 둘러쌈. 유닛 크기에 맞춰 늘려 씀, 사거리 원은 게임에서</p>
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_unit_select.png</p>
@@ -89,7 +81,7 @@ body{margin:0}
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">보스 ① 경고 띠</h3>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">보스 경고 띠</h3>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">한 장. 가로로 이어 붙여 화면 위아래에 배치</p>
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_boss_band.png</p>
 </div>

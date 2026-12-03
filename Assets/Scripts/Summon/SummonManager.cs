@@ -243,16 +243,11 @@ public class SummonManager : MonoBehaviour
     }
 
     // DesignPreview combine-preview.html: 차원문 2프레임을 0.3초씩, 첫 프레임이 끝날 때 직업이 나온다.
-    // 그림을 1.2칸 정사각에 맞춰 늘리고 칸 가운데보다 0.04칸 위에 둔다. 직업(0) 뒤, 그림자·발판(-11, -10) 위에 그린다.
+    // 직업은 발이 칸 가운데(0)에 있고 키가 약 0.7칸이라, 차원문 중심을 0.36칸 위에 둔다. 그림 크기는 유닛과 같은 PPU 그대로다. 직업(0) 뒤, 그림자·발판(-11, -10) 위에 그린다.
     private IEnumerator SummonAt(JobData job, int slot)
     {
         summoning.Add(slot);
-        GameObject fx = EffectLibrary.Play(EffectLibrary.Instance.summonPortal, slots[slot].position + new Vector3(0f, 0.04f, 0f), -5, 1f / 0.3f);
-        if (fx != null)
-        {
-            Vector2 size = fx.GetComponent<SpriteRenderer>().sprite.bounds.size;
-            fx.transform.localScale = new Vector3(1.2f / size.x, 1.2f / size.y, 1f);
-        }
+        EffectLibrary.Play(EffectLibrary.Instance.summonPortal, slots[slot].position + new Vector3(0f, 0.36f, 0f), -5, 1f / 0.3f);
 
         yield return new WaitForSeconds(0.3f);
         summoning.Remove(slot);

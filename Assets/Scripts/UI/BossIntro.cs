@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 보스 등장 연출 (3.2초). 기준: DesignPreview/combine-preview.html "보스 등장".
-// 화면이 붉게 어두워지고 → 경고 띠가 위아래로 들어와 세 번 깜빡이고 → 가운데 균열이 4프레임으로 벌어지고
+// 화면이 붉게 어두워지고 → 경고 띠가 위아래로 들어와 세 번 깜빡이고
 // → 보스 이름 현판이 위에서 떨어져 튕긴 뒤 머문다 → 끝에 모두 사라진다.
 // 미리보기는 1200×675 화면이라 1920×1080에 맞춰 1.6배로 키웠다. 자식 UI는 처음 재생할 때 만든다.
 public class BossIntro : MonoBehaviour
@@ -20,7 +20,6 @@ public class BossIntro : MonoBehaviour
     private RectTransform topBand;
     private RectTransform bottomBand;
     private CanvasGroup bands;
-    private Image crack;
     private RectTransform banner;
     private CanvasGroup bannerGroup;
     private TMP_Text bannerText;
@@ -57,7 +56,7 @@ public class BossIntro : MonoBehaviour
         running = null;
     }
 
-    // t: 0~1. 미리보기 CSS 키프레임을 그대로 옮겼다 (띠·균열은 계단식, 어둠·현판은 선형).
+    // t: 0~1. 미리보기 CSS 키프레임을 그대로 옮겼다 (띠는 계단식, 어둠·현판은 선형).
     private void Apply(float t)
     {
         // 어둠: 8%까지 밝아지고 88%부터 사라진다.
@@ -71,13 +70,6 @@ public class BossIntro : MonoBehaviour
         bottomBand.anchoredPosition = new Vector2(0f, -(1f - inside) * height);
         bool blinkOff = t >= 0.2f && t < 0.5f && (int)((t - 0.2f) / 0.06f) % 2 == 0;
         bands.alpha = t >= 0.95f ? 0f : blinkOff ? 0.35f : 1f;
-
-        // 균열: 12%부터 6%마다 다음 프레임, 마지막 프레임은 95%까지.
-        Sprite[] frames = EffectLibrary.Instance.bossCrack;
-        int frame = t < 0.12f || t >= 0.95f ? -1 : Mathf.Min(frames.Length - 1, (int)((t - 0.12f) / 0.06f));
-        crack.enabled = frame >= 0;
-        if (frame >= 0)
-            crack.sprite = frames[frame];
 
         // 현판: 18%에 높이의 2.2배 위에서 나타나 25%에 6% 아래로 떨어지고, 28%에 4% 위로 튕긴 뒤 30%에 자리잡는다.
         float drop = Keyframes(t, new[] { 0.18f, 0.25f, 0.28f, 0.30f }, new[] { -2.2f, 0.06f, -0.04f, 0f });
@@ -117,13 +109,6 @@ public class BossIntro : MonoBehaviour
         bands.blocksRaycasts = false;
         topBand = Band("TopBand", bandRoot.transform, 1f);
         bottomBand = Band("BottomBand", bandRoot.transform, 0f);
-
-        // 균열: 화면 위에서 44% 지점이 가운데, 512×512 안에 비율 그대로
-        crack = NewImage("Crack", transform);
-        crack.preserveAspect = true;
-        RectTransform crackRect = crack.rectTransform;
-        crackRect.anchorMin = crackRect.anchorMax = new Vector2(0.5f, 0.56f);
-        crackRect.sizeDelta = new Vector2(512f, 512f);
 
         // 현판: 위쪽 모서리가 화면 위에서 40% 지점, 832×230 (세로 36칸 × 6.4). 양 끝 보석은 그대로, 가운데만 늘린다
         GameObject bannerObject = new GameObject("Banner", typeof(RectTransform), typeof(CanvasGroup));

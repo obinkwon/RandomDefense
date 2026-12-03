@@ -17,9 +17,7 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] sell;
     [Tooltip("combine_pick: 조합 모드에서 고른 직업 발판 (반복)")]
     public Sprite[] combinePick;
-    [Tooltip("boss_appear ② 균열: 보스 등장 연출(BossIntro) 화면 가운데")]
-    public Sprite[] bossCrack;
-    [Tooltip("boss_appear ① 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
+    [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;
 
     private static EffectLibrary instance;

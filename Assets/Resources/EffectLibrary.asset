@@ -38,9 +38,4 @@ MonoBehaviour:
   combinePick:
   - {fileID: 21300000, guid: 62e454c990954c098bb32a836ba9d68f, type: 3}
   - {fileID: 21300000, guid: 052e24d6a2c44862a1f0163cbf9c1afa, type: 3}
-  bossCrack:
-  - {fileID: 21300000, guid: dff243790f644f22a2562510f792d255, type: 3}
-  - {fileID: 21300000, guid: 6f526e8a415e449f9d215d3f7be08a75, type: 3}
-  - {fileID: 21300000, guid: b31d68e855dd44aa8d19578287a913b0, type: 3}
-  - {fileID: 21300000, guid: 3d115fc7425045b5bebf4b1b4623992f, type: 3}
   bossBand: {fileID: 21300000, guid: cc8d13f0a858426faaedc6ff1ed0328b, type: 3}

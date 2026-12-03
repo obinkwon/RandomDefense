@@ -27,7 +27,7 @@ public class EnemySpawner : MonoBehaviour
     private IEnumerator SpawnEnemies(EnemyData data, int count, float hp, float speedMultiplier)
     {
         runningSpawns++;
-        // 보스 등장: 경고 띠 · 균열 · 이름 현판 (BossIntro)
+        // 보스 등장: 경고 띠 · 이름 현판 (BossIntro)
         if (data.isBoss && BossIntro.Instance != null)
             BossIntro.Instance.Show(data.enemyName);
 

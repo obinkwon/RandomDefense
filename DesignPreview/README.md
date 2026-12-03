@@ -54,7 +54,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-12-03 시안 | 왼쪽 방향 체크박스 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
-| `assets/` | 보드에 쓰인 이미지 205장 (이름 규칙은 아래) | |
+| `assets/` | 보드에 쓰인 이미지 200장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 
@@ -66,7 +66,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `ui_` | `ui/` | 패널, 9분할 조각, UI 시안 | `ui_counter_panel`, `ui_frame_panel_tl`, `ui_concept_summon_crystal` |
 | `icon_` | `ui/` | UI 아이콘 | `icon_crystal`, `icon_pause` |
 | `symbol_` | `ui/` | 조합표 기호 | `symbol_plus`, `symbol_question` |
-| `fx_` | `effects/` | 이펙트 프레임과 시트 | `fx_sell_1`, `fx_boss_crack_sheet` |
+| `fx_` | `effects/` | 이펙트 프레임과 시트 | `fx_sell_1`, `fx_sell_sheet` |
 | `unit_` | `units/` | 직업 캐릭터 | `unit_archer_attack2_left`, `unit_base_body_right` |
 | `enemy_` | `units/` | 적 캐릭터 | `enemy_slime_king_move3` |
 
