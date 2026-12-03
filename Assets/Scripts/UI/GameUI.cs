@@ -150,7 +150,6 @@ public class GameUI : MonoBehaviour
         combineLabel.text = summon.CombineMode ? "조합하기" : "조합";
         sellLabel.text = summon.SellMode ? $"판매하기 +{summon.SellTotal}" : "판매";
         summonButton.interactable = !summon.CombineMode && !summon.SellMode;
-        // 한 모드에 있는 동안 다른 모드 버튼은 흐리게 막는다.
         // 한 모드에 있는 동안 다른 모드 버튼은 흐리게 막는다. 취소는 모드일 때만 또렷해진다.
         combineButton.interactable = !tableOpen && !summon.SellMode;
         sellButton.interactable = !tableOpen && !summon.CombineMode;
