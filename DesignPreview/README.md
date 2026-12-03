@@ -43,7 +43,6 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `combine-preview.html` | 화면 배치 미리보기 (선택·사거리·조합 모드·소환, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
 | `combo-popup.html` | 조합표 팝업 미리보기 | 움직임 |
 | `asset-guide.html` | 게임 에셋으로 넣는 방법 | 정적 |
-| `asset-template.html` | 참고 템플릿 | 정적 |
 | `effect-template.html` | 이펙트 참고 템플릿 | 정적 |
 | `unit-swordsman.html` | 검사 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `unit-archer.html` | 궁수 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |
