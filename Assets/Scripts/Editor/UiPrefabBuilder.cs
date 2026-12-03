@@ -60,6 +60,8 @@ public static class UiPrefabBuilder
             Save(go, "Panel_" + Pascal(name.Substring("panel_".Length)));
         }
 
+        Save(MakeTag(), "Tag_Job");
+
         AssetDatabase.SaveAssets();
         Debug.Log($"UI 프리팹을 {PrefabDir}에 만들었습니다.");
     }
@@ -111,6 +113,30 @@ public static class UiPrefabBuilder
         text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
+    }
+
+    // 등급·역할 이름표: 글자 길이에 맞는 색 바탕. 글자와 색은 JobTag가 정한다.
+    private static GameObject MakeTag()
+    {
+        GameObject go = new GameObject("Tag_Job", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
+        Image background = go.GetComponent<Image>();
+        background.raycastTarget = false;
+        HorizontalLayoutGroup padding = go.GetComponent<HorizontalLayoutGroup>();
+        padding.padding = new RectOffset(13, 13, 2, 2);
+        padding.childControlWidth = true;
+        padding.childControlHeight = true;
+        padding.childForceExpandWidth = false;
+        padding.childForceExpandHeight = false;
+        AddLabel(go, "이름표", 21);
+        TMP_Text label = go.GetComponentInChildren<TMP_Text>();
+        label.color = Color.white;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+
+        SerializedObject so = new SerializedObject(go.AddComponent<JobTag>());
+        so.FindProperty("background").objectReferenceValue = background;
+        so.FindProperty("label").objectReferenceValue = label;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return go;
     }
 
     private static GameObject MakeButton(string spriteName)

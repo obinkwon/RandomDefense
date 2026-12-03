@@ -9,13 +9,13 @@ public enum JobGrade
     Hidden
 }
 
+// 직업 데이터에 번호로 저장되므로 번호를 바꾸지 않는다. 1번(다중 딜)은 없앤 역할. 화면에 보이는 이름은 JobTag.
 public enum JobRole
 {
-    SingleTarget,
-    MultiTarget,
-    Area,
-    Slow,
-    Buff
+    SingleTarget = 0,
+    Area = 2,
+    Slow = 3,
+    Buff = 4
 }
 
 public enum TargetRule

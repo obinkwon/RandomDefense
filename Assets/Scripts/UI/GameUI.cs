@@ -26,9 +26,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private GameObject infoPanel;
     [SerializeField] private Image infoPortrait;
     [SerializeField] private TMP_Text infoName;
-    [SerializeField] private Image infoGradeTag;
-    [SerializeField] private TMP_Text infoGrade;
-    [SerializeField] private TMP_Text infoRole;
+    [SerializeField] private JobTag gradeTag;
+    [SerializeField] private JobTag roleTag;
     [SerializeField] private TMP_Text infoDamage;
     [SerializeField] private TMP_Text infoSpeed;
     [SerializeField] private TMP_Text infoPrice;
@@ -179,10 +178,6 @@ public class GameUI : MonoBehaviour
         AvoidTopButtons();
     }
 
-    // JobGrade, JobRole 순서
-    private static readonly string[] GradeNames = { "일반", "고급", "희귀", "영웅", "히든" };
-    private static readonly string[] RoleNames = { "단일 딜", "다중 딜", "광역", "둔화", "버프" };
-
     // 직업 정보 (DesignPreview combine-preview.html "C 상단 카운터 자리"). 떠 있는 동안 카운터를 가린다.
     private void UpdateInfo(JobUnit unit)
     {
@@ -197,9 +192,10 @@ public class GameUI : MonoBehaviour
         JobData job = unit.JobData;
         infoPortrait.sprite = unit.Portrait;
         infoName.text = job.jobName;
-        infoGrade.text = GradeNames[(int)job.grade];
-        infoGradeTag.color = RecipeTablePanel.GradeColor(job.grade);
-        infoRole.text = "역할  " + RoleNames[(int)job.role];
+        if (gradeTag != null)
+            gradeTag.SetGrade(job.grade);
+        if (roleTag != null)
+            roleTag.SetRole(job.role);
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
         infoDamage.text = $"공격력 {job.attackDamage + job.spellPower:0.##} · 사거리 {job.attackRange:0.##}칸";
         infoSpeed.text = $"공격 속도  1초에 {job.attackSpeed:0.##}번";

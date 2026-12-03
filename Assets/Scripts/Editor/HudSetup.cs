@@ -400,29 +400,13 @@ public static class HudSetup
         Image portrait = portraitRect.gameObject.AddComponent<Image>();
         portrait.preserveAspect = true;
 
-        // 이름과 등급 꼬리표는 글자 길이만큼 이어 붙인다.
-        RectTransform nameLine = InfoLine(panel, "NameLine", 159, 21, 400, 42);
-        HorizontalLayoutGroup row = nameLine.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.childAlignment = TextAnchor.MiddleLeft;
-        row.spacing = 13;
-        row.childControlWidth = true;
-        row.childControlHeight = true;
-        row.childForceExpandWidth = false;
-        row.childForceExpandHeight = false;
+        // 이름과 등급 이름표는 글자 길이만큼 이어 붙인다. 그 아래 줄은 역할 이름표.
+        RectTransform nameLine = TagLine(panel, "NameLine", 21);
         TMP_Text name = InfoText(nameLine, 32);
         name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
-        RectTransform tagRect = NewRect("GradeTag", nameLine);
-        Image tag = tagRect.gameObject.AddComponent<Image>();
-        HorizontalLayoutGroup tagPadding = tagRect.gameObject.AddComponent<HorizontalLayoutGroup>();
-        tagPadding.padding = new RectOffset(13, 13, 2, 2);
-        tagPadding.childControlWidth = true;
-        tagPadding.childControlHeight = true;
-        tagPadding.childForceExpandWidth = false;
-        tagPadding.childForceExpandHeight = false;
-        TMP_Text grade = InfoText(tagRect, 21);
-        grade.color = Color.white;
+        JobTag gradeTag = Instantiate("Tag_Job", nameLine).GetComponent<JobTag>();
+        JobTag roleTag = Instantiate("Tag_Job", TagLine(panel, "RoleLine", -21)).GetComponent<JobTag>();
 
-        TMP_Text role = InfoText(InfoLine(panel, "Role", 159, -21, 400, 34), 22);
         TMP_Text damage = InfoText(InfoLine(panel, "Damage", 440, 21, 340, 34), 22);
         TMP_Text speed = InfoText(InfoLine(panel, "Speed", 440, -21, 340, 34), 22);
 
@@ -436,13 +420,26 @@ public static class HudSetup
         so.FindProperty("infoPanel").objectReferenceValue = panel.gameObject;
         so.FindProperty("infoPortrait").objectReferenceValue = portrait;
         so.FindProperty("infoName").objectReferenceValue = name;
-        so.FindProperty("infoGradeTag").objectReferenceValue = tag;
-        so.FindProperty("infoGrade").objectReferenceValue = grade;
-        so.FindProperty("infoRole").objectReferenceValue = role;
+        so.FindProperty("gradeTag").objectReferenceValue = gradeTag;
+        so.FindProperty("roleTag").objectReferenceValue = roleTag;
         so.FindProperty("infoDamage").objectReferenceValue = damage;
         so.FindProperty("infoSpeed").objectReferenceValue = speed;
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
+    }
+
+    // 이름·이름표를 왼쪽부터 글자 길이만큼 이어 붙이는 줄
+    private static RectTransform TagLine(RectTransform panel, string name, float y)
+    {
+        RectTransform line = InfoLine(panel, name, 159, y, 400, 42);
+        HorizontalLayoutGroup row = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.spacing = 13;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+        return line;
     }
 
     // 정보 창 왼쪽 가운데에서 (x, y)만큼 띄운 칸
