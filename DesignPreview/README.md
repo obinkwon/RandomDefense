@@ -49,6 +49,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-swordsman.html` | 검사 · 기본과 공격 모션 (좌·우) | 정적 |
 | `unit-archer.html` | 궁수 · 기본과 공격 모션 (좌·우) | 정적 |
 | `unit-farmer.html` | 농부 · 기본과 공격 모션 (좌·우) | 정적 |
+| `unit-miner.html` | 광부 · 기본과 공격 모션 (좌·우) | 정적 |
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |
 | `enemy-slime.html` | 슬라임 · 기본과 이동 모션 (좌·우) | 정적 |
@@ -65,7 +66,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 
 | 앞머리 | 내용 | 예 |
 | --- | --- | --- |
-| `map_` | 맵 타일, 맵 오브젝트, 맵 시안 | `map_field_1`, `map_path_corner`, `map_concept_v4` |
+| `map_` | 맵 타일, 맵 오브젝트 | `map_field_1`, `map_path_corner` |
 | `ui_` | 패널, 9분할 조각, UI 시안 | `ui_counter_panel`, `ui_frame_panel_tl`, `ui_concept_v4` |
 | `icon_` | UI 아이콘 | `icon_crystal`, `icon_pause` |
 | `symbol_` | 조합표 기호 | `symbol_plus`, `symbol_question` |
