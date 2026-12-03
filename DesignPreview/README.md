@@ -54,7 +54,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-motion.html` | 적별 이동 모션 (적마다 이동 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `enemy-slime.html` | 슬라임 · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `enemy-slime-king.html` | 슬라임 킹 (보스) · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
-| `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 왼쪽 방향 체크박스 |
+| `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-11-30 시안 | 왼쪽 방향 체크박스 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
 | `assets/` | 보드에 쓰인 이미지 192장 (이름 규칙은 아래) | |
