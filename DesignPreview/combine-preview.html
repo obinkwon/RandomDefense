@@ -107,9 +107,13 @@ for (let r = 6; r >= 2; r--) RING.push([r, L]);
 const RING_IDX = {};
 RING.forEach((p, i) => { RING_IDX[p[0] + ',' + p[1]] = i; });
 const T = {
-  grass: ['assets/maps/map_field_1.png', 'assets/maps/map_field_2.png', 'assets/maps/map_field_3.png'],
-  pathV: 'assets/maps/map_path_straight_1.png',
-  corner: 'assets/maps/map_path_corner.png',
+  grass: ['assets/maps/map_grass_1.png?v=1'],
+  pathV: 'assets/maps/map_path_v.png?v=2',
+  pathH: 'assets/maps/map_path_h.png?v=2',
+  cES: 'assets/maps/map_path_c_es.png?v=2',
+  cSW: 'assets/maps/map_path_c_sw.png?v=2',
+  cNW: 'assets/maps/map_path_c_nw.png?v=2',
+  cNE: 'assets/maps/map_path_c_ne.png?v=2',
   slot: 'assets/maps/map_summon_circle.png',
   decor: ['assets/maps/map_dead_tree.png', 'assets/maps/map_debris_1.png', 'assets/maps/map_rock.png', 'assets/maps/map_tree.png', null, 'assets/maps/map_debris_2.png', 'assets/maps/map_bush.png', 'assets/maps/map_crystal.png', null]
 };
@@ -151,14 +155,14 @@ class Component extends DCLogic {
         const isSlot = r >= 2 && r <= 6 && c >= L + 1 && c <= R - 1;
         const side = (c === 0 || c === COLS - 1);
         const underTower = r <= 1 && c <= 1;
-        let src = T.grass[(r * 7 + c * 3) % 3];
+        let src = T.grass[(r * 7 + c * 3) % T.grass.length];
         let rot = 0;
-        if (ri === 0) src = T.corner;
+        if (ri === 0) src = T.cES;
         else if (isPath) {
-          if (r === 1 && c === R) { src = T.corner; rot = 90; }
-          else if (r === 7 && c === R) { src = T.corner; rot = 180; }
-          else if (r === 7 && c === L) { src = T.corner; rot = 270; }
-          else if (r === 1 || r === 7) { src = T.pathV; rot = 90; }
+          if (r === 1 && c === R) src = T.cSW;
+          else if (r === 7 && c === R) src = T.cNW;
+          else if (r === 7 && c === L) src = T.cNE;
+          else if (r === 1 || r === 7) src = T.pathH;
           else src = T.pathV;
         } else if (isSlot) src = view34 ? 'assets/maps/map_pedestal_plain.png' : T.slot;
         else if (underTower) src = (r + c) % 2 === 0 ? T.decor[1] : T.decor[5];
@@ -166,7 +170,7 @@ class Component extends DCLogic {
         const si = isSlot ? (r - 2) * 10 + (c - 2) : -1;
         const unit = isSlot && units.includes(si);
         cells.push({
-          src, rot, ov: isSlot ? 'visible' : 'hidden', fit: isSlot ? 'fill' : 'cover', bg: T.grass[(r * 7 + c * 3) % 3], face: false,
+          src, rot, ov: isSlot ? 'visible' : 'hidden', fit: isSlot ? 'fill' : 'cover', bg: T.grass[(r * 7 + c * 3) % T.grass.length], face: false,
           iw: (rot === 90 || rot === 270) ? rowH : 75, ih: (rot === 90 || rot === 270) ? 75 : rowH,
           il: (rot === 90 || rot === 270) ? (75 - rowH) / 2 : 0, it: (rot === 90 || rot === 270) ? (rowH - 75) / 2 : 0,
           sunk: false, shadow: view34 && unit,

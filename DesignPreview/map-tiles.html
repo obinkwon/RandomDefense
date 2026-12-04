@@ -20,12 +20,67 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">맵 타일 시안</h1>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #374151">최신 (v5 · 이음새 수정)</h2>
+<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #374151">잔디 (확정)</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
 <div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
-<div style="height: 400px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_tiles_seamless.png" alt="이음새를 없앤 맵 타일 시안" style="width: 100%; height: 384px; object-fit: contain; image-rendering: pixelated"></div>
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">v5 · 타일 테두리 이음새 제거 (흰색 배경)</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">v4 원본 시트 전체를 넣고, 같은 18칸 배치는 유지한 채 타일마다 있던 어두운 테두리를 없애 이어 붙여도 격자선이 안 보이게 요청. 참고: 맵 타일 v4</p>
-<a href="https://www.canva.com/M/MAHb_87QOJI" style="font-size: 13px">Canva 원본</a>
+<div style="height: 384px; border-radius: 8px; background: url(assets/maps/map_grass_1.png?v=1) 0 0/128px 128px repeat; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">잔디 1 (grass_1)</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">PixelLab 타일 도구로 만든 128×128 잔디를 공통 UI에 맞게 선명한 초록으로 바꾸고, PixelLab 수정으로 짧은 풀잎을 더 넣음. 6색. 3×3으로 이어 붙여 보여 줌 (실제 크기), 이음새 없음</p>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #374151">길 (경계석 · 방향별)</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">돌려 쓰면 칸 끝의 돌이 뒤집혀 이어지지 않아서, 방향마다 따로 만든 11장. 돌리지 않고 그대로 놓는다. 길이 열린 쪽의 칸 끝 24줄은 직선(세로/가로)과 픽셀까지 같아서 어떤 조합으로 붙여도 이어짐. 경계석 그림자는 오른쪽과 아래 잔디에 2줄. 16색 이하. 2배 크기</p>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_v.png?v=2" alt="직선 세로 (map_path_v)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">직선 세로 (map_path_v)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_h.png?v=2" alt="직선 가로 (map_path_h)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">직선 가로 (map_path_h)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_c_es.png?v=2" alt="모서리 오른쪽·아래 (map_path_c_es)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">모서리 오른쪽·아래 (map_path_c_es)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_c_sw.png?v=2" alt="모서리 아래·왼쪽 (map_path_c_sw)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">모서리 아래·왼쪽 (map_path_c_sw)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_c_nw.png?v=2" alt="모서리 위·왼쪽 (map_path_c_nw)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">모서리 위·왼쪽 (map_path_c_nw)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_c_ne.png?v=2" alt="모서리 위·오른쪽 (map_path_c_ne)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">모서리 위·오른쪽 (map_path_c_ne)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_t_new.png?v=2" alt="T자 (아래 막힘) (map_path_t_new)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">T자 (아래 막힘) (map_path_t_new)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_t_nes.png?v=2" alt="T자 (왼쪽 막힘) (map_path_t_nes)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">T자 (왼쪽 막힘) (map_path_t_nes)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_t_esw.png?v=2" alt="T자 (위 막힘) (map_path_t_esw)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">T자 (위 막힘) (map_path_t_esw)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_t_nsw.png?v=2" alt="T자 (오른쪽 막힘) (map_path_t_nsw)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">T자 (오른쪽 막힘) (map_path_t_nsw)</h3>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 256px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_x.png?v=2" alt="십자 (map_path_x)" style="width: 256px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">십자 (map_path_x)</h3>
+</div>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 540px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/maps/map_path_ring.png?v=2" alt="이어 붙인 모습 (실제 크기)" style="width: 640px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">이어 붙인 모습 (실제 크기)</h3>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
