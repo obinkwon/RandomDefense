@@ -15,7 +15,7 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] enemyDeath;
     [Tooltip("sell: 연기 → 펑 → 마나 결정 (판매 버튼이 생기면 쓴다)")]
     public Sprite[] sell;
-    [Tooltip("combine_pick: 조합 모드에서 고른 직업 발판 (반복)")]
+    [Tooltip("combine_pick: 조합 모드에서 고른 직업 발판과 빛 오오라 (반복)")]
     public Sprite[] combinePick;
     [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;

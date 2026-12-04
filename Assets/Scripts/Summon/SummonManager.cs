@@ -438,9 +438,9 @@ public class SummonManager : MonoBehaviour
             return;
         }
 
-        // 직업 그림 아래에 깔리도록 낮은 순서로 그린다. 시안처럼 두 프레임을 0.3초씩 번갈아.
+        // 직업 그림 아래에 깔리도록 낮은 순서로 그린다. 시안처럼 네 프레임을 0.15초씩 반복.
         GameObject mark = EffectLibrary.Loop(EffectLibrary.Instance.combinePick, slots[slot].position, -10);
-        mark.GetComponent<FrameAnimator>().FramesPerSecond = 1f / 0.3f;
+        mark.GetComponent<FrameAnimator>().FramesPerSecond = 1f / 0.15f;
         picks.Add(slot);
         pickMarks.Add(mark);
     }

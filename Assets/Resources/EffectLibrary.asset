@@ -40,4 +40,6 @@ MonoBehaviour:
   combinePick:
   - {fileID: 21300000, guid: 62e454c990954c098bb32a836ba9d68f, type: 3}
   - {fileID: 21300000, guid: 052e24d6a2c44862a1f0163cbf9c1afa, type: 3}
+  - {fileID: 21300000, guid: 0a61e86ef3924e19b884938b6524e97d, type: 3}
+  - {fileID: 21300000, guid: f458f45f49614ca8aee7624cc5b2a66d, type: 3}
   bossBand: {fileID: 21300000, guid: cc8d13f0a858426faaedc6ff1ed0328b, type: 3}
