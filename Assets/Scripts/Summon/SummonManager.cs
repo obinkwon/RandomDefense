@@ -466,7 +466,7 @@ public class SummonManager : MonoBehaviour
         Place(result, target);
         CombinationTable.MarkFound(result);
         EffectLibrary lib = EffectLibrary.Instance;
-        EffectLibrary.Play(result.grade == JobGrade.Hidden ? lib.combineHidden : lib.combineResonance, slots[target].position);
+        EffectLibrary.Play(result.grade == JobGrade.Hidden ? lib.combineHidden : lib.combineResonance, slots[target].position + new Vector3(0f, 0.36f, 0f));
         return true;
     }
 
