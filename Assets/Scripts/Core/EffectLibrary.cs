@@ -11,7 +11,7 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] combineResonance;
     [Tooltip("combine_hidden: 히든 직업 조합. 물음표가 깨진다")]
     public Sprite[] combineHidden;
-    [Tooltip("enemy_death: 섬광 → 회색 연기 → 마나 결정")]
+    [Tooltip("enemy_death: 흰 섬광 → 뭉게구름 연기 → 마나 결정 → 결정이 위로")]
     public Sprite[] enemyDeath;
     [Tooltip("sell: 연기 → 펑 → 마나 결정 (판매 버튼이 생기면 쓴다)")]
     public Sprite[] sell;

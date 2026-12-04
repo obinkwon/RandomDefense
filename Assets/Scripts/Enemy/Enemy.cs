@@ -111,7 +111,9 @@ public class Enemy : MonoBehaviour
         if (ManaCrystalManager.Instance != null)
             ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
 
-        EffectLibrary.Play(EffectLibrary.Instance.enemyDeath, transform.position);
+        // 적마다 키가 다르므로 기본 그림의 세로 가운데(몸 가운데)에서 재생한다.
+        float bodyY = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0f;
+        EffectLibrary.Play(EffectLibrary.Instance.enemyDeath, transform.position + new Vector3(0f, bodyY, 0f));
 
         Alive.Remove(this);
         Destroy(gameObject);

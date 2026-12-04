@@ -281,8 +281,8 @@ public class SummonManager : MonoBehaviour
     public void Sell(JobUnit unit)
     {
         ManaCrystalManager.Instance.AddCrystals(unit.JobData.sellPrice);
-        // 시안: 판매 연기는 칸 가운데보다 0.28칸 위에서 피어오른다.
-        EffectLibrary.Play(EffectLibrary.Instance.sell, unit.transform.position + new Vector3(0f, 0.28f, 0f));
+        // 시안: 판매 연기는 소환과 같은 높이(0.36칸 위)에서 피어오른다.
+        EffectLibrary.Play(EffectLibrary.Instance.sell, unit.transform.position + new Vector3(0f, 0.36f, 0f));
         Remove(unit);
     }
 
