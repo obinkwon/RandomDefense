@@ -207,7 +207,7 @@ public static class HudSetup
             summonSo.FindProperty("combinations").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<CombinationTable>(AssetDatabase.GUIDToAssetPath(tables[0]));
             summonSo.FindProperty("selectSprite").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/Effects/unit_select.png");
+                AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/UI/unit_select.png");
             summonSo.FindProperty("rangeFillSprite").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/Effects/range_fill.png");
             summonSo.FindProperty("sellTagSprite").objectReferenceValue =

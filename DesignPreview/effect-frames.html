@@ -17,11 +17,11 @@ body{margin:0}
 </head>
 <body>
 <div class="board">
-<div style="width: 1400px; height: 2126px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 20px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 20px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 이펙트</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">공통 이펙트</h1>
-<p style="margin: 0; font-size: 14px; color: #4b5563">2×2 시트를 4프레임으로 자르고 배경을 투명하게 지움. 네 프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 게임 안 위치: Assets/Art/Sprites/Effects</p>
+<p style="margin: 0; font-size: 14px; color: #4b5563">2×2 시트를 4프레임으로 자름. 네 프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 게임 안 위치: Assets/Art/Sprites/Effects</p>
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
@@ -50,7 +50,7 @@ body{margin:0}
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">판매 · sell</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">연기 → 펑 → 마나 결정. 원본의 남색 안개 배경을 지움</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">작은 소용돌이 연기 → 큰 소용돌이 연기 → 마나 결정 → 결정이 위로. 판 칸에서 재생</p>
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_sell_1~4.png</p>
 </div>
 <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_sell_1.png?v=3" alt="판매 · sell 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_sell_2.png?v=3" alt="판매 · sell 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_sell_3.png?v=3" alt="판매 · sell 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_sell_4.png?v=3" alt="판매 · sell 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
@@ -70,22 +70,6 @@ body{margin:0}
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_combine_pick_1~4.png</p>
 </div>
 <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_combine_pick_1.png?v=2" alt="조합 재료 선택 · combine_pick 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_combine_pick_2.png?v=2" alt="조합 재료 선택 · combine_pick 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_combine_pick_3.png?v=2" alt="조합 재료 선택 · combine_pick 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_combine_pick_4.png?v=2" alt="조합 재료 선택 · combine_pick 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
-</div>
-<div class="fx-row">
-<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">유닛 선택 · unit_select</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">한 장. 일반 모드에서 누른 유닛을 둘러쌈. 유닛 크기에 맞춰 늘려 씀, 사거리 원은 게임에서</p>
-<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_unit_select.png</p>
-</div>
-<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_unit_select.png" alt="유닛 선택 꺾쇠" class="fx-img"><span class="fx-n">1</span></div><div style="grid-column: span 3; display: flex; align-items: center; padding: 0 8px"><p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9a3412">Canva 배경 제거본(MAHcD3oEffU). 아직 게임 폴더에는 없음</p></div></div>
-</div>
-<div class="fx-row">
-<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">보스 경고 띠</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">한 장. 가로로 이어 붙여 화면 위아래에 배치</p>
-<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_boss_band.png</p>
-</div>
-<div class="fx-cell" style="flex: 1; height: 120px"><img src="assets/effects/fx_boss_band.png" alt="빨강 검정 경고 띠" style="width: 95%; image-rendering: pixelated"></div>
 </div>
 </div>
 </div>

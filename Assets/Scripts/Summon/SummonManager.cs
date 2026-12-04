@@ -144,9 +144,9 @@ public class SummonManager : MonoBehaviour
 
         Vector3 pos = slots[slot].position;
 
-        // 꺾쇠는 머리 쪽을 감싸도록 칸 가운데보다 0.33칸 위 (DesignPreview combine-preview.html)
+        // 꺾쇠는 직업 몸 가운데(발에서 0.36칸 위)에 둔다. 유닛과 같은 PPU 109라 늘리지 않는다 (DesignPreview combine-preview.html)
         selectMark = new GameObject("SelectMark", typeof(SpriteRenderer));
-        selectMark.transform.position = pos + new Vector3(0f, 0.33f, 0f);
+        selectMark.transform.position = pos + new Vector3(0f, 0.36f, 0f);
         SpriteRenderer mark = selectMark.GetComponent<SpriteRenderer>();
         mark.sprite = selectSprite;
         mark.sortingOrder = 20;
