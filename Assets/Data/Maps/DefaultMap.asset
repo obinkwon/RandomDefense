@@ -31,11 +31,16 @@ MonoBehaviour:
     ................'
   grass:
   - {fileID: 21300000, guid: 1a03add6c0354a6bb297de5bad1d2e2f, type: 3}
-  - {fileID: 21300000, guid: d1742c4c1730413eaf0565c75aa46a45, type: 3}
-  - {fileID: 21300000, guid: 30a27ff740234d42baae8e6c7d83203a, type: 3}
-  pathStraight: {fileID: 21300000, guid: ff7a53b5233e43e88c03116ed7f82513, type: 3}
-  pathCorner: {fileID: 21300000, guid: 86f3c44f4158494c8e603a915e06e54c, type: 3}
-  pathT: {fileID: 21300000, guid: f704b486bc53468f9c0d6dfc690527e0, type: 3}
+  pathVertical: {fileID: 21300000, guid: ff7a53b5233e43e88c03116ed7f82513, type: 3}
+  pathHorizontal: {fileID: 21300000, guid: 65ff1b15a07f47c480fcf7458c2e1042, type: 3}
+  cornerES: {fileID: 21300000, guid: 86f3c44f4158494c8e603a915e06e54c, type: 3}
+  cornerSW: {fileID: 21300000, guid: e62db1c897a542a4b55ef074591352be, type: 3}
+  cornerNW: {fileID: 21300000, guid: 6d9f878eb5ea4a069a2fcfe1b4276a37, type: 3}
+  cornerNE: {fileID: 21300000, guid: 405c2d888c754bea981983d634e06ae6, type: 3}
+  tNEW: {fileID: 21300000, guid: f704b486bc53468f9c0d6dfc690527e0, type: 3}
+  tNES: {fileID: 21300000, guid: 55286b88964246c1859288f71dbeca87, type: 3}
+  tESW: {fileID: 21300000, guid: 4add53471c5a44de8edf2291ecad8bcc, type: 3}
+  tNSW: {fileID: 21300000, guid: e1692049320247acb654ff59166ad5be, type: 3}
   pathCross: {fileID: 21300000, guid: 8115f078f5f54aa6882563dc546021c0, type: 3}
   spawn: {fileID: 21300000, guid: 72eb730ebc49468b89bc647fd51edd2a, type: 3}
   platform: {fileID: 21300000, guid: 6bd4376123074603aafec5f72eb15223, type: 3}

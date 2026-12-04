@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 글자 배열로 적는 맵. 한 글자 = 한 칸(1유닛), 맨 위 줄이 화면 맨 위.
 //   .  풀       =  길(이웃 칸을 보고 직선·모서리·T자·십자를 자동으로 고른다)
@@ -22,9 +23,18 @@ public class MapLayout : ScriptableObject
 
     [Header("Tiles")]
     public Sprite[] grass;
-    [Tooltip("세로 방향 직선")] public Sprite pathStraight;
-    [Tooltip("오른쪽·아래로 이어진 모서리")] public Sprite pathCorner;
-    [Tooltip("왼쪽·오른쪽·위로 이어진 T자")] public Sprite pathT;
+    // 길 타일은 돌리지 않는다(돌리면 칸 끝 돌이 뒤집혀 이어지지 않는다). 방향마다 따로 그린 그림을 쓴다.
+    // 이름의 글자는 길이 이어진 방향: n 위, e 오른쪽, s 아래, w 왼쪽.
+    [Tooltip("세로 직선")] [FormerlySerializedAs("pathStraight")] public Sprite pathVertical;
+    [Tooltip("가로 직선")] public Sprite pathHorizontal;
+    [Tooltip("오른쪽·아래 모서리")] [FormerlySerializedAs("pathCorner")] public Sprite cornerES;
+    [Tooltip("아래·왼쪽 모서리")] public Sprite cornerSW;
+    [Tooltip("위·왼쪽 모서리")] public Sprite cornerNW;
+    [Tooltip("위·오른쪽 모서리")] public Sprite cornerNE;
+    [Tooltip("위·오른쪽·왼쪽 T자 (아래 막힘)")] [FormerlySerializedAs("pathT")] public Sprite tNEW;
+    [Tooltip("위·오른쪽·아래 T자 (왼쪽 막힘)")] public Sprite tNES;
+    [Tooltip("오른쪽·아래·왼쪽 T자 (위 막힘)")] public Sprite tESW;
+    [Tooltip("위·아래·왼쪽 T자 (오른쪽 막힘)")] public Sprite tNSW;
     public Sprite pathCross;
     public Sprite spawn;
     public Sprite platform;

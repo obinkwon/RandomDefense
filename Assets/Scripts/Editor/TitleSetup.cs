@@ -35,23 +35,19 @@ public static class TitleSetup
         scaler.matchWidthOrHeight = 0.5f;
         RectTransform root = (RectTransform)canvasObject.transform;
 
-        // 바닥: 풀 타일 3종을 화면 넘치게 깐다 (어느 비율이든 가장자리가 비지 않게 가로 14칸 × 세로 9칸).
+        // 바닥: 이음새 없는 풀 타일 하나를 화면 넘치게 깐다 (어느 비율이든 가장자리가 비지 않게 가로 14칸 × 세로 9칸).
         RectTransform ground = NewRect("Ground", root);
-        string[] grass = { "grass_1", "grass_2", "grass_3" };
-        Random.State saved = Random.state;
-        Random.InitState(7);
         for (int y = -4; y <= 4; y++)
         for (int x = -7; x <= 6; x++)
         {
-            Image tile = Pic("Maps/Tiles/" + grass[Random.Range(0, 3)], ground, new Vector2((x + 0.5f) * Cell, y * Cell), 0f);
+            Image tile = Pic("Maps/Tiles/grass_1", ground, new Vector2((x + 0.5f) * Cell, y * Cell), 0f);
             tile.rectTransform.sizeDelta = new Vector2(Cell, Cell);
         }
-        Random.state = saved;
 
         // 타일 그림은 풀 배경이 들어 있어서 풀 칸에 딱 맞게 올린다 (칸 가운데 x = ±80+160n, y = 160n).
         // 길: 왼쪽 소환진에서 오른쪽 균열까지
         for (int x = -400; x <= 400; x += 160)
-            Tile("path_vertical", ground, new Vector2(x, -320), 1).rectTransform.localEulerAngles = new Vector3(0, 0, 90);
+            Tile("path_horizontal", ground, new Vector2(x, -320), 1);
         Tile("tree", ground, new Vector2(-880, 320), 1);
         Tile("bush", ground, new Vector2(-880, -160), 1);
         Tile("dead_tree", ground, new Vector2(880, 320), 1);

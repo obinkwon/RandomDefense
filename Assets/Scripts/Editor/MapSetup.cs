@@ -130,7 +130,7 @@ public static class MapSetup
         return guids.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<MapLayout>(AssetDatabase.GUIDToAssetPath(guids[0]));
     }
 
-    // 이웃한 길 칸을 보고 타일과 회전(반시계, 도)을 고른다. 원본 타일: 직선=세로, 모서리=오른쪽·아래, T=왼쪽·오른쪽·위.
+    // 이웃한 길 칸을 보고 방향에 맞는 타일을 고른다. 길 타일은 돌리지 않는다(angle은 늘 0).
     private static Sprite PathSprite(MapLayout layout, string[] lines, int col, int row, out float angle)
     {
         bool n = IsPathAt(lines, col, row - 1);
@@ -144,20 +144,12 @@ public static class MapSetup
             return layout.pathCross;
 
         if (count == 3)
-        {
-            angle = !s ? 0f : !n ? 180f : !e ? 90f : -90f;
-            return layout.pathT;
-        }
+            return !s ? layout.tNEW : !w ? layout.tNES : !n ? layout.tESW : layout.tNSW;
 
         if (count == 2 && !(n && s) && !(e && w))
-        {
-            angle = e && s ? 0f : w && s ? -90f : w && n ? 180f : 90f;
-            return layout.pathCorner;
-        }
+            return e && s ? layout.cornerES : s && w ? layout.cornerSW : n && w ? layout.cornerNW : layout.cornerNE;
 
-        if (e || w)
-            angle = 90f;
-        return layout.pathStraight;
+        return (e || w) && !(n || s) ? layout.pathHorizontal : layout.pathVertical;
     }
 
     private static bool IsPathAt(string[] lines, int col, int row)

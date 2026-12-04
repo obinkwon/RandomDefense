@@ -115,7 +115,9 @@ const T = {
   cNW: 'assets/maps/map_path_c_nw.png?v=2',
   cNE: 'assets/maps/map_path_c_ne.png?v=2',
   slot: 'assets/maps/map_summon_circle.png',
-  decor: ['assets/maps/map_dead_tree.png', 'assets/maps/map_debris_1.png', 'assets/maps/map_rock.png', 'assets/maps/map_tree.png', null, 'assets/maps/map_debris_2.png', 'assets/maps/map_bush.png', 'assets/maps/map_crystal.png', null]
+  decor: ['tree', 'bush', 'tree', 'bush', 'bush', 'tree', null],
+  tree: 'assets/maps/map_tree_new.png?v=2',
+  bush: 'assets/maps/map_bush_new.png?v=2'
 };
 const START = [0, 1, 2, 4, 10, 11, 13, 21, 22, 30, 33];
 class Component extends DCLogic {
@@ -164,15 +166,19 @@ class Component extends DCLogic {
           else if (r === 7 && c === L) src = T.cNE;
           else if (r === 1 || r === 7) src = T.pathH;
           else src = T.pathV;
-        } else if (isSlot) src = view34 ? 'assets/maps/map_pedestal_plain.png' : T.slot;
-        else if (underTower) src = (r + c) % 2 === 0 ? T.decor[1] : T.decor[5];
-        else if (side) { const d = T.decor[(r + (c === 0 ? 0 : 4)) % T.decor.length]; if (d) src = d; }
+        }
+        // 옛 받침, 소품 타일은 뺐다. 소품은 잔디 위에 투명 그림으로 올린다 (나무는 위 칸으로 반 칸 넘침).
+        let deco = null;
+        // 길과 배치 칸 밖 잔디(양 끝 줄, 맨 위·아래 줄)를 빽빽하게 채운다. 맨 위 줄은 나무가 잘리니 덤불만.
+        if (!isPath && !isSlot) deco = T.decor[(r * 5 + c * 3) % T.decor.length];
+        if (r === 0 && deco === 'tree') deco = 'bush';
+        if (deco) src = T[deco];
         const si = isSlot ? (r - 2) * 10 + (c - 2) : -1;
         const unit = isSlot && units.includes(si);
         cells.push({
-          src, rot, ov: isSlot ? 'visible' : 'hidden', fit: isSlot ? 'fill' : 'cover', bg: T.grass[(r * 7 + c * 3) % T.grass.length], face: false,
-          iw: (rot === 90 || rot === 270) ? rowH : 75, ih: (rot === 90 || rot === 270) ? 75 : rowH,
-          il: (rot === 90 || rot === 270) ? (75 - rowH) / 2 : 0, it: (rot === 90 || rot === 270) ? (rowH - 75) / 2 : 0,
+          src, rot, ov: (isSlot || deco === 'tree') ? 'visible' : 'hidden', fit: deco ? 'fill' : isSlot ? 'fill' : 'cover', bg: T.grass[(r * 7 + c * 3) % T.grass.length], face: false,
+          iw: 75, ih: deco === 'tree' ? rowH * 1.5 : rowH,
+          il: 0, it: deco === 'tree' ? -rowH * 0.5 : 0,
           sunk: false, shadow: view34 && unit,
           enemy: isPath && ri !== 0 && !!occupied[ri] && ri !== bossRi,
           boss: isPath && ri === bossRi,
