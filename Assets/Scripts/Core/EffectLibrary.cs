@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "EffectLibrary", menuName = "Random Job Defense/Effect Library")]
 public class EffectLibrary : ScriptableObject
 {
-    [Tooltip("summon_portal: 균열 → 차원문 (DesignPreview 기준 2프레임)")]
+    [Tooltip("summon_portal: 균열 → 벌어짐 → 차원문이 생김 → 차원문 (4프레임, 한 장에 0.15초)")]
     public Sprite[] summonPortal;
     [Tooltip("combine_resonance: 빛 구슬이 모여 섬광 → 고리")]
     public Sprite[] combineResonance;

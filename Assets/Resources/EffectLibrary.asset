@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   summonPortal:
   - {fileID: 21300000, guid: 1b60e9e7134e4e0a8a15d5b2eda3afa7, type: 3}
+  - {fileID: 21300000, guid: 251c50cfcaa94c6a9a3df06312164ed4, type: 3}
+  - {fileID: 21300000, guid: c87d0938dd1c43d3a402b4cbe9e2da13, type: 3}
   - {fileID: 21300000, guid: 3cb83eaa6e754b4c9428cb0d63866978, type: 3}
   combineResonance:
   - {fileID: 21300000, guid: 61ba4a7472f744c9914462e6d5398945, type: 3}

@@ -60,16 +60,16 @@ p{margin:0;line-height:1.6}
       ["차원문 생김", "타원이 되고 소용돌이가 돎. 이때 직업이 나옴"],
       ["차원문", "차원문이 다 열림"]
     ] },
-    { id: "combine_resonance", name: "조합", time: 0.1, steps: [
-      ["빛 구슬", "빛 구슬 4개가 나타남"],
-      ["소용돌이", "구슬이 돌며 모임"],
-      ["섬광", "가운데에서 번쩍임"],
+    { id: "combine_resonance", name: "조합", time: 0.1, ver: 3, steps: [
+      ["구슬", "소용돌이 구슬 4개가 나타남"],
+      ["합쳐짐", "구슬이 큰 소용돌이 하나로 합쳐짐"],
+      ["섬광", "가운데가 번쩍이고 빛살이 뻗음"],
       ["고리", "빛 고리로 퍼짐"]
     ] },
-    { id: "combine_hidden", name: "히든 조합", time: 0.1, steps: [
+    { id: "combine_hidden", name: "히든 조합", time: 0.1, ver: 5, steps: [
       ["물음표", "물음표가 나타남"],
       ["금 감", "물음표에 금이 감"],
-      ["깨짐", "물음표가 깨짐"],
+      ["깨짐", "가운데가 번쩍이고 물음표 조각이 흩어짐"],
       ["두 겹 고리", "고리 두 겹으로 퍼짐"]
     ] },
     { id: "sell", name: "판매", time: 0.1, steps: [
@@ -177,4 +177,7 @@ p{margin:0;line-height:1.6}
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-})(
+})();
+</script>
+</body>
+</html>
