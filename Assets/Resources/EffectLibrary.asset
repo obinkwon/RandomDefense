@@ -57,4 +57,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 510dfc223c1e416d9de6d69175136aec, type: 3}
   - {fileID: 21300000, guid: 53e81e91e69b4784aec11d25b3e9567e, type: 3}
   - {fileID: 21300000, guid: 74f4cab739904e23be5147bae553126f, type: 3}
+  hpBarBack: {fileID: 21300000, guid: ec774cefbcd14c58a8ade781c7748231, type: 3}
+  hpBarFill: {fileID: 21300000, guid: 8040c5814694429f9bf3922982e6a9fa, type: 3}
   bossBand: {fileID: 21300000, guid: cc8d13f0a858426faaedc6ff1ed0328b, type: 3}

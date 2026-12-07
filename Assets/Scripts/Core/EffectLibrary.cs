@@ -23,6 +23,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] riftLoop;
     [Tooltip("rift_close: 적이 다 나오면 균열이 닫힘. 좁아짐 → 가늘어짐 → 틈 → 봉합 뒤 사라짐")]
     public Sprite[] riftClose;
+    [Tooltip("적 머리 위 체력바 바탕: 검은 테두리 + 어두운 빨강 (24×5, 가운데 기준)")]
+    public Sprite hpBarBack;
+    [Tooltip("체력바 빨간 칸 (22×3, 왼쪽 기준). 남은 체력만큼 가로로 줄인다")]
+    public Sprite hpBarFill;
     [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;
 

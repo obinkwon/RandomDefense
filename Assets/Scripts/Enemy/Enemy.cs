@@ -25,6 +25,8 @@ public class Enemy : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
+    // 머리 위 체력바의 빨간 칸. 남은 체력 비율만큼 가로로 줄인다.
+    private Transform hpFill;
 
     public void Init(EnemyData data, Transform[] path, float hp, float speedMultiplier)
     {
@@ -42,6 +44,38 @@ public class Enemy : MonoBehaviour
         animator = TryGetComponent(out FrameAnimator a) ? a : gameObject.AddComponent<FrameAnimator>();
         animator.SetSprite(data.idleSprite);
         animator.PlayLoop(data.moveFrames);
+        CreateHpBar(data);
+    }
+
+    // 체력바 (미리보기 .cp-hp): 바탕 24×5px 위에 빨간 칸 22×3px, 1칸 = 45px 크기. 머리 위 0.07칸.
+    // 적 그림 위(정렬 30)에 그리고 적이 뒤집혀도 그대로.
+    private void CreateHpBar(EnemyData data)
+    {
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null || lib.hpBarBack == null || lib.hpBarFill == null || hpFill != null)
+            return;
+
+        float top = data.idleSprite != null ? data.idleSprite.bounds.max.y : 0.5f;
+        float half = lib.hpBarBack.bounds.extents.y;
+
+        SpriteRenderer back = new GameObject("HpBar", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+        back.transform.SetParent(transform, false);
+        back.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
+        back.sprite = lib.hpBarBack;
+        back.sortingOrder = 30;
+
+        SpriteRenderer fill = new GameObject("Fill", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+        fill.transform.SetParent(back.transform, false);
+        fill.transform.localPosition = new Vector3(lib.hpBarBack.bounds.min.x + 1f / lib.hpBarBack.pixelsPerUnit, 0f, 0f);
+        fill.sprite = lib.hpBarFill;
+        fill.sortingOrder = 31;
+        hpFill = fill.transform;
+    }
+
+    private void UpdateHpBar()
+    {
+        if (hpFill != null)
+            hpFill.localScale = new Vector3(Mathf.Clamp01(currentHp / maxHp), 1f, 1f);
     }
 
     private void OnDestroy()
@@ -89,6 +123,7 @@ public class Enemy : MonoBehaviour
             return;
 
         currentHp -= damage;
+        UpdateHpBar();
 
         if (currentHp <= 0f)
             Die();
