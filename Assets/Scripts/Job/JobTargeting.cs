@@ -31,8 +31,9 @@ public class JobTargeting : MonoBehaviour
 
     public bool InRange(Enemy enemy)
     {
-        return Vector2.Distance(transform.position, enemy.transform.position)
-            <= unit.JobData.attackRange;
+        // 사거리는 네모: 가로·세로 각각 사거리(칸) 안 (선택 시 보이는 사거리 네모와 같음)
+        Vector2 d = enemy.transform.position - transform.position;
+        return Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) <= unit.JobData.attackRange;
     }
 
     private Enemy FindTarget()
@@ -71,6 +72,6 @@ public class JobTargeting : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         if (unit != null && unit.JobData != null)
-            Gizmos.DrawWireSphere(transform.position, unit.JobData.attackRange);
+            Gizmos.DrawWireCube(transform.position, Vector3.one * unit.JobData.attackRange * 2f);
     }
 }

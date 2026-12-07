@@ -252,7 +252,17 @@ public static class HudSetup
         Image chipImage = Tiled(chip, "frame_panel", 1.6f);
         Button chipButton = chip.gameObject.AddComponent<Button>();
         chipButton.targetGraphic = chipImage;
-        Label(chip, "재료:", 22);
+        TMP_Text chipText = Label(chip, "재료:", 22);
+        chipText.rectTransform.offsetMax = new Vector2(-34, 0); // 오른쪽은 X 아이콘 자리
+        // 누르면 필터 해제: 글자 대신 X 아이콘 (미리보기 icon_close 14px × 1.6)
+        RectTransform chipClose = NewRect("Close", chip);
+        chipClose.anchorMin = chipClose.anchorMax = new Vector2(1, 0.5f);
+        chipClose.pivot = new Vector2(1, 0.5f);
+        chipClose.sizeDelta = new Vector2(22, 22);
+        chipClose.anchoredPosition = new Vector2(-20, 0);
+        Image chipCloseImage = chipClose.gameObject.AddComponent<Image>();
+        chipCloseImage.sprite = LoadSprite("icon_close");
+        chipCloseImage.raycastTarget = false;
         chip.gameObject.SetActive(false);
 
         Button close = Place("Button_Close", header, new Vector2(1, 0.5f), Vector2.zero, 77);

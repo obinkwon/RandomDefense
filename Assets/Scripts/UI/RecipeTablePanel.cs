@@ -93,7 +93,7 @@ public class RecipeTablePanel : MonoBehaviour
 
         filterChip.gameObject.SetActive(filter != null);
         if (filter != null)
-            filterChip.GetComponentInChildren<TMP_Text>().text = $"재료: {filter.jobName} · 해제";
+            filterChip.GetComponentInChildren<TMP_Text>().text = $"재료: {filter.jobName}";
 
         for (int i = 0; i < TabGrades.Length; i++)
             BuildTab(TabGrades[i], TabLabels[i]);
@@ -190,8 +190,9 @@ public class RecipeTablePanel : MonoBehaviour
         }
     }
 
-    // 직업 얼굴: 등급 색 네모 + 이름 첫 글자, 아래에 이름. job이 null이면 ??? 칸.
-    // ponytail: 직업 얼굴 그림이 없어 첫 글자로 대신한다. 얼굴 그림이 생기면 JobData.idleSprite를 넣는다.
+    // 직업 얼굴: 등급 색 네모 + 기본(idle) 그림의 머리 부분, 아래에 이름. 그림이 없으면 이름 첫 글자. job이 null이면 ??? 칸.
+    private const float FacePixels = 48f;
+
     private void Face(RectTransform parent, JobData job, float size, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rt = NewRect("Face", parent);
@@ -208,7 +209,21 @@ public class RecipeTablePanel : MonoBehaviour
         Image fill = inner.gameObject.AddComponent<Image>();
         fill.color = job != null ? GradeColor(job.grade) : Locked;
 
-        if (job != null)
+        if (job != null && job.idleSprite != null)
+        {
+            // idle 그림 위쪽 가운데 48×48 픽셀(머리)만 보이게 칸에 맞춰 키우고 나머지는 가린다.
+            inner.gameObject.AddComponent<RectMask2D>();
+            Rect px = job.idleSprite.rect;
+            float scale = (size - 10f) / FacePixels;
+            RectTransform head = NewRect("Head", inner);
+            head.anchorMin = head.anchorMax = new Vector2(0.5f, 1);
+            head.pivot = new Vector2(0.5f, 1);
+            head.sizeDelta = new Vector2(px.width * scale, px.height * scale);
+            Image headImage = head.gameObject.AddComponent<Image>();
+            headImage.sprite = job.idleSprite;
+            headImage.raycastTarget = false;
+        }
+        else if (job != null)
         {
             Text(inner, job.jobName.Substring(0, 1), size * 0.42f).color = Color.white;
         }

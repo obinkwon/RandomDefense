@@ -25,14 +25,14 @@ public class SummonManager : MonoBehaviour
     [Header("선택 표시")]
     [Tooltip("고른 직업을 감싸는 꺾쇠 (unit_select)")]
     [SerializeField] private Sprite selectSprite;
-    [Tooltip("사거리 원 안쪽을 옅게 채우는 원 (지름 2칸)")]
+    [Tooltip("유닛 발밑 그림자에 쓰는 원 (지름 2칸)")]
     [SerializeField] private Sprite rangeFillSprite;
 
     private JobUnit[] occupants;
-    // 고른 칸 (고른 순서). 마지막 칸 기준으로 직업 정보·사거리 원을 띄운다.
+    // 고른 칸 (고른 순서). 마지막 칸 기준으로 직업 정보·사거리 네모를 띄운다.
     private readonly List<int> sels = new List<int>();
     private readonly List<GameObject> selectMarks = new List<GameObject>();
-    private GameObject rangeCircle;
+    private GameObject rangeSquare;
     // 이동 중일 때 옮길 수 있는 칸에 그리는 점선 네모
     private readonly List<GameObject> targetMarks = new List<GameObject>();
     // 소환 이펙트가 도는 동안 비워 두는 칸 (직업은 0.3초 뒤에 나온다)
@@ -166,7 +166,7 @@ public class SummonManager : MonoBehaviour
             b.MoveTo(from, UnitPosition(from));
     }
 
-    // 고른 직업마다 꺾쇠, 마지막에 고른 직업에 사거리 원, 이동 중이면 옮길 수 있는 칸에 점선 네모.
+    // 고른 직업마다 꺾쇠, 마지막에 고른 직업에 사거리 네모, 이동 중이면 옮길 수 있는 칸에 점선 네모.
     private void RefreshMarks()
     {
         foreach (GameObject mark in selectMarks)
@@ -175,8 +175,8 @@ public class SummonManager : MonoBehaviour
         foreach (GameObject mark in targetMarks)
             Destroy(mark);
         targetMarks.Clear();
-        if (rangeCircle != null)
-            Destroy(rangeCircle);
+        if (rangeSquare != null)
+            Destroy(rangeSquare);
 
         // 꺾쇠는 칸 가운데에 두고 직업(0) 뒤, 그림자(-11) 위에 그린다 (미리보기 .cp-br). 유닛과 같은 PPU 109라 늘리지 않는다.
         foreach (int slot in sels)
@@ -193,7 +193,7 @@ public class SummonManager : MonoBehaviour
             return;
 
         int last = sels[sels.Count - 1];
-        rangeCircle = RangeCircle(slots[last].position, occupants[last].JobData.attackRange);
+        rangeSquare = RangeSquare(slots[last].position, occupants[last].JobData.attackRange);
 
         if (!Moving)
             return;
@@ -213,7 +213,7 @@ public class SummonManager : MonoBehaviour
         line.useWorldSpace = false;
         line.loop = true;
         line.widthMultiplier = 0.035f;
-        line.material = dashMaterial; // 사거리 원(RefreshMarks에서 먼저 그림)이 만들어 둔 점선 재질
+        line.material = dashMaterial; // 사거리 네모(RefreshMarks에서 먼저 그림)가 만들어 둔 점선 재질
         line.textureMode = LineTextureMode.Tile;
         line.textureScale = new Vector2(4f, 1f);
         line.startColor = line.endColor = new Color(1f, 1f, 1f, 0.75f);
@@ -226,6 +226,7 @@ public class SummonManager : MonoBehaviour
 
     // 점선: 흰·투명 두 칸짜리 텍스처를 선을 따라 반복한다 (1칸에 3번). 한 번 만들어 계속 쓴다.
     private static Material dashMaterial;
+    private static Sprite squareSprite;
 
     // 스프라이트 기본 재질(프로젝트 렌더러에 맞는 것)을 복제해 점선 텍스처만 바꾼다.
     private static Material DashMaterial(Material spriteMaterial)
@@ -239,20 +240,20 @@ public class SummonManager : MonoBehaviour
         return dashMaterial = new Material(spriteMaterial) { mainTexture = dash };
     }
 
-    // 사거리 원: 흰 점선 테두리 + 옅은 흰 안쪽. 반지름 = 사거리(칸).
-    private GameObject RangeCircle(Vector3 center, float radius)
+    // 사거리 네모: 흰 점선 테두리 + 옅은 흰 안쪽. 가운데에서 가로·세로 각각 사거리(칸)까지 (판정 JobTargeting.InRange와 같음).
+    private GameObject RangeSquare(Vector3 center, float radius)
     {
-        GameObject root = new GameObject("RangeCircle");
+        GameObject root = new GameObject("RangeSquare");
         root.transform.position = center;
-        // 한 단 올린 시점에 맞춰 세로를 1.4배 눌러 타원으로 그린다 (판정은 원 그대로).
-        root.transform.localScale = new Vector3(1f, 1f / 1.4f, 1f);
 
-        // 안쪽 원 그림은 지름 2칸이라 반지름만큼 키운다.
+        // 흰 1칸 네모를 한 변 2×사거리로 키운다.
+        if (squareSprite == null)
+            squareSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
         GameObject fillObject = new GameObject("Fill", typeof(SpriteRenderer));
         fillObject.transform.SetParent(root.transform, false);
-        fillObject.transform.localScale = Vector3.one * radius;
+        fillObject.transform.localScale = Vector3.one * radius * 2f;
         SpriteRenderer fill = fillObject.GetComponent<SpriteRenderer>();
-        fill.sprite = rangeFillSprite;
+        fill.sprite = squareSprite;
         fill.color = new Color(1f, 1f, 1f, 0.08f);
         fill.sortingOrder = 15;
 
@@ -266,13 +267,9 @@ public class SummonManager : MonoBehaviour
         line.textureScale = new Vector2(3f, 1f);
         line.sortingOrder = 16;
 
-        const int points = 64;
-        line.positionCount = points;
-        for (int i = 0; i < points; i++)
-        {
-            float t = i * Mathf.PI * 2f / points;
-            line.SetPosition(i, new Vector3(Mathf.Cos(t), Mathf.Sin(t)) * radius);
-        }
+        float r = radius;
+        line.positionCount = 4;
+        line.SetPositions(new[] { new Vector3(-r, -r), new Vector3(r, -r), new Vector3(r, r), new Vector3(-r, r) });
 
         return root;
     }
