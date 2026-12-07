@@ -127,6 +127,8 @@ public static class HudSetup
         toastText.outlineWidth = 0.2f;
         toastText.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
 
+        BuildBossHpBar(hud);
+
         // 직업 정보: 위쪽 한 줄을 덮는다. < 버튼보다 나중에 만들어 위에 그린다 (보스 연출보다는 아래).
         SerializedObject so = new SerializedObject(gameUI);
         BuildJobInfo(hud, so);
@@ -365,6 +367,50 @@ public static class HudSetup
         so.ApplyModifiedProperties();
 
         window.gameObject.SetActive(false);
+    }
+
+    // 보스 체력바 (세로형 미리보기 .cp-bhp × 1.6): 왼쪽 위 8, 위에서 76, 366×21 → 13, 122, 586×34.
+    // 바탕 boss_hp_back(16×7, 9분할 2px)을 그림 한 칸 = 4.8로 깔고, 안쪽(1칸 띄움)에 주황 지연 칸 위 빨간 칸을 가로 채우기로 얹는다.
+    // 직업 정보 창보다 먼저 만들어 그 아래에 그린다.
+    private static void BuildBossHpBar(RectTransform hud)
+    {
+        const float pixel = 4.8f;
+        RectTransform root = NewRect("BossHpBar", hud);
+        root.sizeDelta = new Vector2(586, 34);
+        Anchor(root, new Vector2(0, 1), new Vector2(13, -122));
+
+        RectTransform bar = NewRect("Bar", root);
+        Stretch(bar);
+        Image back = bar.gameObject.AddComponent<Image>();
+        back.sprite = LoadSprite("boss_hp_back");
+        back.type = Image.Type.Sliced;
+        back.pixelsPerUnitMultiplier = 1f / pixel;
+        back.raycastTarget = false;
+
+        Image delay = BarFill(bar, "Delay", "boss_hp_delay", pixel);
+        Image fill = BarFill(bar, "Fill", "boss_hp_fill", pixel);
+
+        SerializedObject so = new SerializedObject(root.gameObject.AddComponent<BossHpBar>());
+        so.FindProperty("bar").objectReferenceValue = bar.gameObject;
+        so.FindProperty("fill").objectReferenceValue = fill;
+        so.FindProperty("delay").objectReferenceValue = delay;
+        so.ApplyModifiedProperties();
+        bar.gameObject.SetActive(false);
+    }
+
+    private static Image BarFill(RectTransform bar, string name, string sprite, float inset)
+    {
+        RectTransform rt = NewRect(name, bar);
+        Stretch(rt);
+        rt.offsetMin = new Vector2(inset, inset);
+        rt.offsetMax = new Vector2(-inset, -inset);
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.sprite = LoadSprite(sprite);
+        image.type = Image.Type.Filled;
+        image.fillMethod = Image.FillMethod.Horizontal;
+        image.fillOrigin = (int)Image.OriginHorizontal.Left;
+        image.raycastTarget = false;
+        return image;
     }
 
     // 직업 정보 (세로형 미리보기: 위쪽 434×140, 1.6배). 위쪽 한 줄(카운터·< 버튼)을 덮고, 떠 있는 동안 그 둘은 숨는다 (GameUI).

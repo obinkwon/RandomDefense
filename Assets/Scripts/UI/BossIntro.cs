@@ -25,6 +25,9 @@ public class BossIntro : MonoBehaviour
     private TMP_Text bannerText;
     private Coroutine running;
 
+    // 연출이 도는 중이면 true. 보스 체력바는 이게 끝난 뒤에 나온다.
+    public bool IsPlaying => running != null;
+
     private void Awake()
     {
         Instance = this;

@@ -20,6 +20,7 @@ public class Enemy : MonoBehaviour
 
     public EnemyData Data => enemyData;
     public float CurrentHp => currentHp;
+    public float MaxHp => maxHp;
     public bool IsAlive => currentHp > 0f;
     public bool IsSlowed => slowTimer > 0f;
 
@@ -44,7 +45,11 @@ public class Enemy : MonoBehaviour
         animator = TryGetComponent(out FrameAnimator a) ? a : gameObject.AddComponent<FrameAnimator>();
         animator.SetSprite(data.idleSprite);
         animator.PlayLoop(data.moveFrames);
-        CreateHpBar(data);
+        // 보스는 머리 위 작은 바 대신 화면 위쪽 큰 바(BossHpBar)에 체력을 보인다.
+        if (data.isBoss && BossHpBar.Instance != null)
+            BossHpBar.Instance.Track(this);
+        else
+            CreateHpBar(data);
     }
 
     // 체력바 (미리보기 .cp-hp): 바탕 24×5px 위에 빨간 칸 22×3px, 1칸 = 45px 크기. 머리 위 0.07칸.

@@ -61,7 +61,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 
 | 앞머리 | 폴더 | 내용 | 예 |
 | --- | --- | --- | --- |
-| `map_` | `maps/` | 맵 타일, 맵 오브젝트 | `map_field_1`, `map_path_corner` |
+| `map_` | `maps/` | 맵 타일, 맵 오브젝트 | `map_grass_1`, `map_path_corner` |
 | `ui_` | `ui/` | 패널, 버튼, 틀 | `ui_frame_panel` |
 | `icon_` | `ui/` | UI 아이콘 | `icon_crystal`, `icon_pause` |
 | `symbol_` | `ui/` | 조합표 기호 | `symbol_plus`, `symbol_question` |
