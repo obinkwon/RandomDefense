@@ -310,7 +310,7 @@ public class SummonManager : MonoBehaviour
         return true;
     }
 
-    // DesignPreview combine-preview.html: 차원문 4프레임을 0.15초씩, 세 번째 프레임이 나올 때 직업이 나온다.
+    // DesignPreview combine-preview-portrait.html: 차원문 4프레임을 0.15초씩, 세 번째 프레임이 나올 때 직업이 나온다.
     // 직업은 발이 칸 가운데(0)에 있고 키가 약 0.7칸이라, 차원문 중심을 0.36칸 위에 둔다. 그림 크기는 유닛과 같은 PPU 그대로다. 직업(0) 뒤, 그림자·발판(-11, -10) 위에 그린다.
     private IEnumerator SummonAt(JobData job, int slot)
     {

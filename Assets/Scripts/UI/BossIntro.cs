@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 보스 등장 연출 (3.2초). 기준: DesignPreview/combine-preview.html "보스 등장".
+// 보스 등장 연출 (3.2초). 기준: DesignPreview/combine-preview-portrait.html "보스 등장".
 // 화면이 붉게 어두워지고 → 경고 띠가 위아래로 들어와 세 번 깜빡이고
 // → 보스 이름 현판이 위에서 떨어져 튕긴 뒤 머문다 → 끝에 모두 사라진다.
 // 미리보기는 1200×675 화면이라 1920×1080에 맞춰 1.6배로 키웠다. 자식 UI는 처음 재생할 때 만든다.

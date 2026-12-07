@@ -137,15 +137,13 @@ public static class MapSetup
             sr.sortingOrder = -50; // 바닥 위, 적·유닛 아래
         }
 
-        // 균열: R 칸 가운데에서 적이 처음 가는 쪽으로 35px 옮긴 자리. 탑 위, 적 아래.
+        // 균열: R 칸 가운데. 탑 위, 적 아래.
         EnemyRift rift = null;
-        if (loop.Count > 1)
+        if (loop.Count > 0)
         {
-            Vector2 start = CellCenter(loop[0].x, loop[0].y, width, height);
-            Vector2 next = CellCenter(loop[1].x, loop[1].y, width, height);
             GameObject riftGo = new GameObject("Rift", typeof(SpriteRenderer), typeof(FrameAnimator), typeof(EnemyRift));
             riftGo.transform.SetParent(map.transform, false);
-            riftGo.transform.position = start + (next - start).normalized * (35f / 90f);
+            riftGo.transform.position = CellCenter(loop[0].x, loop[0].y, width, height);
             SpriteRenderer rr = riftGo.GetComponent<SpriteRenderer>();
             rr.sortingOrder = -40;
             rr.enabled = false;
