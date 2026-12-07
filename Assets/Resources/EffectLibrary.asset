@@ -42,4 +42,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 052e24d6a2c44862a1f0163cbf9c1afa, type: 3}
   - {fileID: 21300000, guid: 0a61e86ef3924e19b884938b6524e97d, type: 3}
   - {fileID: 21300000, guid: f458f45f49614ca8aee7624cc5b2a66d, type: 3}
+  riftOpen:
+  - {fileID: 21300000, guid: 1b9d728c243d49db80743918cecc3a4a, type: 3}
+  - {fileID: 21300000, guid: bcafd5229de3460caf7970162efe2298, type: 3}
+  - {fileID: 21300000, guid: 0e21002c9aca4b63b4454700bca1486b, type: 3}
+  - {fileID: 21300000, guid: 97306cc11fc5433a885ee914daada642, type: 3}
+  riftLoop:
+  - {fileID: 21300000, guid: d3d738f94aff40c885861c923f84bc8d, type: 3}
+  - {fileID: 21300000, guid: 1f51121769354b78b8d6afd09deafa56, type: 3}
+  - {fileID: 21300000, guid: d0ff14253113433aa887df0655a77da7, type: 3}
+  - {fileID: 21300000, guid: 8c800bfef1bf433fb5cf24971ae669f9, type: 3}
+  riftClose:
+  - {fileID: 21300000, guid: 5c5513d4294149f0aa4fc17c6d48797e, type: 3}
+  - {fileID: 21300000, guid: 510dfc223c1e416d9de6d69175136aec, type: 3}
+  - {fileID: 21300000, guid: 53e81e91e69b4784aec11d25b3e9567e, type: 3}
+  - {fileID: 21300000, guid: 74f4cab739904e23be5147bae553126f, type: 3}
   bossBand: {fileID: 21300000, guid: cc8d13f0a858426faaedc6ff1ed0328b, type: 3}

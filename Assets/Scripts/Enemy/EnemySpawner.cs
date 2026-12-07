@@ -8,8 +8,12 @@ public class EnemySpawner : MonoBehaviour
     [Tooltip("순환 경로. 마지막 지점 다음은 첫 지점으로 이어진다. 첫 지점에서 생성된다.")]
     [SerializeField] private Transform[] waypoints;
     [SerializeField] private float spawnInterval = 0.5f;
+    [Tooltip("적 출발점 균열. 나오기 시작하면 열리고 다 나오면 닫힌다. 맵 배치 메뉴가 채운다.")]
+    [SerializeField] private EnemyRift rift;
 
     private int runningSpawns;
+    // 균열이 벌어져 첫 적이 나올 수 있는 시각. 같이 시작한 생성(보스 등)도 이때까지 기다린다.
+    private float riftReadyTime;
 
     public bool IsSpawning => runningSpawns > 0;
 
@@ -26,7 +30,16 @@ public class EnemySpawner : MonoBehaviour
 
     private IEnumerator SpawnEnemies(EnemyData data, int count, float hp, float speedMultiplier)
     {
+        if (runningSpawns == 0 && rift != null)
+        {
+            rift.Open();
+            riftReadyTime = Time.time + rift.OpenDelay;
+        }
+
         runningSpawns++;
+        if (Time.time < riftReadyTime)
+            yield return new WaitForSeconds(riftReadyTime - Time.time);
+
         // 보스 등장: 경고 띠 · 이름 현판 (BossIntro)
         if (data.isBoss && BossIntro.Instance != null)
             BossIntro.Instance.Show(data.enemyName);
@@ -40,5 +53,7 @@ public class EnemySpawner : MonoBehaviour
         }
 
         runningSpawns--;
+        if (runningSpawns == 0 && rift != null)
+            rift.Close();
     }
 }

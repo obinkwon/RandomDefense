@@ -60,7 +60,7 @@ public static class MapSetup
                 if (c == '=')
                     sprite = PathSprite(layout, lines, col, row, out angle);
                 else if (c == 'R' && layout.tower != null)
-                    sprite = PathSprite(layout, lines, col, row, out angle); // 균열은 탑 그림에 있다
+                    sprite = PathSprite(layout, lines, col, row, out angle); // 탑이 있으면 균열은 따로 EnemyRift로 얹는다
                 else if (c == 'R')
                     sprite = layout.spawn;
                 else if (c == '#' || c == 'S')
@@ -99,15 +99,31 @@ public static class MapSetup
 
         List<Vector2Int> loop = MapLayout.TraceLoop(lines);
 
-        // 무너진 탑: R 칸 왼쪽 칸의 왼쪽 아래 모서리에 놓아 R을 오른쪽 아래로 하는 2×2를 덮는다.
+        // 무너진 탑 (세로형 미리보기와 같게, 1칸 = 90px): 탑 그림(150×200px)은 왼쪽이 R 칸 왼쪽에서 50px 밖,
+        // 아래가 R 칸 위에서 69px 아래라서 탑 문이 R 칸에 온다.
         if (layout.tower != null && loop.Count > 0)
         {
             GameObject tower = new GameObject("Tower", typeof(SpriteRenderer));
             tower.transform.SetParent(map.transform, false);
-            tower.transform.localPosition = new Vector3(loop[0].x - 1, height - 1 - loop[0].y, 0f);
+            tower.transform.localPosition = new Vector3(loop[0].x - 50f / 90f, height - loop[0].y - 69f / 90f, 0f);
             SpriteRenderer sr = tower.GetComponent<SpriteRenderer>();
             sr.sprite = layout.tower;
             sr.sortingOrder = -50; // 바닥 위, 적·유닛 아래
+        }
+
+        // 균열: R 칸 가운데에서 적이 처음 가는 쪽으로 35px 옮긴 자리. 탑 위, 적 아래.
+        EnemyRift rift = null;
+        if (loop.Count > 1)
+        {
+            Vector2 start = CellCenter(loop[0].x, loop[0].y, width, height);
+            Vector2 next = CellCenter(loop[1].x, loop[1].y, width, height);
+            GameObject riftGo = new GameObject("Rift", typeof(SpriteRenderer), typeof(FrameAnimator), typeof(EnemyRift));
+            riftGo.transform.SetParent(map.transform, false);
+            riftGo.transform.position = start + (next - start).normalized * (35f / 90f);
+            SpriteRenderer rr = riftGo.GetComponent<SpriteRenderer>();
+            rr.sortingOrder = -40;
+            rr.enabled = false;
+            rift = riftGo.GetComponent<EnemyRift>();
         }
 
         Transform pathRoot = NewRoot("Path");
@@ -120,6 +136,9 @@ public static class MapSetup
 
         SetArray(summon, "slots", slots.ToArray());
         SetArray(spawner, "waypoints", waypoints.ToArray());
+        SerializedObject spawnerSo = new SerializedObject(spawner);
+        spawnerSo.FindProperty("rift").objectReferenceValue = rift;
+        spawnerSo.ApplyModifiedProperties();
         FitCamera(height);
 
         EditorSceneManager.MarkSceneDirty(summon.gameObject.scene);

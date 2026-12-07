@@ -17,6 +17,12 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] sell;
     [Tooltip("combine_pick: 조합 모드에서 고른 직업 발판과 빛 오오라 (반복)")]
     public Sprite[] combinePick;
+    [Tooltip("rift_open: 적 출발점 균열이 열림. 갈라짐 → 벌어짐 → 소용돌이 → 균열 (한 장 0.15초, 마지막 장 유지)")]
+    public Sprite[] riftOpen;
+    [Tooltip("rift_loop: 적이 다 나올 때까지 균열이 일렁임 (반복)")]
+    public Sprite[] riftLoop;
+    [Tooltip("rift_close: 적이 다 나오면 균열이 닫힘. 좁아짐 → 가늘어짐 → 틈 → 봉합 뒤 사라짐")]
+    public Sprite[] riftClose;
     [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;
 
