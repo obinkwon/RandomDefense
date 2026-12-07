@@ -44,6 +44,14 @@ public static class MapSetup
         // 나무(1칸 × 1.5칸)는 윗칸까지 솟는다. 위 줄부터 그려서 아래 줄 나무가 윗칸 위에 덮이게 한다.
         groundRenderer.sortOrder = TilemapRenderer.SortOrder.TopLeft;
 
+        // 나무·덤불은 배경이 투명이라 잔디 위 층에 따로 깐다
+        GameObject decorObj = new GameObject("Decor", typeof(Tilemap), typeof(TilemapRenderer));
+        decorObj.transform.SetParent(map.transform, false);
+        Tilemap decorMap = decorObj.GetComponent<Tilemap>();
+        TilemapRenderer decorRenderer = decorObj.GetComponent<TilemapRenderer>();
+        decorRenderer.sortingOrder = -99;
+        decorRenderer.sortOrder = TilemapRenderer.SortOrder.TopLeft;
+
         Dictionary<string, Sprite> decor = new Dictionary<string, Sprite>();
         foreach (MapLayout.Decor d in layout.decor)
             decor[d.symbol] = d.sprite;
@@ -71,7 +79,10 @@ public static class MapSetup
                 else if (c == 'o')
                     sprite = layout.grass[0]; // 풀밭 위 배치 칸 (세로형, 발판 없음)
                 else if (decor.TryGetValue(c.ToString(), out Sprite d))
-                    sprite = d;
+                {
+                    decorMap.SetTile(cell, TileFor(d));
+                    sprite = layout.grass[Mathf.Abs(col * 73856093 ^ row * 19349663) % layout.grass.Length];
+                }
                 else
                     sprite = layout.grass[Mathf.Abs(col * 73856093 ^ row * 19349663) % layout.grass.Length];
 
