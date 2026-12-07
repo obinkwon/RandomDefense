@@ -51,7 +51,7 @@ public static class HudSetup
         counterGroup.sizeDelta = new Vector2(586, 100);
         Anchor(counterGroup, new Vector2(0, 1), new Vector2(13, -10));
         TMP_Text life = Counter("Counter_Barrier", counterGroup, 0, TopCounter);
-        TMP_Text stage = Counter("Counter_Wave", counterGroup, 198, TopCounter);
+        TMP_Text stage = Counter("Counter_Stage", counterGroup, 198, TopCounter);
         TMP_Text time = Counter("Counter_Time", counterGroup, 396, TopCounter);
 
         // 오른쪽 위: 처음엔 < 버튼 하나. 누르면 그 아래로 설정·배속·일시정지(TopMenu)가 펼쳐진다 (간격 6 × 1.6).

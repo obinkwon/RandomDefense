@@ -21,7 +21,7 @@ public static class UiPrefabBuilder
             Save(MakeButton("btn_" + name), "Button_" + Pascal(name));
 
         // 카운터: 빈 카운터 패널 + 왼쪽 아이콘 + 오른쪽 숫자
-        foreach (string name in new[] { "crystal", "barrier", "wave", "time", "monster" })
+        foreach (string name in new[] { "crystal", "barrier", "stage", "time", "monster" })
             Save(MakeCounter("icon_" + name), "Counter_" + Pascal(name));
 
         // 돌 버튼: 아래쪽 버튼 줄. 돌 테두리(9칸 나눔) 위에 글자(조합표·조합·판매·취소) 또는 아이콘+글자(소환).

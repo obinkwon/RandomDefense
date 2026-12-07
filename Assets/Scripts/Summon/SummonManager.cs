@@ -161,9 +161,9 @@ public class SummonManager : MonoBehaviour
         JobUnit b = occupants[to];
         occupants[to] = a;
         occupants[from] = b;
-        a.MoveTo(to, slots[to].position);
+        a.MoveTo(to, UnitPosition(to));
         if (b != null)
-            b.MoveTo(from, slots[from].position);
+            b.MoveTo(from, UnitPosition(from));
     }
 
     // 고른 직업마다 꺾쇠, 마지막에 고른 직업에 사거리 원, 이동 중이면 옮길 수 있는 칸에 점선 네모.
@@ -178,14 +178,14 @@ public class SummonManager : MonoBehaviour
         if (rangeCircle != null)
             Destroy(rangeCircle);
 
-        // 꺾쇠는 직업 몸 가운데(발에서 0.36칸 위)에 둔다. 유닛과 같은 PPU 109라 늘리지 않는다.
+        // 꺾쇠는 칸 가운데에 두고 직업(0) 뒤, 그림자(-11) 위에 그린다 (미리보기 .cp-br). 유닛과 같은 PPU 109라 늘리지 않는다.
         foreach (int slot in sels)
         {
             GameObject mark = new GameObject("SelectMark", typeof(SpriteRenderer));
-            mark.transform.position = slots[slot].position + new Vector3(0f, 0.36f, 0f);
+            mark.transform.position = slots[slot].position;
             SpriteRenderer sr = mark.GetComponent<SpriteRenderer>();
             sr.sprite = selectSprite;
-            sr.sortingOrder = 20;
+            sr.sortingOrder = -3;
             selectMarks.Add(mark);
         }
 
@@ -328,9 +328,18 @@ public class SummonManager : MonoBehaviour
             Place(job, target);
     }
 
+    // 직업 발 위치: 발목(신발 가운데)이 칸 가운데에 오게 발끝을 칸 가운데보다 3px(1칸 90px 기준) 아래에 둔다.
+    // 그림자도 직업에 붙어 같이 내려간다. 판매·소환·조합 이펙트는 칸 가운데 기준 그대로.
+    private static readonly Vector3 FeetOffset = new Vector3(0f, -3.3f / 90f, 0f);
+
+    private Vector3 UnitPosition(int slot)
+    {
+        return slots[slot].position + FeetOffset;
+    }
+
     public JobUnit Place(JobData job, int slot)
     {
-        JobUnit unit = Instantiate(jobUnitPrefab, slots[slot].position, Quaternion.identity);
+        JobUnit unit = Instantiate(jobUnitPrefab, UnitPosition(slot), Quaternion.identity);
         unit.Init(job, slot);
         occupants[slot] = unit;
 
@@ -350,7 +359,7 @@ public class SummonManager : MonoBehaviour
     {
         ManaCrystalManager.Instance.AddCrystals(unit.JobData.sellPrice);
         // 시안: 판매 연기는 소환과 같은 높이(0.36칸 위)에서 피어오른다.
-        EffectLibrary.Play(EffectLibrary.Instance.sell, unit.transform.position + new Vector3(0f, 0.36f, 0f));
+        EffectLibrary.Play(EffectLibrary.Instance.sell, slots[unit.SlotIndex].position + new Vector3(0f, 0.36f, 0f));
         Remove(unit);
     }
 
