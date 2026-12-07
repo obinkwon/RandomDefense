@@ -42,13 +42,13 @@ public static class TitleSetup
         if (background.sprite != null)
             fitter.aspectRatio = background.sprite.rect.width / background.sprite.rect.height;
 
-        // 로고: 화면 위쪽 가운데
+        // 로고: 화면 위쪽 가운데, 배경의 탑(위에서 약 280부터)을 가리지 않게 하늘 안에만
         Image logo = Pic("Title/title_logo", root);
         RectTransform logoRect = logo.rectTransform;
         logoRect.anchorMin = logoRect.anchorMax = new Vector2(0.5f, 1f);
         logoRect.pivot = new Vector2(0.5f, 1f);
-        logoRect.sizeDelta = new Vector2(560, 460);
-        logoRect.anchoredPosition = new Vector2(0, -70);
+        logoRect.sizeDelta = new Vector2(290, 236);
+        logoRect.anchoredPosition = new Vector2(0, -36);
 
         // 시작 버튼: 아래 어두운 땅 위. 누르면 같은 줄에 난이도 버튼 3개가 나온다 (TitleScreen).
         RectTransform start = StoneButton("Button_Start", root, new Vector2(400, 112), new Vector2(0, 150), "게임 시작");
