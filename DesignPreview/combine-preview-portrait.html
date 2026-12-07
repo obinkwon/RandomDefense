@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화면 배치 미리보기 · 세로형</title>
+<style>html{background:#e9ebef}body{margin:0}.board{width:max-content;margin:0 auto}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+.cp-tile{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.cp-slot{position:absolute;inset:0;background:none;border:0;padding:0;cursor:pointer}
+.cp-u{position:absolute;z-index:2;left:-15%;bottom:-14%;width:130%;aspect-ratio:1/1;image-rendering:pixelated;pointer-events:none}
+.cp-pad{position:absolute;z-index:1;left:-8.7%;bottom:-15.9%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
+.cp-tile{position:absolute;object-fit:fill;image-rendering:pixelated}
+.cp-sh{position:absolute;z-index:1;left:30%;bottom:34%;width:40%;height:29%;border-radius:50%;background:rgba(0,0,0,.35);pointer-events:none}
+.cp-sunk{position:absolute;inset:0;box-shadow:inset 0 7px 0 rgba(0,0,0,.35);pointer-events:none}
+.cp-pad img,.cp-sum img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.cp-f1{animation:cpf1 .6s steps(1) infinite}.cp-f2{animation:cpf2 .6s steps(1) infinite}.cp-f3{animation:cpf3 .6s steps(1) infinite}.cp-f4{animation:cpf4 .6s steps(1) infinite}
+@keyframes cpf1{0%{opacity:1}25%,100%{opacity:0}}@keyframes cpf2{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes cpf3{0%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes cpf4{0%{opacity:0}75%,100%{opacity:1}}
+.cp-br{position:absolute;z-index:3;left:-8.7%;top:46%;width:117.4%;aspect-ratio:1/1;transform:translateY(-50%);pointer-events:none;image-rendering:pixelated}
+.cp-sum{position:absolute;z-index:1;left:-8.7%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
+.cp-sum img{opacity:0}.cp-s1{animation:cps1 .6s steps(1) forwards}.cp-s2{animation:cps2 .6s steps(1) forwards}.cp-s3{animation:cps3 .6s steps(1) forwards}.cp-s4{animation:cps4 .6s steps(1) forwards}
+@keyframes cps1{0%{opacity:1}25%,100%{opacity:0}}@keyframes cps2{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes cps3{0%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes cps4{0%{opacity:0}75%{opacity:1}100%{opacity:0}}
+.cp-sell{position:absolute;z-index:4;left:-8.7%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
+.cp-sell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;opacity:0}
+.cp-q1{animation:cps1 .4s steps(1) forwards}.cp-q2{animation:cps2 .4s steps(1) forwards}.cp-q3{animation:cps3 .4s steps(1) forwards}.cp-q4{animation:cps4 .4s steps(1) forwards}
+.cp-cmb{position:absolute;z-index:4;left:-8.7%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
+.cp-cmb img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0}
+.cp-c1{animation:cps1 .4s steps(1) forwards}.cp-c2{animation:cps2 .4s steps(1) forwards}.cp-c3{animation:cps3 .4s steps(1) forwards}.cp-c4{animation:cps4 .4s steps(1) forwards}
+.cp-hid{position:absolute;z-index:4;left:-8.7%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
+.cp-hid img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;opacity:0}
+.cp-h1{animation:cps1 .4s steps(1) forwards}.cp-h2{animation:cps2 .4s steps(1) forwards}.cp-h3{animation:cps3 .4s steps(1) forwards}.cp-h4{animation:cps4 .4s steps(1) forwards}
+.cp-hban{position:absolute;z-index:31;left:50%;top:16%;transform:translateX(-50%);padding:10px 36px;background:rgba(20,14,24,.88);border-top:3px solid #9fd8ff;border-bottom:3px solid #9fd8ff;color:#e6d4ff;font-size:28px;font-weight:700;letter-spacing:2px;text-shadow:3px 3px 0 #1d140d;white-space:nowrap;pointer-events:none;opacity:0;animation:cphb 2s linear forwards}
+@keyframes cphb{0%,40%{opacity:0;transform:translate(-50%,-12px)}48%{opacity:1;transform:translate(-50%,0)}88%{opacity:1}100%{opacity:0;transform:translate(-50%,0)}}
+.cp-plus{position:absolute;z-index:5;left:50%;top:-30%;color:#9fd8ff;font-size:22px;font-weight:700;text-shadow:2px 2px 0 #1d140d;pointer-events:none;animation:cpup .8s ease-out forwards}
+@keyframes cpup{0%{transform:translate(-50%,0);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-28px);opacity:0}}
+.cp-mv{position:absolute;z-index:1;inset:6%;border:3px solid #ffffff;border-radius:6px;pointer-events:none;animation:cpmv .5s ease-out forwards}
+@keyframes cpmv{0%{opacity:1}100%{opacity:0}}
+.cp-on3{outline:4px solid #f2c230;outline-offset:-2px}
+.cp-on2{outline:4px solid #e8a33a;outline-offset:-2px;animation:cpb 1.2s steps(2) infinite}
+.cp-tag{position:absolute;z-index:5;left:50%;top:-66%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:1px 6px 1px 3px;background:rgba(29,20,13,.8);border:2px solid #e8a33a;border-radius:4px;pointer-events:none;white-space:nowrap}
+.cp-tag img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated}
+.cp-tag span{color:#9fd8ff;font-size:14px;font-weight:700}
+.cp-enemy{position:absolute;inset:22%;background:#7fbf4a;border:3px solid #1d140d;border-radius:40% 40% 20% 20%;z-index:2}
+.cp-boss-e{position:absolute;inset:8% 8% 10% 8%;background:#4f9a2f;border:4px solid #1d140d;border-radius:42% 42% 18% 18%;z-index:3;box-shadow:inset 0 -6px 0 #3a7a22,0 0 0 3px #c8231b;animation:cpbe .9s steps(2) infinite}
+.cp-boss-e::before,.cp-boss-e::after{content:"";position:absolute;top:34%;width:14%;height:16%;background:#1d140d}
+.cp-boss-e::before{left:28%}.cp-boss-e::after{right:28%}
+@keyframes cpbe{50%{transform:scale(1.06,.94)}}
+.cp-hud{position:relative;width:150px;height:62px;display:flex;align-items:center;gap:6px;padding:0 0 0 20px;box-sizing:border-box}
+.cp-btn{position:relative;height:64px;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.cp-pnl{position:absolute;inset:0;box-sizing:border-box;border:30px solid transparent;border-image:url(assets/ui/ui_panel_wood.png?v=2) 15 fill / 30px round; background: linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
+.cp-res{position:absolute;inset:0;z-index:40;background:rgba(10,8,6,.7);display:flex;align-items:center;justify-content:center}
+.cp-resp{position:relative;width:562px;height:350px}
+.cp-rt{position:absolute;left:38px;right:38px;text-align:center;font-weight:700;text-shadow:2px 2px 0 #1d140d;white-space:nowrap}
+.cp-rb{position:relative;width:62px;height:62px;padding:0;border:0;background:none;cursor:pointer}
+.cp-rb img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.cp-rb img.cp-chev{position:absolute;left:23.9%;top:23.9%;width:52.2%;height:52.2%}
+.cp-n9{position:absolute;inset:0;box-sizing:border-box;image-rendering:pixelated;pointer-events:none}
+.cp-n9.st{border:26px solid transparent;border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 26px round; background: linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box}
+.cp-n9.fp{border:26px solid transparent;border-image:url(assets/ui/ui_frame_panel.png?v=2) 13 fill / 26px round; background: linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box}
+.cp-ico{position:relative;width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.cp-num{position:relative;color:#f3e6d0;font-size:16px;font-weight:700;text-shadow:2px 2px 0 #1d140d}
+.cp-lbl{position:relative;color:#f3e6d0;font-size:20px;font-weight:700;text-shadow:2px 2px 0 #1d140d}
+.cp-info{position:relative;color:#f3e6d0;font-size:14px;font-weight:700;text-shadow:1px 1px 0 #1d140d;white-space:nowrap}
+.cp-grade{position:relative;padding:1px 8px;border-radius:4px;background:#8a8f86;color:#fff;font-size:13px;font-weight:700;text-shadow:1px 1px 0 #1d140d}
+.cp-on{outline:4px solid #2f7de0;outline-offset:-2px;animation:cpb 1.2s steps(2) infinite}
+@keyframes cpb{50%{opacity:.8}}
+.cp-boss{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.cp-dim{position:absolute;inset:0;background:rgba(20,4,4,.35);opacity:0;animation:cpdim 3.2s linear forwards}
+@keyframes cpdim{0%{opacity:0}8%,88%{opacity:1}100%{opacity:0}}
+.cp-bb{position:absolute;left:0;right:0;height:44px;background:url(assets/ui/ui_boss_band.png?v=1) 0 0/auto 100% repeat-x;image-rendering:pixelated}
+
+.cp-bbt{top:0;animation:cpbt 3.2s steps(1,end) forwards}.cp-bbb{bottom:0;animation:cpbb 3.2s steps(1,end) forwards}
+@keyframes cpbt{0%{transform:translateY(-100%)}4%{transform:translateY(-50%)}8%{transform:none}20%,32%,44%{opacity:.35}26%,38%,50%{opacity:1}90%{transform:none;opacity:1}95%,100%{transform:translateY(-100%);opacity:0}}
+@keyframes cpbb{0%{transform:translateY(100%)}4%{transform:translateY(50%)}8%{transform:none}20%,32%,44%{opacity:.35}26%,38%,50%{opacity:1}90%{transform:none;opacity:1}95%,100%{transform:translateY(100%);opacity:0}}
+.cp-ban{position:absolute;left:50%;top:40%;width:520px;height:144px;margin-left:-260px;display:flex;align-items:center;justify-content:center;opacity:0;animation:cpban 3.2s linear forwards}
+.cp-b3{position:absolute;inset:0;border-style:solid;border-width:0 96px;border-color:transparent;border-image:url(assets/ui/ui_boss_name_banner.png?v=2) 0 24 fill / 0 96px stretch;background:linear-gradient(#2c2016,#2c2016) center / 60% 46% no-repeat border-box;box-sizing:border-box;image-rendering:pixelated;pointer-events:none}
+.cp-ban span{position:relative;color:#ffe2a8;font-size:30px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
+@keyframes cpban{0%,17%{opacity:0;transform:translateY(-220%)}18%{opacity:1;transform:translateY(-220%)}25%{transform:translateY(6%)}28%{transform:translateY(-4%)}30%,88%{transform:none;opacity:1}95%,100%{transform:none;opacity:0}}
+
+.ct-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none}
+.n9{position:absolute;inset:0;box-sizing:border-box;image-rendering:pixelated;pointer-events:none}
+.n9.st{border:var(--b) solid transparent;border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / var(--b) round; background: linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box}
+.n9.fp{border:var(--b) solid transparent;border-image:url(assets/ui/ui_frame_panel.png?v=2) 13 fill / var(--b) round; background: linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box}
+.n9.k4{--b:26px}
+.n9.k3{--b:19px}
+.n9.ks{--b:22px}
+.n9.k2{--b:13px}
+.ct-sym{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;flex:none}
+.ct-txt{position:relative;color:#f3e6d0;font-weight:700;text-shadow:2px 2px 0 #1d140d}
+/* 세로형: 좁은 화면에 맞춘 크기 */
+.cp-hud{width:82px;padding:0 0 0 10px;gap:4px}
+.cp-hud .cp-ico{width:24px;height:24px}
+.cp-num{font-size:15px}
+.cp-rb{width:52px;height:52px}
+.cp-lbl{font-size:16px}
+.cp-resp{width:420px;height:330px}
+.cp-ban{width:420px;margin-left:-210px}
+.cp-tg{position:absolute;inset:8%;border:3px dashed rgba(255,255,255,.75);border-radius:6px;pointer-events:none;z-index:1}
+</style>
+</head>
+<body>
+<div class="board" id="root"></div>
+<script src="dc-lite.js"></script>
+<script>
+DC.register("CombinePreview", "<div style=\"width: 1000px; min-height: 1100px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 18px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328\">\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<p style=\"margin: 0; font-size: 14px; font-weight: 700; color: #4b5563\">랜덤직업디펜스 · 맵 · 이펙트 · 움직이는 미리보기</p>\n<h1 style=\"margin: 0; font-size: 28px; font-weight: 700\">화면 배치 미리보기 · 세로형 (배치 칸 6×3 + 선택 · 사거리 · 조합 모드 · 소환 · 조합표)</h1>\n<p style=\"margin: 0; font-size: 14px; color: #4b5563\">가로형 화면 배치 미리보기(combine-preview.html)를 세로 화면으로 다시 짠 것. 화면 450×975px(아이폰 15 393×852dp 비율), 한 칸 90px. 적이 도는 길(8줄×5칸)이 화면 좌우에 꼭 맞고, 가운데 직업 배치 칸 6줄×3칸(18칸). 정보 칸(마나·라이프·스테이지·시간·적 수)은 위, 진행 버튼(일시정지·배속·설정)은 그 아래 오른쪽, 아래에는 조합표 버튼만. 소환 버튼은 없고, 고른 유닛이 없을 때 빈 배치 칸을 누르면 그 칸에 소환. 조합표는 위쪽 왼쪽 끝 둥근 아이콘 버튼(진행 버튼 펼침과 상관없이 늘 보임). 유닛을 고르면 아래 버튼 줄에 조합·판매·이동·취소가 나오고, 풀면 사라짐. 고른 채로 조합표를 열어 볼 수 있음. 다른 유닛을 누르면 계속 더 고르고(다시 누르면 빠짐), 빈 칸을 누르면 모두 풀림. 이동은 하나만 골랐을 때만 나오고, 누른 뒤 빈 칸을 누르면 옮기고 다른 유닛을 누르면 자리 바꿈. 무너진 탑은 길의 왼쪽 위 출발 모서리 위에 있고 위쪽 정보 칸에 조금 가림. 직업 정보 창은 위쪽 정보 칸 자리에 뜸. 조합표는 등급 탭을 위로 올리고 조합 카드를 1열로 바꿈. 선택·이동·자리 바꿈·조합·판매·소환·보스·히든·결과·일시정지·설정 동작은 가로형과 같음. 적은 색 도형 자리 표시</p>\n</div>\n<div style=\"display: flex; gap: 28px; align-items: flex-start\">\n<div style=\"position: relative; flex: none; width: 450px; height: 975px; background: #2b3a2a; overflow: hidden; border-radius: 12px\">\n<sc-if value=\"{{hidBan}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-hban\" aria-label=\"히든 직업 발견 띠\">히든 직업 발견!</div></sc-if>\n<sc-if value=\"{{boss}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-boss\" aria-label=\"보스 등장 연출\"><div class=\"cp-dim\"></div><div class=\"cp-bb cp-bbt\"></div><div class=\"cp-bb cp-bbb\"></div><div class=\"cp-ban\"><div class=\"cp-b3\" aria-hidden=\"true\"></div><span>슬라임 킹</span></div></div></sc-if>\n<sc-if value=\"{{res}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-res\" role=\"dialog\" aria-label=\"{{resTitle}} 화면\"><div class=\"cp-resp\"><div class=\"cp-n9 fp\" aria-hidden=\"true\"></div><div class=\"cp-rt\" style=\"top: 44px; font-size: 45px; color: {{resColor}}\">{{resTitle}}</div><div class=\"cp-rt\" style=\"top: 120px; font-size: 18px; color: #ffffff\">{{resMsg}}</div><div class=\"cp-rt\" style=\"top: 175px; font-size: 20px; color: #f3e6d0\">도달 스테이지 {{resStage}} / 40</div><button type=\"button\" class=\"cp-btn\" style=\"position: absolute; left: calc(50% - 175px); bottom: 40px; width: 165px; height: 56px\" onClick=\"{{goHome}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">메인 화면</span></button><button type=\"button\" class=\"cp-btn\" style=\"position: absolute; left: calc(50% + 10px); bottom: 40px; width: 165px; height: 56px\" onClick=\"{{retry}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">다시 하기</span></button></div></div></sc-if>\n\n<sc-if value=\"{{pauseSign}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-res\" role=\"dialog\" aria-label=\"일시정지\"><button type=\"button\" onClick=\"{{togglePause}}\" aria-label=\"이어서 진행\" style=\"position: absolute; inset: 0; background: none; border: 0; padding: 0; cursor: pointer\"></button><div style=\"position: relative; width: 420px; height: 144px; display: flex; align-items: center; justify-content: center; pointer-events: none\"><div class=\"cp-b3\" aria-hidden=\"true\"></div><span style=\"position: relative; color: #ffe2a8; font-size: 40px; font-weight: 700; text-shadow: 3px 3px 0 #1d140d\">일시정지</span><span style=\"position: absolute; left: 0; right: 0; top: 155px; text-align: center; color: #f3e6d0; font-size: 20px\">화면을 누르면 이어서 진행해요</span></div></div></sc-if>\n<sc-if value=\"{{setOpen}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-res\" role=\"dialog\" aria-label=\"설정\"><button type=\"button\" onClick=\"{{closeSettings}}\" aria-label=\"설정 닫기\" style=\"position: absolute; inset: 0; background: none; border: 0; padding: 0; cursor: pointer\"></button><div class=\"cp-resp\" style=\"width: 400px; height: 250px\"><div class=\"cp-n9 fp\" aria-hidden=\"true\"></div><div class=\"cp-rt\" style=\"top: 38px; font-size: 35px; color: #ffe2a8\">설정</div><button type=\"button\" onClick=\"{{closeSettings}}\" aria-label=\"닫기\" style=\"position: absolute; right: 25px; top: 25px; width: 48px; height: 48px; padding: 0; background: none; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center\"><img src=\"assets/ui/ui_round_button_empty.png?v=2\" alt=\"\" style=\"position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated\"><img src=\"assets/ui/icon_close.png?v=2\" alt=\"\" style=\"position: relative; width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated\"></button><button type=\"button\" class=\"cp-btn\" style=\"position: absolute; left: calc(50% - 112px); bottom: 50px; width: 225px; height: 56px\" onClick=\"{{goHome}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">메인 화면으로</span></button></div></div></sc-if>\n\n<div style=\"position: absolute; left: 0; top: {{mapTop}}px; width: 450px; height: {{mapH}}px; display: grid; grid-template-columns: repeat(5, 90px); grid-template-rows: repeat(11, {{rowH}}px)\">\n<sc-for list=\"{{cells}}\" as=\"c\" hint-placeholder-count=\"55\">\n<div style=\"position: relative; overflow: {{c.ov}}; background: #5b8a3c url({{c.bg}}) 0 0 / 100% 100%; image-rendering: pixelated\">\n<img class=\"cp-tile\" src=\"{{c.src}}\" alt=\"\" style=\"left: {{c.il}}px; top: {{c.it}}px; width: {{c.iw}}px; height: {{c.ih}}px; object-fit: {{c.fit}}; transform: rotate({{c.rot}}deg)\">\n<sc-if value=\"{{c.face}}\" hint-placeholder-val=\"{{ false }}\"><img src=\"assets/maps/map_pedestal_plain_front.png\" alt=\"\" style=\"position: absolute; left: 0; top: 55px; width: 75px; height: 15px; object-fit: fill; image-rendering: pixelated; box-shadow: 0 5px 0 rgba(10,8,6,0.38)\"></sc-if>\n<sc-if value=\"{{c.sunk}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-sunk\"></span></sc-if>\n<sc-if value=\"{{c.enemy}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-enemy\"></span></sc-if><sc-if value=\"{{c.boss}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-boss-e\" aria-label=\"보스 슬라임 (임시)\"></span></sc-if>\n<sc-if value=\"{{c.slot}}\" hint-placeholder-val=\"{{ false }}\">\n<button class=\"cp-slot\" onClick=\"{{c.tap}}\" aria-label=\"{{c.label}}\">\n<sc-if value=\"{{c.moved}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-mv\"></span></sc-if>\n<sc-if value=\"{{c.target}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-tg\"></span></sc-if>\n<sc-if value=\"{{c.shadow}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-sh\"></span></sc-if>\n<sc-if value=\"{{c.picked}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-pad\" style=\"bottom: {{padBottom}}%\"><img class=\"cp-f1\" src=\"assets/effects/fx_combine_pick_1.png?v=2\" alt=\"\"><img class=\"cp-f2\" src=\"assets/effects/fx_combine_pick_2.png?v=2\" alt=\"\"><img class=\"cp-f3\" src=\"assets/effects/fx_combine_pick_3.png?v=2\" alt=\"\"><img class=\"cp-f4\" src=\"assets/effects/fx_combine_pick_4.png?v=2\" alt=\"\"></div></sc-if>\n<sc-if value=\"{{c.unit}}\" hint-placeholder-val=\"{{ false }}\"><img class=\"cp-u\" src=\"assets/units/unit_swordsman_preview.png\" alt=\"\" style=\"bottom: {{unitBottom}}%; opacity: {{c.uop}}\"></sc-if>\n<sc-if value=\"{{c.sold}}\" hint-placeholder-val=\"{{ false }}\"><span class=\"cp-tag\"><img src=\"assets/ui/icon_crystal.png?v=2\" alt=\"\"><span>+3</span></span></sc-if>\n<sc-if value=\"{{c.selected}}\" hint-placeholder-val=\"{{ false }}\"><img class=\"cp-br\" src=\"assets/ui/ui_unit_select.png?v=3\" alt=\"\" style=\"top: {{brTop}}%\"></sc-if>\n<sc-if value=\"{{c.fx}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-sum\" style=\"bottom: {{sumBottom}}%\"><img class=\"cp-s1\" src=\"assets/effects/fx_summon_portal_1.png?v=5\" alt=\"\"><img class=\"cp-s2\" src=\"assets/effects/fx_summon_portal_2.png?v=5\" alt=\"\"><img class=\"cp-s3\" src=\"assets/effects/fx_summon_portal_3.png?v=5\" alt=\"\"><img class=\"cp-s4\" src=\"assets/effects/fx_summon_portal_4.png?v=5\" alt=\"\"></div></sc-if>\n<sc-if value=\"{{c.sellfx}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-sell\" style=\"bottom: {{sumBottom}}%\"><img class=\"cp-q1\" src=\"assets/effects/fx_sell_1.png?v=3\" alt=\"\"><img class=\"cp-q2\" src=\"assets/effects/fx_sell_2.png?v=3\" alt=\"\"><img class=\"cp-q3\" src=\"assets/effects/fx_sell_3.png?v=3\" alt=\"\"><img class=\"cp-q4\" src=\"assets/effects/fx_sell_4.png?v=3\" alt=\"\"></div><span class=\"cp-plus\">+3</span></sc-if>\n<sc-if value=\"{{c.cmbfx}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-cmb\" style=\"bottom: {{sumBottom}}%\"><img class=\"cp-c1\" src=\"assets/effects/fx_combine_resonance_1.png?v=3\" alt=\"\"><img class=\"cp-c2\" src=\"assets/effects/fx_combine_resonance_2.png?v=3\" alt=\"\"><img class=\"cp-c3\" src=\"assets/effects/fx_combine_resonance_3.png?v=3\" alt=\"\"><img class=\"cp-c4\" src=\"assets/effects/fx_combine_resonance_4.png?v=3\" alt=\"\"></div></sc-if>\n<sc-if value=\"{{c.hidfx}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"cp-hid\" style=\"bottom: {{sumBottom}}%\"><img class=\"cp-h1\" src=\"assets/effects/fx_combine_hidden_1.png?v=6\" alt=\"\"><img class=\"cp-h2\" src=\"assets/effects/fx_combine_hidden_2.png?v=6\" alt=\"\"><img class=\"cp-h3\" src=\"assets/effects/fx_combine_hidden_3.png?v=6\" alt=\"\"><img class=\"cp-h4\" src=\"assets/effects/fx_combine_hidden_4.png?v=6\" alt=\"\"></div></sc-if>\n</button>\n</sc-if>\n</div>\n</sc-for>\n</div>\n<div aria-label=\"무너진 탑\" style=\"position: absolute; left: 0; top: {{towerTop}}px; width: 180px; height: 240px; z-index: 1; pointer-events: none\">\n<img src=\"assets/maps/map_tower_ruin.png\" alt=\"위로 솟은 무너진 탑과 깨진 봉인\" style=\"position: absolute; left: 0; top: 0; width: 180px; height: 240px; object-fit: fill; image-rendering: pixelated\"></div>\n<sc-if value=\"{{showRange}}\" hint-placeholder-val=\"{{ false }}\"><div style=\"position: absolute; z-index: 5; left: {{rl}}px; top: {{rt}}px; width: {{rd}}px; height: {{rdy}}px; border: 4px dashed #ffffff; border-radius: 50%; background: rgba(255,255,255,0.08); box-sizing: border-box; pointer-events: none\"></div></sc-if><sc-if value=\"{{infoOn}}\" hint-placeholder-val=\"{{ false }}\"><div role=\"dialog\" aria-label=\"직업 정보\" style=\"position: absolute; z-index: 7; left: 8px; top: 4px; width: 434px; height: 70px\"><div aria-hidden=\"true\" style=\"position: absolute; inset: 0; box-sizing: border-box; border: 30px solid transparent; border-image: url(assets/ui/ui_panel_wood.png?v=2) 15 fill / 30px round; background: linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box; image-rendering: pixelated; pointer-events: none\"></div><div style=\"position: absolute; inset: 6px 18px; display: flex; align-items: center; gap: 12px\"><img src=\"assets/units/unit_swordsman_idle_game.png\" alt=\"\" style=\"position: relative; width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; flex: none\"><div style=\"display: flex; flex-direction: column; gap: 3px; flex: none\"><div style=\"display: flex; align-items: center; gap: 6px\"><span class=\"cp-lbl\" style=\"font-size: 18px; color: #ffe2a8\">검사</span><span class=\"cp-grade\">일반</span></div><span class=\"cp-grade\" style=\"align-self: flex-start; background: #b5483a\">단일 딜러</span></div><div style=\"display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0\"><span class=\"cp-info\" style=\"font-size: 13px\">공격력 10 · 1초에 1번</span><span class=\"cp-info\" style=\"font-size: 13px\">사거리 1.5칸</span></div><div aria-label=\"판매 가격 3\" style=\"display: flex; align-items: center; gap: 4px; flex: none\"><img src=\"assets/ui/icon_crystal.png?v=2\" alt=\"\" style=\"position: relative; width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated\"><span class=\"cp-info\">3</span></div></div></div></sc-if>\n<div aria-label=\"카운터 줄\" style=\"visibility: {{counterVis}}; position: absolute; top: 6px; left: 8px; width: 434px; display: flex; gap: 4px; justify-content: space-between; z-index: 6\">\n<div class=\"cp-hud\"><div class=\"cp-pnl\" aria-hidden=\"true\"></div><img class=\"cp-ico\" src=\"assets/ui/icon_crystal.png?v=2\" alt=\"마나 결정\"><span class=\"cp-num\">{{mana}}</span></div>\n<div class=\"cp-hud\"><div class=\"cp-pnl\" aria-hidden=\"true\"></div><img class=\"cp-ico\" src=\"assets/ui/icon_barrier.png?v=2\" alt=\"라이프\"><span class=\"cp-num\">10</span></div>\n<div class=\"cp-hud\"><div class=\"cp-pnl\" aria-hidden=\"true\"></div><img class=\"cp-ico\" src=\"assets/ui/icon_wave.png?v=2\" alt=\"스테이지\"><span class=\"cp-num\">3/40</span></div>\n<div class=\"cp-hud\"><div class=\"cp-pnl\" aria-hidden=\"true\"></div><img class=\"cp-ico\" src=\"assets/ui/icon_time.png?v=2\" alt=\"남은 시간\"><span class=\"cp-num\">0:42</span></div>\n<div class=\"cp-hud\"><div class=\"cp-pnl\" aria-hidden=\"true\"></div><img class=\"cp-ico\" src=\"assets/ui/icon_monster.png?v=2\" alt=\"적 수\"><span class=\"cp-num\">{{enemyCount}}/100</span></div>\n</div>\n<button type=\"button\" class=\"{{tableClass}}\" onClick=\"{{toggleTable}}\" aria-label=\"조합표\" aria-expanded=\"{{tableExpanded}}\" style=\"position: absolute; top: 80px; left: 8px; z-index: 7\"><img src=\"assets/ui/ui_btn_combo_table.png?v=1\" alt=\"\"></button>\n<div aria-label=\"진행 버튼\" style=\"position: absolute; top: 80px; right: 8px; display: flex; flex-direction: row-reverse; gap: 6px; z-index: 7\">\n<button type=\"button\" class=\"cp-rb\" onClick=\"{{toggleMenu}}\" aria-label=\"{{menuLabel}}\" aria-expanded=\"{{menuExpanded}}\"><img src=\"assets/ui/ui_round_button_empty.png?v=2\" alt=\"\"><img class=\"cp-chev\" src=\"{{menuIcon}}\" alt=\"\"></button>\n<sc-if value=\"{{menuOpen}}\" hint-placeholder-val=\"{{ false }}\">\n<button type=\"button\" class=\"cp-rb\" onClick=\"{{openSettings}}\" aria-label=\"설정\"><img src=\"assets/ui/ui_btn_settings.png?v=2\" alt=\"\"></button>\n<button type=\"button\" class=\"cp-rb\" onClick=\"{{toggleFast}}\" aria-label=\"{{fastLabel}}\"><img src=\"{{fastSrc}}\" alt=\"\"></button>\n<button type=\"button\" class=\"cp-rb\" onClick=\"{{togglePause}}\" aria-label=\"{{pauseLabel}}\"><img src=\"{{pauseSrc}}\" alt=\"\"></button>\n</sc-if>\n</div>\n<sc-if value=\"{{tableOpen}}\" hint-placeholder-val=\"{{ false }}\"><div onClick=\"{{closeTable}}\" aria-hidden=\"true\" style=\"position: absolute; left: 0; right: 0; top: 76px; bottom: 80px; background: rgba(10, 8, 6, 0.55); z-index: 7\"></div><div style=\"position: absolute; left: 8px; top: 84px; width: 434px; height: 800px; z-index: 8\"><dc-import name=\"ComboTable\" on-close=\"{{closeTable}}\" hint-size=\"434px,800px\"></dc-import></div></sc-if>\n<div style=\"position: absolute; bottom: 6px; left: 8px; right: 8px; height: 69px; display: flex; gap: 6px; justify-content: center; align-items: center; z-index: 6\">\n<sc-if value=\"{{act}}\" hint-placeholder-val=\"{{ false }}\"><button type=\"button\" class=\"cp-btn\" style=\"width: 100px; opacity: {{abCOp}}\" onClick=\"{{actCombine}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">{{combineLabel}}</span></button><button type=\"button\" class=\"cp-btn\" style=\"width: 100px\" onClick=\"{{actSell}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">{{sellLabel}}</span></button><sc-if value=\"{{canMove}}\" hint-placeholder-val=\"{{ false }}\"><button type=\"button\" class=\"{{moveClass}}\" style=\"width: 100px\" onClick=\"{{actMove}}\" aria-pressed=\"{{movePressed}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">이동</span></button></sc-if><button type=\"button\" class=\"cp-btn\" style=\"width: 100px\" onClick=\"{{actCancel}}\"><div class=\"cp-n9 st\" aria-hidden=\"true\"></div><span class=\"cp-lbl\">취소</span></button></sc-if>\n</div>\n</div>\n<div style=\"display: flex; flex-direction: column; gap: 12px; align-items: stretch; width: 460px\">\n\n<button onClick=\"{{resetUnits}}\" style=\"font-family: inherit; font-size: 15px; padding: 8px 16px; border-radius: 8px; border: 1px solid #9ca3af; background: #ffffff; cursor: pointer; min-height: 44px\">유닛 처음 상태로</button>\n<button onClick=\"{{bossShow}}\" style=\"font-family: inherit; font-size: 15px; padding: 8px 16px; border-radius: 8px; border: 1px dashed #b91c1c; background: #fff5f5; color: #991b1b; cursor: pointer; min-height: 44px\">보스 등장 (미리보기용 · 게임에 없는 버튼)</button>\n<button onClick=\"{{hiddenShow}}\" style=\"font-family: inherit; font-size: 15px; padding: 8px 16px; border-radius: 8px; border: 1px dashed #6d28d9; background: #f7f3ff; color: #5b21b6; cursor: pointer; min-height: 44px\">히든 조합 (미리보기용 · 게임에 없는 버튼)</button>\n<button onClick=\"{{resShow}}\" style=\"font-family: inherit; font-size: 15px; padding: 8px 16px; border-radius: 8px; border: 1px dashed #b45309; background: #fffbeb; color: #92400e; cursor: pointer; min-height: 44px\">결과 화면 (미리보기용 · 누를 때마다 클리어 → 게임 오버 → 보스 패배)</button>\n<p style=\"margin: 0; font-size: 15px; color: #374151\">{{hint}}</p>\n</div>\n</div>\n</div>",
+(function () {
+// 세로형: 맵 격자 5칸 × 11줄 (한 칸 90px). 길은 2~9줄 × 0~4칸을 한 바퀴, 배치 칸은 3~8줄 × 1~3칸 (6×3).
+// 맨 아래 배치 칸 줄이 아래 버튼 바로 위에 오도록 격자를 7px 올린다.
+const COLS = 5, ROWS = 11, CELL = 90, TOP = 2, BOT = 9, L = 0, R = COLS - 1, SC = 3, NSLOT = 18, MAP_TOP = -7;
+const RING = [];
+for (let c = L; c <= R; c++) RING.push([TOP, c]);
+for (let r = TOP + 1; r <= BOT; r++) RING.push([r, R]);
+for (let c = R - 1; c >= L; c--) RING.push([BOT, c]);
+for (let r = BOT - 1; r > TOP; r--) RING.push([r, L]);
+const RING_IDX = {};
+RING.forEach((p, i) => { RING_IDX[p[0] + ',' + p[1]] = i; });
+const T = {
+  grass: ['assets/maps/map_grass_1.png?v=1'],
+  pathV: 'assets/maps/map_path_v.png?v=2',
+  pathH: 'assets/maps/map_path_h.png?v=2',
+  cES: 'assets/maps/map_path_c_es.png?v=2',
+  cSW: 'assets/maps/map_path_c_sw.png?v=2',
+  cNW: 'assets/maps/map_path_c_nw.png?v=2',
+  cNE: 'assets/maps/map_path_c_ne.png?v=2',
+  slot: 'assets/maps/map_summon_circle.png',
+  decor: ['tree', 'bush', 'tree', 'bush', 'bush', 'tree', null],
+  tree: 'assets/maps/map_tree_new.png?v=2',
+  bush: 'assets/maps/map_bush_new.png?v=2'
+};
+const START = [0, 1, 2, 4, 6, 7, 9, 11, 13, 14, 16];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tick: 0 }; }
+  // 0.225초마다 한 걸음씩 쌓아 두 걸음(0.45초)마다 적이 한 칸 간다. 빨리 감기면 한 번에 두 걸음, 일시정지면 멈춤.
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state;
+      if (s.paused || s.res) return;
+      s.acc = (s.acc || 0) + (s.fast ? 2 : 1);
+      const tick = Math.floor(s.acc / 2);
+      if (tick !== s.tick) this.setState({ tick });
+    }, 225);
+  }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.bossT); clearTimeout(this.bossT2); clearTimeout(this.cmbT); clearTimeout(this.cmbT2); (this.hidT || []).forEach(clearTimeout); }
+  renderVals() {
+    const s = this.state || {};
+    const t = s.tick || 0;
+    // sels: 고른 유닛 칸 (고른 순서). 버튼은 마지막에 고른 유닛 주변에 뜬다.
+    const sels = s.sels || [];
+    const last = sels.length ? sels[sels.length - 1] : null;
+    const moving = !!s.moving && sels.length === 1;
+    const units = s.units || START;
+    const fxSlot = s.fx ?? null;
+    const view34 = true;
+    const rowH = CELL, mapTop = MAP_TOP;
+    const tableOpen = !!s.tableOpen;
+    const res = s.res || 0;
+    const mana = s.mana ?? 18;
+    const blocked = !!(s.paused || tableOpen || res || s.setOpen);
+    const occupied = {};
+    let count = 0;
+    for (let k = 0; k < 7; k++) { const pos = t - k * 3; if (pos >= 0) { occupied[pos % RING.length] = true; count++; } }
+    const bossRi = s.bossAt != null ? ((Math.max(0, t - s.bossAt)) % (RING.length - 1)) + 1 : -1;
+    const cells = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const ri = RING_IDX[r + ',' + c];
+        const isPath = ri !== undefined;
+        const isSlot = r > TOP && r < BOT && c > L && c < R;
+        const underTower = r < TOP && c <= 1;
+        let src = T.grass[(r * 7 + c * 3) % T.grass.length];
+        if (ri === 0) src = T.cES;
+        else if (isPath) {
+          if (r === TOP && c === R) src = T.cSW;
+          else if (r === BOT && c === R) src = T.cNW;
+          else if (r === BOT && c === L) src = T.cNE;
+          else if (r === TOP || r === BOT) src = T.pathH;
+          else src = T.pathV;
+        }
+        // 소품은 잔디 위에 투명 그림으로 올린다 (나무는 위 칸으로 반 칸 넘침). 탑 자리는 비우고, 맨 위 줄은 덤불만.
+        let deco = null;
+        if (!isPath && !isSlot && !underTower) deco = T.decor[(r * 5 + c * 3) % T.decor.length];
+        if (r === 0 && deco === 'tree') deco = 'bush';
+        if (deco) src = T[deco];
+        const si = isSlot ? (r - TOP - 1) * SC + (c - L - 1) : -1;
+        const unit = isSlot && units.includes(si);
+        cells.push({
+          src, rot: 0, ov: (isSlot || deco === 'tree') ? 'visible' : 'hidden', fit: deco ? 'fill' : isSlot ? 'fill' : 'cover', bg: T.grass[(r * 7 + c * 3) % T.grass.length], face: false,
+          iw: CELL, ih: deco === 'tree' ? rowH * 1.5 : rowH,
+          il: 0, it: deco === 'tree' ? -rowH * 0.5 : 0,
+          sunk: false, shadow: unit,
+          enemy: isPath && ri !== 0 && !!occupied[ri] && ri !== bossRi,
+          boss: isPath && ri === bossRi,
+          slot: isSlot, unit,
+          label: unit ? (sels.includes(si) ? '고른 검사' : '검사') : '빈 칸',
+          selected: sels.includes(si),
+          picked: false,
+          target: moving && isSlot && si !== last,
+          fx: fxSlot === si && isSlot,
+          sellfx: isSlot && (s.sellFx || []).includes(si),
+          hidfx: isSlot && s.hidFx === si,
+          cmbfx: isSlot && s.cmbFx === si,
+          sold: false, uop: 1,
+          moved: isSlot && (s.moved || []).includes(si),
+          tap: () => {
+            if (blocked) return;
+            // 이동 중: 빈 칸이면 옮기고, 다른 유닛이면 자리 바꿈, 자기 자신이면 이동 취소
+            if (moving) {
+              if (si === last) { this.setState({ moving: false, msg: '이동 취소: 고른 유닛을 다시 눌러 이동을 그만둠 (선택은 그대로)' }); return; }
+              const next = unit ? units : units.map((u) => (u === last ? si : u));
+              this.setState({ units: next, sels: [], moving: false, moved: [last, si], msg: unit ? '자리 바꿈: 고른 유닛과 누른 유닛의 칸을 서로 바꿈' : '이동: 고른 유닛을 누른 빈 칸으로 옮김' });
+              setTimeout(() => this.setState({ moved: null }), 500);
+              return;
+            }
+            // 유닛: 더 고르기 (이미 고른 유닛이면 빼기)
+            if (unit) {
+              if (sels.includes(si)) this.setState({ sels: sels.filter((p) => p !== si), msg: null });
+              else this.setState({ sels: sels.concat(si), msg: null });
+              return;
+            }
+            // 빈 칸: 고른 유닛이 있으면 모두 풀고, 없으면 그 칸에 소환
+            if (sels.length) { this.setState({ sels: [], msg: '빈 칸을 눌러 고른 유닛을 모두 풀었음' }); return; }
+            if (fxSlot !== null) return;
+            this.setState({ fx: si, msg: '소환: 누른 빈 칸에 차원문 4프레임, 3번째 프레임에 직업 등장' });
+            setTimeout(() => this.setState({ units: (this.state.units || START).concat(si) }), 300);
+            setTimeout(() => this.setState({ fx: null }), 600);
+          }
+        });
+      }
+    }
+    // 마지막에 고른 유닛 기준 사거리 원
+    let showRange = false, rl = 0, rt = 0, rd = 0, rdy = 0;
+    if (last !== null) {
+      const cellX = (L + 1 + last % SC) * CELL, cellY = mapTop + (TOP + 1 + Math.floor(last / SC)) * rowH;
+      const cx = cellX + CELL / 2, cy = cellY + rowH / 2, rad = 1.5 * CELL, rady = rad / 1.4;
+      showRange = true; rl = Math.round(cx - rad); rt = Math.round(cy - rady); rd = Math.round(rad * 2); rdy = Math.round(rady * 2);
+    }
+    let hint = '유닛을 누르면 아래 버튼 줄에 조합·판매·이동·취소가 나옴. 조합표는 위쪽 왼쪽 끝 아이콘. 다른 유닛을 누르면 계속 더 고름. 빈 칸을 누르면 고른 유닛이 없을 때 소환, 있을 때 모두 풀림';
+    if (sels.length === 1) hint = '1개 고름 · 사거리 1.5칸 · 이동 버튼은 하나만 골랐을 때만 나옴. 취소를 누르거나 빈 칸을 누르면 풀림. 다른 유닛을 누르면 더 고름, 고른 유닛을 다시 누르면 빠짐';
+    if (sels.length > 1) hint = sels.length + '개 고름 · 조합은 처음 고른 칸에 결과, 판매는 고른 유닛을 한번에 · 빈 칸을 누르면 모두 풀림';
+    if (moving) hint = '이동: 빈 칸(점선)을 누르면 그곳으로 옮기고, 다른 유닛을 누르면 자리 바꿈. 고른 유닛이나 이동 버튼을 다시 누르면 취소';
+    if (s.msg) hint = s.msg;
+    if (s.paused) hint = '일시정지: 적과 남은 시간이 멈추고 필드 누르기·소환이 막힘. 화면을 누르면 이어서 진행';
+    if (tableOpen && !s.paused) hint = '조합표: 필드 위에 뜨고 유닛 누르기를 막음(고른 유닛은 그대로). 조합표 버튼, X, 바깥을 누르면 닫힘. 재료를 누르면 그 직업이 들어가는 조합만 표시';
+    const menuOpen = !!s.menuOpen;
+    // 결과 화면 (게임 ResultPanel과 같은 문구). res: 0 없음, 1 클리어, 2 게임 오버(라이프 0), 3 게임 오버(보스 시간 초과)
+    if (res) hint = '결과 화면: 게임이 끝나면 화면을 어둡게 가리고 결과 창. 다시 하기를 누르면 처음 상태로';
+    if (s.setOpen) hint = '설정 창: 열린 동안 게임이 멈춤. 메인 화면으로를 누르면 홈 화면, X나 바깥을 누르면 닫히고 원래대로';
+    // 직업 정보 창 (F-23): 마지막에 고른 유닛 정보를 위쪽 카운터 자리에 띄운다.
+    const infoOn = last !== null && !res && !s.setOpen;
+    const clear = { sels: [], moving: false };
+    return {
+      res: res > 0,
+      resTitle: res === 1 ? '클리어' : '게임 오버',
+      resColor: res === 1 ? '#ffe2a8' : '#ff8a7a',
+      resMsg: ['', '이번 방어선은 지켜냈다', '방어 결계가 무너져 방어선이 뚫렸다', '보스를 막지 못해 방어선이 뚫렸다'][res],
+      resStage: res === 1 ? 40 : 3,
+      resShow: () => {
+        const next = ((s.resCycle || 0) % 3) + 1;
+        this.setState(Object.assign({ res: next, resCycle: next, tableOpen: false, msg: null }, clear));
+      },
+      goHome: () => { window.location.href = "title-preview.html"; },
+      retry: () => this.setState(Object.assign({ res: 0, setOpen: false, tick: 0, acc: 0, paused: false, bossAt: null, mana: null, sellFx: null, units: null, fx: null, hidFx: null, hidBan: false, msg: null }, clear)),
+      tableOpen, tableExpanded: tableOpen ? 'true' : 'false', tableClass: tableOpen ? 'cp-rb cp-on3' : 'cp-rb',
+      toggleTable: () => this.setState({ tableOpen: !tableOpen, msg: null }),
+      closeTable: () => this.setState({ tableOpen: false }),
+      menuOpen,
+      menuExpanded: menuOpen ? 'true' : 'false',
+      menuLabel: menuOpen ? '진행 버튼 접기' : '진행 버튼 펼치기',
+      menuIcon: menuOpen ? 'assets/ui/icon_close.png?v=2' : 'assets/ui/symbol_chevron_left.png?v=2',
+      toggleMenu: () => this.setState({ menuOpen: !menuOpen }),
+      pauseSrc: s.paused ? 'assets/ui/ui_btn_play.png?v=2' : 'assets/ui/ui_btn_pause.png?v=2',
+      pauseLabel: s.paused ? '이어서 진행' : '일시정지',
+      togglePause: () => this.setState({ paused: !s.paused, msg: null }),
+      // 버튼은 누르면 바뀔 속도를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
+      fastSrc: s.fast ? 'assets/ui/ui_btn_normal_speed.png?v=2' : 'assets/ui/ui_btn_fast.png?v=2',
+      fastLabel: s.fast ? '일반 속도' : '빨리 감기',
+      toggleFast: () => this.setState({ fast: !s.fast, msg: s.fast ? '일반 속도: 적이 원래 속도로 움직임' : '빨리 감기: 적이 2배로 움직임 (일시정지 중에 바꾸면 다시 진행할 때 적용)' }),
+      openSettings: () => this.setState({ setOpen: true, setPaused: !s.paused, paused: true, msg: null }),
+      setOpen: !!s.setOpen, pauseSign: !!s.paused && !s.setOpen && !s.res,
+      infoOn, counterVis: infoOn ? 'hidden' : 'visible',
+      closeSettings: () => this.setState({ setOpen: false, paused: s.setPaused ? false : s.paused }),
+      cells, showRange, rl, rt, rd, rdy, hint, enemyCount: count, mana,
+      // 고른 유닛이 있으면 아래 버튼 줄이 조합·판매·이동·취소로 바뀐다
+      act: last !== null,
+      abCOp: sels.length >= 2 ? 1 : 0.6,
+      combineLabel: sels.length >= 2 ? '조합 ' + sels.length : '조합',
+      sellLabel: '판매 +' + sels.length * 3,
+      canMove: sels.length === 1,
+      moveClass: moving ? 'cp-btn cp-on' : 'cp-btn',
+      movePressed: moving ? 'true' : 'false',
+      actCombine: () => {
+        if (blocked) return;
+        if (sels.length < 2) { this.setState({ msg: '조합할 유닛을 2개 이상 고르세요 (게임에서는 토스트 메시지)' }); return; }
+        // 처음 고른 칸에 결과가 나온다. 그림은 검사를 그대로 쓴다.
+        const at = sels[0];
+        clearTimeout(this.cmbT); clearTimeout(this.cmbT2);
+        this.setState(Object.assign({ units: units.filter((u) => u === at || !sels.includes(u)), cmbFx: null, msg: sels.length + '개 조합: 처음 고른 칸에서 조합 이펙트 4프레임 (구슬 → 합쳐짐 → 섬광 → 고리)' }, clear));
+        this.cmbT2 = setTimeout(() => {
+          this.setState({ cmbFx: at });
+          this.cmbT = setTimeout(() => this.setState({ cmbFx: null }), 400);
+        }, 30);
+      },
+      actSell: () => {
+        if (blocked) return;
+        const n = sels.length;
+        this.setState(Object.assign({ units: units.filter((u) => !sels.includes(u)), mana: mana + n * 3, sellFx: sels, msg: n + '개 판매: 고른 칸마다 판매 이펙트 + "+3", 마나 결정 +' + n * 3 }, clear));
+        setTimeout(() => this.setState({ sellFx: null }), 800);
+      },
+      actCancel: () => { if (!blocked) this.setState(Object.assign({ msg: null }, clear)); },
+      actMove: () => {
+        if (blocked || sels.length !== 1) return;
+        this.setState({ moving: !moving, msg: null });
+      },
+      view34, rowH, mapTop, unitBottom: 18, sumBottom: 27.3, brTop: 14, padBottom: 16.1, mapH: rowH * ROWS, towerTop: mapTop + TOP * rowH - 240,
+      boss: !!this.state.boss,
+      bossShow: () => {
+        clearTimeout(this.bossT); clearTimeout(this.bossT2);
+        this.setState({ boss: false });
+        this.bossT2 = setTimeout(() => {
+          this.setState({ boss: true, bossAt: this.state.tick });
+          this.bossT = setTimeout(() => this.setState({ boss: false }), 3300);
+        }, 30);
+      },
+      hidBan: !!this.state.hidBan,
+      hiddenShow: () => {
+        // 마지막에 고른 유닛 칸, 없으면 첫 번째 유닛 칸에서 히든 조합 연출
+        (this.hidT || []).forEach(clearTimeout);
+        const at = (last !== null && units.includes(last)) ? last : (units.length ? Math.min(...units) : 0);
+        this.setState({ hidFx: null, hidBan: false });
+        this.hidT = [
+          setTimeout(() => this.setState(Object.assign({ hidFx: at, hidBan: true, units: units.includes(at) ? units : units.concat(at), msg: '히든 조합: 결과 칸에서 물음표 → 금 감 → 깨짐 → 두 겹 고리 4프레임, 위쪽에 "히든 직업 발견" 띠 (띠는 게임 UI 텍스트)' }, clear)), 30),
+          setTimeout(() => this.setState({ hidFx: null }), 430),
+          setTimeout(() => this.setState({ hidBan: false }), 2100)
+        ];
+      },
+      resetUnits: () => this.setState(Object.assign({ bossAt: null, mana: null, sellFx: null, units: null, fx: null, hidFx: null, hidBan: false, msg: null }, clear))
+    };
+  }
+}
+return Component;
+})(), {});
+DC.register("ComboTable", "<div style=\"position: relative; width: 434px; height: 800px; font-family: 'Noto Sans KR', sans-serif; color: #f3e6d0\">\n<div class=\"n9 k4 fp\" aria-hidden=\"true\"></div>\n<div style=\"position: absolute; inset: 22px 24px 28px 24px; display: flex; flex-direction: column; gap: 8px\">\n<div style=\"display: flex; align-items: center; gap: 12px; height: 48px\">\n<h2 class=\"ct-txt\" style=\"margin: 0; font-size: 22px; color: #ffe2a8\">조합표</h2>\n<sc-if value=\"{{hasMat}}\" hint-placeholder-val=\"{{ false }}\">\n<button type=\"button\" onClick=\"{{clearMat}}\" style=\"position: relative; height: 44px; padding: 0 18px; background: none; border: 0; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 6px\"><div class=\"n9 k2 fp\" aria-hidden=\"true\"></div><span class=\"ct-txt\" style=\"font-size: 14px\">재료: {{matName}}</span><img src=\"assets/ui/icon_close.png?v=2\" alt=\"해제\" style=\"position: relative; width: 14px; height: 14px; object-fit: contain; image-rendering: pixelated\"></button>\n</sc-if>\n<span style=\"font-size: 12px; color: #c9b08a\">예시 데이터</span>\n<button type=\"button\" onClick=\"{{close}}\" aria-label=\"닫기\" style=\"position: relative; margin-left: auto; width: 48px; height: 48px; padding: 0; background: none; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center\"><img class=\"ct-bg\" src=\"assets/ui/ui_round_button_empty.png?v=2\" alt=\"\"><img src=\"assets/ui/icon_close.png?v=2\" alt=\"\" style=\"position: relative; width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated\"></button>\n</div>\n<div style=\"flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0\">\n<div style=\"display: flex; gap: 6px; padding-top: 4px\" role=\"tablist\">\n<sc-for list=\"{{tabs}}\" as=\"t\" hint-placeholder-count=\"4\">\n<button type=\"button\" role=\"tab\" onClick=\"{{t.pick}}\" style=\"{{t.style}}\"><div class=\"n9 ks st\" style=\"{{t.frame}}\" aria-hidden=\"true\"></div><span style=\"{{t.tint}}\"></span><span class=\"ct-txt\" style=\"font-size: 16px\">{{t.label}}</span></button>\n</sc-for>\n</div>\n<div style=\"flex: 1; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-right: 4px\">\n<sc-for list=\"{{rows}}\" as=\"r\" hint-placeholder-count=\"4\">\n<div style=\"position: relative; height: 92px; display: flex; align-items: center; gap: 8px; padding: 0 16px 4px 30px\">\n<div class=\"n9 k2 fp\" aria-hidden=\"true\"></div>\n<span style=\"{{r.strip}}\"></span>\n<div style=\"position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px\">\n<sc-if value=\"{{r.locked}}\" hint-placeholder-val=\"{{ false }}\"><div style=\"width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: #1a1a1f; border: 3px solid #1d140d\"><img class=\"ct-sym\" src=\"assets/ui/symbol_question.png?v=2\" alt=\"미발견\"></div></sc-if>\n<sc-if value=\"{{r.known}}\" hint-placeholder-val=\"{{ true }}\"><div style=\"{{r.resultStyle}}\">{{r.resultInitial}}</div></sc-if>\n<span class=\"ct-txt\" style=\"font-size: 12px; white-space: nowrap\">{{r.resultName}}</span>\n</div>\n<img class=\"ct-sym\" src=\"assets/ui/symbol_chevron_left.png?v=2\" alt=\"재료에서\" style=\"position: relative\">\n<div style=\"position: relative; display: flex; align-items: flex-start; gap: 3px; flex: 1\">\n<sc-for list=\"{{r.mats}}\" as=\"m\" hint-placeholder-count=\"2\">\n<sc-if value=\"{{m.notFirst}}\" hint-placeholder-val=\"{{ false }}\"><img class=\"ct-sym\" src=\"assets/ui/symbol_plus.png?v=2\" alt=\"더하기\" style=\"width: 18px; height: 18px; margin-top: 12px\"></sc-if>\n<button type=\"button\" onClick=\"{{m.pick}}\" aria-label=\"{{m.name}}가 들어가는 조합 보기\" style=\"display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; background: none; border: 0; font: inherit; cursor: pointer\">\n<sc-if value=\"{{m.hidden}}\" hint-placeholder-val=\"{{ false }}\"><span style=\"width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: #1a1a1f; border: 3px solid #1d140d\"><img src=\"assets/ui/symbol_question.png?v=2\" alt=\"\" style=\"width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated\"></span></sc-if>\n<sc-if value=\"{{m.known}}\" hint-placeholder-val=\"{{ true }}\"><span style=\"{{m.style}}\">{{m.initial}}</span></sc-if>\n<span class=\"ct-txt\" style=\"font-size: 11px; white-space: nowrap\">{{m.name}}</span>\n</button>\n</sc-for>\n</div>\n</div>\n</sc-for>\n<sc-if value=\"{{empty}}\" hint-placeholder-val=\"{{ false }}\">\n<p class=\"ct-txt\" style=\"grid-column: 1 / -1; margin: 24px 0; text-align: center; font-size: 14px\">조건에 맞는 조합이 없어요</p>\n</sc-if>\n</div>\n</div>\n</div>\n</div>",
+(function () {
+const GRADE = {
+  adv: { label: '고급', color: '#3f9a3a' },
+  rare: { label: '희귀', color: '#3a6fd0' },
+  hero: { label: '영웅', color: '#8b4fd0' },
+  hidden: { label: '히든', color: '#6b6b78' }
+};
+const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '광부', knight: '기사', sniper: '저격수', bard: '음유시인', chef: '요리사', firefighter: '소방관', blacksmith: '대장장이', magician: '마술사', librarian: '사서' };
+const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', knight: '#3f9a3a', sniper: '#3f9a3a', bard: '#3f9a3a', chef: '#3f9a3a', firefighter: '#3f9a3a', blacksmith: '#3a6fd0', magician: '#3a6fd0', librarian: '#3a6fd0' };
+const RECIPES = [
+  { grade: 'adv', result: 'knight', mats: ['swordsman', 'swordsman'] },
+  { grade: 'adv', result: 'sniper', mats: ['archer', 'archer'] },
+  { grade: 'adv', result: 'bard', mats: ['archer', 'farmer'] },
+  { grade: 'adv', result: 'chef', mats: ['farmer', 'miner'] },
+  { grade: 'adv', result: 'firefighter', mats: ['miner', 'swordsman'] },
+  { grade: 'rare', result: 'blacksmith', mats: ['knight', 'miner'] },
+  { grade: 'rare', result: 'magician', mats: ['bard', 'archer', 'swordsman'] },
+  { grade: 'rare', result: 'librarian', mats: ['bard', 'chef'] },
+  { grade: 'hero', result: null, mats: [null, null, null] },
+  { grade: 'hidden', result: null, mats: [null, null, null, null] }
+];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'adv', mat: null }; }
+  renderVals() {
+    const s = this.state;
+    const tabs = Object.keys(GRADE).map((k) => {
+      const on = !s.mat && s.tab === k;
+      return {
+        label: GRADE[k].label,
+        pick: () => this.setState({ tab: k, mat: null }),
+        style: 'position: relative; flex: 1 1 0; min-width: 0; height: 52px; padding: 0; background: none; border: 0; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; transform: ' + (on ? 'translateY(-4px)' : 'none') + '; box-shadow: ' + (on ? '0 0 0 3px #f2c230, 0 0 12px 2px rgba(242, 194, 48, 0.55)' : 'none'),
+        frame: on ? 'filter: brightness(1.25) saturate(1.15)' : 'filter: brightness(0.75)',
+        tint: 'position: absolute; inset: 11px 13px 11px 13px; background: ' + GRADE[k].color + '; opacity: ' + (on ? '0.7' : '0.18')
+      };
+    });
+    const list = RECIPES.filter((r) => s.mat ? (r.result && r.mats.indexOf(s.mat) >= 0) : r.grade === s.tab);
+    const rows = list.map((r) => {
+      const locked = !r.result;
+      return {
+        locked, known: !locked,
+        resultName: locked ? '???' : NAME[r.result],
+        resultInitial: locked ? '' : NAME[r.result].slice(0, 1),
+        resultStyle: 'width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #fff; border: 3px solid #1d140d; background: ' + (locked ? '#1a1a1f' : COLOR[r.result]),
+        strip: 'position: absolute; left: 16px; top: 14px; bottom: 16px; width: 6px; background: ' + GRADE[r.grade].color,
+        mats: r.mats.map((m, i) => ({
+          notFirst: i > 0,
+          hidden: !m, known: !!m,
+          name: m ? NAME[m] : '???',
+          initial: m ? NAME[m].slice(0, 1) : '',
+          pick: () => { if (m) this.setState({ mat: m }); },
+          style: 'width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; border: 3px solid #1d140d; background: ' + (m ? COLOR[m] : '#1a1a1f')
+        }))
+      };
+    });
+    return {
+      tabs, rows, empty: rows.length === 0,
+      hasMat: !!s.mat, matName: s.mat ? NAME[s.mat] : '',
+      clearMat: () => this.setState({ mat: null }),
+      close: () => { if (this.props.onClose) this.props.onClose(); }
+    };
+  }
+}
+return Component;
+})(), {});
+DC.mount(document.getElementById('root'), "CombinePreview", {});
+</script>
+</body>
+</html>
