@@ -68,6 +68,8 @@ public class SummonManager : MonoBehaviour
 
     private void Update()
     {
+        RefreshEmptyMarks();
+
         // 다른 이유로 사라진 직업은 선택에서 뺀다.
         if (sels.RemoveAll(slot => occupants[slot] == null) > 0)
         {
@@ -137,6 +139,19 @@ public class SummonManager : MonoBehaviour
     {
         Moving = on && sels.Count == 1;
         RefreshMarks();
+    }
+
+    // 빈 칸에만 점선 네모(맵 배치가 칸마다 붙인 SpriteRenderer)를 보인다.
+    // 직업이 있거나, 소환 중이거나, 이동할 칸 표시가 떠 있으면 숨긴다.
+    private void RefreshEmptyMarks()
+    {
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] == null || !slots[i].TryGetComponent(out SpriteRenderer mark))
+                continue;
+
+            mark.enabled = occupants[i] == null && !summoning.Contains(i) && !Moving;
+        }
     }
 
     // from 칸의 직업을 to 칸으로 옮긴다. to에 직업이 있으면 서로 자리를 바꾼다.

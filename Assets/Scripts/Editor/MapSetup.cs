@@ -81,7 +81,19 @@ public static class MapSetup
                     tilemap.SetColor(cell, new Color(0.55f, 0.55f, 0.55f));
 
                 if (c == 'S' || c == 'o')
-                    slots.Add(NewPoint($"Slot_{slots.Count + 1:00}", slotRoot, CellCenter(col, row, width, height)));
+                {
+                    Transform slot = NewPoint($"Slot_{slots.Count + 1:00}", slotRoot, CellCenter(col, row, width, height));
+                    slots.Add(slot);
+
+                    // 빈 칸 표시: 얇은 점선 네모, 반쯤 투명. 바닥 위, 탑·유닛 아래.
+                    if (layout.slotMark != null)
+                    {
+                        SpriteRenderer mark = slot.gameObject.AddComponent<SpriteRenderer>();
+                        mark.sprite = layout.slotMark;
+                        mark.color = new Color(1f, 1f, 1f, 0.55f);
+                        mark.sortingOrder = -80;
+                    }
+                }
 
                 // 한 단 올린 받침: 아래 칸이 받침이 아니면 칸 아래 모서리에 앞면 조각을 붙인다.
                 bool below = row + 1 < height && col < lines[row + 1].Length && (lines[row + 1][col] == 'S' || lines[row + 1][col] == '#');

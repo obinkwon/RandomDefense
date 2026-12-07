@@ -40,6 +40,8 @@ public class MapLayout : ScriptableObject
     public Sprite platform;
     [Tooltip("배치 칸 맨 아래 줄 밑에 붙이는 받침 앞면 (기준점 위 가운데)")]
     public Sprite platformFront;
+    [Tooltip("빈 배치 칸에 그리는 얇은 점선 네모 (1칸 크기). 직업이 있으면 SummonManager가 숨긴다")]
+    public Sprite slotMark;
     public Decor[] decor;
 
     [Header("Objects")]

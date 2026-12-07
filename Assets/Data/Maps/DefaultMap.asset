@@ -55,6 +55,7 @@ MonoBehaviour:
   spawn: {fileID: 21300000, guid: 72eb730ebc49468b89bc647fd51edd2a, type: 3}
   platform: {fileID: 21300000, guid: 6bd4376123074603aafec5f72eb15223, type: 3}
   platformFront: {fileID: 21300000, guid: 59f288a026cf45a7ba9aad1ed96304f4, type: 3}
+  slotMark: {fileID: 21300000, guid: 0de813939ee24c51ac7883111d64699a, type: 3}
   decor:
   - symbol: T
     sprite: {fileID: 21300000, guid: f47461021377469b95093d360268c726, type: 3}
