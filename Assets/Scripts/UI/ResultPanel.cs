@@ -45,12 +45,9 @@ public class ResultPanel : MonoBehaviour
     {
         shown = true;
 
-        // 조합·판매 모드 중이었으면 풀어 둔다 (가린 뒤에도 버튼이 깜빡이지 않게).
+        // 고른 직업이 있으면 풀어 둔다 (가린 뒤에도 아래 버튼 줄이 남지 않게).
         if (SummonManager.Instance != null)
-        {
-            SummonManager.Instance.SetCombineMode(false);
-            SummonManager.Instance.SetSellMode(false);
-        }
+            SummonManager.Instance.ClearSelection();
 
         titleText.text = cleared ? "클리어" : "게임 오버";
         titleText.color = cleared ? ClearColor : DefeatColor;

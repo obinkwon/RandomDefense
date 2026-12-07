@@ -110,13 +110,13 @@ public class BossIntro : MonoBehaviour
         topBand = Band("TopBand", bandRoot.transform, 1f);
         bottomBand = Band("BottomBand", bandRoot.transform, 0f);
 
-        // 현판: 위쪽 모서리가 화면 위에서 40% 지점, 832×230 (세로 36칸 × 6.4). 양 끝 보석은 그대로, 가운데만 늘린다
+        // 현판: 위쪽 모서리가 화면 위에서 40% 지점, 672×230 (세로형 미리보기 폭 420 × 1.6, 세로 36칸 × 6.4). 양 끝 보석은 그대로, 가운데만 늘린다
         GameObject bannerObject = new GameObject("Banner", typeof(RectTransform), typeof(CanvasGroup));
         bannerObject.transform.SetParent(transform, false);
         banner = (RectTransform)bannerObject.transform;
         banner.anchorMin = banner.anchorMax = new Vector2(0.5f, 0.6f);
         banner.pivot = new Vector2(0.5f, 1f);
-        banner.sizeDelta = new Vector2(832f, 230.4f);
+        banner.sizeDelta = new Vector2(672f, 230.4f);
         bannerGroup = bannerObject.GetComponent<CanvasGroup>();
         bannerGroup.blocksRaycasts = false;
         Image bannerImage = NewImage("Frame", banner);

@@ -4,13 +4,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 조합표 창 (공통 에셋 시안 "조합표 팝업"). 왼쪽 세로 등급 탭, 오른쪽 2열 조합 카드.
+// 조합표 창 (세로형 미리보기 combine-preview-portrait.html). 위쪽 가로 등급 탭, 그 아래 1열 조합 카드.
 // 카드: 결과 얼굴 < 재료 + 재료. 재료 얼굴을 누르면 그 직업이 들어가는 조합만 보여준다.
 // 아직 못 찾은 히든 조합은 결과·재료를 ???로 가린다. 탭·카드는 열 때마다 코드로 만든다.
 public class RecipeTablePanel : MonoBehaviour
 {
     [SerializeField] private RectTransform tabs;
-    [Tooltip("카드가 들어가는 2열 GridLayoutGroup (ScrollRect의 content)")]
+    [Tooltip("카드가 들어가는 GridLayoutGroup (ScrollRect의 content). 열 수는 constraintCount")]
     [SerializeField] private GridLayoutGroup list;
     [SerializeField] private TMP_Text emptyText;
     [Tooltip("재료로 걸러 볼 때 보이는 '재료: 이름' 버튼. 누르면 거르기를 푼다.")]
@@ -98,9 +98,10 @@ public class RecipeTablePanel : MonoBehaviour
         for (int i = 0; i < TabGrades.Length; i++)
             BuildTab(TabGrades[i], TabLabels[i]);
 
-        // 2열: 칸 너비를 목록 너비에 맞춘다.
+        // 칸 너비를 목록 너비에 맞춘다.
+        int columns = Mathf.Max(1, list.constraintCount);
         float width = ((RectTransform)list.transform.parent).rect.width;
-        list.cellSize = new Vector2((width - list.spacing.x) / 2f, list.cellSize.y);
+        list.cellSize = new Vector2((width - list.spacing.x * (columns - 1)) / columns, list.cellSize.y);
 
         // 거르기 중이면 등급과 상관없이, 이미 찾은 조합 중 그 재료가 들어가는 것만.
         IEnumerable<CombinationTable.Recipe> recipes = SummonManager.Instance.Combinations.recipes;

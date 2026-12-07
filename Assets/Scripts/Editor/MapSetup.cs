@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 // MapLayout(글자 배열)으로 열린 씬에 Tilemap 맵, 직업 배치 칸(S), 적 순환 경로(R부터)를 깐다.
-// 맵 가운데가 원점, 1칸 = 1유닛. 카메라는 맵 전체가 보이게 맞춘다.
+// 맵 가운데가 원점, 1칸 = 1유닛. 카메라는 세로 화면 기준으로 가운데 5칸 폭에 맞춘다 (CameraFit).
 public static class MapSetup
 {
     private const string TileDir = "Assets/Data/Maps/Tiles/";
@@ -65,6 +65,8 @@ public static class MapSetup
                     sprite = layout.spawn;
                 else if (c == '#' || c == 'S')
                     sprite = layout.platform;
+                else if (c == 'o')
+                    sprite = layout.grass[0]; // 풀밭 위 배치 칸 (세로형, 발판 없음)
                 else if (decor.TryGetValue(c.ToString(), out Sprite d))
                     sprite = d;
                 else
@@ -78,7 +80,7 @@ public static class MapSetup
                 if (c == '#')
                     tilemap.SetColor(cell, new Color(0.55f, 0.55f, 0.55f));
 
-                if (c == 'S')
+                if (c == 'S' || c == 'o')
                     slots.Add(NewPoint($"Slot_{slots.Count + 1:00}", slotRoot, CellCenter(col, row, width, height)));
 
                 // 한 단 올린 받침: 아래 칸이 받침이 아니면 칸 아래 모서리에 앞면 조각을 붙인다.
@@ -181,6 +183,12 @@ public static class MapSetup
         return tile;
     }
 
+    // 세로형 미리보기(combine-preview-portrait.html): 화면 폭 = 가운데 5칸, 화면 위쪽 끝 = 맵 맨 위에서 60/90칸 아래,
+    // 화면 높이는 975/90칸 이상. 실제 크기는 화면 비율에 맞춰 CameraFit이 정한다.
+    private const float VisibleWidth = 5f;
+    private const float ScreenCells = 975f / 90f;
+    private const float TopInset = 60f / 90f;
+
     private static void FitCamera(int height)
     {
         // 씬 카메라에 MainCamera 태그가 없으면 Camera.main이 null이라 직접 찾는다.
@@ -193,8 +201,16 @@ public static class MapSetup
         Undo.RecordObject(cam.gameObject, "맵 배치");
         cam.gameObject.tag = "MainCamera";
         cam.orthographic = true;
-        cam.orthographicSize = height / 2f;
-        cam.transform.position = new Vector3(0f, 0f, -10f);
+        float top = height / 2f - TopInset;
+        cam.orthographicSize = ScreenCells / 2f;
+        cam.transform.position = new Vector3(0f, top - ScreenCells / 2f, -10f);
+
+        CameraFit fit = cam.GetComponent<CameraFit>();
+        if (fit == null)
+            fit = Undo.AddComponent<CameraFit>(cam.gameObject);
+        Undo.RecordObject(fit, "맵 배치");
+        fit.Configure(VisibleWidth, ScreenCells, top);
+        EditorUtility.SetDirty(fit);
     }
 
     private static void RemoveOld()

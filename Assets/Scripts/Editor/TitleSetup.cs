@@ -7,13 +7,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 홈 화면(Title.unity)을 만든다. 다시 실행하면 덮어쓴다.
-// 그림은 Planning/04_스토리.md 오프닝 장면에서 골랐다: 무너진 균열의 탑과 균열에서 나오는 몬스터(오른쪽),
-// 봉인석을 들고 도망치는 고블린, 소환진 위의 직업자(왼쪽). 모두 이미 있는 스프라이트만 쓴다.
+// 세로형 (기준 720×1560 = DesignPreview/title-preview.html × 1.6).
+// 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 버튼.
 public static class TitleSetup
 {
     private const string ScenePath = "Assets/Scenes/Title.unity";
-    private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
-    private const float Cell = 160f;
     // Assets/Data/Stages의 난이도 파일 이름. 버튼은 이 순서로 왼쪽부터 놓는다.
     private static readonly string[] DifficultyNames = { "Easy", "Normal", "Hard" };
 
@@ -25,71 +23,35 @@ public static class TitleSetup
         UiPrefabBuilder.Build();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-        Camera.main.backgroundColor = new Color(0.08f, 0.07f, 0.06f);
+        Camera.main.backgroundColor = new Color(0.04f, 0.04f, 0.06f);
 
         GameObject canvasObject = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.referenceResolution = new Vector2(720, 1560);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         RectTransform root = (RectTransform)canvasObject.transform;
 
-        // 바닥: 이음새 없는 풀 타일 하나를 화면 넘치게 깐다 (어느 비율이든 가장자리가 비지 않게 가로 14칸 × 세로 9칸).
-        RectTransform ground = NewRect("Ground", root);
-        for (int y = -4; y <= 4; y++)
-        for (int x = -7; x <= 6; x++)
-        {
-            Image tile = Pic("Maps/Tiles/grass_1", ground, new Vector2((x + 0.5f) * Cell, y * Cell), 0f);
-            tile.rectTransform.sizeDelta = new Vector2(Cell, Cell);
-        }
+        // 배경: 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
+        Image background = Pic("Title/title_bg", root);
+        background.preserveAspect = false;
+        Stretch(background.rectTransform);
+        AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        if (background.sprite != null)
+            fitter.aspectRatio = background.sprite.rect.width / background.sprite.rect.height;
 
-        // 타일 그림은 풀 배경이 들어 있어서 풀 칸에 딱 맞게 올린다 (칸 가운데 x = ±80+160n, y = 160n).
-        // 길: 왼쪽 소환진에서 오른쪽 균열까지
-        for (int x = -400; x <= 400; x += 160)
-            Tile("path_horizontal", ground, new Vector2(x, -320), 1);
-        Tile("tree", ground, new Vector2(-880, 320), 1);
-        Tile("bush", ground, new Vector2(-880, -160), 1);
-        Tile("dead_tree", ground, new Vector2(880, 320), 1);
-        Tile("rubble_1", ground, new Vector2(240, -160), 1);
-        Tile("rubble_2", ground, new Vector2(880, -160), 1);
+        // 로고: 화면 위쪽 가운데
+        Image logo = Pic("Title/title_logo", root);
+        RectTransform logoRect = logo.rectTransform;
+        logoRect.anchorMin = logoRect.anchorMax = new Vector2(0.5f, 1f);
+        logoRect.pivot = new Vector2(0.5f, 1f);
+        logoRect.sizeDelta = new Vector2(560, 460);
+        logoRect.anchoredPosition = new Vector2(0, -70);
 
-        // 오른쪽: 무너진 탑, 균열(2×2칸), 쏟아지는 몬스터
-        Tile("rift", ground, new Vector2(640, -320), 2);
-        Pic("Maps/Objects/tower", ground, new Vector2(560, 80), 2.2f);
-        Pic("Enemy/goblin_chief_idle", ground, new Vector2(860, -300), 1.6f);
-        Pic("Enemy/slime_king_idle", ground, new Vector2(740, -430), 2.23f);
-        Pic("Enemy/slime_idle", ground, new Vector2(480, -450), 2.23f);
-        Pic("Enemy/goblin_idle", ground, new Vector2(360, -300), 2.23f);
-
-        // 탑을 무너뜨린 범인: 봉인석을 들고 도망치는 고블린
-        Pic("Enemy/goblin_idle", ground, new Vector2(120, -60), 1.9f).rectTransform.localScale = new Vector3(-1, 1, 1);
-        Pic("UI/icon_crystal", ground, new Vector2(130, 20), 0f).rectTransform.sizeDelta = new Vector2(56, 56);
-
-        // 왼쪽: 소환진(2×2칸) 위의 직업자
-        Tile("summon_circle", ground, new Vector2(-640, -320), 2);
-        Pic("Units/swordsman_idle", ground, new Vector2(-700, -280), 2.23f);
-        Pic("Units/archer_idle", ground, new Vector2(-580, -280), 2.23f).rectTransform.localScale = new Vector3(-1, 1, 1);
-
-        // 글자가 잘 보이게 위쪽을 살짝 어둡게
-        Image shade = NewImage("Shade", root);
-        Stretch(shade.rectTransform);
-        shade.color = new Color(0.05f, 0.03f, 0.02f, 0.3f);
-
-        // 제목 현판
-        Image banner = Pic("UI/boss_name_banner", root, new Vector2(0, 300), 0f);
-        banner.rectTransform.sizeDelta = new Vector2(1040, 288);
-        // 양 끝 보석은 그대로, 가운데만 늘린다 (세로 36칸 × 8)
-        banner.type = Image.Type.Sliced;
-        banner.pixelsPerUnitMultiplier = 1f / 8f;
-        TMP_Text title = Text("Title", banner.rectTransform, "랜덤 직업 디펜스", 84, new Color(1f, 0.886f, 0.659f));
-        Stretch(title.rectTransform);
-        TMP_Text sub = Text("Subtitle", root, "오늘도 몬스터가 몰려온다. 차원문을 열 시간이다.", 36, new Color(0.953f, 0.902f, 0.816f));
-        sub.rectTransform.sizeDelta = new Vector2(1400, 60);
-        sub.rectTransform.anchoredPosition = new Vector2(0, 130);
-
-        // 시작 버튼. 누르면 같은 자리에 난이도 버튼 3개가 나온다 (TitleScreen).
-        RectTransform start = StoneButton("Button_Start", root, new Vector2(400, 112), new Vector2(0, -60), "게임 시작");
+        // 시작 버튼: 아래 어두운 땅 위. 누르면 같은 줄에 난이도 버튼 3개가 나온다 (TitleScreen).
+        RectTransform start = StoneButton("Button_Start", root, new Vector2(400, 112), new Vector2(0, 150), "게임 시작");
 
         RectTransform difficultyGroup = NewRect("DifficultyButtons", root);
         DifficultyData[] difficulties = DifficultyNames
@@ -105,7 +67,7 @@ public static class TitleSetup
                 ? $"{data.displayName}\n<size=20><color=#d9c7a8>{data.maxStage} 스테이지</color></size>"
                 : DifficultyNames[i];
             RectTransform button = StoneButton("Button_" + DifficultyNames[i], difficultyGroup,
-                new Vector2(320, 112), new Vector2((i - 1) * 360, -60), label);
+                new Vector2(210, 112), new Vector2((i - 1) * 225, 150), label);
             button.GetComponentInChildren<TMP_Text>().lineSpacing = -20f;
             difficultyButtons[i] = button.GetComponent<Button>();
         }
@@ -148,6 +110,9 @@ public static class TitleSetup
         // 프리팹 연결을 풀어야 크기·글자 바꾼 값이 씬에 그대로 저장된다.
         PrefabUtility.UnpackPrefabInstance(button.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
         button.name = name;
+        // 화면 아래 가운데 기준 (position.y = 화면 아래에서 버튼 가운데까지)
+        button.anchorMin = button.anchorMax = new Vector2(0.5f, 0f);
+        button.pivot = new Vector2(0.5f, 0.5f);
         button.sizeDelta = size;
         button.anchoredPosition = position;
         button.GetComponentInChildren<TMP_Text>().text = label;
@@ -161,8 +126,8 @@ public static class TitleSetup
             property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
     }
 
-    // Art/Sprites 기준 경로의 그림을 원래 크기 × scale로 둔다. scale 0이면 크기는 부른 쪽이 정한다.
-    private static Image Pic(string path, RectTransform parent, Vector2 position, float scale)
+    // Art/Sprites 기준 경로의 그림. 크기·자리는 부른 쪽이 정한다.
+    private static Image Pic(string path, RectTransform parent)
     {
         Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/" + path + ".png");
         if (sprite == null)
@@ -170,34 +135,7 @@ public static class TitleSetup
         Image image = NewImage(System.IO.Path.GetFileName(path), parent);
         image.sprite = sprite;
         image.preserveAspect = true;
-        if (sprite != null && scale > 0f)
-            image.rectTransform.sizeDelta = sprite.rect.size * scale;
-        image.rectTransform.anchoredPosition = position;
         return image;
-    }
-
-    // Maps/Tiles 그림을 cells × cells 칸 크기로 둔다.
-    private static Image Tile(string name, RectTransform parent, Vector2 center, int cells)
-    {
-        Image image = Pic("Maps/Tiles/" + name, parent, center, 0f);
-        image.rectTransform.sizeDelta = new Vector2(Cell, Cell) * cells;
-        return image;
-    }
-
-    private static TMP_Text Text(string name, RectTransform parent, string value, float size, Color color)
-    {
-        TextMeshProUGUI text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        text.transform.SetParent(parent, false);
-        text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        text.text = value;
-        text.fontSize = size;
-        text.fontStyle = FontStyles.Bold;
-        text.color = color;
-        text.outlineWidth = 0.2f;
-        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
-        text.alignment = TextAlignmentOptions.Center;
-        text.raycastTarget = false;
-        return text;
     }
 
     private static Image NewImage(string name, RectTransform parent)

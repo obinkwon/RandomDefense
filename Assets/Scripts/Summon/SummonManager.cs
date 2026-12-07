@@ -5,7 +5,11 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 마나 결정으로 직업을 소환해 빈 칸에 자동 배치한다. 등급을 먼저 뽑고 그 등급 안에서 직업을 균등하게 뽑는다.
+// 마나 결정으로 직업을 소환한다. 등급을 먼저 뽑고 그 등급 안에서 직업을 균등하게 뽑는다.
+// 필드 누르기 (DesignPreview/combine-preview-portrait.html):
+//   빈 칸: 고른 직업이 없으면 그 칸에 소환, 있으면 모두 풀기.
+//   직업: 더 고르기 (이미 고른 직업이면 빼기). 아래 버튼 줄(GameUI)이 조합·판매·이동·취소로 바뀐다.
+//   이동 중: 빈 칸이면 옮기고, 다른 직업이면 자리 바꿈, 고른 직업이면 이동 취소.
 public class SummonManager : MonoBehaviour
 {
     public static SummonManager Instance { get; private set; }
@@ -19,37 +23,25 @@ public class SummonManager : MonoBehaviour
     [SerializeField] private Transform[] slots;
 
     [Header("선택 표시")]
-    [Tooltip("일반 모드에서 누른 직업을 감싸는 꺾쇠 (unit_select)")]
+    [Tooltip("고른 직업을 감싸는 꺾쇠 (unit_select)")]
     [SerializeField] private Sprite selectSprite;
     [Tooltip("사거리 원 안쪽을 옅게 채우는 원 (지름 2칸)")]
     [SerializeField] private Sprite rangeFillSprite;
 
-    [Header("판매 표시")]
-    [Tooltip("판매 모드에서 고른 직업 머리 위 표시 바탕 (9칸 나눔)")]
-    [SerializeField] private Sprite sellTagSprite;
-    [SerializeField] private Sprite crystalSprite;
-
     private JobUnit[] occupants;
-    // 일반 모드에서 고른 칸 (-1이면 없음)과 그 표시
-    private int selected = -1;
-    private GameObject selectMark;
+    // 고른 칸 (고른 순서). 마지막 칸 기준으로 직업 정보·사거리 원을 띄운다.
+    private readonly List<int> sels = new List<int>();
+    private readonly List<GameObject> selectMarks = new List<GameObject>();
     private GameObject rangeCircle;
-    // 조합 모드에서 고른 칸과 그 칸의 발판
-    private readonly List<int> picks = new List<int>();
-    private readonly List<GameObject> pickMarks = new List<GameObject>();
-
-    // 판매 모드에서 고른 칸과 그 머리 위 표시
-    private readonly List<int> sellPicks = new List<int>();
+    // 이동 중일 때 옮길 수 있는 칸에 그리는 점선 네모
+    private readonly List<GameObject> targetMarks = new List<GameObject>();
     // 소환 이펙트가 도는 동안 비워 두는 칸 (직업은 0.3초 뒤에 나온다)
     private readonly HashSet<int> summoning = new HashSet<int>();
-    private readonly List<GameObject> sellTags = new List<GameObject>();
 
-    // 일반 모드에서 고른 직업 (없으면 null)
-    public JobUnit SelectedUnit => selected >= 0 ? occupants[selected] : null;
-    public bool CombineMode { get; private set; }
-    public bool SellMode { get; private set; }
-    public int PickCount => picks.Count;
-    public int SellPickCount => sellPicks.Count;
+    public int SelectedCount => sels.Count;
+    // 마지막에 고른 직업 (없으면 null)
+    public JobUnit LastSelected => sels.Count > 0 ? occupants[sels[sels.Count - 1]] : null;
+    public bool Moving { get; private set; }
 
     // 고른 직업을 모두 팔면 돌려받는 마나 결정
     public int SellTotal
@@ -57,7 +49,7 @@ public class SummonManager : MonoBehaviour
         get
         {
             int total = 0;
-            foreach (int slot in sellPicks)
+            foreach (int slot in sels)
                 total += occupants[slot].JobData.sellPrice;
             return total;
         }
@@ -66,7 +58,6 @@ public class SummonManager : MonoBehaviour
     public CombinationTable Combinations => combinations;
 
     public int SummonCost => summonCost;
-    public bool HasEmptySlot => FindEmptySlot() >= 0;
     public IReadOnlyList<JobUnit> Occupants => occupants;
 
     private void Awake()
@@ -75,15 +66,14 @@ public class SummonManager : MonoBehaviour
         occupants = new JobUnit[slots.Length];
     }
 
-    // 필드 누르기 (마우스·터치 공통). 공통 이펙트 시안 "선택·사거리·조합 모드 미리보기" 기준.
-    // 일반 모드: 직업을 누르면 꺾쇠와 사거리 원으로 선택. 고른 채로 빈 칸을 누르면 이동, 다른 직업을 누르면 자리 바꿈,
-    // 같은 직업을 다시 누르거나 칸 밖을 누르면 해제.
-    // 조합 모드: 직업을 누르면 재료로 고른다 (개수 제한 없음, 다시 누르면 뺀다).
     private void Update()
     {
-        // 조합·판매로 고른 직업이 사라지면 선택도 푼다.
-        if (selected >= 0 && occupants[selected] == null)
-            Select(-1);
+        // 다른 이유로 사라진 직업은 선택에서 뺀다.
+        if (sels.RemoveAll(slot => occupants[slot] == null) > 0)
+        {
+            Moving = Moving && sels.Count == 1;
+            RefreshMarks();
+        }
 
         Pointer pointer = Pointer.current;
         if (pointer == null || Camera.main == null || !pointer.press.wasPressedThisFrame)
@@ -97,28 +87,56 @@ public class SummonManager : MonoBehaviour
             return;
 
         Vector3 world = Camera.main.ScreenToWorldPoint(pointer.position.ReadValue());
-        int slot = SlotAt(world);
+        Tap(SlotAt(world));
+    }
+
+    // 칸 하나를 누른다 (-1: 배치 칸 밖).
+    private void Tap(int slot)
+    {
         bool hasUnit = slot >= 0 && occupants[slot] != null;
 
-        if (SellMode)
+        if (Moving)
         {
-            if (hasUnit)
-                ToggleSellPick(slot);
+            int from = sels[sels.Count - 1];
+            if (slot == from)
+            {
+                SetMoving(false);
+                return;
+            }
+
+            if (slot >= 0 && !summoning.Contains(slot))
+                MoveOrSwap(from, slot);
+            ClearSelection();
+            return;
         }
-        else if (CombineMode)
+
+        if (hasUnit)
         {
-            if (hasUnit)
-                TogglePick(slot);
+            if (!sels.Remove(slot))
+                sels.Add(slot);
+            RefreshMarks();
+            return;
         }
-        else if (selected < 0 || slot < 0 || slot == selected)
-        {
-            Select(hasUnit && slot != selected ? slot : -1);
-        }
-        else
-        {
-            MoveOrSwap(selected, slot);
-            Select(-1);
-        }
+
+        // 빈 칸이나 칸 밖: 고른 직업이 있으면 모두 풀고, 없으면 누른 빈 칸에 소환한다.
+        if (sels.Count > 0)
+            ClearSelection();
+        else if (slot >= 0)
+            TrySummonAt(slot);
+    }
+
+    public void ClearSelection()
+    {
+        sels.Clear();
+        Moving = false;
+        RefreshMarks();
+    }
+
+    // 고른 직업이 하나일 때만 이동을 켤 수 있다. 다시 누르면 끈다.
+    public void SetMoving(bool on)
+    {
+        Moving = on && sels.Count == 1;
+        RefreshMarks();
     }
 
     // from 칸의 직업을 to 칸으로 옮긴다. to에 직업이 있으면 서로 자리를 바꾼다.
@@ -133,25 +151,62 @@ public class SummonManager : MonoBehaviour
             b.MoveTo(from, slots[from].position);
     }
 
-    // 칸 하나를 선택한다. -1이면 선택을 푼다.
-    private void Select(int slot)
+    // 고른 직업마다 꺾쇠, 마지막에 고른 직업에 사거리 원, 이동 중이면 옮길 수 있는 칸에 점선 네모.
+    private void RefreshMarks()
     {
-        selected = slot;
-        if (selectMark != null) Destroy(selectMark);
-        if (rangeCircle != null) Destroy(rangeCircle);
-        if (slot < 0)
+        foreach (GameObject mark in selectMarks)
+            Destroy(mark);
+        selectMarks.Clear();
+        foreach (GameObject mark in targetMarks)
+            Destroy(mark);
+        targetMarks.Clear();
+        if (rangeCircle != null)
+            Destroy(rangeCircle);
+
+        // 꺾쇠는 직업 몸 가운데(발에서 0.36칸 위)에 둔다. 유닛과 같은 PPU 109라 늘리지 않는다.
+        foreach (int slot in sels)
+        {
+            GameObject mark = new GameObject("SelectMark", typeof(SpriteRenderer));
+            mark.transform.position = slots[slot].position + new Vector3(0f, 0.36f, 0f);
+            SpriteRenderer sr = mark.GetComponent<SpriteRenderer>();
+            sr.sprite = selectSprite;
+            sr.sortingOrder = 20;
+            selectMarks.Add(mark);
+        }
+
+        if (sels.Count == 0)
             return;
 
-        Vector3 pos = slots[slot].position;
+        int last = sels[sels.Count - 1];
+        rangeCircle = RangeCircle(slots[last].position, occupants[last].JobData.attackRange);
 
-        // 꺾쇠는 직업 몸 가운데(발에서 0.36칸 위)에 둔다. 유닛과 같은 PPU 109라 늘리지 않는다 (DesignPreview combine-preview.html)
-        selectMark = new GameObject("SelectMark", typeof(SpriteRenderer));
-        selectMark.transform.position = pos + new Vector3(0f, 0.36f, 0f);
-        SpriteRenderer mark = selectMark.GetComponent<SpriteRenderer>();
-        mark.sprite = selectSprite;
-        mark.sortingOrder = 20;
+        if (!Moving)
+            return;
 
-        rangeCircle = RangeCircle(pos, occupants[slot].JobData.attackRange);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (i != last)
+                targetMarks.Add(TargetMark(slots[i].position));
+        }
+    }
+
+    // 이동할 수 있는 칸: 칸 안쪽 8%를 띄운 흰 점선 네모 (미리보기 .cp-tg).
+    private GameObject TargetMark(Vector3 center)
+    {
+        LineRenderer line = new GameObject("MoveTarget", typeof(LineRenderer)).GetComponent<LineRenderer>();
+        line.transform.position = center;
+        line.useWorldSpace = false;
+        line.loop = true;
+        line.widthMultiplier = 0.035f;
+        line.material = dashMaterial; // 사거리 원(RefreshMarks에서 먼저 그림)이 만들어 둔 점선 재질
+        line.textureMode = LineTextureMode.Tile;
+        line.textureScale = new Vector2(4f, 1f);
+        line.startColor = line.endColor = new Color(1f, 1f, 1f, 0.75f);
+        line.sortingOrder = 16;
+        const float h = 0.42f;
+        line.positionCount = 4;
+        line.SetPositions(new[] { new Vector3(-h, -h), new Vector3(h, -h), new Vector3(h, h), new Vector3(-h, h) });
+        return line.gameObject;
     }
 
     // 점선: 흰·투명 두 칸짜리 텍스처를 선을 따라 반복한다 (1칸에 3번). 한 번 만들어 계속 쓴다.
@@ -219,17 +274,15 @@ public class SummonManager : MonoBehaviour
         return -1;
     }
 
-    public bool TrySummon()
+    // 누른 빈 칸에 소환한다. 마나 결정이 모자라면 안내만 띄우고 쓰지 않는다 (F-16).
+    public bool TrySummonAt(int slot)
     {
-        if (GameManager.Instance.CurrentState != GameState.Playing || CombineMode || SellMode)
+        if (GameManager.Instance.CurrentState != GameState.Playing || occupants[slot] != null || summoning.Contains(slot))
             return false;
 
-        int slot = FindEmptySlot();
-
-        // 빈 칸이 없으면 소환할 수 없고 마나 결정도 쓰지 않는다.
-        if (slot < 0)
+        if (ManaCrystalManager.Instance.CurrentCrystals < summonCost)
         {
-            Debug.Log("빈 칸이 없습니다.");
+            GameUI.Toast("마나 결정이 부족합니다");
             return false;
         }
 
@@ -307,62 +360,6 @@ public class SummonManager : MonoBehaviour
         return combinations.Makeable(field);
     }
 
-    // 판매 모드 켜기/끄기. 켤 때 선택한 직업이 있으면 그 직업을 고른 채로 시작한다 (DesignPreview combine-preview.html).
-    public void SetSellMode(bool on)
-    {
-        int keep = on && !CombineMode ? selected : -1;
-        SellMode = on && !CombineMode;
-        Select(-1);
-        for (int i = sellPicks.Count - 1; i >= 0; i--)
-            ToggleSellPick(sellPicks[i]);
-        if (keep >= 0 && occupants[keep] != null)
-            ToggleSellPick(keep);
-    }
-
-    // 판매 모드에서 직업을 누르면 고르고(흐리게 + 머리 위 "+가격"), 다시 누르면 뺀다.
-    private void ToggleSellPick(int slot)
-    {
-        JobUnit unit = occupants[slot];
-        int index = sellPicks.IndexOf(slot);
-        if (index >= 0)
-        {
-            sellPicks.RemoveAt(index);
-            Destroy(sellTags[index]);
-            sellTags.RemoveAt(index);
-            if (unit != null)
-                unit.GetComponent<SpriteRenderer>().color = Color.white;
-            return;
-        }
-
-        unit.GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, 0.55f);
-        sellPicks.Add(slot);
-        sellTags.Add(SellTag(slots[slot].position + new Vector3(0f, 1f, 0f), unit.JobData.sellPrice));
-    }
-
-    // 금색 테두리 바탕 위에 마나 결정 아이콘과 "+가격" (1칸 = 75px 시안 크기).
-    private GameObject SellTag(Vector3 position, int price)
-    {
-        GameObject tag = new GameObject("SellTag", typeof(SpriteRenderer));
-        tag.transform.position = position;
-        SpriteRenderer back = tag.GetComponent<SpriteRenderer>();
-        back.sprite = sellTagSprite;
-        back.drawMode = SpriteDrawMode.Sliced;
-        back.size = new Vector2(0.72f, 0.32f);
-        back.sortingOrder = 30;
-
-        SpriteRenderer icon = new GameObject("Icon", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-        icon.transform.SetParent(tag.transform, false);
-        icon.transform.localPosition = new Vector3(-0.17f, 0f, 0f);
-        icon.sprite = crystalSprite;
-        icon.sortingOrder = 31;
-        // 아이콘을 18px(0.24칸) 크기로 맞춘다.
-        if (crystalSprite != null)
-            icon.transform.localScale = Vector3.one * (0.24f / crystalSprite.bounds.size.y);
-
-        Text(tag.transform, new Vector3(0.12f, 0f, 0f), "+" + price, 1.9f, 31);
-        return tag;
-    }
-
     // 월드에 그리는 굵은 하늘색 글자 (마나 결정 색, 어두운 테두리)
     private static TextMeshPro Text(Transform parent, Vector3 localPosition, string value, float size, int order)
     {
@@ -382,14 +379,13 @@ public class SummonManager : MonoBehaviour
     }
 
     // 고른 직업을 한 번에 판다. 칸마다 판매 이펙트와 떠오르는 "+가격". 고른 게 없으면 false.
-    public bool SellPicked()
+    public bool SellSelected()
     {
-        if (GameManager.Instance.CurrentState != GameState.Playing || sellPicks.Count == 0)
+        if (GameManager.Instance.CurrentState != GameState.Playing || sels.Count == 0)
             return false;
 
-        List<JobUnit> sold = sellPicks.ConvertAll(slot => occupants[slot]);
-        // 판매 모드는 취소를 누를 때까지 유지한다. 고른 것만 비운다.
-        SetSellMode(true);
+        List<JobUnit> sold = sels.ConvertAll(slot => occupants[slot]);
+        ClearSelection();
         foreach (JobUnit unit in sold)
         {
             Vector3 pos = unit.transform.position;
@@ -415,54 +411,23 @@ public class SummonManager : MonoBehaviour
         Destroy(text.gameObject);
     }
 
-    // 조합 모드 켜기/끄기. 켜고 끌 때마다 고른 재료를 비운다.
-    public void SetCombineMode(bool on)
+    // 고른 직업(2개 이상)으로 조합한다. 맞는 조합법이 없으면 아무 일도 없다.
+    // 재료를 지우고 결과 직업을 처음 고른 칸에 놓는다. 비용 없음.
+    public bool CombineSelected()
     {
-        CombineMode = on && !SellMode;
-        Select(-1);
-        picks.Clear();
-        foreach (GameObject mark in pickMarks)
-            Destroy(mark);
-        pickMarks.Clear();
-    }
-
-    // 조합 모드에서 직업을 누르면 재료로 고르고, 다시 누르면 뺀다.
-    private void TogglePick(int slot)
-    {
-        int index = picks.IndexOf(slot);
-        if (index >= 0)
-        {
-            picks.RemoveAt(index);
-            Destroy(pickMarks[index]);
-            pickMarks.RemoveAt(index);
-            return;
-        }
-
-        // 직업 그림 아래에 깔리도록 낮은 순서로 그린다. 시안처럼 네 프레임을 0.15초씩 반복.
-        GameObject mark = EffectLibrary.Loop(EffectLibrary.Instance.combinePick, slots[slot].position, -10);
-        mark.GetComponent<FrameAnimator>().FramesPerSecond = 1f / 0.15f;
-        picks.Add(slot);
-        pickMarks.Add(mark);
-    }
-
-    // 고른 재료로 조합한다. 맞는 조합법이 없으면 아무 일도 없다.
-    // 재료를 지우고 결과 직업을 첫 번째로 고른 칸에 놓는다. 비용 없음.
-    public bool CombinePicked()
-    {
-        if (GameManager.Instance.CurrentState != GameState.Playing || picks.Count < 2)
+        if (GameManager.Instance.CurrentState != GameState.Playing || sels.Count < 2)
             return false;
 
-        List<JobData> materials = picks.ConvertAll(slot => occupants[slot].JobData);
+        List<JobData> materials = sels.ConvertAll(slot => occupants[slot].JobData);
         JobData result = combinations.Find(materials);
         if (result == null)
             return false;
 
-        int target = picks[0];
-        foreach (int slot in picks)
+        int target = sels[0];
+        foreach (int slot in sels)
             Remove(occupants[slot]);
 
-        // 조합 모드는 취소를 누를 때까지 유지한다. 고른 재료만 비운다.
-        SetCombineMode(true);
+        ClearSelection();
         Place(result, target);
         CombinationTable.MarkFound(result);
         EffectLibrary lib = EffectLibrary.Instance;
