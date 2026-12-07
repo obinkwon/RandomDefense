@@ -52,23 +52,13 @@ MonoBehaviour:
   tESW: {fileID: 21300000, guid: 4add53471c5a44de8edf2291ecad8bcc, type: 3}
   tNSW: {fileID: 21300000, guid: e1692049320247acb654ff59166ad5be, type: 3}
   pathCross: {fileID: 21300000, guid: 8115f078f5f54aa6882563dc546021c0, type: 3}
-  spawn: {fileID: 21300000, guid: 72eb730ebc49468b89bc647fd51edd2a, type: 3}
-  platform: {fileID: 21300000, guid: 6bd4376123074603aafec5f72eb15223, type: 3}
-  platformFront: {fileID: 21300000, guid: 59f288a026cf45a7ba9aad1ed96304f4, type: 3}
+  spawn: {fileID: 0}
+  platform: {fileID: 0}
+  platformFront: {fileID: 0}
   slotMark: {fileID: 21300000, guid: 0de813939ee24c51ac7883111d64699a, type: 3}
   decor:
   - symbol: T
     sprite: {fileID: 21300000, guid: f47461021377469b95093d360268c726, type: 3}
   - symbol: B
     sprite: {fileID: 21300000, guid: b813d3b6ce9c48efa0c840371ceb3dab, type: 3}
-  - symbol: K
-    sprite: {fileID: 21300000, guid: dcd175ac6792472aaea84f2481ba1843, type: 3}
-  - symbol: D
-    sprite: {fileID: 21300000, guid: 308e9b7591fb44afbdbf5de0b48e559a, type: 3}
-  - symbol: C
-    sprite: {fileID: 21300000, guid: 720e32ce8f664961809d731efbf90eb1, type: 3}
-  - symbol: r
-    sprite: {fileID: 21300000, guid: be745c7cc8b24e729db779d2b8defba9, type: 3}
-  - symbol: u
-    sprite: {fileID: 21300000, guid: c944b13ea08748699e6bf16b905dc4dc, type: 3}
   tower: {fileID: 21300000, guid: deb071f20bdd4dd5bf2b5dd31fc3197c, type: 3}

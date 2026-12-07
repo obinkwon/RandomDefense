@@ -7,7 +7,7 @@ using UnityEngine.Serialization;
 //   .  풀       =  길(이웃 칸을 보고 직선·모서리·T자·십자를 자동으로 고른다)
 //   R  적 출발점(길로 취급, 여기서 시계 방향으로 돈다)
 //   #  발판     S  발판 + 직업 배치 칸     o  풀 + 직업 배치 칸 (발판 없음)
-//   그 밖의 글자는 decor 목록에서 찾는다 (나무, 바위 등).
+//   그 밖의 글자는 decor 목록에서 찾는다 (T 나무, B 덤불).
 // 메뉴 RandomDefense > 맵 배치 가 이 데이터로 Tilemap, 배치 칸, 적 경로를 만든다.
 [CreateAssetMenu(fileName = "MapLayout", menuName = "Random Job Defense/Map Layout")]
 public class MapLayout : ScriptableObject

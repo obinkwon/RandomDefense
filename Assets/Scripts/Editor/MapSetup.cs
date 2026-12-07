@@ -39,7 +39,10 @@ public static class MapSetup
         GameObject ground = new GameObject("Ground", typeof(Tilemap), typeof(TilemapRenderer));
         ground.transform.SetParent(map.transform, false);
         Tilemap tilemap = ground.GetComponent<Tilemap>();
-        ground.GetComponent<TilemapRenderer>().sortingOrder = -100;
+        TilemapRenderer groundRenderer = ground.GetComponent<TilemapRenderer>();
+        groundRenderer.sortingOrder = -100;
+        // 나무(1칸 × 1.5칸)는 윗칸까지 솟는다. 위 줄부터 그려서 아래 줄 나무가 윗칸 위에 덮이게 한다.
+        groundRenderer.sortOrder = TilemapRenderer.SortOrder.TopLeft;
 
         Dictionary<string, Sprite> decor = new Dictionary<string, Sprite>();
         foreach (MapLayout.Decor d in layout.decor)

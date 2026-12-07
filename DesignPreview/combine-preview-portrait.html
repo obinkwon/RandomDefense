@@ -19,7 +19,7 @@ body{margin:0}
 .cp-pad img,.cp-sum img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .cp-f1{animation:cpf1 .6s steps(1) infinite}.cp-f2{animation:cpf2 .6s steps(1) infinite}.cp-f3{animation:cpf3 .6s steps(1) infinite}.cp-f4{animation:cpf4 .6s steps(1) infinite}
 @keyframes cpf1{0%{opacity:1}25%,100%{opacity:0}}@keyframes cpf2{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes cpf3{0%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes cpf4{0%{opacity:0}75%,100%{opacity:1}}
-.cp-br{position:absolute;z-index:3;left:-8.7%;top:46%;width:117.4%;aspect-ratio:1/1;transform:translateY(-50%);pointer-events:none;image-rendering:pixelated}
+.cp-br{position:absolute;z-index:1;left:-8.7%;top:50%;width:117.4%;aspect-ratio:1/1;transform:translateY(-50%);pointer-events:none;image-rendering:pixelated}
 .cp-sum{position:absolute;z-index:1;left:-8.7%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
 .cp-sum img{opacity:0}.cp-s1{animation:cps1 .6s steps(1) forwards}.cp-s2{animation:cps2 .6s steps(1) forwards}.cp-s3{animation:cps3 .6s steps(1) forwards}.cp-s4{animation:cps4 .6s steps(1) forwards}
 @keyframes cps1{0%{opacity:1}25%,100%{opacity:0}}@keyframes cps2{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}@keyframes cps3{0%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}@keyframes cps4{0%{opacity:0}75%{opacity:1}100%{opacity:0}}
@@ -337,7 +337,7 @@ class Component extends DCLogic {
         if (blocked || sels.length !== 1) return;
         this.setState({ moving: !moving, msg: null });
       },
-      view34, rowH, mapTop, bossBar: s.bossAt != null && !s.boss, bossHpW: Math.round(360 * bossHp), bossHpPct: Math.round(bossHp * 100), unitBottom: 18, sumBottom: 27.3, brTop: 14, padBottom: 16.1, mapH: rowH * ROWS, towerLeft: L * CELL - 50, towerTop: mapTop + TOP * rowH - 131, riftLeft: L * CELL + 30, riftTop: mapTop + TOP * rowH - 5, riftOpen: t < 2, riftLoop: t >= 2 && t <= 18, riftClose: t >= 19 && t <= 20,
+      view34, rowH, mapTop, bossBar: s.bossAt != null && !s.boss, bossHpW: Math.round(360 * bossHp), bossHpPct: Math.round(bossHp * 100), unitBottom: 18, sumBottom: 27.3, brTop: 50, padBottom: 16.1, mapH: rowH * ROWS, towerLeft: L * CELL - 50, towerTop: mapTop + TOP * rowH - 131, riftLeft: L * CELL + 30, riftTop: mapTop + TOP * rowH - 5, riftOpen: t < 2, riftLoop: t >= 2 && t <= 18, riftClose: t >= 19 && t <= 20,
       boss: !!this.state.boss,
       bossShow: () => {
         clearTimeout(this.bossT); clearTimeout(this.bossT2);
