@@ -10,29 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98b3fe03c03edb34db08cd6da0357931, type: 3}
-  m_Name: Bard
+  m_Name: Scientist
   m_EditorClassIdentifier: Assembly-CSharp::JobData
-  id: bard
-  jobName: "\uc74c\uc720\uc2dc\uc778"
-  grade: 1
-  role: 4
-  attackDamage: 5
-  spellPower: 10
+  id: scientist
+  jobName: "\uacfc\ud559\uc790"
+  grade: 0
+  role: 0
+  attackDamage: 0
+  spellPower: 8
   attackRange: 2.5
-  attackSpeed: 0.8
-  targetRule: 3
+  attackSpeed: 0.9
+  targetRule: 0
   areaRadius: 0
   targetCount: 1
-  sellPrice: 6
+  sellPrice: 3
   critChance: 0
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: ""
-  skillDescription: ""
+  skillName: "\ubd80\uc2dd"
+  skillDescription: "\ub9de\uc740 \uc801 \ub9c8\ubc95 \ud53c\ud574\ub7c9 20% \uc99d\uac00(3\ucd08)"
   trigger: 0
   triggerValue: 0
   specialMultiplier: 0
   specialRange: 0
-  effectValue: 0
-  effectDuration: 0
+  effectValue: 20
+  effectDuration: 3

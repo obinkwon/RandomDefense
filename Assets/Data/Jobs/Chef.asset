@@ -16,8 +16,8 @@ MonoBehaviour:
   jobName: "\uc694\ub9ac\uc0ac"
   grade: 1
   role: 4
-  attackDamage: 5
-  spellPower: 10
+  attackDamage: 0
+  spellPower: 15
   attackRange: 2
   attackSpeed: 0.8
   targetRule: 3

@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98b3fe03c03edb34db08cd6da0357931, type: 3}
-  m_Name: Janitor
+  m_Name: Killer
   m_EditorClassIdentifier: Assembly-CSharp::JobData
-  id: janitor
-  jobName: "\uccad\uc18c\ubd80"
+  id: killer
+  jobName: "\ud0ac\ub7ec"
   grade: 2
   role: 0
-  attackDamage: 35
+  attackDamage: 50
   spellPower: 0
-  attackRange: 1.5
-  attackSpeed: 1.2
-  targetRule: 1
+  attackRange: 3
+  attackSpeed: 0.6
+  targetRule: 4
   areaRadius: 0
   targetCount: 1
   sellPrice: 12
@@ -28,11 +28,11 @@ MonoBehaviour:
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: "\ub4b7\uc815\ub9ac"
-  skillDescription: "\ubc94\uc704 \uc548\uc5d0\uc11c \uc801\uc774 \ucc98\uce58\ub418\uba74 20% \ud655\ub960\ub85c \ub9c8\ub098 \uacb0\uc815 +1"
-  trigger: 3
-  triggerValue: 20
-  specialMultiplier: 0
-  specialRange: 2
+  skillName: "\ud45c\uc801 \ucc98\ub9ac"
+  skillDescription: "\ubcf4\uc2a4\uc5d0\uac8c \uc8fc\ub294 \ud53c\ud574 2\ubc30"
+  trigger: 0
+  triggerValue: 0
+  specialMultiplier: 2
+  specialRange: 0
   effectValue: 0
   effectDuration: 0

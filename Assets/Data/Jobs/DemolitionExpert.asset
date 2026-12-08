@@ -10,29 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98b3fe03c03edb34db08cd6da0357931, type: 3}
-  m_Name: Photographer
+  m_Name: DemolitionExpert
   m_EditorClassIdentifier: Assembly-CSharp::JobData
-  id: photographer
-  jobName: "\uc0ac\uc9c4\uc0ac"
+  id: demolition_expert
+  jobName: "\ud3ed\ud30c \uc804\ubb38\uac00"
   grade: 2
-  role: 3
-  attackDamage: 0
-  spellPower: 40
+  role: 2
+  attackDamage: 45
+  spellPower: 0
   attackRange: 3
   attackSpeed: 0.5
   targetRule: 0
-  areaRadius: 0
+  areaRadius: 1.5
   targetCount: 1
   sellPrice: 12
   critChance: 0
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: "\ud50c\ub798\uc2dc"
-  skillDescription: "8\ucd08\ub9c8\ub2e4 \ubc94\uc704 \uc548 \uc801 1\ucd08\uac04 \uae30\uc808"
-  trigger: 2
-  triggerValue: 8
-  specialMultiplier: 0
+  skillName: "\ub2e4\uc774\ub108\ub9c8\uc774\ud2b8"
+  skillDescription: "5\ubc88\uc9f8 \uacf5\uaca9\ub9c8\ub2e4 \ubc94\uc704 2\uce78\uc5d0 \ud53c\ud574 2\ubc30 \ud3ed\ubc1c"
+  trigger: 1
+  triggerValue: 5
+  specialMultiplier: 2
   specialRange: 2
-  effectValue: 100
-  effectDuration: 1
+  effectValue: 0
+  effectDuration: 0

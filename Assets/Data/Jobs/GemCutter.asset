@@ -10,29 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98b3fe03c03edb34db08cd6da0357931, type: 3}
-  m_Name: Magician
+  m_Name: GemCutter
   m_EditorClassIdentifier: Assembly-CSharp::JobData
-  id: magician
-  jobName: "\ub9c8\uc220\uc0ac"
+  id: gem_cutter
+  jobName: "\ubcf4\uc11d \uc138\uacf5\uc0ac"
   grade: 2
   role: 0
-  attackDamage: 0
-  spellPower: 60
-  attackRange: 3
-  attackSpeed: 0.7
+  attackDamage: 35
+  spellPower: 0
+  attackRange: 1.5
+  attackSpeed: 1
   targetRule: 0
   areaRadius: 0
   targetCount: 1
   sellPrice: 12
-  critChance: 0
-  critDamage: 1.5
+  critChance: 0.3
+  critDamage: 2.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: "\ubcc0\uc2e0 \ub9c8\uc220"
-  skillDescription: "10% \ud655\ub960\ub85c \uc801\uc744 \ube44\ub458\uae30\ub85c \ubc14\uafd4 \ud604\uc7ac \uccb4\ub825 50% \uac10\uc18c(\ubcf4\uc2a4 \uc81c\uc678)"
-  trigger: 3
-  triggerValue: 10
+  skillName: "\uc815\ubc00 \uc138\uacf5"
+  skillDescription: "\uacf5\uaca9\uc774 30% \ud655\ub960\ub85c \uce58\uba85\ud0c0, \uce58\uba85\ud0c0 \ud53c\ud574 2.5\ubc30"
+  trigger: 0
+  triggerValue: 0
   specialMultiplier: 0
   specialRange: 0
-  effectValue: 50
+  effectValue: 0
   effectDuration: 0

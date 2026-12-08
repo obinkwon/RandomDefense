@@ -10,29 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98b3fe03c03edb34db08cd6da0357931, type: 3}
-  m_Name: Knight
+  m_Name: Geologist
   m_EditorClassIdentifier: Assembly-CSharp::JobData
-  id: knight
-  jobName: "\uae30\uc0ac"
+  id: geologist
+  jobName: "\uc9c0\uc9c8\ud559\uc790"
   grade: 1
-  role: 0
-  attackDamage: 25
-  spellPower: 0
-  attackRange: 1.5
-  attackSpeed: 0.9
+  role: 2
+  attackDamage: 0
+  spellPower: 14
+  attackRange: 2.5
+  attackSpeed: 0.6
   targetRule: 0
-  areaRadius: 0
+  areaRadius: 1.5
   targetCount: 1
   sellPrice: 6
   critChance: 0
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: ""
-  skillDescription: ""
-  trigger: 0
-  triggerValue: 0
-  specialMultiplier: 0
-  specialRange: 0
+  skillName: "\ub2e8\uce35"
+  skillDescription: "3\ubc88\uc9f8 \uacf5\uaca9\ub9c8\ub2e4 \ubc94\uc704 2\uce78\uc5d0 \ud53c\ud574\ub7c9 1.5\ubc30 \ud53c\ud574"
+  trigger: 1
+  triggerValue: 3
+  specialMultiplier: 1.5
+  specialRange: 2
   effectValue: 0
   effectDuration: 0

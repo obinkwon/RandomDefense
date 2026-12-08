@@ -19,8 +19,8 @@ MonoBehaviour:
   attackDamage: 30
   spellPower: 0
   attackRange: 4
-  attackSpeed: 0.5
-  targetRule: 0
+  attackSpeed: 2
+  targetRule: 4
   areaRadius: 0
   targetCount: 1
   sellPrice: 6
@@ -28,11 +28,11 @@ MonoBehaviour:
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: ""
-  skillDescription: ""
-  trigger: 0
-  triggerValue: 0
-  specialMultiplier: 0
+  skillName: "\ud5e4\ub4dc\uc0f7"
+  skillDescription: "30% \ud655\ub960\ub85c 2\ubc30 \ud53c\ud574"
+  trigger: 3
+  triggerValue: 30
+  specialMultiplier: 2
   specialRange: 0
   effectValue: 0
   effectDuration: 0
