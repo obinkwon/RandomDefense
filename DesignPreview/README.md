@@ -38,7 +38,9 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `map-tiles.html` | 맵 타일 | 정적 |
 | `common-ui.html` | 공통 UI | 정적 |
 | `effect-frames.html` | 공통 이펙트 | 정적 |
+| `boss-effect-frames.html` | 보스 이펙트 (보스 기믹 이펙트 4프레임) | 정적 |
 | `effect-motion.html` | 공통 이펙트 모션 (이펙트마다 장별 설명과 시간, 잔디·돌바닥·흰색 배경 바꾸기) | 움직임 |
+| `boss-effect-motion.html` | 보스 이펙트 모션 (보스 기믹 이펙트를 보스 그림과 겹쳐 장별 설명과 시간으로 재생, 보스 숨기기·배경 바꾸기) | 움직임 |
 | `title-preview.html` | 홈 화면 미리보기 (세로형: 배경 일러스트 + 로고, 검은 화면에서 밝아짐, 게임 시작 → 난이도 3개) | 움직임 |
 | `combine-preview-portrait.html` | 화면 배치 미리보기 · 세로형 (배치 칸 6×3, 선택·사거리·조합 모드·소환·조합표, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·히든 조합·결과 화면) | 움직임 |
 | `unit-swordsman.html` | 검사 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |

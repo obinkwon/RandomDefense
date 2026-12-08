@@ -159,16 +159,8 @@ public class RecipeTablePanel : MonoBehaviour
         RectTransform card = NewRect("Card", list.transform);
         Frame(card, cardFrame, 1.6f);
 
-        RectTransform strip = NewRect("Strip", card);
-        strip.anchorMin = new Vector2(0, 0);
-        strip.anchorMax = new Vector2(0, 1);
-        strip.pivot = new Vector2(0, 0.5f);
-        strip.offsetMin = new Vector2(26, 26);
-        strip.offsetMax = new Vector2(36, -22);
-        strip.gameObject.AddComponent<Image>().color = GradeColor(recipe.result.grade);
-
         RectTransform row = NewRect("Row", card);
-        Stretch(row, 48, 14, 6, 14);
+        Stretch(row, 29, 14, 6, 14);
         HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = 10;
         layout.childAlignment = TextAnchor.MiddleLeft;

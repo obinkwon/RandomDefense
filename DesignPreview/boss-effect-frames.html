@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보스 이펙트</title>
+<style>html{background:#e9ebef}body{margin:0}.board{width:max-content;margin:0 auto}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+.fx-row{background:#ffffff;border-radius:12px;padding:16px;display:flex;gap:20px;align-items:center;border:1px solid #d8dbe0}
+.fx-cell{position:relative;height:200px;border-radius:8px;background:#20242e;display:flex;align-items:center;justify-content:center}
+.fx-img{max-width:90%;max-height:184px;object-fit:contain;image-rendering:pixelated}
+.fx-n{position:absolute;left:8px;top:6px;font-size:12px;font-weight:700;color:#c9cfdb}
+</style>
+</head>
+<body>
+<div class="board">
+<div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 20px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 이펙트</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700">보스 이펙트</h1>
+<p style="margin: 0; font-size: 14px; color: #4b5563">보스 기믹 이펙트. 4프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 크기는 보스 그림에 맞춤 (슬라임 킹 96×96, 고블린 족장 128·흙먼지 64). 움직임은 boss-effect-motion.html에서 봄</p>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">슬라임 킹 분열 · slime_king_split</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">꿀렁 → 젤리 덩어리가 튀어 나감 → 철퍽 → 웅덩이. 그 자리에서 작은 슬라임이 나타남. 96×96, 바닥 맞춤. 시안 · PixelLab</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_slime_king_split_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_slime_king_split_1.png?v=2" alt="슬라임 킹 분열 · slime_king_split 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_slime_king_split_2.png?v=2" alt="슬라임 킹 분열 · slime_king_split 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_slime_king_split_3.png?v=2" alt="슬라임 킹 분열 · slime_king_split 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_slime_king_split_4.png?v=2" alt="슬라임 킹 분열 · slime_king_split 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">고블린 족장 분노 시작 · goblin_chief_rage_start</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">체력이 절반이 되는 순간. 불꽃 → 붉은 김 폭발 → 분노 → 사그라듦. 그림은 128×128, 게임에서 1.5배(192×192)로 키워 씀. 보스 몸 뒤에 그림 (몸을 가리지 않게). 시안 · PixelLab</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_goblin_chief_rage_start_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_start_1.png?v=1" alt="고블린 족장 분노 시작 · goblin_chief_rage_start 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_start_2.png?v=1" alt="고블린 족장 분노 시작 · goblin_chief_rage_start 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_start_3.png?v=1" alt="고블린 족장 분노 시작 · goblin_chief_rage_start 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_start_4.png?v=1" alt="고블린 족장 분노 시작 · goblin_chief_rage_start 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">고블린 족장 분노 · goblin_chief_rage</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">체력 절반 아래, 돌진 중 반복. 몸 둘레에 붉은 불꽃이 일렁임. 그림은 128×128, 게임에서 1.5배(192×192)로 키워 보스 몸 뒤에 그림. 몸이 붉어지는 건 게임에서 색만 바꿈. 시안 · PixelLab</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_goblin_chief_rage_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_1.png?v=1" alt="고블린 족장 분노 · goblin_chief_rage 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_2.png?v=1" alt="고블린 족장 분노 · goblin_chief_rage 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_3.png?v=1" alt="고블린 족장 분노 · goblin_chief_rage 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_rage_4.png?v=1" alt="고블린 족장 분노 · goblin_chief_rage 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">고블린 족장 흙먼지 · goblin_chief_dust</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">돌진 중 반복. 작은 먼지 → 커짐 → 흩어짐 → 옅어짐. 64×64, 바닥 맞춤. 발 뒤(이동 반대쪽)에 나옴. 지금 그림은 먼지가 왼쪽으로 흩어지는 방향이라 왼쪽으로 갈 때는 좌우 반전. 시안 · PixelLab</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_goblin_chief_dust_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_1.png?v=1" alt="고블린 족장 흙먼지 · goblin_chief_dust 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_2.png?v=1" alt="고블린 족장 흙먼지 · goblin_chief_dust 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_3.png?v=1" alt="고블린 족장 흙먼지 · goblin_chief_dust 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_4.png?v=1" alt="고블린 족장 흙먼지 · goblin_chief_dust 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+</div>
+</div>
+</div>
+</body>
+</html>
