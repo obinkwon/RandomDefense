@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-// 인게임 HUD (세로형). 기준: DesignPreview/combine-preview-portrait.html
+// 인게임 HUD (세로형). 기준: Design/Preview/combine-preview-portrait.html
 //   위쪽 한 줄: 라이프·스테이지·시간 카운터 + 오른쪽 끝 < 버튼 (누르면 아래로 일시정지·배속·설정).
 //   아래쪽: 조합표 버튼(왼쪽 끝)과 마나 결정·적 수 카운터(오른쪽), 그 아래 버튼 줄.
 //   버튼 줄은 직업을 고르면 조합·판매·이동(하나 골랐을 때만)·취소로 바뀌고, 고른 게 없으면 비어 있다.

@@ -14,17 +14,17 @@
 | [08_공통_이펙트_규칙.md](08_공통_이펙트_규칙.md) | 아트 제작자 | 공통 이펙트 6개의 고정·변경 규칙, 완성 전 확인 목록 |
 | [09_맵_타일_규칙.md](09_맵_타일_규칙.md) | 아트 제작자 | 맵 타일 18장과 무너진 탑의 고정·변경 규칙, 완성 전 확인 목록 |
 
-디자인 캔버스 보드(시안·미리보기)는 [DesignPreview/](../DesignPreview/README.md)에, 기획서·요구사항·직업 조합·스토리 문서는 [Planning/](../Planning/README.md)에 옮겨 두었다. 움직이는 미리보기는 스크립트를 읽어야 해서 파일을 바로 열지 말고 로컬 서버로 연다: `python -m http.server 8765 --directory DesignPreview` → http://localhost:8765
+디자인 캔버스 보드(시안·미리보기)는 [Design/Preview/](../Design/Preview/README.md)에, 기획서·요구사항·직업 조합·스토리 문서는 [Planning/](../Planning/README.md)에 옮겨 두었다. 움직이는 미리보기는 스크립트를 읽어야 해서 파일을 바로 열지 말고 로컬 서버로 연다: `python -m http.server 8765 --directory Design/Preview` → http://localhost:8765
 
 ## 원본 아티팩트
 
-이 폴더의 문서는 아래 아티팩트를 옮겨 적은 것이다. 2026-11-27부터는 이 폴더와 [DesignPreview/](../DesignPreview/index.html)가 기준이고, 아티팩트는 처음 만든 원본으로만 남겨 둔다. 규칙을 바꿀 때는 이 폴더만 고치며, 아티팩트는 따로 정리하기로 할 때만 고친다.
+이 폴더의 문서는 아래 아티팩트를 옮겨 적은 것이다. 2026-11-27부터는 이 폴더와 [Design/Preview/](../Design/Preview/index.html)가 기준이고, 아티팩트는 처음 만든 원본으로만 남겨 둔다. 규칙을 바꿀 때는 이 폴더만 고치며, 아티팩트는 따로 정리하기로 할 때만 고친다.
 
 - [랜덤직업디펜스 게임 아트 가이드](https://claude.ai/artifact/CDzjQP4G558tzmo9NZ11KX): 01, 03의 원본
 - [랜덤직업디펜스 공통 에셋 시안](https://claude.ai/artifact/4ygj7CdBxSzBh1sEBHUc6B): 맵 타일, 공통 UI, 이펙트, "게임 에셋으로 넣는 방법" 보드
 - [랜덤직업디펜스 공통 이펙트 시안](https://claude.ai/artifact/AECsTxR9qBGtAPKMsXAQjR): 옮기지 않음 (무시)
-- [랜덤직업디펜스 유닛 스프라이트 시안](https://claude.ai/artifact/3n834QooZHAmmsEQVhNgF9): DesignPreview `unit-*.html`
-- [랜덤직업디펜스 적유닛 스프라이트 시안](https://claude.ai/artifact/THxC7tKB28HyBCAGFuHrtN): DesignPreview `enemy-*.html`
+- [랜덤직업디펜스 유닛 스프라이트 시안](https://claude.ai/artifact/3n834QooZHAmmsEQVhNgF9): Design/Preview `unit-*.html`
+- [랜덤직업디펜스 적유닛 스프라이트 시안](https://claude.ai/artifact/THxC7tKB28HyBCAGFuHrtN): Design/Preview `enemy-*.html`
 - [RandomDefense 필요 아트](https://claude.ai/artifact/BjDH88WM4psFhtp5toP6Kr): 04의 원본
 - [랜덤 직업 디펜스 직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu): 캐릭터 외형·모션 입력
 

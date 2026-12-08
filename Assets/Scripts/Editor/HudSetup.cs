@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 열린 씬의 Canvas에 세로형 HUD를 깐다. 기준: DesignPreview/combine-preview-portrait.html (450×975)을 1.6배 → 720×1560.
+// 열린 씬의 Canvas에 세로형 HUD를 깐다. 기준: Design/Preview/combine-preview-portrait.html (450×975)을 1.6배 → 720×1560.
 //   위쪽 한 줄: 라이프·스테이지·시간 카운터, 오른쪽 끝 < 버튼(누르면 아래로 설정·배속·일시정지). 직업을 고르면 이 자리에 직업 정보.
 //   아래쪽: 조합표 버튼(왼쪽 끝)과 마나 결정·적 수 카운터(오른쪽 끝) 한 줄, 그 아래 버튼 줄(직업을 골랐을 때 조합·판매·이동·취소).
 // 미리보기 px × 1.6 = 게임 px. 맵 한 칸(미리보기 90px) = 144px.

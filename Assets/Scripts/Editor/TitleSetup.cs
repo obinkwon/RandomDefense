@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 홈 화면(Title.unity)을 만든다. 다시 실행하면 덮어쓴다.
-// 세로형 (기준 720×1560 = DesignPreview/title-preview.html × 1.6).
+// 세로형 (기준 720×1560 = Design/Preview/title-preview.html × 1.6).
 // 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 버튼.
 public static class TitleSetup
 {

@@ -14,7 +14,7 @@ public class JobAttack : MonoBehaviour
     private bool hitPending;
 
     // 공격 4장을 보여 줄 시간(초): 준비 → 빠른 휘두르기 → 타격 장면에서 잠깐 멈춤 → 마무리(쉬는 자세).
-    // 미리보기 DesignPreview/unit-motion.html의 "② 장마다 다른 시간"과 같은 값. 4장이 아니면 10프레임/초로 똑같이 넘긴다.
+    // 미리보기 Design/Preview/unit-motion.html의 "② 장마다 다른 시간"과 같은 값. 4장이 아니면 10프레임/초로 똑같이 넘긴다.
     private static readonly float[] AttackFrameTimes = { 0.08f, 0.06f, 0.14f, 0.10f };
     private static readonly float HitDelay = AttackFrameTimes[0] + AttackFrameTimes[1];
 

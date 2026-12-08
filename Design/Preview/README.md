@@ -1,4 +1,4 @@
-# DesignPreview
+# Design/Preview
 
 디자인 캔버스 3개의 보드를 HTML/CSS로 옮긴 폴더다. 지금은 이 폴더가 기준이고, 캔버스는 처음 만든 원본으로만 남겨 둔다.
 
@@ -13,13 +13,13 @@
 1. PowerShell에서 서버를 띄운다.
 
    ```powershell
-   python -m http.server 8765 --directory D:\source\git\RandomDefense\DesignPreview
+   python -m http.server 8765 --directory D:\source\git\RandomDefense\Design\Preview
    ```
 
    프로젝트 폴더(`RandomDefense`)에서 실행한다면 경로를 줄여 써도 된다.
 
    ```powershell
-   python -m http.server 8765 --directory DesignPreview
+   python -m http.server 8765 --directory Design/Preview
    ```
 
 2. 브라우저에서 http://localhost:8765 를 연다.

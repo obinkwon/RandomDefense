@@ -25,7 +25,7 @@ public static class UiPrefabBuilder
             Save(MakeCounter("icon_" + name), "Counter_" + Pascal(name));
 
         // 돌 버튼: 아래쪽 버튼 줄. 돌 테두리(9칸 나눔) 위에 글자(조합표·조합·판매·취소) 또는 아이콘+글자(소환).
-        // 기준: DesignPreview combine-preview-portrait.html 아래 버튼 (1200×675 → 1.6배). 높이 102, 글자 32.
+        // 기준: Design/Preview combine-preview-portrait.html 아래 버튼 (1200×675 → 1.6배). 높이 102, 글자 32.
         // 폭과 글자·아이콘 그림은 HudSetup이 깔 때 정한다.
         GameObject stone = MakeStone(new Vector2(256, 102));
         AddLabel(stone, "버튼", 32);

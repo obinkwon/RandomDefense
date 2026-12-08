@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 // 마나 결정으로 직업을 소환한다. 등급을 먼저 뽑고 그 등급 안에서 직업을 균등하게 뽑는다.
-// 필드 누르기 (DesignPreview/combine-preview-portrait.html):
+// 필드 누르기 (Design/Preview/combine-preview-portrait.html):
 //   빈 칸: 고른 직업이 없으면 그 칸에 소환, 있으면 모두 풀기.
 //   직업: 더 고르기 (이미 고른 직업이면 빼기). 아래 버튼 줄(GameUI)이 조합·판매·이동·취소로 바뀐다.
 //   이동 중: 빈 칸이면 옮기고, 다른 직업이면 자리 바꿈, 고른 직업이면 이동 취소.
@@ -307,7 +307,7 @@ public class SummonManager : MonoBehaviour
         return true;
     }
 
-    // DesignPreview combine-preview-portrait.html: 차원문 4프레임을 0.15초씩, 세 번째 프레임이 나올 때 직업이 나온다.
+    // Design/Preview combine-preview-portrait.html: 차원문 4프레임을 0.15초씩, 세 번째 프레임이 나올 때 직업이 나온다.
     // 직업은 발이 칸 가운데(0)에 있고 키가 약 0.7칸이라, 차원문 중심을 0.36칸 위에 둔다. 그림 크기는 유닛과 같은 PPU 그대로다. 직업(0) 뒤, 그림자·발판(-11, -10) 위에 그린다.
     private IEnumerator SummonAt(JobData job, int slot)
     {

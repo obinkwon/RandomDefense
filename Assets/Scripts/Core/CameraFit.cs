@@ -2,7 +2,7 @@ using UnityEngine;
 
 // 세로 화면: 맵 가로 visibleWidth칸이 화면 폭에 꼭 맞게 하고, 화면 위쪽 끝을 topY에 맞춘다.
 // 화면이 넓적해서 세로로 minHeight칸이 안 들어가면 세로에 맞춘다 (그때는 양옆 풀 칸이 더 보인다).
-// 기준: DesignPreview/combine-preview-portrait.html (450×975, 한 칸 90px). 값은 메뉴 RandomDefense > 맵 배치가 넣는다.
+// 기준: Design/Preview/combine-preview-portrait.html (450×975, 한 칸 90px). 값은 메뉴 RandomDefense > 맵 배치가 넣는다.
 [RequireComponent(typeof(Camera))]
 public class CameraFit : MonoBehaviour
 {

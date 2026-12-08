@@ -1,0 +1,104 @@
+# 에셋 제작 절차
+
+에셋 하나를 만들어 게임에 넣기까지의 순서다. `Guide/03_에셋_제작_절차.md`에서 예전 방식(Canva 생성, 디자인 캔버스 저장, 시트에서 잘라 64px로 줄이기)을 빼고 지금 방식으로 정리했다. 기준일 2026-12-08.
+
+## 1. 전체 흐름
+
+1. **할 일 확인**: [DESIGN_GUIDE §7 필요 아트 현황](DESIGN_GUIDE.md#7-필요-아트-현황)에서 만들 그림을 고른다.
+2. **입력 확인**: 시트와 규칙을 읽는다 (§2).
+3. **만들기**: PixelLab으로 처음 그림을 만들고, 간단한 수정은 픽셀을 직접 고친다 (§3).
+4. **확인**: [STYLE_GUIDE](STYLE_GUIDE.md)와 [PIXEL_RULES](PIXEL_RULES.md) 기준과 각 규칙의 완성 전 확인 목록을 본다.
+5. **미리보기에 넣기**: `Design/Preview/`에 넣고 확인을 받는다 (§4).
+6. **게임에 넣기**: [PUBLISHING_GUIDE](PUBLISHING_GUIDE.md)대로 Unity에 넣는다.
+7. **현황 고치기**: 필요 아트 현황의 상태를 "완료"로 바꾼다.
+
+## 2. 입력 확인
+
+| 에셋 | 먼저 볼 것 |
+| --- | --- |
+| 직업·적 | [직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu) '이미지' 시트의 그 행 (얼굴·의상·무기·공격 방식/이동 방식). 행이나 칸이 비어 있으면 만들기 전에 먼저 알린다 |
+| 아이콘 | [STYLE_GUIDE §3](STYLE_GUIDE.md#3-아이콘) |
+| 패널·표시 | [STYLE_GUIDE §4](STYLE_GUIDE.md#4-ui-패널과-표시) |
+| 이펙트 (공통·보스·직업) | [STYLE_GUIDE §5](STYLE_GUIDE.md#5-공통-이펙트) |
+| 맵 타일 | [STYLE_GUIDE §6](STYLE_GUIDE.md#6-맵-타일) |
+
+### 바탕(참고) 이미지
+
+| 에셋 | 넣을 그림 |
+| --- | --- |
+| 직업, 사람형 적 | 검사 `unit_swordsman_idle.png` + 기본 몸 `unit_base_body_right.png` |
+| 비사람형 적 | 검사 `unit_swordsman_idle.png` |
+| 아이콘 | 마나 결정 `icon_crystal.png` |
+| 이펙트 | 소환 차원문 `fx_summon_portal_4.png` |
+| 맵 타일 | 잔디 1 `map_grass_1.png` + 앞에서 정한 타일 |
+
+- 위치는 [REFERENCE_INDEX](REFERENCE_INDEX.md#기준-이미지).
+- 관련 없는 이전 시안은 넣지 않는다 (그대로 베껴서 새 그림이 안 나온다).
+- 직업 얼굴 표정·눈빛은 직업마다 따로 적지 않고 기본 몸 템플릿과 같게 한다.
+
+## 3. 만들기
+
+### 원칙
+
+- **새로 만들 때만 PixelLab**을 쓴다. 새 그림이나 크게 다시 그리는 그림은 모양이 단순해도 PixelLab으로 만든다.
+- **간단한 수정은 직접** 한다. 눈, 색, 발 높이, 장식 위치, 아이콘 모양·외곽선·크기, 색 줄이기, 색표 맞추기, 흐릿한 픽셀 지우기, 중심·이음새 맞추기. 그림 자체를 손으로 새로 그리지는 않는다.
+- **하나씩 만든다.** 한 장에 여러 개를 모아 만들지 않는다. 캔버스 가운데에 하나만 둔다.
+- **처음부터 정한 크기로** 만든다 ([PIXEL_RULES §2](PIXEL_RULES.md#2-규격-표)). 큰 그림을 줄이지 않는다.
+- 직업·적·이펙트·소품은 **투명 배경**으로 만든다. 바닥 타일은 칸을 꽉 채운다.
+- 프롬프트에는 [금지 규칙](DESIGN_GUIDE.md#5-금지-규칙)을 붙인다.
+
+### 에셋별 순서
+
+| 에셋 | 순서 |
+| --- | --- |
+| 직업 | 기본(idle) → 공격 4(쉬는 자세) → 1 → 2 → 3. 바로 앞 장을 고쳐서 다음 장을 만든다 |
+| 적 | 기본 → 이동 1 → 2 → 3 → 4. 4에서 1로 이어지는지 본다 |
+| 아이콘 | 마나 결정을 기준으로 하나씩 |
+| 이펙트 | 3장(가장 센 장)을 먼저 → 나머지 장을 맞춘다 |
+| 맵 | 잔디 1 기준 → 길 직선 → 나머지 길 → 받침 → 소품 → 탑 |
+
+### PixelLab 생성 횟수 아끼기
+
+1. **가장 싼 도구부터.** 그림 한 장 수정은 `edit_image_pixen`(1회)을 먼저 쓴다. 결과가 나쁠 때만 `edit_image`(10회 이상)를 쓰고 이유를 알린다.
+2. Pixen에 넣는 그림은 한 변 256px 이하, 가로·세로 4의 배수. 안 맞으면 투명 여백을 붙이고 크기는 바꾸지 않는다.
+3. **한 번에 5회 이상 드는 생성은 먼저 물어본다.** 예상 횟수를 알리고 허락을 받는다.
+4. **한 장씩 확인한다.** 첫 결과를 보고 다음 장을 만든다. 같은 요청을 한꺼번에 보내지 않는다.
+5. **끝나면 알린다.** 쓴 횟수, 버린 횟수, 남은 횟수.
+
+### 도구별 메모
+
+| 도구 | 쓸 곳 | 주의 |
+| --- | --- | --- |
+| `create_tiles_pro` | 바닥 타일 (128×128, `top-down`, `outline_mode: segmentation`) | 이어지는 세트 기능(`tile_feature: tileset`)은 96px까지만 |
+| `create_image_pixen` | 일반 그림 | 끝과 끝이 이어지지 않아 바닥 타일에는 안 씀 |
+| `edit_image_pixen` | 한 장 수정 (1회) | 수정 뒤 가장자리에 띠가 생길 수 있어 타일은 다시 3×3으로 본다 |
+
+- PixelLab 결과는 색이 흐릴 수 있다. 받은 뒤 [COLOR_PALETTE](COLOR_PALETTE.md) 색표에 맞춘다.
+- AI 픽셀아트는 격자가 정확하지 않을 수 있다. 픽셀 크기가 고른지, 반투명 픽셀이 없는지 확인한다.
+
+## 4. 미리보기에 넣기
+
+| 에셋 | 파일 | 카드를 추가할 페이지 |
+| --- | --- | --- |
+| 직업 | `Design/Preview/assets/units/unit_<id>_*.png`, 얼굴 `unit_<id>_face.png` | `unit-<id>.html`, `unit-motion.html`, `combine-preview-portrait.html`의 `FACE` |
+| 적 | `Design/Preview/assets/units/enemy_<id>_*.png` | `enemy-<id>.html`, `enemy-motion.html` |
+| UI | `Design/Preview/assets/ui/` | `common-ui.html` |
+| 공통 이펙트 | `Design/Preview/assets/effects/fx_<이름>.png` | `effect-frames.html`, `effect-motion.html` |
+| 보스 이펙트 | `Design/Preview/assets/effects/fx_<보스>_<이름>.png` | `boss-effect-frames.html`, `boss-effect-motion.html` |
+| 맵 | `Design/Preview/assets/maps/map_<이름>.png` | `map-tiles.html` (3×3 이음새) |
+
+- 새 UI 그림은 `common-ui.html`, 새 이펙트 그림은 `effect-frames.html`에도 카드를 추가한다.
+- 파일 이름 규칙은 `Design/Preview/README.md` "이미지 파일 이름"을 따른다. `_left`는 좌우 반전본, `_game`은 게임 파일 복사본이다.
+- 미리보기는 로컬 서버로 연다 (`python -m http.server 8765 --directory Design/Preview`).
+- 화면 배치는 세로형(`combine-preview-portrait.html`)만 고친다.
+
+## 5. 저장 위치 요약
+
+| 에셋 | 미리보기 | 게임 |
+| --- | --- | --- |
+| 직업 | `Design/Preview/assets/units/` | `Assets/Art/Sprites/Units/` |
+| 적 | `Design/Preview/assets/units/` | `Assets/Art/Sprites/Enemy/` |
+| UI·아이콘 | `Design/Preview/assets/ui/` | `Assets/Art/Sprites/UI/` |
+| 이펙트 | `Design/Preview/assets/effects/` | `Assets/Art/Sprites/Effects/` |
+| 맵 | `Design/Preview/assets/maps/` | `Assets/Art/Sprites/Maps/Tiles/`, `Maps/Objects/` |
+| 타이틀 | – | `Assets/Art/Sprites/Title/` |

@@ -10,5 +10,5 @@
 | [04_스토리.md](04_스토리.md) | 세계관, 게임 규칙의 설정, 오프닝 시나리오 | [스토리](https://claude.ai/artifact/MdDLyyC5byDwTNKnv1inBs) |
 
 - 직업 목록과 스탯, 조합법 목록은 [직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu)에 있다. 이 시트는 표 형식이라 옮기지 않았다.
-- 아트와 Unity 적용 규칙은 [Guide/](../Guide/README.md), 디자인 시안은 [DesignPreview/](../DesignPreview/README.md)를 본다.
+- 아트와 Unity 적용 규칙은 [Guide/](../Guide/README.md), 디자인 시안은 [Design/Preview/](../Design/Preview/README.md)를 본다.
 - 원본에서부터 문서끼리 어긋나는 곳이 있다. 예: 기획서 2.4는 "끌어서 칸을 옮긴다", 요구사항 F-17은 "탭 두 번으로 옮긴다"고 적혀 있다. 옮길 때 고치지 않고 원문 그대로 두었다.
