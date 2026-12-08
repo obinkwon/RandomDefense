@@ -70,18 +70,9 @@
 | `C` | 마나 결정 `crystal` |
 | `r`, `u` | 잔해 `rubble_1~2` |
 
-## 원본 문서 (`Guide/`)
+## 다른 문서
 
-| 문서 | 이 폴더에서 정리한 곳 |
-| --- | --- |
-| `01_디자인_가이드.md` | DESIGN_GUIDE, COLOR_PALETTE, PIXEL_RULES §6~7 |
-| `02_퍼블리싱_가이드.md` | PUBLISHING_GUIDE (세로형 HUD로 고침) |
-| `03_에셋_제작_절차.md` | ASSET_WORKFLOW (예전 Canva·캔버스 방식 뺌) |
-| `04_필요_아트_현황.md` | DESIGN_GUIDE §7 |
-| `05_직업_유닛_UI_규칙.md` | STYLE_GUIDE §1, PIXEL_RULES §3 |
-| `06_적_유닛_UI_규칙.md` | STYLE_GUIDE §2, PIXEL_RULES §3 |
-| `07_카운터_아이콘_규칙.md` | STYLE_GUIDE §3, PIXEL_RULES §4 |
-| `08_공통_이펙트_규칙.md` | STYLE_GUIDE §5, PIXEL_RULES §5 |
-| `09_맵_타일_규칙.md` | STYLE_GUIDE §6, COLOR_PALETTE §6, PIXEL_RULES §8 |
-
-제작 절차와 PixelLab 생성 횟수 규칙은 [ASSET_WORKFLOW](ASSET_WORKFLOW.md), Unity 적용은 [PUBLISHING_GUIDE](PUBLISHING_GUIDE.md), 잔디·길을 만든 자세한 과정은 `Guide/09` "잔디 1을 만든 방법", "길을 만든 방법"을 본다. 원본 아티팩트: [RandomDefense 필요 아트](https://claude.ai/artifact/BjDH88WM4psFhtp5toP6Kr) (지금은 `Guide/04`가 기준).
+- 폴더 안내, 원본 아티팩트 목록: [README](README.md)
+- 제작 절차와 PixelLab 생성 횟수 규칙, 잔디·길을 만든 방법: [ASSET_WORKFLOW](ASSET_WORKFLOW.md)
+- Unity 적용: [PUBLISHING_GUIDE](PUBLISHING_GUIDE.md)
+- 기획서, 요구사항, 직업 조합, 스토리: [Planning/](../Planning/README.md)
