@@ -60,3 +60,18 @@ MonoBehaviour:
   hpBarBack: {fileID: 21300000, guid: ec774cefbcd14c58a8ade781c7748231, type: 3}
   hpBarFill: {fileID: 21300000, guid: 8040c5814694429f9bf3922982e6a9fa, type: 3}
   bossBand: {fileID: 21300000, guid: cc8d13f0a858426faaedc6ff1ed0328b, type: 3}
+  slimeKingSplit:
+  - {fileID: 21300000, guid: 913dd750593c410fb842bd29dd5a342d, type: 3}
+  - {fileID: 21300000, guid: 06e3be6b2a954872a446eac08703bc81, type: 3}
+  - {fileID: 21300000, guid: f2adae3604704377bc243af4788936a6, type: 3}
+  - {fileID: 21300000, guid: 91ed7e4bdb5a4819ac18255ec544ac67, type: 3}
+  goblinChiefRageStart:
+  - {fileID: 21300000, guid: 945e2e6758f74ae7a88527bcbc5a7911, type: 3}
+  - {fileID: 21300000, guid: 98b319e2f87446c292b1cc826dc23084, type: 3}
+  - {fileID: 21300000, guid: 87712e326865490491b3754cdada914a, type: 3}
+  - {fileID: 21300000, guid: 469757bb9fed4b1887d05f90b480c113, type: 3}
+  goblinChiefDust:
+  - {fileID: 21300000, guid: a913d3a9fdc34e88a7e1032bd10d2afd, type: 3}
+  - {fileID: 21300000, guid: 9fc1488e3f2146d1b3d029373477cb4c, type: 3}
+  - {fileID: 21300000, guid: cbb83836048740d682d5f0efaeed8865, type: 3}
+  - {fileID: 21300000, guid: cdf73d220fb147639752b157d5a00201, type: 3}

@@ -27,3 +27,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d3ffb43dd5d149f3a673b228c01c44f5, type: 3}
   - {fileID: 21300000, guid: 16a3f9e58abf4ebda1652e1181e3cb19, type: 3}
   gimmick: "\uccb4\ub825\uc774 \uc904 \ub54c\ub9c8\ub2e4 \uc791\uc740 \uc2ac\ub77c\uc784 \uc18c\ud658"
+  splitEveryHpPercent: 10
+  splitCount: 1
+  splitEnemy: {fileID: 11400000, guid: b6bacc47b87d54442b41e4cf5640cf80, type: 2}

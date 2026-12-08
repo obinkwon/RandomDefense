@@ -23,14 +23,6 @@ python -m http.server 8765 --directory Design/Preview
 
 → http://localhost:8765
 
-## 원본 아티팩트
+## 밸런스 시트
 
-처음 만든 원본으로만 남겨 둔다. 규칙을 바꿀 때는 이 폴더만 고치며, 아티팩트는 따로 정리하기로 할 때만 고친다.
-
-- [랜덤직업디펜스 게임 아트 가이드](https://claude.ai/artifact/CDzjQP4G558tzmo9NZ11KX): DESIGN_GUIDE, ASSET_WORKFLOW의 원본
-- [랜덤직업디펜스 공통 에셋 시안](https://claude.ai/artifact/4ygj7CdBxSzBh1sEBHUc6B): 맵 타일, 공통 UI, 이펙트, "게임 에셋으로 넣는 방법" 보드
-- [랜덤직업디펜스 공통 이펙트 시안](https://claude.ai/artifact/AECsTxR9qBGtAPKMsXAQjR): 옮기지 않음 (무시)
-- [랜덤직업디펜스 유닛 스프라이트 시안](https://claude.ai/artifact/3n834QooZHAmmsEQVhNgF9): Preview `unit-*.html`
-- [랜덤직업디펜스 적유닛 스프라이트 시안](https://claude.ai/artifact/THxC7tKB28HyBCAGFuHrtN): Preview `enemy-*.html`
-- [RandomDefense 필요 아트](https://claude.ai/artifact/BjDH88WM4psFhtp5toP6Kr): DESIGN_GUIDE §7의 원본
-- [랜덤 직업 디펜스 직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu): 캐릭터 외형·모션 입력 (지금도 기준)
+캐릭터 외형·모션 입력은 [랜덤 직업 디펜스 직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu)의 '이미지' 시트를 본다.

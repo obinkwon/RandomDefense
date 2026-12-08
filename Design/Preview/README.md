@@ -1,10 +1,6 @@
 # Design/Preview
 
-디자인 캔버스 3개의 보드를 HTML/CSS로 옮긴 폴더다. 지금은 이 폴더가 기준이고, 캔버스는 처음 만든 원본으로만 남겨 둔다.
-
-- [랜덤직업디펜스 공통 에셋 시안](https://claude.ai/artifact/4ygj7CdBxSzBh1sEBHUc6B): 맵 타일, 공통 UI, 이펙트, 조합 미리보기, 참고 템플릿
-- [랜덤직업디펜스 유닛 스프라이트 시안](https://claude.ai/artifact/3n834QooZHAmmsEQVhNgF9): `unit-*.html`
-- [랜덤직업디펜스 적유닛 스프라이트 시안](https://claude.ai/artifact/THxC7tKB28HyBCAGFuHrtN): `enemy-*.html`
+게임 아트 시안과 움직이는 미리보기를 HTML/CSS로 모은 폴더다. 이 폴더가 시안의 기준이다. 규칙 문서는 [Design/](../README.md)에 있다.
 
 ## 실행 방법
 
@@ -74,7 +70,3 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 - `_left`는 왼쪽을 보는 반전본이다.
 - `_game`은 게임 파일(`Assets/Art/Sprites/`)을 그대로 복사한 배경 없는 그림이다. 홈 화면 미리보기처럼 캐릭터를 배경 위에 올릴 때 쓴다.
 - 게임에 들어간 파일(`Assets/Art/Sprites/`)과는 따로다. 이름이 비슷해도 크기나 배경이 다를 수 있다.
-
-## 원본이 바뀌었을 때
-
-이 폴더는 2026-11-27 시점의 캔버스를 옮긴 것이다. 이후로는 이 폴더를 직접 고친다. 캔버스를 다시 고쳤다면 자동으로 따라오지 않으니, 다시 옮겨 달라고 Claude에게 요청한다.

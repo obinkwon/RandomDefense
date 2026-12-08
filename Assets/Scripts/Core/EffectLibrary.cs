@@ -30,6 +30,14 @@ public class EffectLibrary : ScriptableObject
     [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;
 
+    [Header("Boss")]
+    [Tooltip("slime_king_split: 꿀렁 → 튀어 나감 → 철퍽 → 웅덩이 (96×96, 발밑 기준). 기믹 수치가 정해지면 쓴다")]
+    public Sprite[] slimeKingSplit;
+    [Tooltip("goblin_chief_rage_start: 체력 절반이 되는 순간 한 번. 불꽃 → 폭발 → 분노 → 사그라듦 (128 그림을 1.5배, 발밑 기준, 몸 뒤)")]
+    public Sprite[] goblinChiefRageStart;
+    [Tooltip("goblin_chief_dust: 분노 뒤 돌진하는 동안 발 뒤에서 반복 (64×64, 발밑 기준, 몸 뒤)")]
+    public Sprite[] goblinChiefDust;
+
     private static EffectLibrary instance;
 
     public static EffectLibrary Instance => instance != null ? instance : instance = Resources.Load<EffectLibrary>("EffectLibrary");

@@ -29,16 +29,33 @@ public class Enemy : MonoBehaviour
     // 머리 위 체력바의 빨간 칸. 남은 체력 비율만큼 가로로 줄인다.
     private Transform hpFill;
 
-    public void Init(EnemyData data, Transform[] path, float hp, float speedMultiplier)
+    // 분노 (고블린 족장). 보스 이펙트 미리보기(boss-effect-motion.html)의 위치를 게임 px ÷ 109로 옮겼다.
+    private static readonly Color RageTint = new Color(1f, 0.55f, 0.5f);
+    private const float RageStartRise = 16f / 109f; // 분노 시작: 발밑에서 16px 위가 이펙트 아래 가운데
+    private const float DustBehind = 52f / 109f;    // 흙먼지: 발 뒤(이동 반대쪽)로 52px
+    private bool raged;
+    private SpriteRenderer dust;
+
+    // 분열 (슬라임 킹). 미리보기: 한 장 0.12초, 이펙트 아래 가운데가 보스 발밑에서 앞으로 24px, 4번째 장(웅덩이)에서 작은 슬라임이 나옴.
+    private const float SplitFrameTime = 0.12f;
+    private const float SplitAhead = 24f / 109f;
+    private float speedMultiplier = 1f;
+    private int splitsDone;
+    // 재생 중인 분열 이펙트. 보스가 죽으면 같이 지운다 (웅덩이 전에 죽으면 슬라임도 안 나옴).
+    private readonly List<GameObject> splitEffects = new List<GameObject>();
+
+    // startWaypoint: 처음 향할 지점. -1이면 출발점(0번)에서 나와 1번으로 간다. 보스가 낳은 적은 보스가 가던 지점.
+    public void Init(EnemyData data, Transform[] path, float hp, float speedMultiplier, int startWaypoint = -1)
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
         spriteRenderer.flipX = false; // 처음엔 오른쪽을 본다
         enemyData = data;
         name = data.id;
         waypoints = path;
-        nextWaypoint = path.Length > 1 ? 1 : 0;
+        nextWaypoint = startWaypoint >= 0 ? startWaypoint % path.Length : (path.Length > 1 ? 1 : 0);
         maxHp = hp;
         currentHp = maxHp;
+        this.speedMultiplier = speedMultiplier;
         moveSpeed = enemyData.moveSpeed * speedMultiplier;
         Alive.Add(this);
 
@@ -86,6 +103,17 @@ public class Enemy : MonoBehaviour
     private void OnDestroy()
     {
         Alive.Remove(this);
+        StopSplitEffects();
+    }
+
+    private void StopSplitEffects()
+    {
+        foreach (GameObject fx in splitEffects)
+        {
+            if (fx != null)
+                Destroy(fx);
+        }
+        splitEffects.Clear();
     }
 
     private void Update()
@@ -106,6 +134,7 @@ public class Enemy : MonoBehaviour
         float dx = target.x - transform.position.x;
         if (Mathf.Abs(dx) > 0.01f)
             spriteRenderer.flipX = dx < 0f;
+        UpdateDust();
 
         transform.position = Vector3.MoveTowards(transform.position, target, moveSpeed * slowRate * HopFactor() * Time.deltaTime);
 
@@ -131,7 +160,106 @@ public class Enemy : MonoBehaviour
         UpdateHpBar();
 
         if (currentHp <= 0f)
+        {
             Die();
+            return;
+        }
+
+        if (enemyData.rageAtHalfHp && !raged && currentHp <= maxHp * 0.5f)
+            Rage();
+        CheckSplit();
+    }
+
+    // 체력이 splitEveryHpPercent만큼 줄 때마다 한 번씩 분열. 한 번에 크게 맞아 여러 칸을 넘으면 그만큼 분열한다.
+    private void CheckSplit()
+    {
+        float step = enemyData.splitEveryHpPercent;
+        if (step <= 0f || enemyData.splitEnemy == null)
+            return;
+
+        float lostPercent = (1f - currentHp / maxHp) * 100f;
+        int due = Mathf.FloorToInt(lostPercent / step + 0.0001f);
+        if (due > splitsDone)
+        {
+            Split(due - splitsDone);
+            splitsDone = due;
+        }
+    }
+
+    // 분열: 가는 쪽 앞 발밑에 분열 이펙트(왼쪽으로 가면 좌우 반전), 웅덩이가 남는 4번째 장에서 그 자리에 적이 나온다.
+    private void Split(int times)
+    {
+        Vector3 target = waypoints[nextWaypoint].position;
+        Vector3 toTarget = target - transform.position;
+        Vector3 spot = toTarget.magnitude <= SplitAhead ? target : transform.position + toTarget.normalized * SplitAhead;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        int frames = 0;
+        if (lib != null && lib.slimeKingSplit != null && lib.slimeKingSplit.Length > 0)
+        {
+            frames = lib.slimeKingSplit.Length;
+            GameObject fx = EffectLibrary.Play(lib.slimeKingSplit, spot, 50, 1f / SplitFrameTime);
+            fx.GetComponent<SpriteRenderer>().flipX = spriteRenderer.flipX;
+            splitEffects.RemoveAll(e => e == null);
+            splitEffects.Add(fx);
+        }
+
+        // 보스 코루틴이라 보스가 죽으면 멈춘다: 웅덩이 전에 죽으면 슬라임은 안 나온다.
+        StartCoroutine(SpawnSplit(Mathf.Max(0, frames - 1) * SplitFrameTime, enemyData.splitCount * times, spot, nextWaypoint));
+    }
+
+    private System.Collections.IEnumerator SpawnSplit(float delay, int count, Vector3 spot, int waypoint)
+    {
+        if (delay > 0f)
+            yield return new WaitForSeconds(delay);
+
+        if (EnemySpawner.Instance != null)
+            EnemySpawner.Instance.SpawnAt(enemyData.splitEnemy, count, SplitHp(), speedMultiplier, spot, waypoint);
+    }
+
+    // 보스 직전 스테이지의 일반 적 체력 (시트 공식 × 난이도 체력 배율). 10스테이지 슬라임 킹이면 9스테이지 슬라임.
+    private float SplitHp()
+    {
+        StageManager stage = StageManager.Instance;
+        if (stage == null || stage.CurrentStage <= 1)
+            return Mathf.Max(1f, Mathf.Round(maxHp / 22f));
+
+        return StageManager.HpFor(stage.CurrentStage - 1, false) * stage.HpMultiplier;
+    }
+
+    // 분노: 분노 시작 이펙트 한 번(몸 뒤) → 몸이 붉어지고 속도 배수 → 발 뒤 흙먼지 반복(몸 뒤).
+    private void Rage()
+    {
+        raged = true;
+        moveSpeed *= enemyData.rageSpeedMultiplier;
+        spriteRenderer.color = RageTint;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+
+        GameObject burst = EffectLibrary.Play(lib.goblinChiefRageStart, transform.position + new Vector3(0f, RageStartRise, 0f), -1);
+        if (burst != null)
+            burst.transform.SetParent(transform, true);
+
+        if (lib.goblinChiefDust != null && lib.goblinChiefDust.Length > 0)
+        {
+            GameObject loop = EffectLibrary.Loop(lib.goblinChiefDust, transform.position, -1);
+            loop.transform.SetParent(transform, true);
+            dust = loop.GetComponent<SpriteRenderer>();
+            UpdateDust();
+        }
+    }
+
+    // 흙먼지 그림은 오른쪽으로 달릴 때 모양이다. 왼쪽으로 가면 좌우를 뒤집고 반대쪽 발 뒤에 둔다.
+    private void UpdateDust()
+    {
+        if (dust == null)
+            return;
+
+        bool left = spriteRenderer.flipX;
+        dust.flipX = left;
+        dust.transform.localPosition = new Vector3(left ? DustBehind : -DustBehind, 0f, 0f);
     }
 
     // rate: 이동 속도 배율 (0.5 = 50% 속도).
@@ -148,6 +276,8 @@ public class Enemy : MonoBehaviour
 
     private void Die()
     {
+        StopSplitEffects();
+
         if (ManaCrystalManager.Instance != null)
             ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
 

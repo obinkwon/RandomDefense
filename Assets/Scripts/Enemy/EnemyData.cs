@@ -30,4 +30,14 @@ public class EnemyData : ScriptableObject
 
     [Header("Boss")]
     [TextArea] public string gimmick;
+    [Tooltip("체력이 절반 아래로 내려가면 분노: 분노 시작 이펙트를 한 번 내고, 몸이 붉어지고, 이동 속도에 rageSpeedMultiplier를 곱하고, 발 뒤에 흙먼지를 반복한다 (고블린 족장)")]
+    public bool rageAtHalfHp;
+    public float rageSpeedMultiplier = 2f;
+
+    [Tooltip("체력이 이 %만큼 줄 때마다 분열: 분열 이펙트를 내고 웅덩이 자리에서 splitEnemy를 splitCount마리 소환한다. 0이면 안 함 (슬라임 킹). 밸런스 시트 '보스 기믹' 시트의 발동 체력(%)")]
+    public float splitEveryHpPercent;
+    [Tooltip("한 번 분열할 때 소환하는 수 (시트 '보스 기믹'의 소환 수)")]
+    public int splitCount = 1;
+    [Tooltip("분열로 소환하는 적. 체력은 보스 직전 스테이지의 일반 적과 같다 (난이도 배율 포함)")]
+    public EnemyData splitEnemy;
 }

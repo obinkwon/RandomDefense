@@ -4,7 +4,7 @@
 
 ## 기준 이미지
 
-| 기준 | 파일 또는 Canva 미디어 ID | 무엇을 맞추나 |
+| 기준 | 파일 | 무엇을 맞추나 |
 | --- | --- | --- |
 | 검사 기본 | `Design/Preview/assets/units/unit_swordsman_idle.png` | 화풍 전체 (픽셀 밀도, 외곽선, 음영, 색감). 적 유닛 그리는 방식 |
 | 기본 몸 템플릿 | `Design/Preview/assets/units/unit_base_body_right.png` (128×128을 2배로 키운 256×256) | 직업과 사람형 적의 몸 비율, 얼굴 |
@@ -12,8 +12,7 @@
 | 마나 결정 아이콘 | `Design/Preview/assets/ui/icon_crystal.png` | 아이콘 15개의 기준 |
 | 소환 이펙트 | `fx_summon_portal_1~4.png` (특히 `_4`) | 공통 이펙트 크기·외곽선·명암·결. PixelLab 바탕 이미지 |
 | 잔디 1 | `Design/Preview/assets/maps/map_grass_1.png` | 맵 타일 색·밝기·질감 |
-| 공통 UI v5 | Canva `MAHb-dJs_H8` | UI 테두리, 버튼, 패널 |
-| 맵 타일 v4 | Canva `MAHbz4fwMdk` | 맵 분위기 (시안 단계) |
+| 공통 UI 패널 | `Design/Preview/assets/ui/ui_panel_wood.png`, `ui_panel_stone.png`, `ui_frame_panel.png` (`common-ui.html`) | UI 테두리, 버튼, 패널 |
 
 관련 없는 이전 시안은 참고 이미지로 넣지 않는다.
 

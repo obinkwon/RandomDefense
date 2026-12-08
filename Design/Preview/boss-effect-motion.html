@@ -64,7 +64,7 @@ p{margin:0;line-height:1.6}
   var EFFECTS = [
     { id: "slime_king_split", name: "슬라임 킹 분열", time: 0.12, ver: 2,
       boss: "enemy_slime_king_idle_game.png", bw: 96, bh: 96, ew: 96, eh: 96, dx: 24, dy: 0, scale: 2,
-      note: "체력이 일정량 줄 때마다. 몇 %마다·몇 마리는 미정",
+      note: "체력이 10% 줄 때마다 작은 슬라임 1마리 (밸런스 시트 '보스 기믹'). 가는 쪽 앞에 그리고, 왼쪽으로 가면 좌우 반전. 4번째 장에서 웅덩이 자리에 작은 슬라임이 나옴 (체력은 보스 직전 스테이지 슬라임과 같음). 보스가 죽으면 이펙트도 멈추고 슬라임은 안 나옴",
       steps: [
       ["꿀렁", "슬라임 킹 몸에서 젤리 덩어리가 부풀어 오름"],
       ["튀어 나감", "덩어리가 떨어져 나가 위로 날아감"],
@@ -80,16 +80,7 @@ p{margin:0;line-height:1.6}
       ["분노", "김이 크게 퍼지고 분노 표시가 나옴"],
       ["사그라듦", "김이 옅어지며 사라짐"]
     ] },
-    { id: "goblin_chief_rage", name: "고블린 족장 분노", time: 0.12, ver: 2, loop: true,
-      boss: "enemy_goblin_chief_idle_game.png", bw: 128, bh: 148, ew: 192, eh: 192, dx: 0, dy: -6, scale: 1.6, behind: true,
-      note: "체력 절반 아래, 돌진하는 동안 반복. 128 그림을 1.5배로 키워 보스 몸 뒤에 그림. 몸이 붉어지는 건 게임에서 색만 바꿈",
-      steps: [
-      ["일렁임 1", "몸을 감싼 타원 불꽃"],
-      ["일렁임 2", "불꽃 끝이 위로 솟음"],
-      ["일렁임 3", "불꽃이 좌우로 흔들리고 반짝이가 깜빡임"],
-      ["일렁임 4", "처음으로 이어짐"]
-    ] },
-    { id: "goblin_chief_dust", name: "고블린 족장 흙먼지", time: 0.1, ver: 1, loop: true,
+    { id: "goblin_chief_dust", name: "고블린 족장 흙먼지", time: 0.1, ver: 2, loop: true,
       boss: "enemy_goblin_chief_idle_game.png", run: "enemy_goblin_chief_move", bw: 128, bh: 148, ew: 64, eh: 64, dx: -52, dy: 0, scale: 1.6,
       note: "돌진하는 동안 발 뒤(이동 반대쪽)에서 반복. 이 그림은 오른쪽으로 달릴 때. 왼쪽으로 달리면 좌우 반전",
       steps: [

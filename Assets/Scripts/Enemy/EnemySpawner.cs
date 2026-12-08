@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
+    public static EnemySpawner Instance { get; private set; }
+
     [SerializeField] private Enemy enemyPrefab;
 
     [Tooltip("순환 경로. 마지막 지점 다음은 첫 지점으로 이어진다. 첫 지점에서 생성된다.")]
@@ -16,6 +18,24 @@ public class EnemySpawner : MonoBehaviour
     private float riftReadyTime;
 
     public bool IsSpawning => runningSpawns > 0;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    // 보스가 경로 위에서 적을 낳는다 (슬라임 킹 분열). position에서 나와 nextWaypoint로 이어 간다. 균열은 열지 않는다.
+    public void SpawnAt(EnemyData data, int count, float hp, float speedMultiplier, Vector3 position, int nextWaypoint)
+    {
+        if (enemyPrefab == null || data == null)
+            return;
+
+        for (int i = 0; i < count; i++)
+        {
+            Enemy enemy = Instantiate(enemyPrefab, position, Quaternion.identity);
+            enemy.Init(data, waypoints, hp, speedMultiplier, nextWaypoint);
+        }
+    }
 
     public void Spawn(EnemyData data, int count, float hp, float speedMultiplier)
     {
