@@ -373,11 +373,11 @@ const GRADE = {
   hero: { label: '영웅', color: '#8b4fd0' },
   hidden: { label: '히든', color: '#6b6b78' }
 };
-const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '광부', knight: '기사', sniper: '저격수', bard: '음유시인', chef: '요리사', firefighter: '소방관', blacksmith: '대장장이', magician: '마술사', librarian: '사서' };
+const NAME = { swordsman: '검사', bodyguard: '경호원', entomologist: '곤충학자', archer: '궁수', farmer: '농부', miner: '광부', knight: '기사', sniper: '저격수', bard: '음유시인', chef: '요리사', firefighter: '소방관', blacksmith: '대장장이', magician: '마술사', librarian: '사서' };
 // 조합표 얼굴: 게임 idle 그림 위쪽 가운데 48×48(머리)을 잘라 둔 그림. 없으면 이름 첫 글자.
-const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1 };
+const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1 };
 const faceBg = (id) => FACE[id] ? ' url(assets/units/unit_' + id + '_face.png?v=1) center / 100% 100% no-repeat' : '';
-const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', knight: '#3f9a3a', sniper: '#3f9a3a', bard: '#3f9a3a', chef: '#3f9a3a', firefighter: '#3f9a3a', blacksmith: '#3a6fd0', magician: '#3a6fd0', librarian: '#3a6fd0' };
+const COLOR = { swordsman: '#8a8f86', bodyguard: '#3f9a3a', entomologist: '#3f9a3a', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', knight: '#3f9a3a', sniper: '#3f9a3a', bard: '#3f9a3a', chef: '#3f9a3a', firefighter: '#3f9a3a', blacksmith: '#3a6fd0', magician: '#3a6fd0', librarian: '#3a6fd0' };
 const RECIPES = [
   { grade: 'adv', result: 'knight', mats: ['swordsman', 'swordsman'] },
   { grade: 'adv', result: 'sniper', mats: ['archer', 'archer'] },

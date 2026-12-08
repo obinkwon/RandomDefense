@@ -217,7 +217,6 @@
 | 외곽선 | 공통 이펙트와 같다. 검정(`#010000`), 본체 2칸, 작은 조각 1칸 |
 | 음영 | 본색 3~4단계 + 흰 하이라이트. 가운데나 중심이 가장 밝게 |
 | 무늬 | 연기·구름·김·물결 안에는 소용돌이 무늬 |
-| 반짝이 | 둘레에 작은 마름모 반짝이 2~6개 (본색의 밝은 색) |
 | 색 | 의미 색을 따른다. 보스 이펙트는 보스 몸 색 (슬라임 킹 초록, 고블린 족장 빨강·주황) |
 | 크기 | 기본 128×128. 작은 이펙트(흙먼지 등)는 64×64. 보스 몸을 둘러싸는 이펙트는 128 그림을 게임에서 키워 쓴다 |
 | 프레임 | 4장, 모두 같은 크기. 겹쳐 재생하면 제자리에서 움직이게. 한 장 0.1~0.15초 |
@@ -232,7 +231,7 @@
 이펙트(공통·보스·직업)를 PixelLab으로 만들 때는 아래 문장을 매번 붙인다.
 
 ```
-pixel art game VFX, 4 frames of the same size, bold black outline (2px on main shapes, 1px on small pieces), 3-4 step smooth shading with white highlight, swirl pattern inside clouds and smoke, small diamond sparkles around, transparent background, no box, no frame border, no character, no text
+pixel art game VFX, 4 frames of the same size, bold black outline (2px on main shapes, 1px on small pieces), 3-4 step smooth shading with white highlight, swirl pattern inside clouds and smoke, transparent background, no box, no frame border, no character, no text
 ```
 
 ---
