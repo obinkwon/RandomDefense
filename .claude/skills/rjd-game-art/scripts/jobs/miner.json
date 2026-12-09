@@ -1,0 +1,12 @@
+{
+  "job": "miner",
+  "weapon": "pickaxe",
+  "hands": "두 손",
+  "note": "2026-12-09 새 몸. 대기는 빈손. 두 손 팔(p_arms)은 예전 광부를 옆에 붙인 384x196 그림을 edit_image(15회)로 한 번 얻어 공격1·4에 재사용. 공격2는 pixen으로 주먹을 45° 손잡이에 옮긴 뒤 곡괭이만 다시 그림(주먹은 img.ps1 fist로 위에 다시 덮음). 공격3은 pixen 두 손 그림을 다듬어 씀(손잡이 꼬리 자름). tail 44 이상이면 손잡이가 두 주먹을 지나 아래로 나옴.",
+  "frames": [
+    { "name": "attack1", "src": "p_arms.png", "out": "q_a1b.png", "angle": 345, "grip": [190, 164], "mode": "mixed", "frontv": 18, "tail": 44, "skin": "p_arms.png", "r": 22 },
+    { "name": "attack2", "src": "r_a2_clean.png", "out": "r_a2_t.png", "angle": 34, "grip": [188, 155], "mode": "mixed", "frontv": 200, "tail": 56, "skin": "r_a2_0.png", "r": 24 },
+    { "name": "attack3", "note": "pixen 결과 h_a3_0 사용, 손잡이 x<96 잘라냄" },
+    { "name": "attack4", "src": "p_arms.png", "out": "q_a4.png", "angle": 0, "grip": [190, 164], "mode": "mixed", "frontv": 30, "tail": 44, "skin": "p_arms.png", "r": 22 }
+  ]
+}

@@ -21,12 +21,13 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
 
 - 직업·적: 밸런스 시트(https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu)의 '이미지' 시트에서 그 행(얼굴·의상·무기·공격 방식/이동 방식·이펙트)을 먼저 본다. 행이나 칸이 비어 있으면 만들기 전에 사용자에게 먼저 알린다.
 - 무엇이 필요한지는 `Design/DESIGN_GUIDE.md` §7 필요 아트 현황을 본다.
+- **직업은 만들기 전에 자세표를 글로 먼저 확인받는다.** 무기 모양, 한 손·두 손, 장면별 무기 각도·위치, 대기에 무기를 드는지. 예: "대기 빈손 / 공격4 두 손 세워 쥠 0° / 공격1 뒤로 15° / 공격2 앞 45° / 공격3 앞 90°(끝으로 찍기)". 날 있는 무기는 베는 날이 적(화면 오른쪽)을 보게 한다. 다시 만드는 일을 줄이려는 것이다.
 
 ## 2. 바탕(참고) 이미지
 
 | 에셋 | 넣을 그림 (`Design/Preview/assets/`) |
 | --- | --- |
-| 직업 | `units/unit_base_body_right.png` 한 장. 이 그림을 바로 고쳐서 시작한다 (검사는 예전 몸이라 4직업을 다시 맞출 때까지 넣지 않음) |
+| 직업 | `units/unit_base_body_right.png` 한 장. 이 그림을 바로 고쳐서 시작한다 |
 | 사람형 적 | `units/unit_base_body_right.png` + 화풍은 `units/unit_swordsman_idle.png` |
 | 비사람형 적 | `units/unit_swordsman_idle.png` |
 | 아이콘 | `ui/icon_crystal.png` |
@@ -45,7 +46,9 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
 - 직업 얼굴 표정·눈빛은 직업마다 바꾸지 않고 기본 몸 템플릿과 같게 한다.
 - 직업은 **기본 몸 템플릿에 옷을 입히고 자세만 바꾸는 방식**으로 만든다. 처음부터 새로 그리는 생성 도구(`create_image_*`)는 쓰지 않는다. 기본 몸 업로드는 3일 뒤 사라지므로 새 작업 때 다시 올린다.
   1. 옷 입히기 (대기): 기본 몸을 `edit_image_pixen`으로 고쳐 시트의 머리카락·모자·의상·무기만 입힌다. 프롬프트에 "Keep face shape, eyes, head size, body size and feet pixel-identical"을 넣는다.
-  2. 자세 바꾸기 (공격 4 → 1 → 2 → 3): 바로 앞 장을 고쳐 팔·무기 자세만 바꾼다. 프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms and weapon pose"를 넣는다.
+  2. 자세 바꾸기: 팔만 바꾼 **빈 주먹** 그림을 만든다 (프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms. Hands are empty, no tool"). 뒷팔·머리는 대기 픽셀로 되돌린다.
+  3. 무기 붙이기: **무기는 PixelLab에 맡기지 않는다** (장마다 모양·손이 달라짐). `scripts/tool.ps1`로 직접 그린 무기를 각도만 바꿔 주먹에 붙인다 (아래 '도구 스크립트').
+  - 두 손 자세는 pixen이 잘 못 그린다. 두 번 실패하면 더 돌리지 말고, 곡괭이를 원하는 자리에 먼저 놓은 안내 그림을 넣거나, 예전 그림을 옆에 붙인 한 장(edit_image, 약 15회, 먼저 물어봄)으로 **두 손 팔 한 장만** 얻어 여러 장면에 재사용한다.
 - `edit_image_pixen`에 256 그림 전체를 넣으면 캐릭터를 10~12px 크게 다시 그린다. 그래서 **캐릭터 둘레만 잘라서** 넣고(무기 움직일 자리는 남김, 예: 176×208), 결과를 같은 자리에 다시 붙인다.
   - 옷 입히기는 머리를 빼고 목 아래만 잘라 고친 뒤, 기본 몸 머리에 붙이고 머리색만 직접 바꾼다.
   - 붙인 뒤 머리 꼭대기·발바닥 높이·발 x 위치가 대기와 같은지 재고, 밀렸으면 그만큼 옮긴다.
@@ -57,6 +60,28 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
 - 공격 4장도 장마다 얼굴·눈·머리 크기가 대기와 같은지 본다.
 - 이펙트(공통·보스·직업)는 `STYLE_GUIDE` §5를 따르고, 거기 있는 **PixelLab 설명 문장**을 매번 프롬프트에 붙인다. 보스 이펙트 색은 보스 몸 색.
 - 프롬프트에는 `DESIGN_GUIDE` §5 금지 규칙을 붙인다 (글자·숫자·로고, 픽셀아트가 아닌 그림체, 의미에 맞지 않는 색, 군사 소품, 이모지).
+
+## 도구 스크립트 (`.claude/skills/rjd-game-art/scripts/`)
+
+PowerShell 도구로 실행한다 (`& "<경로>\img.ps1" ...`). 경로는 절대경로로 준다. 작업 파일은 scratchpad에 두고, 스크립트를 새로 짜지 말고 이것을 쓴다. 고칠 점이 생기면 이 스크립트를 고친다.
+
+| 파일 | 하는 일 |
+| --- | --- |
+| `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), map(글자 지도로 픽셀 확인) |
+| `tool.ps1` | 무기 그리기. `put`(한 장), `build jobs\<직업>.json <작업폴더>`(설정대로 여러 장), `preview`(각도별 모양 확인) |
+| `weapons/*.txt` | 3px 칸 무기 그림 (`sickle` 낫, `hoe` 호미). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)는 모양 계산이라 각도 자유 |
+| `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`). 새 직업도 여기에 적고 `build`로 만든다 |
+| `finish.ps1` | `finish.ps1 <직업> <작업폴더> idle=a.png attack1=b.png ... -sheet <out>`: assets 저장, `_left` 반전, 얼굴, 반투명·발바닥 229 검사, 확인 시트 한 장 |
+
+- 모드: `front`(앞), `behind`(빈 곳만, 머리·몸 뒤로), `mixed`(쥐는 곳 가까이만 앞, 날은 뒤). 두 손이면 `tail` 44 이상으로 손잡이가 두 주먹을 지나게 한다.
+- PowerShell 함정: 변수 이름은 대소문자를 안 가린다(`$P`와 `$p`는 같은 변수). 음수 인자는 매개변수 이름으로 읽히니 각도는 330처럼 쓴다.
+
+## 토큰 아끼기
+
+- **직업 하나에 대화 하나.** 긴 대화는 매번 앞 내용을 다시 읽어 비싸다. 규칙은 이 스킬과 메모에 남아 있다.
+- **확인 그림은 단계마다 한 장만** 본다 (`finish.ps1 -sheet`). 확대 그림은 문제가 보일 때만, 수치 확인은 `img.ps1 info`·`map` 글자로 한다.
+- 스크립트 출력은 짧게 둔다. 오류가 나면 같은 명령을 여러 번 돌리지 말고 원인(경로, 변수 이름)을 먼저 본다.
+- 비싼 생성(edit_image 등)을 장마다 되풀이하지 않는다. 한 장 얻은 자세를 재활용한다.
 
 ## 4. 미리보기에 넣기
 

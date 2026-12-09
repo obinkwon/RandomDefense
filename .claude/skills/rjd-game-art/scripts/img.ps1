@@ -1,0 +1,58 @@
+﻿# 픽셀 그림 기본 도구 (PowerShell 5.1 + System.Drawing, PIL 없음)
+# 사용: & img.ps1 <명령> <인자...>   경로는 모두 절대경로 권장 (.NET은 PowerShell 현재 폴더를 모름)
+#  info   src                          크기, 불투명 범위(bbox), 반투명 픽셀 수
+#  blank  out [w] [h]                  빈 투명 그림 (기본 256×256)
+#  crop   src out x y w h              잘라내기 (pixen 입력용, w·h는 4의 배수)
+#  paste  dst src out x y [ycut]       src를 (x,y)에 붙임. ycut 이상 줄은 덮어쓰고, 위쪽은 dst가 빈 곳만 채움 (ycut 0 = 전부 덮어씀)
+#  region dst src out x y w h          같은 자리 사각형을 src 픽셀로 되돌림 (머리·뒷팔 복원)
+#  solid  dst src out x y w h          사각형 안에서 src가 불투명한 픽셀만 되돌림 (도구가 머리 뒤로 가게)
+#  diff   a b                          다른 픽셀 수와 범위
+#  flip   src out                      좌우 반전 (_left)
+#  fist   src dst out fx fy tx ty r    src의 (fx,fy) 둘레 주먹(살색+테두리)을 dst의 (tx,ty)에 붙임
+#  map    src x0 y0 x1 y1              글자 지도 (B 검정, s 살색, w 나무, m 쇠, o 기타, . 투명) 로 픽셀 확인
+param([string]$cmd, [Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)
+Add-Type -AssemblyName System.Drawing
+function Full($p){ return [IO.Path]::GetFullPath($p) }
+function Load($p){ $b=[System.Drawing.Bitmap]::FromFile((Full $p)); $c=New-Object System.Drawing.Bitmap $b.Width,$b.Height,([System.Drawing.Imaging.PixelFormat]::Format32bppArgb); $g=[System.Drawing.Graphics]::FromImage($c); $g.DrawImageUnscaled($b,0,0); $g.Dispose(); $b.Dispose(); return $c }
+function Save($bmp,$p){ $bmp.Save((Full $p),[System.Drawing.Imaging.ImageFormat]::Png) }
+function IsSkin($c){ return ($c.A -gt 0 -and $c.R -gt 170 -and $c.G -gt 110 -and $c.B -lt 170 -and $c.R -gt $c.B+40 -and $c.G -lt 225) }
+function IsBlack($c){ return ($c.A -gt 0 -and $c.R -lt 30 -and $c.G -lt 30 -and $c.B -lt 30) }
+switch($cmd){
+ 'info' { $b=Load $rest[0]; $minx=9999;$miny=9999;$maxx=-1;$maxy=-1;$semi=0
+   for($y=0;$y -lt $b.Height;$y++){for($x=0;$x -lt $b.Width;$x++){$a=$b.GetPixel($x,$y).A; if($a -gt 0){ if($a -lt 255){$semi++}; if($x -lt $minx){$minx=$x};if($x -gt $maxx){$maxx=$x};if($y -lt $miny){$miny=$y};if($y -gt $maxy){$maxy=$y}}}}
+   "size $($b.Width)x$($b.Height) bbox x$minx-$maxx y$miny-$maxy semi=$semi" }
+ 'blank' { $w= if($rest.Count -gt 1){[int]$rest[1]}else{256}; $h= if($rest.Count -gt 2){[int]$rest[2]}else{256}
+   Save (New-Object System.Drawing.Bitmap $w,$h,([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)) $rest[0] }
+ 'crop' { $b=Load $rest[0]; $x=[int]$rest[2];$y=[int]$rest[3];$w=[int]$rest[4];$h=[int]$rest[5]
+   $o=New-Object System.Drawing.Bitmap $w,$h,([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+   for($j=0;$j -lt $h;$j++){for($i=0;$i -lt $w;$i++){$sx=$x+$i;$sy=$y+$j; if($sx -ge 0 -and $sy -ge 0 -and $sx -lt $b.Width -and $sy -lt $b.Height){$o.SetPixel($i,$j,$b.GetPixel($sx,$sy))}}}
+   Save $o $rest[1] }
+ 'paste' { $d=Load $rest[0]; $sb=Load $rest[1]; $x=[int]$rest[3];$y=[int]$rest[4]; $yc= if($rest.Count -gt 5){[int]$rest[5]}else{-1}
+   for($j=0;$j -lt $sb.Height;$j++){for($i=0;$i -lt $sb.Width;$i++){$dx=$x+$i;$dy=$y+$j; if($dx -lt 0 -or $dy -lt 0 -or $dx -ge $d.Width -or $dy -ge $d.Height){continue}
+     $p=$sb.GetPixel($i,$j)
+     if($dy -ge $yc){ $d.SetPixel($dx,$dy,$p) } elseif($d.GetPixel($dx,$dy).A -eq 0 -and $p.A -gt 0){ $d.SetPixel($dx,$dy,$p) } }}
+   Save $d $rest[2] }
+ 'region' { $d=Load $rest[0]; $sb=Load $rest[1]; $x=[int]$rest[3];$y=[int]$rest[4];$w=[int]$rest[5];$h=[int]$rest[6]
+   for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){$d.SetPixel($i,$j,$sb.GetPixel($i,$j))}}
+   Save $d $rest[2] }
+ 'solid' { $d=Load $rest[0]; $sb=Load $rest[1]; $x=[int]$rest[3];$y=[int]$rest[4];$w=[int]$rest[5];$h=[int]$rest[6]
+   for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ $c=$sb.GetPixel($i,$j); if($c.A -gt 0){ $d.SetPixel($i,$j,$c) } }}
+   Save $d $rest[2] }
+ 'diff' { $a=Load $rest[0]; $b=Load $rest[1]; $n=0; $minx=999;$maxx=-1;$miny=999;$maxy=-1
+   for($y=0;$y -lt $a.Height;$y++){for($x=0;$x -lt $a.Width;$x++){ if($a.GetPixel($x,$y).ToArgb() -ne $b.GetPixel($x,$y).ToArgb()){$n++; if($x -lt $minx){$minx=$x};if($x -gt $maxx){$maxx=$x};if($y -lt $miny){$miny=$y};if($y -gt $maxy){$maxy=$y}}}}
+   "diff $n px  x$minx-$maxx y$miny-$maxy" }
+ 'flip' { $b=Load $rest[0]; $b.RotateFlip([System.Drawing.RotateFlipType]::RotateNoneFlipX); Save $b $rest[1] }
+ 'fist' { $sb=Load $rest[0]; $d=Load $rest[1]; $fx=[int]$rest[3]; $fy=[int]$rest[4]; $tx=[int]$rest[5]; $ty=[int]$rest[6]; $r=[int]$rest[7]
+   $skin=@{}
+   for($y=$fy-$r;$y -le $fy+$r;$y++){ for($x=$fx-$r;$x -le $fx+$r;$x++){ if(IsSkin $sb.GetPixel($x,$y)){ $skin["$x,$y"]=1 } } }
+   for($y=$fy-$r-3;$y -le $fy+$r+3;$y++){ for($x=$fx-$r-3;$x -le $fx+$r+3;$x++){
+     $c=$sb.GetPixel($x,$y); $ok=$skin.ContainsKey("$x,$y")
+     if(-not $ok -and (IsBlack $c)){ for($j=-3;$j -le 3 -and -not $ok;$j++){ for($i=-3;$i -le 3;$i++){ if($skin.ContainsKey("$($x+$i),$($y+$j)")){$ok=$true;break} } } }
+     if($ok){ $d.SetPixel($x-$fx+$tx,$y-$fy+$ty,$c) } } }
+   Save $d $rest[2] }
+ 'map' { $b=Load $rest[0]; $x0=[int]$rest[1];$y0=[int]$rest[2];$x1=[int]$rest[3];$y1=[int]$rest[4]
+   for($y=$y0;$y -le $y1;$y++){ $l="$y "; for($x=$x0;$x -le $x1;$x++){ $c=$b.GetPixel($x,$y); $k='.'
+     if($c.A -gt 0){ if(IsBlack $c){$k='B'} elseif(IsSkin $c){$k='s'} elseif($c.R -lt 150 -and $c.G -lt 90 -and $c.B -lt 40){$k='w'} elseif([math]::Abs($c.R-$c.G) -lt 12 -and [math]::Abs($c.G-$c.B) -lt 14){$k='m'} else {$k='o'} }
+     $l+=$k }; $l } }
+ default { "명령: info blank crop paste region solid diff flip fist map" }
+}

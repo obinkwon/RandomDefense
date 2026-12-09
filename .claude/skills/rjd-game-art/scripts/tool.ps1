@@ -1,0 +1,82 @@
+﻿# 직업 무기(도구)를 직접 그려 주먹에 붙이는 도구. 장면마다 같은 모양이 나온다.
+# 사용:
+#  & tool.ps1 put <src> <out> <무기> <각도> <gx> <gy> <mode> [skinsrc] [r] [tail] [frontv]
+#     무기    : pickaxe(모양 계산, 각도 자유) 또는 weapons\<이름>.txt (3px 칸 그림, 각도 0/90/180/270)
+#     각도    : 시계 방향, 0 = 손잡이 위·날 위쪽 (pickaxe), 칸 그림은 파일 머리말 기준. 음수 대신 330 같은 값
+#     gx gy   : 256 그림에서 주먹(쥐는 곳) 좌표
+#     mode    : front(앞에) / behind(빈 곳에만) / mixed(쥐는 곳에서 frontv 픽셀 안쪽만 앞, 나머지는 뒤)
+#     skinsrc : 붙인 뒤 이 그림의 살색 픽셀을 주먹 둘레 r 안에 다시 덮음 (주먹이 손잡이를 쥔 모양)
+#     tail    : 손잡이 꼬리 길이(쥐는 곳 아래, 픽셀). 기본 16. 두 손이면 44 정도로 두 주먹을 지나게
+#  & tool.ps1 build <job.json> <workdir>
+#     jobs\<직업>.json의 frames를 차례로 만든다 (src·out은 workdir 기준 파일 이름)
+#  & tool.ps1 preview <무기> <각도들 쉼표> <out>   빈 그림에 각도별로 그려 모양 확인
+param([string]$cmd, [Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)
+Add-Type -AssemblyName System.Drawing
+$Here=Split-Path -Parent $MyInvocation.MyCommand.Path
+function Full($p){ return [IO.Path]::GetFullPath($p) }
+function Load($p){ $b0=[System.Drawing.Bitmap]::FromFile((Full $p)); $b=New-Object System.Drawing.Bitmap $b0; $b0.Dispose(); return $b }
+function IsSkin($c){ return ($c.A -gt 0 -and $c.R -gt 170 -and $c.G -gt 110 -and $c.B -lt 170 -and $c.R -gt $c.B+40 -and $c.G -lt 225) }
+$Pal=@{
+ 'B'=[System.Drawing.Color]::FromArgb(255,0,0,0);
+ 'L'=[System.Drawing.Color]::FromArgb(255,126,72,13);
+ 'D'=[System.Drawing.Color]::FromArgb(255,82,32,1);
+ 'H'=[System.Drawing.Color]::FromArgb(255,210,214,220);
+ 'M'=[System.Drawing.Color]::FromArgb(255,150,152,156);
+ 'N'=[System.Drawing.Color]::FromArgb(255,84,86,92)
+}
+# ---- pickaxe: 모양 계산 (v = 손잡이 방향, u = 옆) ----
+function PickShade($u,$v,$tailLen){
+  $VH=50; $CY=18; $RO=40; $AMAX=62
+  if([math]::Abs($u) -le 3.5 -and $v -ge -$tailLen -and $v -le $VH){ if($u -lt 0){ return 'L' } else { return 'D' } }
+  if([math]::Abs($u) -le 6 -and $v -ge $VH-10 -and $v -le $VH+4){ return 'M' }
+  $dv=$v-$CY; $r=[math]::Sqrt($u*$u+$dv*$dv); if($r -lt 1){ return $null }
+  $th=[math]::Atan2($u,$dv)*180/[math]::PI
+  if([math]::Abs($th) -le $AMAX){ $f=1-[math]::Abs($th)/$AMAX; $t=1.5+8.5*[math]::Pow($f,0.6); $ri=$RO-$t
+    if($r -le $RO -and $r -ge $ri){ $k=($r-$ri)/$t; if($k -gt 0.66){ return 'H' } elseif($k -gt 0.28){ return 'M' } else { return 'N' } } }
+  return $null }
+function RenderPick($ang,$gx,$gy,$tailLen){
+  $a=$ang*[math]::PI/180; $sa=[math]::Sin($a); $ca=[math]::Cos($a); $fill=@{}
+  for($PY=[math]::Max(0,$gy-90);$PY -lt [math]::Min(256,$gy+90);$PY++){ for($PX=[math]::Max(0,$gx-90);$PX -lt [math]::Min(256,$gx+90);$PX++){
+    $dx=$PX-$gx; $dy=$PY-$gy; $v=$dx*$sa-$dy*$ca; $u=$dx*$ca+$dy*$sa
+    $k=PickShade $u $v $tailLen; if($k){ $fill["$PX,$PY"]=@($k,$v) } } }
+  return (Outline $fill) }
+# ---- 칸 그림: weapons\*.txt (첫 줄 'grip gx gy' 는 3px 확대 후 픽셀 좌표, 나머지는 칸 줄) ----
+function RenderCells($file,$ang,$gx,$gy){
+  $lines=Get-Content (Full $file) | ?{ $_.Trim() -ne '' -and -not $_.StartsWith('#') }
+  $hd=$lines[0].Split(' '); $GXs=[int]$hd[1]; $GYs=[int]$hd[2]; $art=$lines[1..($lines.Count-1)]
+  $rot=[int]$ang % 360; $fill=@{}
+  for($r=0;$r -lt $art.Count;$r++){ for($c=0;$c -lt $art[$r].Length;$c++){ $ch=[string]$art[$r][$c]; if(-not $Pal.ContainsKey($ch)){continue}
+    foreach($dy in 0,1,2){ foreach($dx in 0,1,2){ $sx=$c*3+$dx; $sy=$r*3+$dy; $rx=$sx-$GXs; $ry=$sy-$GYs
+      switch($rot){ 0 {$ox=$rx;$oy=$ry} 90 {$ox=-$ry;$oy=$rx} 180 {$ox=-$rx;$oy=-$ry} 270 {$ox=$ry;$oy=-$rx} }
+      $fill["$($gx+$ox),$($gy+$oy)"]=@($ch,(-$ry)) } } } }
+  return $fill }
+function Outline($fill){ $out=@{}
+  foreach($key in @($fill.Keys)){ $xy=$key.Split(','); $PX=[int]$xy[0]; $PY=[int]$xy[1]
+    for($j=-3;$j -le 3;$j++){ for($i=-3;$i -le 3;$i++){ $nk="$($PX+$i),$($PY+$j)"; if(-not $fill.ContainsKey($nk) -and -not $out.ContainsKey($nk)){ $out[$nk]=@('B',$fill[$key][1]) } } } }
+  foreach($k in $out.Keys){ $fill[$k]=$out[$k] }; return $fill }
+function Put($src,$out,$weapon,$ang,$gx,$gy,$mode,$skinsrc,$rad,$tail,$frontv){
+  $f=Load $src
+  if($weapon -eq 'pickaxe'){ $fill=RenderPick ([double]$ang) $gx $gy $tail } else { $fill=RenderCells (Join-Path $Here "weapons\$weapon.txt") $ang $gx $gy }
+  foreach($key in $fill.Keys){ $xy=$key.Split(','); $PX=[int]$xy[0]; $PY=[int]$xy[1]; if($PX -lt 0 -or $PY -lt 0 -or $PX -ge 256 -or $PY -ge 256){continue}
+    $v=$fill[$key][1]; $fr=($mode -eq 'front') -or ($mode -eq 'mixed' -and $v -lt $frontv)
+    if($fr -or $f.GetPixel($PX,$PY).A -eq 0){ $f.SetPixel($PX,$PY,$Pal[$fill[$key][0]]) } }
+  if($skinsrc){ $sk=Load $skinsrc
+    for($PY=$gy-$rad;$PY -le $gy+$rad;$PY++){ for($PX=$gx-$rad;$PX -le $gx+$rad;$PX++){ if($PX -lt 0 -or $PY -lt 0 -or $PX -ge 256 -or $PY -ge 256){continue}
+      $c=$sk.GetPixel($PX,$PY); if(IsSkin $c){ $f.SetPixel($PX,$PY,$c) } } } }
+  $f.Save((Full $out),[System.Drawing.Imaging.ImageFormat]::Png) }
+switch($cmd){
+ 'put' { $sk= if($rest.Count -gt 7 -and $rest[7]){$rest[7]}else{$null}; $rad= if($rest.Count -gt 8){[int]$rest[8]}else{14}
+   $tail= if($rest.Count -gt 9){[int]$rest[9]}else{16}; $fv= if($rest.Count -gt 10){[int]$rest[10]}else{30}
+   Put $rest[0] $rest[1] $rest[2] $rest[3] ([int]$rest[4]) ([int]$rest[5]) $rest[6] $sk $rad $tail $fv }
+ 'build' { $job=Get-Content (Full $rest[0]) -Raw -Encoding UTF8 | ConvertFrom-Json; $wd=$rest[1]
+   foreach($fr in $job.frames){ if(-not $fr.angle -and $fr.angle -ne 0){ continue }
+     $sk= if($fr.skin){ Join-Path $wd $fr.skin }else{ $null }
+     $rad= if($fr.r){[int]$fr.r}else{14}; $tail= if($fr.tail){[int]$fr.tail}else{16}; $fv= if($fr.frontv){[int]$fr.frontv}else{30}
+     Put (Join-Path $wd $fr.src) (Join-Path $wd $fr.out) $job.weapon $fr.angle ([int]$fr.grip[0]) ([int]$fr.grip[1]) $fr.mode $sk $rad $tail $fv
+     "$($fr.name) -> $($fr.out)" } }
+ 'preview' { $angs=$rest[1].Split(','); $o=New-Object System.Drawing.Bitmap 256,256,([System.Drawing.Imaging.PixelFormat]::Format32bppArgb); $tmp=Join-Path $env:TEMP 'tool_preview.png'
+   $o.Save($tmp); $i=0
+   foreach($an in $angs){ $gx=50+$i*80; Put $tmp $tmp $rest[0] $an $gx 170 'front' $null 14 16 30; $i++ }
+   Copy-Item $tmp (Full $rest[2]) -Force; "preview -> $($rest[2])" }
+ default { "명령: put build preview" }
+}

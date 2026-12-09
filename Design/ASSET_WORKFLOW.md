@@ -38,7 +38,10 @@
 - 직업 얼굴 표정·눈빛은 직업마다 따로 적지 않고 기본 몸 템플릿과 같게 한다.
 - 직업은 **기본 몸에 옷을 입히고 자세만 바꾸는 방식**으로 만든다. 새로 그리는 생성 도구(`create_image_*`)는 쓰지 않고 `edit_image_pixen`으로 고친다.
   - 대기: 기본 몸 그림에 머리카락·모자·의상·무기만 입힌다. 프롬프트에 "Keep face shape, eyes, head size, body size and feet pixel-identical"을 넣는다.
-  - 공격: 바로 앞 장의 팔·무기 자세만 바꾼다. 프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms and weapon pose"를 넣는다.
+  - 만들기 전에 자세표(무기 모양, 한 손·두 손, 장면별 무기 각도, 대기에 무기를 드는지)를 글로 먼저 확인받는다. 날 있는 무기는 베는 날이 적(화면 오른쪽)을 보게 한다.
+  - 공격: 팔만 바꾼 빈 주먹 그림을 만든다. 프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms. Hands are empty, no tool"을 넣는다.
+  - 무기는 PixelLab에 맡기지 않고, 직접 그린 무기를 각도만 바꿔 주먹에 붙인다 (장마다 같은 모양). 도구: `.claude/skills/rjd-game-art/scripts/` (`tool.ps1`, `img.ps1`, `finish.ps1`, 직업별 `jobs/*.json`).
+  - 두 손 자세처럼 pixen이 두 번 못 그리면 더 돌리지 않는다. 한 장만 얻어 여러 장면에 재사용한다.
 - `edit_image_pixen`에 256 그림 전체를 넣으면 캐릭터를 10~12px 크게 다시 그린다. 그래서 **캐릭터 둘레만 잘라서** 넣고(무기 움직일 자리는 남김, 예: 176×208), 결과를 같은 자리에 다시 붙인다.
   - 옷 입히기는 머리를 빼고 목 아래만 잘라 고친 뒤, 기본 몸 머리에 붙이고 머리색만 직접 바꾼다.
   - 붙인 뒤 머리 꼭대기·발바닥 높이·발 x 위치가 대기와 같은지 재고, 밀렸으면 그만큼 옮긴다.
