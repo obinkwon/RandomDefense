@@ -28,6 +28,12 @@ MonoBehaviour:
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
+  idleSprite: {fileID: 21300000, guid: 9ff4c3c922f542419ce29d809ba340fb, type: 3}
+  attackFrames:
+  - {fileID: 21300000, guid: d6bf146bfef1499db01215fb284a6d33, type: 3}
+  - {fileID: 21300000, guid: 23a0d826db7b46dab51d403a77c6c9fb, type: 3}
+  - {fileID: 21300000, guid: 090b19ca7cab40cc9a19ecda83b51a80, type: 3}
+  - {fileID: 21300000, guid: 1a939ff34b3e40d0b5121844ce39bde6, type: 3}
   skillName: "\ubd80\uc2dd"
   skillDescription: "\ub9de\uc740 \uc801 \ub9c8\ubc95 \ud53c\ud574\ub7c9 20% \uc99d\uac00(3\ucd08)"
   trigger: 0
