@@ -46,6 +46,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-bodyguard.html` | 경호원 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `unit-entomologist.html` | 곤충학자 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `unit-scientist.html` | 과학자 · 기본과 공격 모션 (좌·우), 2026-12-09 시안 | 왼쪽 방향 체크박스 |
+| `unit-businessman.html` | 사업가 · 기본과 공격 모션 (좌·우), 2026-12-09 시안 | 왼쪽 방향 체크박스 |
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |
 | `enemy-motion.html` | 적별 이동 모션 (적마다 이동 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
@@ -54,7 +55,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-12-03 시안 | 왼쪽 방향 체크박스 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
-| `assets/` | 보드에 쓰인 이미지 235장 (이름 규칙은 아래) | |
+| `assets/` | 보드에 쓰인 이미지 246장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 
