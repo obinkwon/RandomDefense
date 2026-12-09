@@ -6,9 +6,9 @@
 
 | 기준 | 파일 | 무엇을 맞추나 |
 | --- | --- | --- |
-| 검사 기본 | `Design/Preview/assets/units/unit_swordsman_idle.png` | 화풍 전체 (픽셀 밀도, 외곽선, 음영, 색감). 적 유닛 그리는 방식 |
-| 기본 몸 템플릿 | `Design/Preview/assets/units/unit_base_body_right.png` (128×128을 2배로 키운 256×256) | 직업과 사람형 적의 몸 비율, 얼굴 |
-| 기본 몸 (게임 임시) | `Assets/Art/Sprites/Units/placeholder_job.png` (56×86) | 위와 같은 그림을 자른 것 |
+| 검사 기본 | `Design/Preview/assets/units/unit_swordsman_idle.png` | 화풍 전체 (픽셀 밀도, 외곽선, 음영, 색감). 적 유닛 그리는 방식. 몸·얼굴형은 예전 것이라 새 기본 몸으로 다시 맞추는 중 (직업 만들 때는 넣지 않음) |
+| 기본 몸 템플릿 | `Design/Preview/assets/units/unit_base_body_right.png` (256×256. 2026-12-09 경호원 몸·얼굴형 기준으로 바꿈) | 직업과 사람형 적의 몸 비율, 얼굴형, 눈, 머리 크기. 직업은 이 그림을 바로 고쳐서 시작 |
+| 기본 몸 (게임 임시) | `Assets/Art/Sprites/Units/placeholder_job.png` (56×86) | 예전 기본 몸(2026-12-09 전)을 자른 것 |
 | 마나 결정 아이콘 | `Design/Preview/assets/ui/icon_crystal.png` | 아이콘 15개의 기준 |
 | 소환 이펙트 | `fx_summon_portal_1~4.png` (특히 `_4`) | 공통 이펙트 크기·외곽선·명암·결. PixelLab 바탕 이미지 |
 | 잔디 1 | `Design/Preview/assets/maps/map_grass_1.png` | 맵 타일 색·밝기·질감 |

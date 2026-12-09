@@ -26,7 +26,8 @@
 
 | 에셋 | 넣을 그림 |
 | --- | --- |
-| 직업, 사람형 적 | 검사 `unit_swordsman_idle.png` + 기본 몸 `unit_base_body_right.png` |
+| 직업 | 기본 몸 `unit_base_body_right.png` 한 장 (그 그림을 직접 고쳐서 시작). 검사는 예전 몸이라 4직업을 새 몸으로 맞출 때까지 넣지 않는다 |
+| 사람형 적 | 기본 몸 `unit_base_body_right.png` (+ 화풍은 검사 `unit_swordsman_idle.png`) |
 | 비사람형 적 | 검사 `unit_swordsman_idle.png` |
 | 아이콘 | 마나 결정 `icon_crystal.png` |
 | 이펙트 | 소환 차원문 `fx_summon_portal_4.png` |
@@ -35,6 +36,10 @@
 - 위치는 [REFERENCE_INDEX](REFERENCE_INDEX.md#기준-이미지).
 - 관련 없는 이전 시안은 넣지 않는다 (그대로 베껴서 새 그림이 안 나온다).
 - 직업 얼굴 표정·눈빛은 직업마다 따로 적지 않고 기본 몸 템플릿과 같게 한다.
+- 직업은 **기본 몸에 옷을 입히고 자세만 바꾸는 방식**으로 만든다. 새로 그리는 생성 도구(`create_image_*`)는 쓰지 않고 `edit_image_pixen`으로 고친다.
+  - 대기: 기본 몸 그림에 머리카락·모자·의상·무기만 입힌다. 프롬프트에 "Keep face shape, eyes, head size, body size and feet pixel-identical"을 넣는다.
+  - 공격: 바로 앞 장의 팔·무기 자세만 바꾼다. 프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms and weapon pose"를 넣는다.
+- 대기 그림이 나오면 기본 몸과 나란히 놓고 얼굴형·눈·머리 크기·테두리를 본다. 눈이 커지거나 반사광이 생기면 기본 몸 눈으로 직접 바꾸고, 테두리가 얇으면 바깥 2px를 더 두른다. 머리 크기나 얼굴형이 달라졌으면 버리고 다시 만든다.
 
 ## 3. 만들기
 
@@ -51,7 +56,7 @@
 
 | 에셋 | 순서 |
 | --- | --- |
-| 직업 | 기본(idle) → 공격 4(쉬는 자세) → 1 → 2 → 3. 바로 앞 장을 고쳐서 다음 장을 만든다 |
+| 직업 | 기본 몸 → (옷 입히기) 기본(idle) → (자세 바꾸기) 공격 4(쉬는 자세) → 1 → 2 → 3. 바로 앞 장을 고쳐서 다음 장을 만든다. 장마다 얼굴·눈·머리 크기가 대기와 같은지 본다 |
 | 적 | 기본 → 이동 1 → 2 → 3 → 4. 4에서 1로 이어지는지 본다 |
 | 아이콘 | 마나 결정을 기준으로 하나씩 |
 | 이펙트 | 3장(가장 센 장)을 먼저 → 나머지 장을 맞춘다 |

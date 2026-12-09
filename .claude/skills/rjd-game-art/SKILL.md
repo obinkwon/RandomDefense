@@ -26,7 +26,8 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
 
 | 에셋 | 넣을 그림 (`Design/Preview/assets/`) |
 | --- | --- |
-| 직업, 사람형 적 | `units/unit_swordsman_idle.png` + `units/unit_base_body_right.png` |
+| 직업 | `units/unit_base_body_right.png` 한 장. 이 그림을 바로 고쳐서 시작한다 (검사는 예전 몸이라 4직업을 다시 맞출 때까지 넣지 않음) |
+| 사람형 적 | `units/unit_base_body_right.png` + 화풍은 `units/unit_swordsman_idle.png` |
 | 비사람형 적 | `units/unit_swordsman_idle.png` |
 | 아이콘 | `ui/icon_crystal.png` |
 | 이펙트 | `effects/fx_summon_portal_4.png` |
@@ -42,6 +43,14 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
 - 처음부터 `PIXEL_RULES`의 크기로 만든다. 큰 그림을 줄여서 만들지 않는다. 크기를 바꿔야 하면 정수배·최근접 보간만.
 - 직업·적·이펙트·소품은 투명 배경. 반투명 픽셀, 부드러운 번짐 금지.
 - 직업 얼굴 표정·눈빛은 직업마다 바꾸지 않고 기본 몸 템플릿과 같게 한다.
+- 직업은 **기본 몸 템플릿에 옷을 입히고 자세만 바꾸는 방식**으로 만든다. 처음부터 새로 그리는 생성 도구(`create_image_*`)는 쓰지 않는다. 기본 몸 업로드는 3일 뒤 사라지므로 새 작업 때 다시 올린다.
+  1. 옷 입히기 (대기): 기본 몸을 `edit_image_pixen`으로 고쳐 시트의 머리카락·모자·의상·무기만 입힌다. 프롬프트에 "Keep face shape, eyes, head size, body size and feet pixel-identical"을 넣는다.
+  2. 자세 바꾸기 (공격 4 → 1 → 2 → 3): 바로 앞 장을 고쳐 팔·무기 자세만 바꾼다. 프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms and weapon pose"를 넣는다.
+- 대기 그림이 나오면 기본 몸과 나란히 놓고 본다 (`STYLE_GUIDE` §1).
+  - 눈: 세로 점 눈(256 그림에서 6×10px), 흰 반사광 없음. 커지거나 반사광이 있으면 직접 점 눈으로 바꾼다.
+  - 테두리: 바깥 4px(256 그림). 2px로 얇으면 바깥에 검은 2px를 더 두른다.
+  - 머리 크기·얼굴형·키가 다르면 버리고 다시 만든다.
+- 공격 4장도 장마다 얼굴·눈·머리 크기가 대기와 같은지 본다.
 - 이펙트(공통·보스·직업)는 `STYLE_GUIDE` §5를 따르고, 거기 있는 **PixelLab 설명 문장**을 매번 프롬프트에 붙인다. 보스 이펙트 색은 보스 몸 색.
 - 프롬프트에는 `DESIGN_GUIDE` §5 금지 규칙을 붙인다 (글자·숫자·로고, 픽셀아트가 아닌 그림체, 의미에 맞지 않는 색, 군사 소품, 이모지).
 
