@@ -423,15 +423,15 @@ public static class HudSetup
         return image;
     }
 
-    // 직업 정보 (세로형 미리보기: 위쪽 434×140, 1.6배). 위쪽 한 줄(카운터·< 버튼)을 덮고, 떠 있는 동안 그 둘은 숨는다 (GameUI).
-    // 왼쪽 대기 그림, 가운데 이름·등급·역할 / 공격력·공격 속도 / 사거리, 오른쪽 가운데 판매 가격.
+    // 직업 정보 (세로형 미리보기: 위쪽 434×176, 1.6배). 위쪽 한 줄(카운터·< 버튼)을 덮고, 떠 있는 동안 그 둘은 숨는다 (GameUI).
+    // 왼쪽 대기 그림, 가운데 이름·등급·역할 / 공격력·공격 속도 / 사거리 / 특수공격, 오른쪽 가운데 판매 가격.
     private static void BuildJobInfo(RectTransform hud, SerializedObject so)
     {
         RectTransform panel = NewRect("JobInfo", hud);
         panel.anchorMin = new Vector2(0, 1);
         panel.anchorMax = new Vector2(1, 1);
         panel.pivot = new Vector2(0.5f, 1);
-        panel.offsetMin = new Vector2(13, -6 - 224);
+        panel.offsetMin = new Vector2(13, -6 - 282);
         panel.offsetMax = new Vector2(-13, -6);
         Tiled(panel, "counter_panel", 3.2f);
 
@@ -441,14 +441,17 @@ public static class HudSetup
         portrait.preserveAspect = true;
 
         // 이름(28)과 등급·역할 이름표(16)는 글자 길이만큼 이어 붙인다.
-        RectTransform nameLine = TagLine(panel, "NameLine", 49);
+        // 네 줄(이름 / 공격력 / 사거리 / 특수공격)을 세로 가운데(위로 3)에 모은다. 줄 간격은 이름 아래 54, 나머지 46.
+        RectTransform nameLine = TagLine(panel, "NameLine", 72);
         TMP_Text name = InfoText(nameLine, 45);
         name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
         JobTag gradeTag = Tag(nameLine);
         JobTag roleTag = Tag(nameLine);
 
-        TMP_Text damage = InfoText(InfoLine(panel, "Damage", 156, -5, 400, 40), 29);
-        TMP_Text range = InfoText(InfoLine(panel, "Range", 156, -51, 400, 40), 29);
+        TMP_Text damage = InfoText(InfoLine(panel, "Damage", 156, 18, 400, 40), 29);
+        TMP_Text range = InfoText(InfoLine(panel, "Range", 156, -28, 400, 40), 29);
+        // 특수공격: 이름(18, 금색) · 설명(14) · 값(16, 초록)을 한 줄에 (GameUI가 크기·색 태그로 채움). 특수공격이 없으면 숨김.
+        TMP_Text skill = InfoText(InfoLine(panel, "Skill", 156, -74, 440, 40), 29);
 
         // 판매 가격: 오른쪽 가운데에 마나 결정 아이콘(30)과 개수(22)
         RectTransform priceRect = NewRect("Price", panel);
@@ -471,6 +474,7 @@ public static class HudSetup
         so.FindProperty("roleTag").objectReferenceValue = roleTag;
         so.FindProperty("infoDamage").objectReferenceValue = damage;
         so.FindProperty("infoRange").objectReferenceValue = range;
+        so.FindProperty("infoSkill").objectReferenceValue = skill;
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
     }

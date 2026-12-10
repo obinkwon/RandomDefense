@@ -30,6 +30,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private JobTag roleTag;
     [SerializeField] private TMP_Text infoDamage;
     [SerializeField] private TMP_Text infoRange;
+    [Tooltip("특수공격 한 줄: 이름 · 설명 · 값. 동작하는 특수공격이 없는 직업이면 숨긴다.")]
+    [SerializeField] private TMP_Text infoSkill;
     [SerializeField] private TMP_Text infoPrice;
 
     [Header("Top Menu (오른쪽 위)")]
@@ -170,10 +172,21 @@ public class GameUI : MonoBehaviour
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
         // 풍작(농부)으로 늘어난 피해는 미리보기처럼 초록 글씨로 뒤에 붙인다.
         float baseDamage = job.attackDamage + job.spellPower;
-        float bonus = unit.TryGetComponent(out JobAttack attack) ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
+        bool hasAttack = unit.TryGetComponent(out JobAttack attack);
+        float bonus = hasAttack ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
         string bonusText = bonus > 0f ? $" <color=#7DFF8A>(+{bonus:0.#})</color>" : "";
         infoDamage.text = $"공격력 {baseDamage:0.##}{bonusText} · 1초에 {job.attackSpeed:0.##}번";
         infoRange.text = $"사거리 {job.attackRange:0.##}칸";
+
+        // 미리보기 글자 18 · 14 · 16 (× 1.6 = 29 · 22 · 26), 간격 6 → 띄어쓰기
+        if (infoSkill != null)
+        {
+            string description = null, value = null;
+            bool hasSkill = hasAttack && attack.TryGetSkillLine(out description, out value);
+            infoSkill.gameObject.SetActive(hasSkill);
+            if (hasSkill)
+                infoSkill.text = $"<color=#FFE2A8>{job.skillName}</color> <size=22>{description}</size> <size=26><color=#7DFF8A>{value}</color></size>";
+        }
         infoPrice.text = job.sellPrice.ToString();
     }
 

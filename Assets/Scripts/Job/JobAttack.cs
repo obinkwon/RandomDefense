@@ -32,6 +32,30 @@ public class JobAttack : MonoBehaviour
     // 풍작으로 늘어난 피해 배율. 정보 창에도 보인다.
     public float DamageMultiplier => 1f + harvestPercent / 100f;
 
+    // 정보 창 특수공격 줄의 설명과 값 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false.
+    public bool TryGetSkillLine(out string description, out string value)
+    {
+        JobData job = unit != null ? unit.JobData : null;
+        description = value = null;
+
+        if (job == null)
+            return false;
+
+        switch (job.id)
+        {
+            case FarmerId:
+                description = $"스테이지마다 +{job.effectValue:0.##}%";
+                value = $"+{harvestPercent:0.##}%";
+                return true;
+            case MinerId:
+                description = "맞은 적 물리 피해";
+                value = $"+{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private void Awake()
     {
         unit = GetComponent<JobUnit>();
