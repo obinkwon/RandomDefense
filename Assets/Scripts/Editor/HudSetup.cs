@@ -424,7 +424,7 @@ public static class HudSetup
     }
 
     // 직업 정보 (세로형 미리보기: 위쪽 434×176, 1.6배). 위쪽 한 줄(카운터·< 버튼)을 덮고, 떠 있는 동안 그 둘은 숨는다 (GameUI).
-    // 왼쪽 대기 그림, 가운데 이름·등급·역할 / 공격력·공격 속도 / 사거리 / 특수공격, 오른쪽 가운데 판매 가격.
+    // 왼쪽 대기 그림·이름, 가운데 등급·역할·공격 타입 / 피해량·공격 속도·사거리 / 특수공격, 오른쪽 가운데 판매 가격.
     private static void BuildJobInfo(RectTransform hud, SerializedObject so)
     {
         RectTransform panel = NewRect("JobInfo", hud);
@@ -435,24 +435,26 @@ public static class HudSetup
         panel.offsetMax = new Vector2(-13, -6);
         Tiled(panel, "counter_panel", 3.2f);
 
-        // 안쪽 여백 위 16, 아래 22라 가운데를 3 올린다. 그림 칸 64×96.
-        RectTransform portraitRect = InfoLine(panel, "Portrait", 32, 3, 102, 154);
+        // 안쪽 여백 위 16, 아래 22라 가운데를 3 올린다. 왼쪽: 그림(102×120) 아래에 이름.
+        RectTransform portraitRect = InfoLine(panel, "Portrait", 32, 28, 102, 120);
         Image portrait = portraitRect.gameObject.AddComponent<Image>();
         portrait.preserveAspect = true;
-
-        // 이름(28)과 등급·역할 이름표(16)는 글자 길이만큼 이어 붙인다.
-        // 네 줄(이름 / 공격력 / 사거리 / 특수공격)을 세로 가운데(위로 3)에 모은다. 줄 간격은 이름 아래 54, 나머지 46.
-        RectTransform nameLine = TagLine(panel, "NameLine", 72);
-        TMP_Text name = InfoText(nameLine, 45);
+        TMP_Text name = InfoText(InfoLine(panel, "Name", 13, -56, 140, 40), 32);
+        name.alignment = TextAlignmentOptions.Center;
         name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
-        JobTag gradeTag = Tag(nameLine);
-        JobTag roleTag = Tag(nameLine);
 
-        TMP_Text damage = InfoText(InfoLine(panel, "Damage", 156, 18, 400, 40), 29);
-        TMP_Text range = InfoText(InfoLine(panel, "Range", 156, -28, 400, 40), 29);
+        // 가운데 세 줄(이름표 / 수치 / 특수공격)을 같은 간격 9로 모은다.
+        // 이름표: 등급·역할·공격 타입을 글자 길이만큼 이어 붙인다.
+        RectTransform tagLine = TagLine(panel, "TagLine", 67);
+        JobTag gradeTag = Tag(tagLine);
+        JobTag roleTag = Tag(tagLine);
+        JobTag attackTypeTag = Tag(tagLine);
+
+        // 수치: 피해량 · 1초에 공격 횟수 · 사거리를 숫자만
+        TMP_Text damage = InfoText(InfoLine(panel, "Stats", 156, 11, 400, 40), 29);
         // 특수공격 칸: 왼쪽 정렬 네모(44 × 1.6 = 70)에 스킬 아이콘(32 → 51). 누르면 창 아래에 자세한 설명. 특수공격이 없으면 숨김.
         // 미리보기의 받은 버프 칸(오른쪽 정렬)은 버프 직업이 아직 없어 만들지 않는다.
-        RectTransform skillRect = InfoLine(panel, "SkillSlot", 156, -74, 70, 70);
+        RectTransform skillRect = InfoLine(panel, "SkillSlot", 156, -53, 70, 70);
         skillRect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
         Button skillButton = skillRect.gameObject.AddComponent<Button>();
         skillButton.transition = Selectable.Transition.None;
@@ -481,8 +483,8 @@ public static class HudSetup
         so.FindProperty("infoName").objectReferenceValue = name;
         so.FindProperty("gradeTag").objectReferenceValue = gradeTag;
         so.FindProperty("roleTag").objectReferenceValue = roleTag;
+        so.FindProperty("attackTypeTag").objectReferenceValue = attackTypeTag;
         so.FindProperty("infoDamage").objectReferenceValue = damage;
-        so.FindProperty("infoRange").objectReferenceValue = range;
         so.FindProperty("infoSkillButton").objectReferenceValue = skillButton;
         so.FindProperty("infoSkillIcon").objectReferenceValue = skillIcon;
         so.FindProperty("skillPopup").objectReferenceValue = popup.root;

@@ -21,6 +21,13 @@ public class JobTag : MonoBehaviour
         background.color = RoleColor(role);
     }
 
+    // 공격 타입: 주문력이 공격력보다 크면 마법
+    public void SetAttackType(bool magic)
+    {
+        label.text = magic ? "마법" : "물리";
+        background.color = magic ? new Color32(0x5a, 0x4a, 0xc0, 0xff) : new Color32(0x8a, 0x6a, 0x3a, 0xff);
+    }
+
     public static string GradeName(JobGrade grade)
     {
         switch (grade)

@@ -28,8 +28,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text infoName;
     [SerializeField] private JobTag gradeTag;
     [SerializeField] private JobTag roleTag;
+    [SerializeField] private JobTag attackTypeTag;
     [SerializeField] private TMP_Text infoDamage;
-    [SerializeField] private TMP_Text infoRange;
     [Tooltip("특수공격 칸: 스킬 아이콘 네모. 누르면 자세한 설명이 열리고 닫힌다. 동작하는 특수공격이 없는 직업이면 숨긴다.")]
     [SerializeField] private Button infoSkillButton;
     [SerializeField] private Image infoSkillIcon;
@@ -188,10 +188,8 @@ public class GameUI : MonoBehaviour
         bool hasAttack = unit.TryGetComponent(out JobAttack attack);
         float bonus = hasAttack ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
         string bonusText = bonus > 0f ? $" <color=#7DFF8A>(+{bonus:0.#})</color>" : "";
-        // 마법만 쓰는 직업(과학자)은 미리보기처럼 "마법 공격력"
-        string damageLabel = job.attackDamage <= 0f && job.spellPower > 0f ? "마법 공격력" : "공격력";
-        infoDamage.text = $"{damageLabel} {baseDamage:0.##}{bonusText} · 1초에 {job.attackSpeed:0.##}번";
-        infoRange.text = $"사거리 {job.attackRange:0.##}칸";
+        attackTypeTag.SetAttackType(job.spellPower > job.attackDamage);
+        infoDamage.text = $"{baseDamage:0.##}{bonusText}   {job.attackSpeed:0.##}   {job.attackRange:0.##}";
 
         // 특수공격 칸: 다른 직업을 고르면 자세한 설명은 닫는다. 값(풍작 %)은 열려 있는 동안 매 프레임 새로.
         if (infoSkillButton != null)
