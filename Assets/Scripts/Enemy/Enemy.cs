@@ -29,6 +29,11 @@ public class Enemy : MonoBehaviour
     private float breakTimer;
     public float PhysicalVulnerability => breakTimer > 0f ? breakRate : 0f;
 
+    // 부식 (과학자): 받는 마법 피해 증가. 곡괭이 깨기와 같은 방식 (중첩 없음, 다시 맞으면 시간만 처음부터).
+    private float corrodeRate;
+    private float corrodeTimer;
+    public float MagicVulnerability => corrodeTimer > 0f ? corrodeRate : 0f;
+
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
     // 머리 위 체력바의 빨간 칸. 남은 체력 비율만큼 가로로 줄인다.
@@ -140,6 +145,13 @@ public class Enemy : MonoBehaviour
                 breakRate = 0f;
         }
 
+        if (corrodeTimer > 0f)
+        {
+            corrodeTimer -= Time.deltaTime;
+            if (corrodeTimer <= 0f)
+                corrodeRate = 0f;
+        }
+
         Vector3 target = waypoints[nextWaypoint].position;
 
         // 원본 그림은 오른쪽을 본다. 왼쪽으로 갈 때만 뒤집고, 위아래로 갈 때는 직전 방향 유지.
@@ -165,7 +177,7 @@ public class Enemy : MonoBehaviour
 
     public void TakeDamage(Damage hit)
     {
-        TakeDamage(hit.physical * (1f + PhysicalVulnerability) + hit.magic);
+        TakeDamage(hit.physical * (1f + PhysicalVulnerability) + hit.magic * (1f + MagicVulnerability));
     }
 
     public void TakeDamage(float damage)
@@ -295,22 +307,37 @@ public class Enemy : MonoBehaviour
     // 처음 걸릴 때만 몸 가운데에 금 4장을 보여 주고, 걸려 있는 동안 다시 맞으면 시간만 처음부터 다시 센다 (%는 늘지 않음).
     public void ApplyBreak(float percent, float duration)
     {
+        if (ApplyDebuff(ref breakRate, ref breakTimer, percent, duration))
+            PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.minerBreak : null);
+    }
+
+    // 부식. percent: 받는 마법 피해 증가(20 = +20%), duration: 초. 곡괭이 깨기와 같은 방식, 이펙트는 산성 방울 4장.
+    public void ApplyCorrode(float percent, float duration)
+    {
+        if (ApplyDebuff(ref corrodeRate, ref corrodeTimer, percent, duration))
+            PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.scientistCorrode : null);
+    }
+
+    // 처음 걸렸으면 true. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것, 쌓이지 않음).
+    private bool ApplyDebuff(ref float rate, ref float timer, float percent, float duration)
+    {
         if (!IsAlive || percent <= 0f || duration <= 0f)
-            return;
+            return false;
 
-        bool first = breakTimer <= 0f;
-        breakRate = first ? percent / 100f : Mathf.Max(breakRate, percent / 100f);
-        breakTimer = duration;
+        bool first = timer <= 0f;
+        rate = first ? percent / 100f : Mathf.Max(rate, percent / 100f);
+        timer = duration;
+        return first;
+    }
 
-        if (!first)
-            return;
-
-        EffectLibrary lib = EffectLibrary.Instance;
-        if (lib == null)
+    // 적 몸 가운데에서 4장 (0.1초씩). 적을 따라 움직인다.
+    private void PlayBodyEffect(Sprite[] frames)
+    {
+        if (frames == null || frames.Length == 0)
             return;
 
         float bodyY = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0f;
-        GameObject fx = EffectLibrary.Play(lib.minerBreak, transform.position + new Vector3(0f, bodyY, 0f), 50, 10f);
+        GameObject fx = EffectLibrary.Play(frames, transform.position + new Vector3(0f, bodyY, 0f), 50, 10f);
         if (fx != null)
             fx.transform.SetParent(transform, true);
     }

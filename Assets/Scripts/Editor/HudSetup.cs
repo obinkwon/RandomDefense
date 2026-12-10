@@ -450,8 +450,17 @@ public static class HudSetup
 
         TMP_Text damage = InfoText(InfoLine(panel, "Damage", 156, 18, 400, 40), 29);
         TMP_Text range = InfoText(InfoLine(panel, "Range", 156, -28, 400, 40), 29);
-        // 특수공격: 이름(18, 금색) · 설명(14) · 값(16, 초록)을 한 줄에 (GameUI가 크기·색 태그로 채움). 특수공격이 없으면 숨김.
-        TMP_Text skill = InfoText(InfoLine(panel, "Skill", 156, -74, 440, 40), 29);
+        // 특수공격 칸: 왼쪽 정렬 네모(44 × 1.6 = 70)에 스킬 아이콘(32 → 51). 누르면 창 아래에 자세한 설명. 특수공격이 없으면 숨김.
+        // 미리보기의 받은 버프 칸(오른쪽 정렬)은 버프 직업이 아직 없어 만들지 않는다.
+        RectTransform skillRect = InfoLine(panel, "SkillSlot", 156, -74, 70, 70);
+        skillRect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        Button skillButton = skillRect.gameObject.AddComponent<Button>();
+        skillButton.transition = Selectable.Transition.None;
+        Inset(skillRect, "Rim", 5, new Color32(0xe0, 0xa8, 0x4a, 0xff));
+        Inset(skillRect, "Fill", 10, new Color32(0x6b, 0x3f, 0x1f, 0xff));
+        Image skillIcon = Centered(skillRect, "Icon", 51);
+
+        SkillPopup popup = BuildSkillPopup(panel);
 
         // 판매 가격: 오른쪽 가운데에 마나 결정 아이콘(30)과 개수(22)
         RectTransform priceRect = NewRect("Price", panel);
@@ -474,9 +483,113 @@ public static class HudSetup
         so.FindProperty("roleTag").objectReferenceValue = roleTag;
         so.FindProperty("infoDamage").objectReferenceValue = damage;
         so.FindProperty("infoRange").objectReferenceValue = range;
-        so.FindProperty("infoSkill").objectReferenceValue = skill;
+        so.FindProperty("infoSkillButton").objectReferenceValue = skillButton;
+        so.FindProperty("infoSkillIcon").objectReferenceValue = skillIcon;
+        so.FindProperty("skillPopup").objectReferenceValue = popup.root;
+        so.FindProperty("skillPopupIcon").objectReferenceValue = popup.icon;
+        so.FindProperty("skillPopupName").objectReferenceValue = popup.name;
+        so.FindProperty("skillPopupDesc").objectReferenceValue = popup.description;
+        so.FindProperty("skillPopupValue").objectReferenceValue = popup.value;
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
+    }
+
+    private struct SkillPopup
+    {
+        public GameObject root;
+        public Image icon;
+        public TMP_Text name, description, value;
+    }
+
+    // 특수공격 자세히 (미리보기 300 폭, 1.6배 = 480). 정보 창 오른쪽 아래에서 13 아래, 오른쪽 13 안쪽.
+    // 테두리 3(#1d140d) + 안쪽 선 2(#8a5a2b) + 바탕 #2c1a0e, 여백 위아래 12 · 좌우 14.
+    // 머리줄(아이콘 32, 이름 20 금색, "특수공격" 이름표) / 설명 15 / 값 16 초록. 높이는 글 길이에 맞춘다.
+    private static SkillPopup BuildSkillPopup(RectTransform panel)
+    {
+        RectTransform root = NewRect("SkillPopup", panel);
+        root.anchorMin = root.anchorMax = new Vector2(1, 0);
+        root.pivot = new Vector2(1, 1);
+        root.anchoredPosition = new Vector2(-13, -13);
+        root.sizeDelta = new Vector2(480, 200);
+        root.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        IgnoreLayout(Inset(root, "Rim", 5, new Color32(0x8a, 0x5a, 0x2b, 0xff)));
+        IgnoreLayout(Inset(root, "Fill", 8, new Color32(0x2c, 0x1a, 0x0e, 0xff)));
+
+        VerticalLayoutGroup column = root.gameObject.AddComponent<VerticalLayoutGroup>();
+        column.padding = new RectOffset(5 + 22, 5 + 22, 5 + 19, 5 + 19);
+        column.spacing = 10;
+        column.childControlWidth = true;
+        column.childControlHeight = true;
+        column.childForceExpandWidth = true;
+        column.childForceExpandHeight = false;
+        root.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        RectTransform header = NewRect("Header", root);
+        HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.spacing = 13;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+
+        RectTransform iconRect = NewRect("Icon", header);
+        Image icon = iconRect.gameObject.AddComponent<Image>();
+        icon.preserveAspect = true;
+        LayoutElement iconSize = iconRect.gameObject.AddComponent<LayoutElement>();
+        iconSize.preferredWidth = iconSize.preferredHeight = 51;
+
+        TMP_Text name = InfoText(header, 32);
+        name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+
+        RectTransform tag = Instantiate("Tag_Job", header);
+        TMP_Text tagLabel = tag.GetComponentInChildren<TMP_Text>();
+        tagLabel.text = "특수공격";
+        tagLabel.fontSize = 26;
+        Image tagBack = tag.GetComponent<Image>();
+        if (tagBack != null)
+            tagBack.color = RecipeTablePanel.GradeColor(JobGrade.Normal);
+        Object.DestroyImmediate(tag.GetComponent<JobTag>()); // 글자를 GameUI가 바꾸지 않는다
+
+        TMP_Text description = InfoText(root, 24);
+        description.textWrappingMode = TextWrappingModes.Normal;
+        description.lineSpacing = 10;
+        TMP_Text value = InfoText(root, 26);
+        value.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
+
+        root.gameObject.SetActive(false);
+        return new SkillPopup { root = root.gameObject, icon = icon, name = name, description = description, value = value };
+    }
+
+    // 부모를 꽉 채우고 사방 inset만큼 들인 색 네모 (테두리 겹쳐 그리기용)
+    private static RectTransform Inset(RectTransform parent, string name, float inset, Color color)
+    {
+        RectTransform rt = NewRect(name, parent);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(inset, inset);
+        rt.offsetMax = new Vector2(-inset, -inset);
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return rt;
+    }
+
+    private static void IgnoreLayout(RectTransform rt)
+    {
+        rt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+    }
+
+    // 부모 가운데 size×size 그림
+    private static Image Centered(RectTransform parent, string name, float size)
+    {
+        RectTransform rt = NewRect(name, parent);
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(size, size);
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        return image;
     }
 
     // 등급·역할 이름표 (글자 16 × 1.6)

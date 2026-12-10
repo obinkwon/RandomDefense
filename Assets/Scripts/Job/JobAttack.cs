@@ -21,6 +21,7 @@ public class JobAttack : MonoBehaviour
     // 특수공격 (밸런스 시트 '특수공격' 열). 직업 id로 고른다. 수치는 JobData.effectValue·effectDuration.
     private const string FarmerId = "farmer";
     private const string MinerId = "miner";
+    private const string ScientistId = "scientist";
 
     // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +100%.
     private const float HarvestMaxPercent = 100f;
@@ -32,7 +33,7 @@ public class JobAttack : MonoBehaviour
     // 풍작으로 늘어난 피해 배율. 정보 창에도 보인다.
     public float DamageMultiplier => 1f + harvestPercent / 100f;
 
-    // 정보 창 특수공격 줄의 설명과 값 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false.
+    // 정보 창 특수공격 칸을 누르면 뜨는 자세한 설명과 값 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false.
     public bool TryGetSkillLine(out string description, out string value)
     {
         JobData job = unit != null ? unit.JobData : null;
@@ -44,12 +45,16 @@ public class JobAttack : MonoBehaviour
         switch (job.id)
         {
             case FarmerId:
-                description = $"스테이지마다 +{job.effectValue:0.##}%";
-                value = $"+{harvestPercent:0.##}%";
+                description = $"스테이지가 바뀔 때마다 이 농부의 피해가 {job.effectValue:0.##}%씩 늘어나요.";
+                value = $"지금 +{harvestPercent:0.##}%";
                 return true;
             case MinerId:
-                description = "맞은 적 물리 피해";
-                value = $"+{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                description = $"공격할 때마다 맞은 적이 받는 물리 피해가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 늘어나요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
+                value = $"물리 피해 +{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                return true;
+            case ScientistId:
+                description = $"공격할 때마다 맞은 적이 받는 마법 피해가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 늘어나요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
+                value = $"마법 피해 +{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             default:
                 return false;
@@ -154,11 +159,13 @@ public class JobAttack : MonoBehaviour
             Strike(job, target, damage);
     }
 
-    // 곡괭이 깨기 (광부): 때릴 때마다 맞은 적이 받는 물리 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.
+    // 곡괭이 깨기 (광부) / 부식 (과학자): 때릴 때마다 맞은 적이 받는 물리 / 마법 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.
     private static void Strike(JobData job, Enemy enemy, Damage damage)
     {
         if (job.id == MinerId)
             enemy.ApplyBreak(job.effectValue, job.effectDuration);
+        else if (job.id == ScientistId)
+            enemy.ApplyCorrode(job.effectValue, job.effectDuration);
 
         enemy.TakeDamage(damage);
     }

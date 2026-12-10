@@ -43,6 +43,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] farmerHarvest;
     [Tooltip("miner_break: 곡괭이 깨기가 처음 걸릴 때 적 몸 가운데. 금 → 갈라짐 → 돌 조각 튐 → 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
     public Sprite[] minerBreak;
+    [Tooltip("scientist_corrode: 부식이 처음 걸릴 때 적 몸 가운데. 작은 산성 방울 → 부풂 → 터짐 → 방울 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
+    public Sprite[] scientistCorrode;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

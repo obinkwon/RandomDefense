@@ -78,6 +78,8 @@ public class JobData : ScriptableObject
     [Header("Special Attack")]
     public string skillName;
     [TextArea] public string skillDescription;
+    [Tooltip("정보 창 특수공격 칸에 넣는 아이콘 (32×32, UI/icon_skill_<이름>)")]
+    public Sprite skillIcon;
     public SpecialTrigger trigger;
     public float triggerValue;
     public float specialMultiplier;
