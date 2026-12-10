@@ -27,8 +27,6 @@ public class Enemy : MonoBehaviour
     // 곡괭이 깨기 (광부): 받는 물리 피해 증가. 중첩되지 않는다. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것).
     private float breakRate;
     private float breakTimer;
-    private SpriteRenderer breakMark;
-    private const float MarkGap = 4f / 109f; // 체력바 오른쪽 끝과 깨짐 표시 사이
     public float PhysicalVulnerability => breakTimer > 0f ? breakRate : 0f;
 
     private SpriteRenderer spriteRenderer;
@@ -139,11 +137,7 @@ public class Enemy : MonoBehaviour
         {
             breakTimer -= Time.deltaTime;
             if (breakTimer <= 0f)
-            {
                 breakRate = 0f;
-                if (breakMark != null)
-                    breakMark.enabled = false;
-            }
         }
 
         Vector3 target = waypoints[nextWaypoint].position;
@@ -319,38 +313,6 @@ public class Enemy : MonoBehaviour
         GameObject fx = EffectLibrary.Play(lib.minerBreak, transform.position + new Vector3(0f, bodyY, 0f), 50, 10f);
         if (fx != null)
             fx.transform.SetParent(transform, true);
-
-        ShowBreakMark(lib);
-    }
-
-    // 깨짐 표시: 체력바 오른쪽에 세로 가운데를 맞춘다. 체력바가 없는 보스는 머리 위 가운데.
-    private void ShowBreakMark(EffectLibrary lib)
-    {
-        if (breakMark == null)
-        {
-            if (lib.debuffBreakMark == null)
-                return;
-
-            breakMark = new GameObject("BreakMark", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-            breakMark.sprite = lib.debuffBreakMark;
-            breakMark.sortingOrder = 32;
-
-            Transform bar = hpFill != null ? hpFill.parent : null;
-            breakMark.transform.SetParent(bar != null ? bar : transform, false);
-            float half = lib.debuffBreakMark.bounds.extents.x;
-            if (bar != null)
-            {
-                float right = bar.GetComponent<SpriteRenderer>().sprite.bounds.max.x;
-                breakMark.transform.localPosition = new Vector3(right + MarkGap + half, 0f, 0f);
-            }
-            else
-            {
-                float top = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.max.y : 0.5f;
-                breakMark.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
-            }
-        }
-
-        breakMark.enabled = true;
     }
 
     private void Die()

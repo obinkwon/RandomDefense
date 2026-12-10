@@ -97,7 +97,7 @@
 | UI | `Design/Preview/assets/ui/` | `common-ui.html` |
 | 공통 이펙트 | `Design/Preview/assets/effects/fx_<이름>.png` | `effect-frames.html`, `effect-motion.html` |
 | 보스 이펙트 | `Design/Preview/assets/effects/fx_<보스>_<이름>.png` | `boss-effect-frames.html`, `boss-effect-motion.html` |
-| 직업 특수공격 이펙트 | `Design/Preview/assets/effects/fx_<직업>_<이름>.png`, 아이콘 `ui/icon_skill_<이름>.png` | 그 직업 보드 `unit-<id>.html`에 카드 추가(좌우 반전 제외 `data-noflip`), `job-skill-motion.html`, 정보 창은 `combine-preview-portrait.html`(글씨만), 아이콘은 `common-ui.html`. 적에게 붙는 효과(디버프)는 처음 걸릴 때 적 몸에 4장 + 걸려 있는 동안 체력바 오른쪽 16×16 표시 `ui/icon_debuff_<이름>.png` (다시 맞으면 표시 시간만 새로) |
+| 직업 특수공격 이펙트 | `Design/Preview/assets/effects/fx_<직업>_<이름>.png`, 아이콘 `ui/icon_skill_<이름>.png` | 그 직업 보드 `unit-<id>.html`에 카드 추가(좌우 반전 제외 `data-noflip`), `job-skill-motion.html`, 정보 창은 `combine-preview-portrait.html`(오른쪽 아래 네모 칸에 스킬 아이콘, 누르면 자세한 설명), 아이콘은 `common-ui.html`. 적에게 붙는 효과(디버프)는 처음 걸릴 때 적 몸에 4장만 (적 위에 따로 아이콘 표시 없음, 다시 맞으면 시간만 새로). 버프 직업이 주는 효과는 정보 창 오른쪽 아래에 걸쳐 붙는 칸으로 보인다 |
 | 맵 | `Design/Preview/assets/maps/map_<이름>.png` | `map-tiles.html` (3×3 이음새) |
 
 - 새 UI 그림은 `common-ui.html`, 새 이펙트 그림은 `effect-frames.html`에도 카드를 추가한다.

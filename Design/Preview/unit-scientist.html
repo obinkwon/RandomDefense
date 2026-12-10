@@ -47,6 +47,11 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 4 · 복귀</h3>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">플라스크를 허리 옆으로 내린 쉬는 자세로 (4-1-2-3-4 순서로 반복)</p>
 </div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_scientist_corrode_1.png?v=1" alt="부식 1프레임 작은 방울" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_scientist_corrode_2.png?v=1" alt="부식 2프레임 부풂" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_scientist_corrode_3.png?v=1" alt="부식 3프레임 터짐" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_scientist_corrode_4.png?v=1" alt="부식 4프레임 방울 흩어짐" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 부식</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">적에게 붙는 이펙트. 32×32 4장 (작은 산성 방울 → 부풂 → 터짐 → 방울 흩어짐)은 처음 걸릴 때 적 몸 가운데에서 한 번 (0.1초씩). 적 위에 따로 표시는 없고, 걸려 있는 3초 동안 다시 맞으면 3초만 새로 시작. 맞은 적 마법 피해 +20%. 움직임은 job-skill-motion.html</p>
+</div>
 </div>
 </div>
 </div>
@@ -54,7 +59,7 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <script>
 (function () {
   var box = document.getElementById('left');
-  var imgs = [].slice.call(document.querySelectorAll('.board img'));
+  var imgs = [].slice.call(document.querySelectorAll('.board img:not([data-noflip])'));
   // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
   var sets = imgs.map(function (img) {
     var right = img.getAttribute('src');

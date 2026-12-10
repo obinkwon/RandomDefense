@@ -40,8 +40,7 @@ p{margin:0;line-height:1.6}
 .cell .note{width:100%;font-size:12px;color:var(--muted)}
 .stage .hp{position:absolute;z-index:3;height:6px;background:#3a1f12;border:2px solid #010000;visibility:hidden}
 .stage .hp i{display:block;height:100%;width:70%;background:#e04a3a}
-.stage img.mark{visibility:hidden;z-index:3}
-.stage .hp.on,.stage img.mark.on{visibility:visible}
+.stage .hp.on{visibility:visible}
 .cell .skill{width:100%;font-size:13px;line-height:1.5;padding:8px 10px;border-radius:8px;background:#fff7e0}
 </style>
 </head>
@@ -80,15 +79,25 @@ p{margin:0;line-height:1.6}
       ["잎", "둥근 잎 두 장이 벌어지고 작은 봉오리가 생김"],
       ["꽃", "봉오리가 노란 꽃으로 피어남 (조금 길게 보여 준 뒤 사라짐)", 0.3]
     ] },
-    { id: "miner_break", name: "광부 · 곡괭이 깨기", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", icon: "icon_debuff_break.png", time: 0.1, ver: 1,
-      ew: 32, eh: 32, dx: 0, dy: -72, mark: { file: "icon_debuff_break.png", size: 16, top: 58 },
-      skill: "맞은 적이 받는 물리 피해 3초 동안 +20%. 늘 켜진 효과라 광부가 때릴 때마다 걸림. 4장은 처음 걸릴 때만 나오고, 다시 맞으면 머리 위 표시의 3초만 새로 시작",
-      note: "적에게 붙는 이펙트라 직업 대신 맞는 적(슬라임)을 보여 줌. 32×32 4장은 적 몸 가운데. 걸려 있는 동안 체력바 오른쪽에 16×16 깨짐 표시 (쉬는 시간에도 남음 = 3초 지속). 적 위에는 숫자·글씨 없음",
+    { id: "miner_break", name: "광부 · 곡괭이 깨기", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", time: 0.1, ver: 1,
+      ew: 32, eh: 32, dx: 0, dy: -72, hp: 58,
+      skill: "맞은 적이 받는 물리 피해 3초 동안 +20%. 늘 켜진 효과라 광부가 때릴 때마다 걸림. 4장은 처음 걸릴 때만 나오고, 다시 맞으면 3초만 새로 시작 (적 위에는 따로 표시 없음)",
+      note: "적에게 붙는 이펙트라 직업 대신 맞는 적(슬라임)을 보여 줌. 32×32 4장은 적 몸 가운데. 적 위에는 숫자·글씨 없음",
       steps: [
       ["금", "적 몸 가운데에 빛나는 작은 금이 생김"],
-      ["갈라짐", "금이 위아래로 길게 쩍 갈라짐 (머리 위 깨짐 표시가 붙음)"],
+      ["갈라짐", "금이 위아래로 길게 쩍 갈라짐"],
       ["돌 조각 튐", "가장 크게 갈라지고 돌 조각 두 개가 위로 튐"],
       ["흩어짐", "금은 사라지고 돌 조각이 작아지며 흩어짐"]
+    ] },
+    { id: "scientist_corrode", name: "과학자 · 부식", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", time: 0.1, ver: 1,
+      ew: 32, eh: 32, dx: 0, dy: -72, hp: 58,
+      skill: "맞은 적이 받는 마법 피해 3초 동안 +20%. 늘 켜진 효과라 과학자가 맞힐 때마다 걸림. 4장은 처음 걸릴 때만 나오고, 다시 맞으면 3초만 새로 시작 (적 위에는 따로 표시 없음)",
+      note: "광부 곡괭이 깨기와 같은 방식. 32×32 4장은 적 몸 가운데. 적 위에는 숫자·글씨 없음",
+      steps: [
+      ["작은 방울", "적 몸 가운데에 작은 산성 방울이 생김"],
+      ["부풂", "방울이 크게 부풂"],
+      ["터짐", "방울이 가장 크게 터지며 산성 물이 튐"],
+      ["흩어짐", "큰 방울은 사라지고 작은 방울만 흩어짐"]
     ] }
   ];
 
@@ -147,13 +156,10 @@ p{margin:0;line-height:1.6}
       el.style.setProperty('--rise', (-e.float * S) + 'px');
       el.style.setProperty('--dur', times[Math.min(i, times.length - 1)] + 's');
     });
-    // mark: 걸려 있는 동안 적 머리 위 체력바 오른쪽에 붙는 표시. top: 발밑에서 체력바까지 높이(게임 px)
-    if (e.mark) {
+    // hp: 적에게 붙는 효과는 맞는 적의 체력바를 같이 보여 줌. 값은 발밑에서 체력바까지 높이(게임 px)
+    if (e.hp) {
       p.hp = make('span', 'hp', stage); make('i', '', p.hp);
-      p.hp.style.width = (40 * S) + 'px'; p.hp.style.left = (150 - 20 * S) + 'px'; p.hp.style.bottom = (GROUND + e.mark.top * S) + 'px';
-      p.mark = make('img', 'mark', stage); p.mark.alt = '깨짐 표시';
-      p.mark.src = 'assets/ui/' + e.mark.file + (e.ver ? '?v=' + e.ver : '');
-      place(p.mark, e.mark.size * S, e.mark.size * S, (20 + 4 + e.mark.size / 2) * S, GROUND + (e.mark.top - 5) * S);
+      p.hp.style.width = (40 * S) + 'px'; p.hp.style.left = (150 - 20 * S) + 'px'; p.hp.style.bottom = (GROUND + e.hp * S) + 'px';
     }
     if (e.stack) { p.badge = make('span', 'stack', stage); p.badge.textContent = '+0%'; }
 
@@ -198,7 +204,7 @@ p{margin:0;line-height:1.6}
       }
       p.frame = frame;
       p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
-      if (p.mark) { p.mark.classList.toggle('on', frame !== 0); p.hp.classList.add('on'); }
+      if (p.hp) p.hp.classList.add('on');
       if (p.txt) p.txt.classList.toggle('on', p.e.float ? frame === 0 : frame >= 0);
       p.items.forEach(function (li, i) { li.classList.toggle('on', i === frame); });
     });

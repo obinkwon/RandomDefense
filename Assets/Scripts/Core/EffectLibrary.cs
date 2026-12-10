@@ -43,8 +43,6 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] farmerHarvest;
     [Tooltip("miner_break: 곡괭이 깨기가 처음 걸릴 때 적 몸 가운데. 금 → 갈라짐 → 돌 조각 튐 → 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
     public Sprite[] minerBreak;
-    [Tooltip("곡괭이 깨기가 걸려 있는 동안 체력바 오른쪽에 붙는 깨짐 표시 (16×16)")]
-    public Sprite debuffBreakMark;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 
