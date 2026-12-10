@@ -14,7 +14,7 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 </head>
 <body>
 <div class="board">
-<div style="width: 1400px; height: 560px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 일반 등급 · 단일 딜러</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">농부 · 기본과 공격 모션 (낫을 한손으로 휘둘러 베기)</h1>
@@ -48,9 +48,9 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">낫을 거두며 쉬는 자세로 (4-1-2-3-4 순서로 반복)</p>
 </div>
 <div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img data-noflip src="assets/effects/fx_farmer_harvest.png?v=2" alt="농부 특수공격 풍작 새싹" style="width: 128px; height: 128px; object-fit: contain; image-rendering: pixelated"></div>
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_farmer_harvest_1.png?v=3" alt="풍작 1프레임 싹" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_farmer_harvest_2.png?v=3" alt="풍작 2프레임 떡잎" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_farmer_harvest_3.png?v=3" alt="풍작 3프레임 잎" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_farmer_harvest_4.png?v=3" alt="풍작 4프레임 꽃" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 풍작</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">32×32 새싹 한 장. 스테이지가 바뀔 때 머리 위에서 1.2초 동안 천천히 떠오르다 사라짐 (피해 +10% 쌓임, 최대 +100%). 움직임은 job-skill-motion.html</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">32×32 새싹 4장 (싹 → 떡잎 → 잎 → 꽃). 스테이지가 바뀔 때 머리 위 제자리에서 피어남 (0.15초씩, 마지막 0.3초). 피해 +10% 쌓임, 최대 +100%. 움직임은 job-skill-motion.html</p>
 </div>
 </div>
 </div>

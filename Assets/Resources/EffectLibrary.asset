@@ -75,3 +75,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 9fc1488e3f2146d1b3d029373477cb4c, type: 3}
   - {fileID: 21300000, guid: cbb83836048740d682d5f0efaeed8865, type: 3}
   - {fileID: 21300000, guid: cdf73d220fb147639752b157d5a00201, type: 3}
+  farmerHarvest:
+  - {fileID: 21300000, guid: e56bb30bc1d64895930aeca39a8c66b6, type: 3}
+  - {fileID: 21300000, guid: d12fb50a0c8743f39611c08964b357fb, type: 3}
+  - {fileID: 21300000, guid: 89bbe5042de74de5927381a009a5d084, type: 3}
+  - {fileID: 21300000, guid: 6fbe4cd3a0734413a0b3c9b2dde26d87, type: 3}
+  minerBreak:
+  - {fileID: 21300000, guid: 55c9a165923345b2aba5cbaabc564e82, type: 3}
+  - {fileID: 21300000, guid: 3668b4693417488a9584335aa347159f, type: 3}
+  - {fileID: 21300000, guid: f2c2c79a977e4bf685439924c5a986a3, type: 3}
+  - {fileID: 21300000, guid: df2a04c928f548988ffee38a05f2f9fd, type: 3}
+  debuffBreakMark: {fileID: 21300000, guid: 2a36fad80ae7486c80de6d28cae09aee, type: 3}
+  fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

@@ -38,6 +38,16 @@ public class EffectLibrary : ScriptableObject
     [Tooltip("goblin_chief_dust: 분노 뒤 돌진하는 동안 발 뒤에서 반복 (64×64, 발밑 기준, 몸 뒤)")]
     public Sprite[] goblinChiefDust;
 
+    [Header("Job Skill")]
+    [Tooltip("farmer_harvest: 스테이지가 바뀔 때 농부 머리 위. 싹 → 떡잎 → 잎 → 꽃 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]
+    public Sprite[] farmerHarvest;
+    [Tooltip("miner_break: 곡괭이 깨기가 처음 걸릴 때 적 몸 가운데. 금 → 갈라짐 → 돌 조각 튐 → 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
+    public Sprite[] minerBreak;
+    [Tooltip("곡괭이 깨기가 걸려 있는 동안 체력바 오른쪽에 붙는 깨짐 표시 (16×16)")]
+    public Sprite debuffBreakMark;
+    [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
+    public TMPro.TMP_FontAsset fieldFont;
+
     private static EffectLibrary instance;
 
     public static EffectLibrary Instance => instance != null ? instance : instance = Resources.Load<EffectLibrary>("EffectLibrary");
@@ -54,6 +64,21 @@ public class EffectLibrary : ScriptableObject
             animator.FramesPerSecond = framesPerSecond;
         animator.PlayOnce(frames, null);
         Destroy(go, frames.Length / animator.FramesPerSecond);
+        return go;
+    }
+
+    // 장마다 시간이 다른 한 번 재생 이펙트. frameTimes 개수가 프레임 수와 다르면 기본 속도.
+    public static GameObject Play(Sprite[] frames, Vector3 position, int sortingOrder, float[] frameTimes)
+    {
+        if (frameTimes == null || frames == null || frameTimes.Length != frames.Length)
+            return Play(frames, position, sortingOrder);
+
+        GameObject go = Spawn("Effect", position, sortingOrder);
+        go.GetComponent<FrameAnimator>().PlayOnce(frames, null, frameTimes);
+        float total = 0f;
+        foreach (float t in frameTimes)
+            total += t;
+        Destroy(go, total);
         return go;
     }
 

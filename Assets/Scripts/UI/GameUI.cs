@@ -168,7 +168,11 @@ public class GameUI : MonoBehaviour
         gradeTag.SetGrade(job.grade);
         roleTag.SetRole(job.role);
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
-        infoDamage.text = $"공격력 {job.attackDamage + job.spellPower:0.##} · 1초에 {job.attackSpeed:0.##}번";
+        // 풍작(농부)으로 늘어난 피해는 미리보기처럼 초록 글씨로 뒤에 붙인다.
+        float baseDamage = job.attackDamage + job.spellPower;
+        float bonus = unit.TryGetComponent(out JobAttack attack) ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
+        string bonusText = bonus > 0f ? $" <color=#7DFF8A>(+{bonus:0.#})</color>" : "";
+        infoDamage.text = $"공격력 {baseDamage:0.##}{bonusText} · 1초에 {job.attackSpeed:0.##}번";
         infoRange.text = $"사거리 {job.attackRange:0.##}칸";
         infoPrice.text = job.sellPrice.ToString();
     }

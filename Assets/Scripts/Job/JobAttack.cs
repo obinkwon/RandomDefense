@@ -18,12 +18,55 @@ public class JobAttack : MonoBehaviour
     private static readonly float[] AttackFrameTimes = { 0.08f, 0.06f, 0.14f, 0.10f };
     private static readonly float HitDelay = AttackFrameTimes[0] + AttackFrameTimes[1];
 
+    // 특수공격 (밸런스 시트 '특수공격' 열). 직업 id로 고른다. 수치는 JobData.effectValue·effectDuration.
+    private const string FarmerId = "farmer";
+    private const string MinerId = "miner";
+
+    // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +100%.
+    private const float HarvestMaxPercent = 100f;
+    private static readonly float[] HarvestFrameTimes = { 0.15f, 0.15f, 0.15f, 0.3f };
+    // 이펙트 아래 가운데: 발밑에서 90.5px 위 (job-skill-motion.html: 128 그림 위쪽 114.5 - 32 + 8)
+    private const float HarvestRise = 90.5f / 109f;
+    private float harvestPercent;
+
+    // 풍작으로 늘어난 피해 배율. 정보 창에도 보인다.
+    public float DamageMultiplier => 1f + harvestPercent / 100f;
+
     private void Awake()
     {
         unit = GetComponent<JobUnit>();
         targeting = GetComponent<JobTargeting>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         spriteRenderer.flipX = true; // 기본은 왼쪽을 본다
+    }
+
+    private void OnEnable()
+    {
+        StageManager.StageStarted += OnStageStarted;
+    }
+
+    private void OnDisable()
+    {
+        StageManager.StageStarted -= OnStageStarted;
+    }
+
+    private void OnStageStarted(int stage)
+    {
+        JobData job = unit.JobData;
+
+        if (stage <= 1 || job == null || job.id != FarmerId || harvestPercent >= HarvestMaxPercent)
+            return;
+
+        float add = Mathf.Min(job.effectValue, HarvestMaxPercent - harvestPercent);
+        if (add <= 0f)
+            return;
+
+        harvestPercent += add;
+        Vector3 at = transform.position + new Vector3(0f, HarvestRise, 0f);
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib != null)
+            EffectLibrary.Play(lib.farmerHarvest, at, 50, HarvestFrameTimes);
+        FieldText.Show($"풍작 +{add:0.##}%", at);
     }
 
     private void Update()
@@ -53,7 +96,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격(skill 열)과 버프 효과는 데이터만 있고 동작은 미구현. 직업별 컴포넌트로 추가 예정.
+        // ponytail: 특수공격은 농부 풍작·광부 곡괭이 깨기만 구현. 나머지 직업과 버프 효과는 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / job.attackSpeed;
 
@@ -79,12 +122,21 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || (target != hitTarget && !targeting.InRange(target)))
             return;
 
-        float damage = DamageCalculator.Calculate(job);
+        Damage damage = DamageCalculator.Calculate(job, DamageMultiplier);
 
         if (job.areaRadius > 0f)
-            HitArea(target.transform.position, job.areaRadius, damage);
+            HitArea(job, target.transform.position, job.areaRadius, damage);
         else
-            target.TakeDamage(damage);
+            Strike(job, target, damage);
+    }
+
+    // 곡괭이 깨기 (광부): 때릴 때마다 맞은 적이 받는 물리 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.
+    private static void Strike(JobData job, Enemy enemy, Damage damage)
+    {
+        if (job.id == MinerId)
+            enemy.ApplyBreak(job.effectValue, job.effectDuration);
+
+        enemy.TakeDamage(damage);
     }
 
     // 기본은 왼쪽. 대상이 조금(0.2칸) 넘게 오른쪽에 있을 때만 오른쪽을 본다. 원본 그림은 오른쪽을 본다.
@@ -94,7 +146,7 @@ public class JobAttack : MonoBehaviour
             spriteRenderer.flipX = target.transform.position.x <= transform.position.x + 0.2f;
     }
 
-    private static void HitArea(Vector2 center, float radius, float damage)
+    private static void HitArea(JobData job, Vector2 center, float radius, Damage damage)
     {
         // 처치되면 Alive에서 빠지므로 뒤에서부터 돈다.
         for (int i = Enemy.Alive.Count - 1; i >= 0; i--)
@@ -102,7 +154,7 @@ public class JobAttack : MonoBehaviour
             Enemy enemy = Enemy.Alive[i];
 
             if (Vector2.Distance(center, enemy.transform.position) <= radius)
-                enemy.TakeDamage(damage);
+                Strike(job, enemy, damage);
         }
     }
 }

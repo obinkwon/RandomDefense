@@ -5,6 +5,8 @@ using UnityEngine;
 public class StageManager : MonoBehaviour
 {
     public static StageManager Instance { get; private set; }
+    // 새 스테이지가 시작될 때 (번호). 2 이상이면 앞 스테이지가 지난 것 (농부 풍작).
+    public static event System.Action<int> StageStarted;
 
     [SerializeField] private DifficultyData difficulty;
     [SerializeField] private EnemySpawner enemySpawner;
@@ -100,6 +102,8 @@ public class StageManager : MonoBehaviour
 
         if (IsBossStage(currentStage))
             enemySpawner.Spawn(bosses[band], 1, HpFor(currentStage, true) * hpMul, speedMul);
+
+        StageStarted?.Invoke(currentStage);
     }
 
     // 1~40스테이지 30마리, 41스테이지부터 50마리 (F-07).

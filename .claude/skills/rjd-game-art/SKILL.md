@@ -94,7 +94,7 @@ PowerShell 도구로 실행한다 (`& "<경로>\img.ps1" ...`). 경로는 절대
 | UI (아이콘·버튼·패널) | `common-ui.html` (아이콘 원본만, 버튼에 합친 그림은 넣지 않음) |
 | 공통 이펙트 | `effect-frames.html`, `effect-motion.html` |
 | 보스 이펙트 | `boss-effect-frames.html`, `boss-effect-motion.html` |
-| 직업 특수공격 이펙트 | 그 직업 보드 `unit-<id>.html`에 카드(그림에 `data-noflip`), `job-skill-motion.html` (EFFECTS에 한 줄 추가), 스킬 아이콘(32×32)은 `common-ui.html`, 정보 창 특수공격 줄은 `combine-preview-portrait.html` (아이콘 없이 글씨만) |
+| 직업 특수공격 이펙트 | 그 직업 보드 `unit-<id>.html`에 카드(그림에 `data-noflip`), `job-skill-motion.html` (EFFECTS에 한 줄 추가), 스킬 아이콘(32×32)은 `common-ui.html`, 정보 창 특수공격 줄은 `combine-preview-portrait.html` (아이콘 없이 글씨만). 적에게 붙는 디버프는 적 몸에 4장(처음 걸릴 때만) + 체력바 오른쪽 16×16 표시, 모션 페이지에서는 EFFECTS에 `unit`을 적 그림, `mark`를 표시로 |
 | 맵 | `map-tiles.html` (3×3 이음새) |
 
 - 파일 이름 규칙과 목록은 `Design/Preview/README.md`. 이미지를 더하면 README도 고친다.

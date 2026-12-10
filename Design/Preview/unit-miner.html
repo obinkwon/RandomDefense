@@ -14,7 +14,7 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 </head>
 <body>
 <div class="board">
-<div style="width: 1400px; height: 560px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 일반 등급 · 단일 딜러</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">광부 · 기본과 공격 모션 (곡괭이를 두손으로 휘둘러 내려 찍기)</h1>
@@ -47,6 +47,11 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 4 · 복귀</h3>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">두 손으로 곡괭이를 세워 쥔 쉬는 자세로 (4-1-2-3-4 순서로 반복)</p>
 </div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_miner_break_1.png?v=1" alt="곡괭이 깨기 1프레임 금" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_miner_break_2.png?v=1" alt="곡괭이 깨기 2프레임 갈라짐" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_miner_break_3.png?v=1" alt="곡괭이 깨기 3프레임 돌 조각 튐" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_miner_break_4.png?v=1" alt="곡괭이 깨기 4프레임 흩어짐" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 곡괭이 깨기 <img data-noflip src="assets/ui/icon_debuff_break.png?v=1" alt="깨짐 표시" style="width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle"></h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">적에게 붙는 이펙트. 32×32 4장 (금 → 갈라짐 → 돌 조각 튐 → 흩어짐)은 처음 걸릴 때 적 몸 가운데에서 한 번 (0.1초씩). 걸려 있는 3초 동안 적 체력바 옆에 16×16 깨짐 표시. 다시 맞으면 표시의 3초만 새로 시작. 맞은 적 물리 피해 +20%. 움직임은 job-skill-motion.html</p>
+</div>
 </div>
 </div>
 </div>
@@ -54,7 +59,7 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <script>
 (function () {
   var box = document.getElementById('left');
-  var imgs = [].slice.call(document.querySelectorAll('.board img'));
+  var imgs = [].slice.call(document.querySelectorAll('.board img:not([data-noflip])'));
   // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
   var sets = imgs.map(function (img) {
     var right = img.getAttribute('src');

@@ -24,6 +24,13 @@ public class Enemy : MonoBehaviour
     public bool IsAlive => currentHp > 0f;
     public bool IsSlowed => slowTimer > 0f;
 
+    // 곡괭이 깨기 (광부): 받는 물리 피해 증가. 중첩되지 않는다. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것).
+    private float breakRate;
+    private float breakTimer;
+    private SpriteRenderer breakMark;
+    private const float MarkGap = 4f / 109f; // 체력바 오른쪽 끝과 깨짐 표시 사이
+    public float PhysicalVulnerability => breakTimer > 0f ? breakRate : 0f;
+
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
     // 머리 위 체력바의 빨간 칸. 남은 체력 비율만큼 가로로 줄인다.
@@ -128,6 +135,17 @@ public class Enemy : MonoBehaviour
                 slowRate = 1f;
         }
 
+        if (breakTimer > 0f)
+        {
+            breakTimer -= Time.deltaTime;
+            if (breakTimer <= 0f)
+            {
+                breakRate = 0f;
+                if (breakMark != null)
+                    breakMark.enabled = false;
+            }
+        }
+
         Vector3 target = waypoints[nextWaypoint].position;
 
         // 원본 그림은 오른쪽을 본다. 왼쪽으로 갈 때만 뒤집고, 위아래로 갈 때는 직전 방향 유지.
@@ -149,6 +167,11 @@ public class Enemy : MonoBehaviour
             return 1f;
 
         return animator.FrameIndex == 1 || animator.FrameIndex == 2 ? 2f : 0f;
+    }
+
+    public void TakeDamage(Damage hit)
+    {
+        TakeDamage(hit.physical * (1f + PhysicalVulnerability) + hit.magic);
     }
 
     public void TakeDamage(float damage)
@@ -272,6 +295,62 @@ public class Enemy : MonoBehaviour
             slowTimer = duration;
 
         slowRate = rate;
+    }
+
+    // 곡괭이 깨기. percent: 받는 물리 피해 증가(20 = +20%), duration: 초.
+    // 처음 걸릴 때만 몸 가운데에 금 4장을 보여 주고, 걸려 있는 동안 다시 맞으면 시간만 처음부터 다시 센다 (%는 늘지 않음).
+    public void ApplyBreak(float percent, float duration)
+    {
+        if (!IsAlive || percent <= 0f || duration <= 0f)
+            return;
+
+        bool first = breakTimer <= 0f;
+        breakRate = first ? percent / 100f : Mathf.Max(breakRate, percent / 100f);
+        breakTimer = duration;
+
+        if (!first)
+            return;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+
+        float bodyY = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0f;
+        GameObject fx = EffectLibrary.Play(lib.minerBreak, transform.position + new Vector3(0f, bodyY, 0f), 50, 10f);
+        if (fx != null)
+            fx.transform.SetParent(transform, true);
+
+        ShowBreakMark(lib);
+    }
+
+    // 깨짐 표시: 체력바 오른쪽에 세로 가운데를 맞춘다. 체력바가 없는 보스는 머리 위 가운데.
+    private void ShowBreakMark(EffectLibrary lib)
+    {
+        if (breakMark == null)
+        {
+            if (lib.debuffBreakMark == null)
+                return;
+
+            breakMark = new GameObject("BreakMark", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            breakMark.sprite = lib.debuffBreakMark;
+            breakMark.sortingOrder = 32;
+
+            Transform bar = hpFill != null ? hpFill.parent : null;
+            breakMark.transform.SetParent(bar != null ? bar : transform, false);
+            float half = lib.debuffBreakMark.bounds.extents.x;
+            if (bar != null)
+            {
+                float right = bar.GetComponent<SpriteRenderer>().sprite.bounds.max.x;
+                breakMark.transform.localPosition = new Vector3(right + MarkGap + half, 0f, 0f);
+            }
+            else
+            {
+                float top = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.max.y : 0.5f;
+                breakMark.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
+            }
+        }
+
+        breakMark.enabled = true;
     }
 
     private void Die()
