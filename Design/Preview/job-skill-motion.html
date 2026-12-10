@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>직업 특수공격 모션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:1000px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 8px;font-size:28px}
+p{margin:0;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.controls label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.controls input[type=range]{width:140px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cell h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.cell h2 img{width:32px;height:32px;image-rendering:pixelated}
+.stage{position:relative;width:300px;height:300px;border-radius:8px;overflow:hidden;background:#fff center/128px 128px;image-rendering:pixelated}
+.stage img{position:absolute;image-rendering:pixelated}
+.stage img.fx{visibility:hidden;z-index:2}
+.stage img.fx.on{visibility:visible}
+.stage img.fx.behind{z-index:0}
+.stage img.unit{z-index:1}
+.grid.nounit .stage img.unit{display:none}
+.grid.grass .stage{background-image:url(assets/maps/map_grass_1.png)}
+.stage .ftxt{position:absolute;z-index:3;visibility:hidden;color:#7dff8a;font-size:18px;font-weight:700;white-space:nowrap;text-shadow:2px 2px 0 #1d140d}
+.stage .ftxt.on{visibility:visible}
+.stage .float.on{animation:rise var(--dur) steps(10) forwards}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(var(--rise))}}
+.stage .stack{position:absolute;right:8px;top:8px;z-index:3;padding:2px 8px;border-radius:6px;background:#482a17;color:#7dff8a;font-size:14px;font-weight:700}
+.cell ol{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.5;color:var(--muted)}
+.cell li{padding:6px 10px;border-radius:8px}
+.cell li.on{background:#e0e7ff;color:var(--fg)}
+.cell .note{width:100%;font-size:12px;color:var(--muted)}
+.cell .skill{width:100%;font-size:13px;line-height:1.5;padding:8px 10px;border-radius:8px;background:#fff7e0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 직업 특수공격 · 움직임</p>
+<h1>직업 특수공격 모션</h1>
+<p class="muted">직업 특수공격(밸런스 시트 '특수공격' 열) 이펙트를 직업 그림과 겹쳐, 나오는 순서와 시간을 보여 줘요. 직업 그림과 이펙트는 게임 크기(128)의 2배예요. 오른쪽 위 숫자는 정보 창에 보일 쌓인 효과예요.</p>
+</header>
+
+<div class="controls">
+  <label>쉬는 시간 <input id="rest" type="range" min="0.2" max="2" step="0.1" value="0.8"> <span id="restText">0.8</span>초</label>
+  <label><input id="slow" type="checkbox"> 느리게 보기 (0.25배)</label>
+  <label><input id="unit" type="checkbox" checked> 직업 같이 보기</label>
+  <label>배경 <select id="back"><option value="grass">잔디</option><option value="white">흰색</option></select></label>
+</div>
+
+<div class="grid grass" id="grid"></div>
+</main>
+
+<script>
+(function () {
+  // 새 직업 특수공격 이펙트는 여기에 추가한다. 그림은 assets/effects/fx_<id>_1.png부터 steps 개수만큼
+  // unit: 직업 그림 (assets/units/), icon: 정보 창 스킬 아이콘 (assets/ui/), time: 한 장 시간(초), ver: 그림을 바꾸면 올리는 번호
+  // ew·eh: 이펙트 그림 크기(게임 px), dx·dy: 발밑 가운데 기준 이펙트 아래 가운데 위치 (게임 px), behind: 직업 몸 뒤에 그림
+  // stack: 쌓이는 효과면 { per: 한 번에 늘어나는 %, max: 최대 % } — 한 번 나올 때마다 오른쪽 위 숫자가 늘어남
+  var EFFECTS = [
+    { id: "farmer_harvest", file: "fx_farmer_harvest.png", name: "농부 · 풍작", unit: "unit_farmer_attack4.png", icon: "icon_skill_harvest.png", ver: 2,
+      ew: 32, eh: 32, dx: 0, dy: 8, float: 15, text: "풍작 +10%", stack: { per: 10, max: 100 },
+      skill: "스테이지가 지날 때마다 피해량 +10% 영구 증가 (최대 +100%). 늘 켜진 효과라 공격 대신 스테이지가 바뀌는 순간 한 번 나옴",
+      note: "32×32 새싹 한 장(아이콘 크기)이 머리 꼭대기 바로 위에서 3px씩(게임 1.5px) 15px 떠오르다 사라짐. 바닥 그림 없음. 옆에 '풍작 +10%' 글씨(게임 UI 텍스트)",
+      steps: [
+      ["떠오름", "머리 위에 새싹이 나타나 천천히 위로 떠오른 뒤 사라짐", 1.2]
+    ] }
+  ];
+
+  var GROUND = 40; // 무대 아래에서 직업 발밑까지 (화면 px)
+  var S = 2;       // 게임 px → 화면 px
+  var $ = function (id) { return document.getElementById(id); };
+
+  function make(tag, cls, parent) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function place(img, w, h, cx, bottom) {
+    img.style.width = w + 'px';
+    img.style.height = h + 'px';
+    img.style.left = (150 + cx - w / 2) + 'px';
+    img.style.bottom = bottom + 'px';
+  }
+
+  var players = EFFECTS.map(function (e) {
+    var cell = make('div', 'cell', $('grid'));
+    var h = make('h2', '', cell);
+    if (e.icon) { var ic = make('img', '', h); ic.src = 'assets/ui/' + e.icon; ic.alt = ''; }
+    h.append(e.name);
+    var stage = make('div', 'stage', cell);
+
+    // 직업 128 그림의 발밑은 그림 위에서 114.5칸 (256 원본 229). 발밑을 GROUND에 맞춘다.
+    var unit = make('img', 'unit', stage);
+    unit.alt = e.name + ' 직업';
+    unit.src = 'assets/units/' + e.unit;
+    place(unit, 128 * S, 128 * S, 0, GROUND - 13.5 * S);
+
+    var times = e.steps.map(function (st) { return st[2] || e.time; });
+    var total = times.reduce(function (a, b) { return a + b; }, 0);
+    var p = { e: e, times: times, total: total, t: 0, frame: -2, n: 0 };
+
+    p.imgs = e.steps.map(function (st, i) {
+      var img = make('img', e.behind ? 'fx behind' : 'fx', stage);
+      img.alt = e.name + ' ' + (i + 1) + '번째 그림';
+      img.src = 'assets/effects/' + (e.file || 'fx_' + e.id + '_' + (i + 1) + '.png') + (e.ver ? '?v=' + e.ver : '');
+      place(img, e.ew * S, e.eh * S, e.dx * S, GROUND - (e.eh - 114.5) * S + e.dy * S);
+      return img;
+    });
+    // float: 그 장이 보이는 동안 위로 떠오르는 거리(게임 px). text: 이펙트 오른쪽에 같이 떠오르는 글씨
+    var floats = e.float ? p.imgs.slice() : [];
+    if (e.text) {
+      p.txt = make('span', 'ftxt' + (e.float ? ' float' : ''), stage);
+      p.txt.textContent = e.text;
+      p.txt.style.left = (150 + e.dx * S + e.ew * S / 2 + 6) + 'px';
+      p.txt.style.bottom = (GROUND - (e.eh - 114.5) * S + e.dy * S + e.eh * S / 4) + 'px';
+      if (e.float) floats.push(p.txt);
+    }
+    floats.forEach(function (el, i) {
+      el.classList.add('float');
+      el.style.setProperty('--rise', (-e.float * S) + 'px');
+      el.style.setProperty('--dur', times[Math.min(i, times.length - 1)] + 's');
+    });
+    if (e.stack) { p.badge = make('span', 'stack', stage); p.badge.textContent = '+0%'; }
+
+    make('p', 'skill', cell).textContent = e.skill;
+    var list = make('ol', '', cell);
+    p.items = e.steps.map(function (st, i) {
+      var li = make('li', '', list);
+      make('b', '', li).textContent = (i + 1) + ' · ' + st[0];
+      make('br', '', li);
+      li.append(st[1] + ' (' + times[i].toFixed(2) + '초)');
+      return li;
+    });
+    if (e.note) make('p', 'note', cell).textContent = e.note;
+    return p;
+  });
+
+  function gridClass() {
+    $('grid').className = 'grid ' + $('back').value + ($('unit').checked ? '' : ' nounit');
+  }
+  $('rest').addEventListener('input', function () { $('restText').textContent = Number(this.value).toFixed(1); });
+  $('back').addEventListener('change', gridClass);
+  $('unit').addEventListener('change', gridClass);
+
+  var last = performance.now();
+  function tick(now) {
+    var dt = Math.min(0.1, (now - last) / 1000) * ($('slow').checked ? 0.25 : 1);
+    last = now;
+    var rest = Number($('rest').value);
+    players.forEach(function (p) {
+      p.t = (p.t + dt) % (p.total + rest);
+      var frame = -1, acc = 0;
+      for (var i = 0; i < p.times.length; i++) {
+        acc += p.times[i];
+        if (p.t < acc) { frame = i; break; }
+      }
+      if (frame === p.frame) return;
+      // 3장(가장 센 장, 한 장짜리면 그 장)에서 쌓인 효과가 늘어난다. 최대에 닿으면 다음 바퀴에 0부터 다시
+      if (frame === Math.min(2, p.times.length - 1) && p.badge) {
+        var s = p.e.stack;
+        p.n = p.n * s.per >= s.max ? 1 : p.n + 1;
+        p.badge.textContent = '+' + Math.min(s.max, p.n * s.per) + '%';
+      }
+      p.frame = frame;
+      p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
+      if (p.txt) p.txt.classList.toggle('on', frame === 0);
+      p.items.forEach(function (li, i) { li.classList.toggle('on', i === frame); });
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
