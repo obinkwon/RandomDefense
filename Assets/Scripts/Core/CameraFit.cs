@@ -2,24 +2,26 @@ using UnityEngine;
 
 // 세로 화면: 맵 가로 visibleWidth칸이 화면 폭에 꼭 맞게 하고, 화면 위쪽 끝을 topY에 맞춘다.
 // 화면이 넓적해서 세로로 minHeight칸이 안 들어가면 세로에 맞춘다 (그때는 양옆 풀 칸이 더 보인다).
+// 화면 대신 안전 영역(노치·펀치홀·홈 바를 뺀 곳)에 맞춘다. 안전 영역 밖에는 맵 둘레 잔디가 보인다 (MapSetup이 깐다).
 // 기준: Design/Preview/combine-preview-portrait.html (450×975, 한 칸 90px). 값은 메뉴 RandomDefense > 맵 배치가 넣는다.
 [RequireComponent(typeof(Camera))]
 public class CameraFit : MonoBehaviour
 {
     [SerializeField] private float visibleWidth = 5f;
     [SerializeField] private float minHeight = 975f / 90f;
-    [Tooltip("화면 위쪽 끝의 월드 y")]
+    [Tooltip("안전 영역 위쪽 끝의 월드 y")]
     [SerializeField] private float topY;
 
     private Camera cam;
-    private float lastAspect = -1f;
+    private Rect lastArea;
+    private Vector2Int lastScreen;
 
     public void Configure(float width, float height, float top)
     {
         visibleWidth = width;
         minHeight = height;
         topY = top;
-        lastAspect = -1f;
+        lastScreen = Vector2Int.zero;
     }
 
     private void Awake()
@@ -28,16 +30,28 @@ public class CameraFit : MonoBehaviour
         LateUpdate();
     }
 
-    // 화면 비율이 바뀔 때만 다시 맞춘다 (회전, 에디터 Game 창 크기 변경).
+    // 화면 크기나 안전 영역이 바뀔 때만 다시 맞춘다 (회전, 에디터 Game 창 크기 변경).
     private void LateUpdate()
     {
-        if (cam == null || Mathf.Approximately(cam.aspect, lastAspect))
+        Vector2Int screen = new Vector2Int(Screen.width, Screen.height);
+        Rect area = Screen.safeArea;
+        if (cam == null || screen.x <= 0 || screen.y <= 0 || area.width <= 0f || area.height <= 0f)
+            return;
+        if (screen == lastScreen && area == lastArea)
             return;
 
-        lastAspect = cam.aspect;
-        float size = Mathf.Max(visibleWidth / cam.aspect, minHeight) / 2f;
+        lastScreen = screen;
+        lastArea = area;
+
+        // 화면 1px = 몇 칸인지: 안전 영역 폭에 visibleWidth칸, 높이가 모자라면 안전 영역 높이에 minHeight칸.
+        float unitsPerPixel = Mathf.Max(visibleWidth / area.width, minHeight / area.height);
+        float size = screen.y * unitsPerPixel / 2f;
         cam.orthographic = true;
         cam.orthographicSize = size;
-        transform.position = new Vector3(0f, topY - size, transform.position.z);
+
+        // 안전 영역 가로 가운데 = 맵 가운데(x 0), 안전 영역 위쪽 끝 = topY.
+        float x = (screen.x / 2f - area.center.x) * unitsPerPixel;
+        float screenTop = topY + (screen.y - area.yMax) * unitsPerPixel;
+        transform.position = new Vector3(x, screenTop - size, transform.position.z);
     }
 }

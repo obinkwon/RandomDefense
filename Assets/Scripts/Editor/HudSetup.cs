@@ -45,6 +45,8 @@ public static class HudSetup
 
         RectTransform hud = NewRect("HUD", canvas.transform);
         Stretch(hud);
+        // 노치·펀치홀·홈 바를 피해 안전 영역 안에 둔다. 밖은 필드 잔디가 보인다 (CameraFit · 맵 배치).
+        hud.gameObject.AddComponent<SafeArea>();
 
         // 위쪽 한 줄 (미리보기 top 6, 왼쪽 8부터 < 버튼 앞까지 366px, 칸 119×62).
         RectTransform counterGroup = NewRect("Counters", hud);
@@ -136,6 +138,7 @@ public static class HudSetup
         // 보스 등장 연출: 화면 전체, 누르기를 막지 않는다. 자식은 BossIntro가 처음 재생할 때 만든다.
         RectTransform bossIntro = NewRect("BossIntro", hud);
         Stretch(bossIntro);
+        bossIntro.gameObject.AddComponent<SafeAreaBleed>(); // 화면 전체 연출
         SerializedObject bossSo = new SerializedObject(bossIntro.gameObject.AddComponent<BossIntro>());
         bossSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         bossSo.FindProperty("bannerSprite").objectReferenceValue = LoadSprite("boss_name_banner");
@@ -347,6 +350,7 @@ public static class HudSetup
         RectTransform window = NewRect("Window", root);
         Stretch(window);
         window.gameObject.AddComponent<Image>().color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        window.gameObject.AddComponent<SafeAreaBleed>(); // 어둡게 가리기는 안전 영역 밖까지
 
         RectTransform panel = NewRect("Panel", window);
         panel.sizeDelta = new Vector2(672, 528); // 미리보기 420×330
@@ -770,6 +774,7 @@ public static class HudSetup
     {
         RectTransform root = NewRect("Pause", hud);
         Stretch(root);
+        root.gameObject.AddComponent<SafeAreaBleed>(); // 어둡게 가리기는 안전 영역 밖까지
         Image dim = root.gameObject.AddComponent<Image>();
         dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
         Button overlay = root.gameObject.AddComponent<Button>();
@@ -810,6 +815,7 @@ public static class HudSetup
         // 막은 창(Panel)과 형제로 둔다. 창의 부모에 버튼을 달면 창을 눌러도 닫혀 버린다.
         RectTransform dimRect = NewRect("Dim", window);
         Stretch(dimRect);
+        dimRect.gameObject.AddComponent<SafeAreaBleed>(); // 어둡게 가리기는 안전 영역 밖까지
         Image dim = dimRect.gameObject.AddComponent<Image>();
         dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
         Button overlay = dimRect.gameObject.AddComponent<Button>();

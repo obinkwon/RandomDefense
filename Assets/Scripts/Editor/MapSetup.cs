@@ -9,6 +9,8 @@ using UnityEngine.Tilemaps;
 public static class MapSetup
 {
     private const string TileDir = "Assets/Data/Maps/Tiles/";
+    // 맵 둘레에 더 까는 잔디 칸 수. 거의 정사각 화면(폴더블)에서 양옆으로 약 2칸, 노치·홈 바로 위아래 1칸 안쪽이 더 보인다.
+    private const int GrassMargin = 4;
 
     [MenuItem("RandomDefense/맵 배치")]
     private static void Build()
@@ -120,6 +122,19 @@ public static class MapSetup
                     fr.sprite = layout.platformFront;
                     fr.sortingOrder = -90;
                 }
+            }
+        }
+
+        // 맵 둘레 잔디: 화면 비율이나 안전 영역(노치·홈 바) 때문에 맵 밖이 보여도 잔디가 보이게 사방 GrassMargin칸을 더 깐다.
+        for (int row = -GrassMargin; row < height + GrassMargin; row++)
+        {
+            for (int col = -GrassMargin; col < width + GrassMargin; col++)
+            {
+                if (row >= 0 && row < height && col >= 0 && col < width)
+                    continue;
+
+                int hash = Mathf.Abs(col * 73856093 ^ row * 19349663);
+                tilemap.SetTile(new Vector3Int(col, height - 1 - row, 0), TileFor(layout.grass[hash % layout.grass.Length]));
             }
         }
 
