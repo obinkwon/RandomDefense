@@ -22,6 +22,18 @@ public class JobAttack : MonoBehaviour
     private const string FarmerId = "farmer";
     private const string MinerId = "miner";
     private const string ScientistId = "scientist";
+    private const string EntomologistId = "entomologist";
+    private const string BodyguardId = "bodyguard";
+
+    // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
+    private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
+
+    // 집중 경호 (경호원): 둘레 specialRange칸(사거리처럼 네모) 안 다른 아군의 공격속도 +effectValue%, 계속 유지.
+    // 경호원이 여럿이어도 쌓이지 않는다 (가장 큰 값). 공격과 상관없이 10초마다 발밑에 고리 파동.
+    private const float GuardPulseInterval = 10f;
+    // 128 그림의 고리가 가장 클 때(3번째 장) 폭 124px → 지름이 (둘레 × 2)칸이 되게 키운다.
+    private const float GuardRingWidth = 124f / 109f;
+    private float guardPulseTimer;
 
     // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +100%.
     private const float HarvestMaxPercent = 100f;
@@ -32,6 +44,28 @@ public class JobAttack : MonoBehaviour
 
     // 풍작으로 늘어난 피해 배율. 정보 창에도 보인다.
     public float DamageMultiplier => 1f + harvestPercent / 100f;
+
+    // 받은 집중 경호(공격속도 %). 둘레 안 다른 경호원 중 가장 큰 값, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
+    public float GuardBonusPercent
+    {
+        get
+        {
+            float best = 0f;
+            foreach (JobAttack other in All)
+            {
+                JobData guard = other.unit.JobData;
+                if (other == this || guard == null || guard.id != BodyguardId)
+                    continue;
+
+                Vector2 d = other.transform.position - transform.position;
+                if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) <= guard.specialRange)
+                    best = Mathf.Max(best, guard.effectValue);
+            }
+            return best;
+        }
+    }
+
+    public float AttackSpeedMultiplier => 1f + GuardBonusPercent / 100f;
 
     // 정보 창 특수공격 칸을 누르면 뜨는 자세한 설명과 값 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false.
     public bool TryGetSkillLine(out string description, out string value)
@@ -56,6 +90,14 @@ public class JobAttack : MonoBehaviour
                 description = $"공격할 때마다 맞은 적이 받는 마법 피해가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 늘어나요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
                 value = $"마법 피해 +{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
+            case EntomologistId:
+                description = $"공격할 때마다 맞은 적의 이동속도가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 느려져요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
+                value = $"적 이동속도 -{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                return true;
+            case BodyguardId:
+                description = $"둘레 {job.specialRange:0.##}칸 안 아군의 공격속도가 {job.effectValue:0.##}% 빨라져요. 계속 유지돼요.";
+                value = $"주변 공격속도 +{job.effectValue:0.##}% · 영구";
+                return true;
             default:
                 return false;
         }
@@ -71,12 +113,34 @@ public class JobAttack : MonoBehaviour
 
     private void OnEnable()
     {
+        All.Add(this);
         StageManager.StageStarted += OnStageStarted;
     }
 
     private void OnDisable()
     {
+        All.Remove(this);
         StageManager.StageStarted -= OnStageStarted;
+    }
+
+    // 집중 경호 고리 파동: 놓이자마자 한 번, 그 뒤 10초마다. 가운데 = 발밑, 몸 뒤(정렬 -1), 한 장 0.1초.
+    private void UpdateGuardPulse(JobData job)
+    {
+        if (job.id != BodyguardId || job.specialRange <= 0f)
+            return;
+
+        guardPulseTimer -= Time.deltaTime;
+        if (guardPulseTimer > 0f)
+            return;
+
+        guardPulseTimer = GuardPulseInterval;
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+
+        GameObject fx = EffectLibrary.Play(lib.bodyguardGuard, transform.position, -1, 10f);
+        if (fx != null)
+            fx.transform.localScale = Vector3.one * (job.specialRange * 2f / GuardRingWidth);
     }
 
     private void OnStageStarted(int stage)
@@ -106,6 +170,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         Face(targeting.CurrentTarget);
+        UpdateGuardPulse(job);
         attackTimer -= Time.deltaTime;
 
         if (hitPending)
@@ -125,9 +190,9 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작·광부 곡괭이 깨기만 구현. 나머지 직업과 버프 효과는 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
-        attackTimer = 1f / job.attackSpeed;
+        attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
         hitTarget = target;
         hitTimer = HitDelay;
@@ -166,6 +231,8 @@ public class JobAttack : MonoBehaviour
             enemy.ApplyBreak(job.effectValue, job.effectDuration);
         else if (job.id == ScientistId)
             enemy.ApplyCorrode(job.effectValue, job.effectDuration);
+        else if (job.id == EntomologistId)
+            enemy.ApplyNet(job.effectValue, job.effectDuration);
 
         enemy.TakeDamage(damage);
     }

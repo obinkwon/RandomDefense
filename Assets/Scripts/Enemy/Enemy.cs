@@ -34,6 +34,10 @@ public class Enemy : MonoBehaviour
     private float corrodeTimer;
     public float MagicVulnerability => corrodeTimer > 0f ? corrodeRate : 0f;
 
+    // 채집망 (곤충학자): 이동 속도 감소는 ApplySlow로. 여기서는 그물 4장을 처음 걸릴 때만 보이려고 시간만 센다.
+    private float netRate;
+    private float netTimer;
+
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
     // 머리 위 체력바의 빨간 칸. 남은 체력 비율만큼 가로로 줄인다.
@@ -151,6 +155,9 @@ public class Enemy : MonoBehaviour
             if (corrodeTimer <= 0f)
                 corrodeRate = 0f;
         }
+
+        if (netTimer > 0f)
+            netTimer -= Time.deltaTime;
 
         Vector3 target = waypoints[nextWaypoint].position;
 
@@ -316,6 +323,15 @@ public class Enemy : MonoBehaviour
     {
         if (ApplyDebuff(ref corrodeRate, ref corrodeTimer, percent, duration))
             PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.scientistCorrode : null);
+    }
+
+    // 채집망. percent: 이동 속도 감소(30 = -30%), duration: 초. 곡괭이 깨기와 같은 방식, 이펙트는 그물 4장.
+    public void ApplyNet(float percent, float duration)
+    {
+        if (ApplyDebuff(ref netRate, ref netTimer, percent, duration))
+            PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.entomologistNet : null);
+        if (IsAlive && percent > 0f && duration > 0f)
+            ApplySlow(1f - Mathf.Min(percent, 100f) / 100f, duration);
     }
 
     // 처음 걸렸으면 true. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것, 쌓이지 않음).

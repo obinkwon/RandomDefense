@@ -45,6 +45,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] minerBreak;
     [Tooltip("scientist_corrode: 부식이 처음 걸릴 때 적 몸 가운데. 작은 산성 방울 → 부풂 → 터짐 → 방울 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
     public Sprite[] scientistCorrode;
+    [Tooltip("entomologist_net: 채집망이 처음 걸릴 때 적 몸 가운데. 떨어짐 → 펼쳐짐 → 덮음 → 조여짐 (32×32, 가운데 기준, 0.1초씩)")]
+    public Sprite[] entomologistNet;
+    [Tooltip("bodyguard_guard: 경호원 발밑에 10초마다 퍼지는 금색 고리 파동 (128×128, 가운데 = 발밑, 몸 뒤, 고리 지름이 3칸 되게 키움, 0.1초씩)")]
+    public Sprite[] bodyguardGuard;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

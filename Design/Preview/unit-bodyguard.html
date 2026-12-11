@@ -47,6 +47,11 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 4 · 복귀</h3>
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">삼단봉을 아래로 든 쉬는 자세 (4-1-2-3-4 순서로 반복)</p>
 </div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 92px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_bodyguard_guard_1.png?v=1" alt="집중 경호 1프레임 작은 고리" style="width: 92px; height: 92px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_bodyguard_guard_2.png?v=1" alt="집중 경호 2프레임 퍼짐" style="width: 92px; height: 92px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_bodyguard_guard_3.png?v=1" alt="집중 경호 3프레임 가장 큰 고리" style="width: 92px; height: 92px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_bodyguard_guard_4.png?v=1" alt="집중 경호 4프레임 흩어짐" style="width: 92px; height: 92px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 집중 경호</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">늘 켜진 버프. 10초마다 발밑 바닥에 금색 고리 파동 128×128 4장 (작은 고리 → 퍼짐 → 가장 큰 고리와 위로 오르는 꺾쇠 → 끊어지며 흩어짐, 0.1초씩). 몸 뒤에 그림. 게임에서는 고리 지름이 3칸(둘레 1.5칸)이 되게 키워 씀. 둘레 1.5칸 안 아군 공격속도 +20%. 움직임은 job-skill-motion.html</p>
+</div>
 </div>
 </div>
 </div>
@@ -54,7 +59,7 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <script>
 (function () {
   var box = document.getElementById('left');
-  var imgs = [].slice.call(document.querySelectorAll('.board img'));
+  var imgs = [].slice.call(document.querySelectorAll('.board img:not([data-noflip])'));
   // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
   var sets = imgs.map(function (img) {
     var right = img.getAttribute('src');

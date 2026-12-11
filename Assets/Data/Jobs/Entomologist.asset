@@ -36,6 +36,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0b0aa129db3c4e7b9c61db7091fc3a01, type: 3}
   skillName: "\ucc44\uc9d1\ub9dd"
   skillDescription: "\ub9de\uc740 \uc801 \uc774\ub3d9\uc18d\ub3c4 30% \uac10\uc18c(2\ucd08)"
+  skillIcon: {fileID: 21300000, guid: 2a3316988c9f41cca5cec823dfd2d6f8, type: 3}
   trigger: 0
   triggerValue: 0
   specialMultiplier: 0

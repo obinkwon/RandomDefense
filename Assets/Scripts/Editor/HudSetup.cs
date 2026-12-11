@@ -478,7 +478,6 @@ public static class HudSetup
 
         // 특수공격 칸: 왼쪽 정렬 네모(40 → 64)에 스킬 아이콘(32 → 51), 아이콘이 없으면 이름 첫 글자(20 → 32).
         // 누르면 창 아래에 자세한 설명. 특수공격이 없으면 그 자리는 비워 둔다.
-        // 미리보기의 받은 버프▲·디버프▼ 칸(오른쪽 정렬)은 버프·디버프를 주는 직업이 아직 없어 만들지 않는다.
         RectTransform skillRect = InfoLine(panel, "SkillSlot", 195, -70, 64, 64);
         skillRect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
         Button skillButton = skillRect.gameObject.AddComponent<Button>();
@@ -491,7 +490,26 @@ public static class HudSetup
         skillLetter.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
         skillLetter.raycastTarget = false;
 
+        // 받은 버프▲ 칸 · 디버프▼ 칸: 오른쪽 정렬, 64×64 (테두리 5 #1d140d, 안쪽 선 3 #8a5a2b, 바탕 #2c1a0e), 글자 20 → 32.
+        // 자리는 고정: 디버프 칸이 오른쪽 끝(-32), 버프 칸은 그 왼쪽(사이 10). 받은 게 없으면 비워 둔다.
+        // 아직 적이 아군에게 거는 디버프가 없어 디버프 칸은 만들지 않는다. 누르면 받은 것 전체 목록.
+        RectTransform buffRect = NewRect("BuffSlot", panel);
+        buffRect.anchorMin = buffRect.anchorMax = buffRect.pivot = new Vector2(1, 0.5f);
+        buffRect.sizeDelta = new Vector2(64, 64);
+        buffRect.anchoredPosition = new Vector2(-32 - 64 - 10, -70);
+        buffRect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        Button buffButton = buffRect.gameObject.AddComponent<Button>();
+        buffButton.transition = Selectable.Transition.None;
+        Inset(buffRect, "Rim", 5, new Color32(0x8a, 0x5a, 0x2b, 0xff));
+        Inset(buffRect, "Fill", 8, new Color32(0x2c, 0x1a, 0x0e, 0xff));
+        TMP_Text buffGlyph = InfoText(buffRect, 32);
+        buffGlyph.text = "▲";
+        buffGlyph.alignment = TextAlignmentOptions.Center;
+        buffGlyph.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
+        buffGlyph.raycastTarget = false;
+
         SkillPopup popup = BuildSkillPopup(panel);
+        var buffPopup = BuildBuffPopup(panel);
 
         // 판매 가격: 이름표 줄 오른쪽 끝(가운데 묶음 오른쪽 끝), 이름표와 세로 가운데. 마나 결정 아이콘(30 → 48)과 개수(22 → 35).
         RectTransform priceRect = NewRect("Price", panel);
@@ -527,6 +545,10 @@ public static class HudSetup
         so.FindProperty("skillPopupName").objectReferenceValue = popup.name;
         so.FindProperty("skillPopupDesc").objectReferenceValue = popup.description;
         so.FindProperty("skillPopupValue").objectReferenceValue = popup.value;
+        so.FindProperty("infoBuffButton").objectReferenceValue = buffButton;
+        so.FindProperty("buffPopup").objectReferenceValue = buffPopup.root;
+        so.FindProperty("buffPopupNames").objectReferenceValue = buffPopup.names;
+        so.FindProperty("buffPopupValues").objectReferenceValue = buffPopup.values;
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
     }
@@ -592,23 +614,7 @@ public static class HudSetup
     // 머리줄(아이콘 32, 이름 20 금색, "특수공격" 이름표) / 설명 15 / 값 16 초록. 높이는 글 길이에 맞춘다.
     private static SkillPopup BuildSkillPopup(RectTransform panel)
     {
-        RectTransform root = NewRect("SkillPopup", panel);
-        root.anchorMin = root.anchorMax = new Vector2(1, 0);
-        root.pivot = new Vector2(1, 1);
-        root.anchoredPosition = new Vector2(-13, -13);
-        root.sizeDelta = new Vector2(480, 200);
-        root.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
-        IgnoreLayout(Inset(root, "Rim", 5, new Color32(0x8a, 0x5a, 0x2b, 0xff)));
-        IgnoreLayout(Inset(root, "Fill", 8, new Color32(0x2c, 0x1a, 0x0e, 0xff)));
-
-        VerticalLayoutGroup column = root.gameObject.AddComponent<VerticalLayoutGroup>();
-        column.padding = new RectOffset(5 + 22, 5 + 22, 5 + 19, 5 + 19);
-        column.spacing = 10;
-        column.childControlWidth = true;
-        column.childControlHeight = true;
-        column.childForceExpandWidth = true;
-        column.childForceExpandHeight = false;
-        root.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        RectTransform root = PopupFrame(panel, "SkillPopup");
 
         RectTransform header = NewRect("Header", root);
         HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -645,6 +651,55 @@ public static class HudSetup
 
         root.gameObject.SetActive(false);
         return new SkillPopup { root = root.gameObject, icon = icon, name = name, description = description, value = value };
+    }
+
+    // 받은 버프 자세히: 특수공격 자세히와 같은 창. 한 줄에 이름(17 → 27, 금색) 왼쪽 · 값(초록) 오른쪽, 받은 것 전부.
+    // 이름과 값은 글 두 개에 줄을 맞춰 쓴다 (GameUI).
+    private static (GameObject root, TMP_Text names, TMP_Text values) BuildBuffPopup(RectTransform panel)
+    {
+        RectTransform root = PopupFrame(panel, "BuffPopup");
+        RectTransform rows = NewRect("Rows", root);
+        HorizontalLayoutGroup row = rows.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 16;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = true;
+        row.childForceExpandHeight = false;
+
+        TMP_Text names = InfoText(rows, 27);
+        names.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        names.lineSpacing = 10;
+        TMP_Text values = InfoText(rows, 27);
+        values.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
+        values.alignment = TextAlignmentOptions.Right;
+        values.lineSpacing = 10;
+
+        root.gameObject.SetActive(false);
+        return (root.gameObject, names, values);
+    }
+
+    // 자세히 창 틀 (미리보기 300 폭, 1.6배 = 480). 정보 창 오른쪽 아래에서 13 아래, 오른쪽 13 안쪽.
+    // 테두리 3(#1d140d) + 안쪽 선 2(#8a5a2b) + 바탕 #2c1a0e, 여백 위아래 12 · 좌우 14, 줄 사이 6. 높이는 글 길이에 맞춘다.
+    private static RectTransform PopupFrame(RectTransform panel, string name)
+    {
+        RectTransform root = NewRect(name, panel);
+        root.anchorMin = root.anchorMax = new Vector2(1, 0);
+        root.pivot = new Vector2(1, 1);
+        root.anchoredPosition = new Vector2(-13, -13);
+        root.sizeDelta = new Vector2(480, 200);
+        root.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        IgnoreLayout(Inset(root, "Rim", 5, new Color32(0x8a, 0x5a, 0x2b, 0xff)));
+        IgnoreLayout(Inset(root, "Fill", 8, new Color32(0x2c, 0x1a, 0x0e, 0xff)));
+
+        VerticalLayoutGroup column = root.gameObject.AddComponent<VerticalLayoutGroup>();
+        column.padding = new RectOffset(5 + 22, 5 + 22, 5 + 19, 5 + 19);
+        column.spacing = 10;
+        column.childControlWidth = true;
+        column.childControlHeight = true;
+        column.childForceExpandWidth = true;
+        column.childForceExpandHeight = false;
+        root.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        return root;
     }
 
     // 부모를 꽉 채우고 사방 inset만큼 들인 색 네모 (테두리 겹쳐 그리기용)

@@ -48,6 +48,12 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text skillPopupName;
     [SerializeField] private TMP_Text skillPopupDesc;
     [SerializeField] private TMP_Text skillPopupValue;
+    [Tooltip("받은 버프▲ 칸 (오른쪽 정렬). 받은 게 없으면 숨긴다. 누르면 받은 것 전체 목록.")]
+    [SerializeField] private Button infoBuffButton;
+    [SerializeField] private GameObject buffPopup;
+    [Tooltip("받은 버프 목록: 이름(왼쪽)과 값(오른쪽)을 줄 맞춰 두 글에")]
+    [SerializeField] private TMP_Text buffPopupNames;
+    [SerializeField] private TMP_Text buffPopupValues;
     [SerializeField] private TMP_Text infoPrice;
 
     [Header("Top Menu (오른쪽 위)")]
@@ -114,7 +120,9 @@ public class GameUI : MonoBehaviour
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
         tableButton.onClick.AddListener(tablePanel.Toggle);
         if (infoSkillButton != null)
-            infoSkillButton.onClick.AddListener(() => skillPopup.SetActive(!skillPopup.activeSelf));
+            infoSkillButton.onClick.AddListener(() => TogglePopup(skillPopup, buffPopup));
+        if (infoBuffButton != null)
+            infoBuffButton.onClick.AddListener(() => TogglePopup(buffPopup, skillPopup));
 
         combineButton.onClick.AddListener(OnCombine);
         sellButton.onClick.AddListener(() => SummonManager.Instance.SellSelected());
@@ -211,7 +219,8 @@ public class GameUI : MonoBehaviour
         statSpeed.text = $"{job.attackSpeed:0.##}";
         statRange.text = $"{job.attackRange:0.##}";
         deltaDamage.text = DeltaText(bonus, 0);
-        deltaSpeed.text = DeltaText(0f, 2);
+        float guard = hasAttack ? attack.GuardBonusPercent : 0f;
+        deltaSpeed.text = DeltaText(job.attackSpeed * guard / 100f, 2);
         deltaRange.text = DeltaText(0f, 0);
 
         // 특수공격 칸: 다른 직업을 고르면 자세한 설명은 닫는다. 값(풍작 %)은 열려 있는 동안 매 프레임 새로.
@@ -221,6 +230,8 @@ public class GameUI : MonoBehaviour
             {
                 skillUnit = unit;
                 skillPopup.SetActive(false);
+                if (buffPopup != null)
+                    buffPopup.SetActive(false);
             }
 
             // 미리보기처럼 특수공격이 있는 직업이면 칸을 보인다. 설명·값은 동작하는 특수공격이면 JobAttack, 아니면 데이터의 설명만.
@@ -248,7 +259,30 @@ public class GameUI : MonoBehaviour
                 }
             }
         }
+
+        // 받은 버프▲ 칸: 지금 받는 버프는 경호원 집중 경호뿐. 받은 게 없으면 칸과 목록을 숨긴다.
+        if (infoBuffButton != null)
+        {
+            bool hasBuff = guard > 0f;
+            infoBuffButton.gameObject.SetActive(hasBuff);
+            if (!hasBuff)
+                buffPopup.SetActive(false);
+            else if (buffPopup.activeSelf)
+            {
+                buffPopupNames.text = "집중 경호 (경호원)";
+                buffPopupValues.text = $"공격속도 +{guard:0.##}%";
+            }
+        }
         infoPrice.text = job.sellPrice.ToString();
+    }
+
+    // 자세히 창은 하나만: 열면 다른 쪽은 닫는다.
+    private static void TogglePopup(GameObject open, GameObject other)
+    {
+        bool show = !open.activeSelf;
+        open.SetActive(show);
+        if (show && other != null)
+            other.SetActive(false);
     }
 
     // 늘어난 값(+ 초록)과 줄어든 값(- 빨강). digits 자리에서 반올림해 0이면 빈 글자.

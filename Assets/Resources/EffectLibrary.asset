@@ -90,4 +90,14 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6ecf63b6e5b141f9ae5ddf0faa3339c7, type: 3}
   - {fileID: 21300000, guid: c1de1433790240979d340549ec55e588, type: 3}
   - {fileID: 21300000, guid: 18c48a195e844fa993ef19972a911397, type: 3}
+  entomologistNet:
+  - {fileID: 21300000, guid: fac74647bd4b4b93a80bfe70326156c7, type: 3}
+  - {fileID: 21300000, guid: 0890e1b3c80c4ccf9ce4f39f0002feae, type: 3}
+  - {fileID: 21300000, guid: 2df05de0240445c9b7fe15a6ccd6a9ab, type: 3}
+  - {fileID: 21300000, guid: 7f833eaceb04436d82aa08150ec3857e, type: 3}
+  bodyguardGuard:
+  - {fileID: 21300000, guid: e4963ba0df154d3c8798bd4cab1b3581, type: 3}
+  - {fileID: 21300000, guid: 2de77d66c92940079ac0af80ef51cda4, type: 3}
+  - {fileID: 21300000, guid: 94420fa16f604404921abc9603fdd90d, type: 3}
+  - {fileID: 21300000, guid: 1b62f858d841408395d2f5984d70e5a8, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}
