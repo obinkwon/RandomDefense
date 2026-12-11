@@ -29,10 +29,19 @@ public class GameUI : MonoBehaviour
     [SerializeField] private JobTag gradeTag;
     [SerializeField] private JobTag roleTag;
     [SerializeField] private JobTag attackTypeTag;
-    [SerializeField] private TMP_Text infoDamage;
-    [Tooltip("특수공격 칸: 스킬 아이콘 네모. 누르면 자세한 설명이 열리고 닫힌다. 동작하는 특수공격이 없는 직업이면 숨긴다.")]
+    [Tooltip("수치 숫자: 피해량 · 공격속도 · 사거리")]
+    [SerializeField] private TMP_Text statDamage;
+    [SerializeField] private TMP_Text statSpeed;
+    [SerializeField] private TMP_Text statRange;
+    [Tooltip("숫자 바로 아래 늘어난 값(+ 초록) · 줄어든 값(- 빨강). 0이면 안 씀")]
+    [SerializeField] private TMP_Text deltaDamage;
+    [SerializeField] private TMP_Text deltaSpeed;
+    [SerializeField] private TMP_Text deltaRange;
+    [Tooltip("특수공격 칸: 스킬 아이콘 네모. 누르면 자세한 설명이 열리고 닫힌다. 특수공격이 없는 직업이면 숨긴다(자리는 비워 둠).")]
     [SerializeField] private Button infoSkillButton;
     [SerializeField] private Image infoSkillIcon;
+    [Tooltip("스킬 아이콘이 아직 없으면 이름 첫 글자")]
+    [SerializeField] private TMP_Text infoSkillLetter;
     [Tooltip("특수공격 자세히: 정보 창 아래에 뜨는 창 (아이콘 · 이름 · 설명 · 값)")]
     [SerializeField] private GameObject skillPopup;
     [SerializeField] private Image skillPopupIcon;
@@ -82,6 +91,7 @@ public class GameUI : MonoBehaviour
     private TMP_Text sellLabel;
     private Outline moveOutline;
     private float toastUntil;
+    private const float PortraitScale = 138f * 1.6f / 128f;
     private JobUnit skillUnit; // 특수공격 자세히를 연 직업. 바뀌면 닫는다.
 
     private void Awake()
@@ -178,18 +188,31 @@ public class GameUI : MonoBehaviour
         }
 
         JobData job = unit.JobData;
-        infoPortrait.sprite = unit.Portrait;
+        // 모든 직업 같은 배율: 그림 1px = 1.725 (미리보기 256 그림을 138px × 1.6, 게임 그림은 128 기준)
+        // 가로는 미리보기처럼 몸(불투명한 곳)의 가운데를 칸 가운데에 맞춘다.
+        Sprite portrait = unit.Portrait;
+        infoPortrait.sprite = portrait;
+        if (portrait != null)
+        {
+            RectTransform rt = infoPortrait.rectTransform;
+            rt.sizeDelta = portrait.rect.size * PortraitScale;
+            rt.anchoredPosition = new Vector2(-BodyCenterX(portrait) * PortraitScale, rt.anchoredPosition.y);
+        }
         infoName.text = job.jobName;
         gradeTag.SetGrade(job.grade);
         roleTag.SetRole(job.role);
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
-        // 풍작(농부)으로 늘어난 피해는 미리보기처럼 초록 글씨로 뒤에 붙인다.
+        // 늘어난 값(지금은 농부 풍작만)은 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
         float baseDamage = job.attackDamage + job.spellPower;
         bool hasAttack = unit.TryGetComponent(out JobAttack attack);
         float bonus = hasAttack ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
-        string bonusText = bonus > 0f ? $" <color=#7DFF8A>(+{bonus:0.#})</color>" : "";
         attackTypeTag.SetAttackType(job.spellPower > job.attackDamage);
-        infoDamage.text = $"{baseDamage:0.##}{bonusText}   {job.attackSpeed:0.##}   {job.attackRange:0.##}";
+        statDamage.text = $"{baseDamage:0.##}";
+        statSpeed.text = $"{job.attackSpeed:0.##}";
+        statRange.text = $"{job.attackRange:0.##}";
+        deltaDamage.text = DeltaText(bonus, 0);
+        deltaSpeed.text = DeltaText(0f, 2);
+        deltaRange.text = DeltaText(0f, 0);
 
         // 특수공격 칸: 다른 직업을 고르면 자세한 설명은 닫는다. 값(풍작 %)은 열려 있는 동안 매 프레임 새로.
         if (infoSkillButton != null)
@@ -200,26 +223,59 @@ public class GameUI : MonoBehaviour
                 skillPopup.SetActive(false);
             }
 
-            string description = null, value = null;
-            bool hasSkill = hasAttack && attack.TryGetSkillLine(out description, out value);
+            // 미리보기처럼 특수공격이 있는 직업이면 칸을 보인다. 설명·값은 동작하는 특수공격이면 JobAttack, 아니면 데이터의 설명만.
+            bool hasSkill = !string.IsNullOrEmpty(job.skillName);
             infoSkillButton.gameObject.SetActive(hasSkill);
             if (!hasSkill)
                 skillPopup.SetActive(false);
             else
             {
+                bool hasIcon = job.skillIcon != null;
                 infoSkillIcon.sprite = job.skillIcon;
-                infoSkillIcon.enabled = job.skillIcon != null;
+                infoSkillIcon.enabled = hasIcon;
+                infoSkillLetter.text = hasIcon ? "" : job.skillName.Substring(0, 1);
                 if (skillPopup.activeSelf)
                 {
+                    string description = null, value = null;
+                    if (!hasAttack || !attack.TryGetSkillLine(out description, out value))
+                        description = job.skillDescription;
                     skillPopupIcon.sprite = job.skillIcon;
-                    skillPopupIcon.enabled = job.skillIcon != null;
+                    skillPopupIcon.gameObject.SetActive(hasIcon);
                     skillPopupName.text = job.skillName;
                     skillPopupDesc.text = description;
                     skillPopupValue.text = value;
+                    skillPopupValue.gameObject.SetActive(!string.IsNullOrEmpty(value));
                 }
             }
         }
         infoPrice.text = job.sellPrice.ToString();
+    }
+
+    // 늘어난 값(+ 초록)과 줄어든 값(- 빨강). digits 자리에서 반올림해 0이면 빈 글자.
+    private static string DeltaText(float change, int digits)
+    {
+        float rounded = (float)System.Math.Round(change, digits);
+        if (rounded > 0f)
+            return $"<color=#7DFF8A>+{rounded:0.##}</color>";
+        if (rounded < 0f)
+            return $"<color=#FF8A8A>-{-rounded:0.##}</color>";
+        return "";
+    }
+
+    // 그림 몸(불투명한 곳) 좌우 가운데의 x (그림 px, 기준점에서). 타이트 메시 꼭짓점으로 잰다.
+    private static float BodyCenterX(Sprite sprite)
+    {
+        Vector2[] vertices = sprite.vertices;
+        if (vertices == null || vertices.Length == 0)
+            return 0f;
+
+        float min = float.MaxValue, max = float.MinValue;
+        foreach (Vector2 v in vertices)
+        {
+            min = Mathf.Min(min, v.x);
+            max = Mathf.Max(max, v.x);
+        }
+        return (min + max) * 0.5f * sprite.pixelsPerUnit;
     }
 
     // 펼치면 < 대신 X 버튼이 된다.

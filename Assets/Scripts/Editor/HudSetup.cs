@@ -435,45 +435,74 @@ public static class HudSetup
         panel.offsetMax = new Vector2(-13, -6);
         Tiled(panel, "counter_panel", 3.2f);
 
-        // 안쪽 여백 위 16, 아래 22라 가운데를 3 올린다. 왼쪽: 그림(102×120) 아래에 이름.
-        RectTransform portraitRect = InfoLine(panel, "Portrait", 32, 28, 102, 120);
-        Image portrait = portraitRect.gameObject.AddComponent<Image>();
-        portrait.preserveAspect = true;
-        TMP_Text name = InfoText(InfoLine(panel, "Name", 13, -56, 140, 40), 32);
+        // 안쪽 칸은 테두리 안쪽(위 14 · 아래 12) 사이 가운데에 왼쪽 묶음과 가운데 묶음(높이 126 → 202)을 둔다.
+        // y는 창 가운데 기준 (미리보기 창 위끝에서 c px → (88 - c) × 1.6).
+
+        // 왼쪽 (폭 88 → 141): 대기 그림 칸 88×96 → 141×154, 아래 이름(높이 28 → 45).
+        // 그림은 모든 직업 같은 배율(미리보기 256 그림을 138px → 게임 그림 1px = 1.725), 발을 칸 아래에 맞춘다.
+        // 가장 높은 그림(농부 모자)이 칸 위끝에 닿는다. 크기·가로 위치는 GameUI가 그림에 맞춘다.
+        RectTransform portraitRect = InfoLine(panel, "Portrait", 32, 22, 141, 154);
+        portraitRect.gameObject.AddComponent<RectMask2D>();
+        RectTransform spriteRect = NewRect("Sprite", portraitRect);
+        spriteRect.anchorMin = spriteRect.anchorMax = spriteRect.pivot = new Vector2(0.5f, 0f);
+        spriteRect.anchoredPosition = new Vector2(0, -7); // 게임 그림은 발 아래 빈 줄 4개 (× 1.725)
+        Image portrait = spriteRect.gameObject.AddComponent<Image>();
+        portrait.raycastTarget = false;
+        // 이름: 기본 20 → 32, 칸보다 길면 줄여서 한 줄 (최소 10 → 16)
+        TMP_Text name = InfoText(InfoLine(panel, "Name", 32, -80, 141, 45), 32);
         name.alignment = TextAlignmentOptions.Center;
         name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 16;
+        name.fontSizeMax = 32;
 
-        // 가운데 세 줄(이름표 / 수치 / 특수공격)을 같은 간격 9로 모은다.
-        // 이름표: 등급·역할·공격 타입을 글자 길이만큼 이어 붙인다.
-        RectTransform tagLine = TagLine(panel, "TagLine", 67);
-        JobTag gradeTag = Tag(tagLine);
-        JobTag roleTag = Tag(tagLine);
-        JobTag attackTypeTag = Tag(tagLine);
+        // 가운데 (x 122 → 195, 폭 292 → 467): 이름표 24 / 18 / 수치 24 / 20 / 특수공격 40.
+        // 이름표: 칸 자리 고정 등급 50 · 역할 92 · 공격 타입 50 (→ 80 · 147 · 80), 높이 24 → 38, 글자 16 → 26, 사이 6 → 10.
+        RectTransform tagLine = InfoLine(panel, "TagLine", 195, 80, 400, 38);
+        HorizontalLayoutGroup tagRow = tagLine.gameObject.AddComponent<HorizontalLayoutGroup>();
+        tagRow.childAlignment = TextAnchor.MiddleLeft;
+        tagRow.spacing = 10;
+        tagRow.childControlWidth = true;
+        tagRow.childControlHeight = true;
+        tagRow.childForceExpandWidth = false;
+        tagRow.childForceExpandHeight = false;
+        JobTag gradeTag = FixedTag(tagLine, 80);
+        JobTag roleTag = FixedTag(tagLine, 147);
+        JobTag attackTypeTag = FixedTag(tagLine, 80);
 
-        // 수치: 피해량 · 1초에 공격 횟수 · 사거리를 숫자만
-        TMP_Text damage = InfoText(InfoLine(panel, "Stats", 156, 11, 400, 40), 29);
-        // 특수공격 칸: 왼쪽 정렬 네모(44 × 1.6 = 70)에 스킬 아이콘(32 → 51). 누르면 창 아래에 자세한 설명. 특수공격이 없으면 숨김.
-        // 미리보기의 받은 버프 칸(오른쪽 정렬)은 버프 직업이 아직 없어 만들지 않는다.
-        RectTransform skillRect = InfoLine(panel, "SkillSlot", 156, -53, 70, 70);
+        // 수치: 칸 폭 고정 101 · 117 · 74 (→ 162 · 187 · 118). 이름표(#6b5640, 12 → 19) + 10 + 숫자(15 → 24).
+        // 늘거나 준 값(+ 초록, - 빨강, 12 → 19)은 숫자 바로 아래에 겹쳐 쓴다.
+        StatCell damage = BuildStatCell(panel, "Damage", "피해량", 195, 162);
+        StatCell speed = BuildStatCell(panel, "Speed", "공격속도", 195 + 162, 187);
+        StatCell range = BuildStatCell(panel, "Range", "사거리", 195 + 162 + 187, 118);
+
+        // 특수공격 칸: 왼쪽 정렬 네모(40 → 64)에 스킬 아이콘(32 → 51), 아이콘이 없으면 이름 첫 글자(20 → 32).
+        // 누르면 창 아래에 자세한 설명. 특수공격이 없으면 그 자리는 비워 둔다.
+        // 미리보기의 받은 버프▲·디버프▼ 칸(오른쪽 정렬)은 버프·디버프를 주는 직업이 아직 없어 만들지 않는다.
+        RectTransform skillRect = InfoLine(panel, "SkillSlot", 195, -70, 64, 64);
         skillRect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
         Button skillButton = skillRect.gameObject.AddComponent<Button>();
         skillButton.transition = Selectable.Transition.None;
         Inset(skillRect, "Rim", 5, new Color32(0xe0, 0xa8, 0x4a, 0xff));
         Inset(skillRect, "Fill", 10, new Color32(0x6b, 0x3f, 0x1f, 0xff));
         Image skillIcon = Centered(skillRect, "Icon", 51);
+        TMP_Text skillLetter = InfoText(skillRect, 32);
+        skillLetter.alignment = TextAlignmentOptions.Center;
+        skillLetter.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        skillLetter.raycastTarget = false;
 
         SkillPopup popup = BuildSkillPopup(panel);
 
-        // 판매 가격: 오른쪽 가운데에 마나 결정 아이콘(30)과 개수(22)
+        // 판매 가격: 이름표 줄 오른쪽 끝(가운데 묶음 오른쪽 끝), 이름표와 세로 가운데. 마나 결정 아이콘(30 → 48)과 개수(22 → 35).
         RectTransform priceRect = NewRect("Price", panel);
         priceRect.anchorMin = priceRect.anchorMax = priceRect.pivot = new Vector2(1, 0.5f);
         priceRect.sizeDelta = new Vector2(56, 50); // 세 자리까지
-        priceRect.anchoredPosition = new Vector2(-32, 3);
+        priceRect.anchoredPosition = new Vector2(-32, 80);
         TMP_Text price = InfoText(priceRect, 35);
         RectTransform iconRect = NewRect("PriceIcon", panel);
         iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = new Vector2(1, 0.5f);
         iconRect.sizeDelta = new Vector2(48, 48);
-        iconRect.anchoredPosition = new Vector2(-32 - 56 - 8, 3);
+        iconRect.anchoredPosition = new Vector2(-32 - 56 - 8, 80);
         Image priceIcon = iconRect.gameObject.AddComponent<Image>();
         priceIcon.sprite = LoadSprite("icon_crystal");
         priceIcon.preserveAspect = true;
@@ -484,9 +513,15 @@ public static class HudSetup
         so.FindProperty("gradeTag").objectReferenceValue = gradeTag;
         so.FindProperty("roleTag").objectReferenceValue = roleTag;
         so.FindProperty("attackTypeTag").objectReferenceValue = attackTypeTag;
-        so.FindProperty("infoDamage").objectReferenceValue = damage;
+        so.FindProperty("statDamage").objectReferenceValue = damage.value;
+        so.FindProperty("statSpeed").objectReferenceValue = speed.value;
+        so.FindProperty("statRange").objectReferenceValue = range.value;
+        so.FindProperty("deltaDamage").objectReferenceValue = damage.delta;
+        so.FindProperty("deltaSpeed").objectReferenceValue = speed.delta;
+        so.FindProperty("deltaRange").objectReferenceValue = range.delta;
         so.FindProperty("infoSkillButton").objectReferenceValue = skillButton;
         so.FindProperty("infoSkillIcon").objectReferenceValue = skillIcon;
+        so.FindProperty("infoSkillLetter").objectReferenceValue = skillLetter;
         so.FindProperty("skillPopup").objectReferenceValue = popup.root;
         so.FindProperty("skillPopupIcon").objectReferenceValue = popup.icon;
         so.FindProperty("skillPopupName").objectReferenceValue = popup.name;
@@ -494,6 +529,55 @@ public static class HudSetup
         so.FindProperty("skillPopupValue").objectReferenceValue = popup.value;
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
+    }
+
+    // 폭이 고정된 등급·역할·공격 타입 이름표 (글자 가운데)
+    private static JobTag FixedTag(RectTransform line, float width)
+    {
+        JobTag tag = Tag(line);
+        LayoutElement size = tag.gameObject.AddComponent<LayoutElement>();
+        size.minWidth = size.preferredWidth = width;
+        size.minHeight = size.preferredHeight = 38;
+        tag.GetComponentInChildren<TMP_Text>().alignment = TextAlignmentOptions.Center;
+        return tag;
+    }
+
+    private struct StatCell
+    {
+        public TMP_Text value, delta;
+    }
+
+    // 수치 칸 하나: 이름표(#6b5640, 높이 22 → 35, 글자 12 → 19) + 10 + 숫자(15 → 24). 늘거나 준 값은 숫자 바로 아래(위끝에서 1 → 2 띄움).
+    private static StatCell BuildStatCell(RectTransform panel, string name, string label, float x, float width)
+    {
+        RectTransform cell = InfoLine(panel, name, x, 13, width, 38);
+        HorizontalLayoutGroup row = cell.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.spacing = 10;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+
+        RectTransform tag = Instantiate("Tag_Job", cell);
+        Object.DestroyImmediate(tag.GetComponent<JobTag>()); // 글자를 GameUI가 바꾸지 않는다
+        tag.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(8, 8, 2, 2);
+        tag.GetComponent<Image>().color = new Color32(0x6b, 0x56, 0x40, 0xff);
+        TMP_Text tagLabel = tag.GetComponentInChildren<TMP_Text>();
+        tagLabel.text = label;
+        tagLabel.fontSize = 19;
+        LayoutElement tagHeight = tag.gameObject.AddComponent<LayoutElement>();
+        tagHeight.minHeight = tagHeight.preferredHeight = 35;
+
+        TMP_Text value = InfoText(cell, 24);
+        TMP_Text delta = InfoText(value.rectTransform, 19);
+        RectTransform deltaRect = delta.rectTransform;
+        deltaRect.anchorMin = deltaRect.anchorMax = Vector2.zero;
+        deltaRect.pivot = new Vector2(0, 1);
+        deltaRect.sizeDelta = new Vector2(120, 24);
+        deltaRect.anchoredPosition = new Vector2(0, -2);
+        delta.raycastTarget = false;
+        return new StatCell { value = value, delta = delta };
     }
 
     private struct SkillPopup
@@ -602,19 +686,6 @@ public static class HudSetup
         return tag.GetComponent<JobTag>();
     }
 
-    // 이름·이름표를 왼쪽부터 글자 길이만큼 이어 붙이는 줄
-    private static RectTransform TagLine(RectTransform panel, string name, float y)
-    {
-        RectTransform line = InfoLine(panel, name, 156, y, 440, 54);
-        HorizontalLayoutGroup row = line.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.childAlignment = TextAnchor.MiddleLeft;
-        row.spacing = 10;
-        row.childControlWidth = true;
-        row.childControlHeight = true;
-        row.childForceExpandWidth = false;
-        row.childForceExpandHeight = false;
-        return line;
-    }
 
     // 정보 창 왼쪽 가운데에서 (x, y)만큼 띄운 칸
     private static RectTransform InfoLine(RectTransform panel, string name, float x, float y, float width, float height)

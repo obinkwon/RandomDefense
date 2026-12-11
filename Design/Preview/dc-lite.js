@@ -1,5 +1,6 @@
 // 디자인 캔버스 보드를 브라우저에서 그대로 돌리기 위한 작은 런타임.
 // 템플릿 문법: {{a.b}} 값 넣기, <sc-for list as>, <sc-if value>, <dc-import name>, onClick="{{fn}}"
+// dc-hold: 그 요소를 쓰는 동안(포커스) 다시 그리기를 멈춤 (선택 상자가 저절로 닫히지 않게)
 (function () {
   'use strict';
 
@@ -68,6 +69,15 @@
   function attach(inst, name, host) {
     const entry = registry[name];
     inst.__render = function () {
+      // dc-hold 요소(선택 상자 등)를 쓰는 중이면 다시 그리지 않는다. 새로 만들면 열린 목록이 닫히기 때문. 손을 떼면(blur) 그때 다시 그린다.
+      const act = document.activeElement;
+      if (act && act !== document.body && act.hasAttribute && act.hasAttribute('dc-hold') && host.contains(act)) {
+        if (!act.__dcHeld) {
+          act.__dcHeld = true;
+          act.addEventListener('blur', () => inst.__render(), { once: true });
+        }
+        return;
+      }
       const vals = Object.assign({}, inst.props, inst.renderVals ? inst.renderVals() : {});
       const ctx = { inst, importIndex: 0 };
       const frag = document.createDocumentFragment();
@@ -165,7 +175,11 @@
       if (a.name.startsWith('hint-')) continue;
       if (/^on[a-z]+$/.test(a.name)) {
         const fn = evalAttr(a.value, scope);
-        if (typeof fn === 'function') el.addEventListener(a.name.slice(2), fn);
+        if (typeof fn === 'function') {
+          // dc-hold 요소는 값을 고르면 손을 떼게 해서 바로 다시 그려지게 한다
+          if (node.hasAttribute('dc-hold')) el.addEventListener(a.name.slice(2), (e) => { fn(e); el.blur(); });
+          else el.addEventListener(a.name.slice(2), fn);
+        }
         continue;
       }
       const v = evalAttr(a.value, scope);
