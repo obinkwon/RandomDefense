@@ -462,7 +462,7 @@ const GRADE = {
 };
 const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '광부', scientist: '과학자', businessman: '사업가', bodyguard: '경호원', entomologist: '곤충학자', geologist: '지질학자', jeweler: '보석상', chef: '요리사', sniper: '저격수', beekeeper: '양봉가', demolition_expert: '폭파 전문가', killer: '킬러', nutritionist: '영양사', gem_cutter: '보석 세공사', gambler: '도박사' };
 // 조합표 얼굴: 게임 idle 그림 위쪽 가운데 48×48(머리)을 잘라 둔 그림. 없으면 이름 첫 글자.
-const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1, scientist: 1, businessman: 1 };
+const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1, scientist: 1, businessman: 1, geologist: 1 };
 const faceBg = (id) => FACE[id] ? ' url(assets/units/unit_' + id + '_face.png?v=1) center / 100% 100% no-repeat' : '';
 const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', scientist: '#8a8f86', businessman: '#8a8f86', bodyguard: '#3f9a3a', entomologist: '#3f9a3a', geologist: '#3f9a3a', jeweler: '#3f9a3a', chef: '#3f9a3a', sniper: '#3f9a3a', beekeeper: '#3a6fd0', demolition_expert: '#3a6fd0', killer: '#3a6fd0', nutritionist: '#3a6fd0', gem_cutter: '#3a6fd0', gambler: '#6b6b78' };
 // 조합법은 밸런스 시트 '조합표' 시트와 같다 (2026-12-08). 영웅 조합은 아직 없다. 히든(도박사)은 찾기 전 모습으로 ???를 보여 준다.

@@ -1,7 +1,7 @@
 ﻿# 직업 무기(도구)를 직접 그려 주먹에 붙이는 도구. 장면마다 같은 모양이 나온다.
 # 사용:
 #  & tool.ps1 put <src> <out> <무기> <각도> <gx> <gy> <mode> [skinsrc] [r] [tail] [frontv]
-#     무기    : pickaxe(모양 계산, 각도 자유) 또는 weapons\<이름>.txt (3px 칸 그림, 각도 0/90/180/270)
+#     무기    : pickaxe·hammer(모양 계산, 각도 자유) 또는 weapons\<이름>.txt (3px 칸 그림, 각도 0/90/180/270)
 #     각도    : 시계 방향, 0 = 손잡이 위·날 위쪽 (pickaxe), 칸 그림은 파일 머리말 기준. 음수 대신 330 같은 값
 #     gx gy   : 256 그림에서 주먹(쥐는 곳) 좌표
 #     mode    : front(앞에) / behind(빈 곳에만) / mixed(쥐는 곳에서 frontv 픽셀 안쪽만 앞, 나머지는 뒤)
@@ -40,6 +40,20 @@ function RenderPick($ang,$gx,$gy,$tailLen){
     $dx=$PX-$gx; $dy=$PY-$gy; $v=$dx*$sa-$dy*$ca; $u=$dx*$ca+$dy*$sa
     $k=PickShade $u $v $tailLen; if($k){ $fill["$PX,$PY"]=@($k,$v) } } }
   return (Outline $fill) }
+# ---- hammer: 지질 망치 모양 계산 (각도 0 = 손잡이 위, +u 쪽 평평한 망치면, -u 쪽 뾰족한 끝) ----
+function HammerShade($u,$v,$tailLen){
+  $VH=34; $HV0=$VH-3; $HV1=$VH+9
+  if([math]::Abs($u) -le 3.5 -and $v -ge -$tailLen -and $v -lt $HV0){ if($u -lt 0){ return 'L' } else { return 'D' } }
+  if($v -ge $HV0 -and $v -le $HV1){ $c=($HV0+$HV1)/2; $hw=($HV1-$HV0)/2
+    if($u -ge -6 -and $u -le 14){ if($u -ge 10){ return 'N' } elseif($v -gt $c+2){ return 'H' } elseif($v -lt $c-2){ return 'N' } else { return 'M' } }
+    if($u -lt -6 -and $u -ge -22){ $t=($u+22)/16; $w=$hw*$t; if([math]::Abs($v-$c) -le $w+0.3){ if($v -gt $c){ return 'H' } else { return 'M' } } } }
+  return $null }
+function RenderHammer($ang,$gx,$gy,$tailLen){
+  $a=$ang*[math]::PI/180; $sa=[math]::Sin($a); $ca=[math]::Cos($a); $fill=@{}
+  for($PY=[math]::Max(0,$gy-80);$PY -lt [math]::Min(256,$gy+80);$PY++){ for($PX=[math]::Max(0,$gx-80);$PX -lt [math]::Min(256,$gx+80);$PX++){
+    $dx=$PX-$gx; $dy=$PY-$gy; $v=$dx*$sa-$dy*$ca; $u=$dx*$ca+$dy*$sa
+    $k=HammerShade $u $v $tailLen; if($k){ $fill["$PX,$PY"]=@($k,$v) } } }
+  return (Outline $fill) }
 # ---- 칸 그림: weapons\*.txt (첫 줄 'grip gx gy' 는 3px 확대 후 픽셀 좌표, 나머지는 칸 줄) ----
 function RenderCells($file,$ang,$gx,$gy){
   $lines=Get-Content (Full $file) | ?{ $_.Trim() -ne '' -and -not $_.StartsWith('#') }
@@ -56,7 +70,7 @@ function Outline($fill){ $out=@{}
   foreach($k in $out.Keys){ $fill[$k]=$out[$k] }; return $fill }
 function Put($src,$out,$weapon,$ang,$gx,$gy,$mode,$skinsrc,$rad,$tail,$frontv){
   $f=Load $src
-  if($weapon -eq 'pickaxe'){ $fill=RenderPick ([double]$ang) $gx $gy $tail } else { $fill=RenderCells (Join-Path $Here "weapons\$weapon.txt") $ang $gx $gy }
+  if($weapon -eq 'pickaxe'){ $fill=RenderPick ([double]$ang) $gx $gy $tail } elseif($weapon -eq 'hammer'){ $fill=RenderHammer ([double]$ang) $gx $gy $tail } else { $fill=RenderCells (Join-Path $Here "weapons\$weapon.txt") $ang $gx $gy }
   foreach($key in $fill.Keys){ $xy=$key.Split(','); $PX=[int]$xy[0]; $PY=[int]$xy[1]; if($PX -lt 0 -or $PY -lt 0 -or $PX -ge 256 -or $PY -ge 256){continue}
     $v=$fill[$key][1]; $fr=($mode -eq 'front') -or ($mode -eq 'mixed' -and $v -lt $frontv)
     if($fr -or $f.GetPixel($PX,$PY).A -eq 0){ $f.SetPixel($PX,$PY,$Pal[$fill[$key][0]]) } }

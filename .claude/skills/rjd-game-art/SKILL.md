@@ -69,8 +69,8 @@ PowerShell 도구로 실행한다 (`& "<경로>\img.ps1" ...`). 경로는 절대
 | --- | --- |
 | `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), map(글자 지도로 픽셀 확인) |
 | `tool.ps1` | 무기 그리기. `put`(한 장), `build jobs\<직업>.json <작업폴더>`(설정대로 여러 장), `preview`(각도별 모양 확인) |
-| `weapons/*.txt` | 3px 칸 무기 그림 (`sickle` 낫, `hoe` 호미). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)는 모양 계산이라 각도 자유 |
-| `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`). 새 직업도 여기에 적고 `build`로 만든다 |
+| `weapons/*.txt` | 3px 칸 무기 그림 (`sickle` 낫, `hoe` 호미). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)·지질 망치(`hammer`)는 모양 계산이라 각도 자유 |
+| `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`, `geologist`). 새 직업도 여기에 적고 `build`로 만든다 |
 | `finish.ps1` | `finish.ps1 <직업> <작업폴더> idle=a.png attack1=b.png ... -sheet <out>`: assets 저장, `_left` 반전, 얼굴, 반투명·발바닥 229 검사, 확인 시트 한 장 |
 
 - 모드: `front`(앞), `behind`(빈 곳만, 머리·몸 뒤로), `mixed`(쥐는 곳 가까이만 앞, 날은 뒤). 두 손이면 `tail` 44 이상으로 손잡이가 두 주먹을 지나게 한다.

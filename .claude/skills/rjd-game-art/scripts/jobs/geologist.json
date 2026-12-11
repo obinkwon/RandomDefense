@@ -1,0 +1,12 @@
+{
+  "job": "geologist",
+  "weapon": "hammer",
+  "hands": "한 손 (앞손, 화면 오른쪽)",
+  "note": "2026-12-11. 대기는 돌멩이+돋보기(pixen, 망치 없음). 빈 주먹 src: a1_0(pixen 그대로, 뒷팔만 dress로), a2_r(머리 x56-155·뒷팔 dress로), a3_r(dress에 pixen 앞팔 x152-199 y150-213만), a4=dress. 망치 머리 +u쪽 평평한 면, -u쪽 뾰족한 끝. 공격1은 build 뒤 눈만 dress 눈을 2px 아래로 옮겨 다시 그림(h_a1_eye, pixen이 오른눈을 2px 안쪽에 그림).",
+  "frames": [
+    { "name": "attack1", "src": "a1_r.png", "out": "h_a1.png", "angle": 345, "grip": [170, 62], "mode": "front", "skin": "a1_r.png", "r": 14 },
+    { "name": "attack2", "src": "a2_r.png", "out": "h_a2.png", "angle": 45, "grip": [189, 159], "mode": "front", "skin": "a2_r.png", "r": 10 },
+    { "name": "attack3", "src": "a3_r.png", "out": "h_a3.png", "angle": 114, "grip": [177, 195], "mode": "front", "skin": "a3_r.png", "r": 10 },
+    { "name": "attack4", "src": "dress.png", "out": "h_a4.png", "angle": 170, "grip": [162, 180], "mode": "front", "skin": "dress.png", "r": 6 }
+  ]
+}
