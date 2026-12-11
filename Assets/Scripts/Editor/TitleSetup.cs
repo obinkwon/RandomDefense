@@ -42,8 +42,13 @@ public static class TitleSetup
         if (background.sprite != null)
             fitter.aspectRatio = background.sprite.rect.width / background.sprite.rect.height;
 
-        // 로고: 화면 위쪽 가운데, 배경의 탑(위에서 약 280부터)을 가리지 않게 하늘 안에만
-        Image logo = Pic("Title/title_logo", root);
+        // 로고·버튼은 안전 영역(노치·펀치홀·홈 바를 뺀 곳) 안에 둔다. 배경과 검은 화면은 화면 전체.
+        // 노치가 있으면 로고는 그만큼 내려오고 버튼은 홈 바 위로 올라간다 (SafeArea).
+        RectTransform safe = NewRect("SafeArea", root);
+        safe.gameObject.AddComponent<SafeArea>();
+
+        // 로고: 안전 영역 위쪽 가운데, 배경의 탑(위에서 약 280부터)을 가리지 않게 하늘 안에만
+        Image logo = Pic("Title/title_logo", safe);
         RectTransform logoRect = logo.rectTransform;
         logoRect.anchorMin = logoRect.anchorMax = new Vector2(0.5f, 1f);
         logoRect.pivot = new Vector2(0.5f, 1f);
@@ -51,9 +56,9 @@ public static class TitleSetup
         logoRect.anchoredPosition = new Vector2(0, -36);
 
         // 시작 버튼: 아래 어두운 땅 위. 누르면 같은 줄에 난이도 버튼 3개가 나온다 (TitleScreen).
-        RectTransform start = StoneButton("Button_Start", root, new Vector2(400, 112), new Vector2(0, 150), "게임 시작");
+        RectTransform start = StoneButton("Button_Start", safe, new Vector2(400, 112), new Vector2(0, 150), "게임 시작");
 
-        RectTransform difficultyGroup = NewRect("DifficultyButtons", root);
+        RectTransform difficultyGroup = NewRect("DifficultyButtons", safe);
         DifficultyData[] difficulties = DifficultyNames
             .Select(n => AssetDatabase.LoadAssetAtPath<DifficultyData>("Assets/Data/Stages/" + n + ".asset"))
             .ToArray();
@@ -110,7 +115,7 @@ public static class TitleSetup
         // 프리팹 연결을 풀어야 크기·글자 바꾼 값이 씬에 그대로 저장된다.
         PrefabUtility.UnpackPrefabInstance(button.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
         button.name = name;
-        // 화면 아래 가운데 기준 (position.y = 화면 아래에서 버튼 가운데까지)
+        // 안전 영역 아래 가운데 기준 (position.y = 안전 영역 아래에서 버튼 가운데까지)
         button.anchorMin = button.anchorMax = new Vector2(0.5f, 0f);
         button.pivot = new Vector2(0.5f, 0.5f);
         button.sizeDelta = size;

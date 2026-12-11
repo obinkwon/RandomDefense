@@ -24,6 +24,7 @@ public class JobAttack : MonoBehaviour
     private const string ScientistId = "scientist";
     private const string EntomologistId = "entomologist";
     private const string BodyguardId = "bodyguard";
+    private const string BusinessmanId = "businessman";
 
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
@@ -94,6 +95,10 @@ public class JobAttack : MonoBehaviour
                 description = $"공격할 때마다 맞은 적의 이동속도가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 느려져요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
                 value = $"적 이동속도 -{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
+            case BusinessmanId:
+                description = $"스테이지가 끝날 때마다 마나 결정을 {job.effectValue:0.##}개 더 받아요.";
+                value = $"스테이지마다 마나 결정 +{job.effectValue:0.##}";
+                return true;
             case BodyguardId:
                 description = $"둘레 {job.specialRange:0.##}칸 안 아군의 공격속도가 {job.effectValue:0.##}% 빨라져요. 계속 유지돼요.";
                 value = $"주변 공격속도 +{job.effectValue:0.##}% · 영구";
@@ -143,11 +148,21 @@ public class JobAttack : MonoBehaviour
             fx.transform.localScale = Vector3.one * (job.specialRange * 2f / GuardRingWidth);
     }
 
+    // 다음 스테이지가 시작되는 순간 = 앞 스테이지가 끝난 순간. 풍작(농부)과 이자(사업가)가 여기서 나온다.
     private void OnStageStarted(int stage)
     {
         JobData job = unit.JobData;
 
-        if (stage <= 1 || job == null || job.id != FarmerId || harvestPercent >= HarvestMaxPercent)
+        if (stage <= 1 || job == null)
+            return;
+
+        if (job.id == BusinessmanId)
+        {
+            PayInterest(job);
+            return;
+        }
+
+        if (job.id != FarmerId || harvestPercent >= HarvestMaxPercent)
             return;
 
         float add = Mathf.Min(job.effectValue, HarvestMaxPercent - harvestPercent);
@@ -158,8 +173,20 @@ public class JobAttack : MonoBehaviour
         Vector3 at = transform.position + new Vector3(0f, HarvestRise, 0f);
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
-            EffectLibrary.Play(lib.farmerHarvest, at, 50, HarvestFrameTimes);
-        FieldText.Show($"풍작 +{add:0.##}%", at);
+            EffectLibrary.Play(lib.farmerHarvest, at, 50, HarvestFrameTimes); // 글씨·숫자는 띄우지 않음
+    }
+
+    // 이자: 마나 결정 +effectValue개, 머리 위에 막대 그래프 4장 (풍작과 같은 자리·시간). 글씨·숫자는 띄우지 않음.
+    private void PayInterest(JobData job)
+    {
+        int amount = Mathf.RoundToInt(job.effectValue);
+        if (amount <= 0 || ManaCrystalManager.Instance == null)
+            return;
+
+        ManaCrystalManager.Instance.AddCrystals(amount);
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib != null)
+            EffectLibrary.Play(lib.businessmanInterest, transform.position + new Vector3(0f, HarvestRise, 0f), 50, HarvestFrameTimes);
     }
 
     private void Update()

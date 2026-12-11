@@ -100,4 +100,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 2de77d66c92940079ac0af80ef51cda4, type: 3}
   - {fileID: 21300000, guid: 94420fa16f604404921abc9603fdd90d, type: 3}
   - {fileID: 21300000, guid: 1b62f858d841408395d2f5984d70e5a8, type: 3}
+  businessmanInterest:
+  - {fileID: 21300000, guid: f263459cff0d4cd2b75f471941d6bcca, type: 3}
+  - {fileID: 21300000, guid: 3b585254554f446c82e0e1fbdc62aa53, type: 3}
+  - {fileID: 21300000, guid: 3182114d511747248556b66ef0d7492e, type: 3}
+  - {fileID: 21300000, guid: e4a99275a56d46d9b372d3eb37e59138, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

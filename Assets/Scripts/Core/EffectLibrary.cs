@@ -49,6 +49,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] entomologistNet;
     [Tooltip("bodyguard_guard: 경호원 발밑에 10초마다 퍼지는 금색 고리 파동 (128×128, 가운데 = 발밑, 몸 뒤, 고리 지름이 3칸 되게 키움, 0.1초씩)")]
     public Sprite[] bodyguardGuard;
+    [Tooltip("businessman_interest: 스테이지가 끝날 때 사업가 머리 위. 작은 막대 → 자람 → 초록 화살표 → 마나 결정 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]
+    public Sprite[] businessmanInterest;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 
