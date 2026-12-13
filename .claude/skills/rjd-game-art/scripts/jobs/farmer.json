@@ -1,12 +1,12 @@
-{
+﻿{
   "job": "farmer",
-  "weapon": "sickle",
-  "hands": "한 손 (앞손, 화면 오른쪽)",
-  "note": "2026-12-09 새 몸. 대기는 빈손(idle_clean2). src는 pixen으로 도구를 지운 빈 주먹 그림(e_attack*)에 머리를 대기 픽셀로 되돌린 것. 베는 안쪽 날이 적(오른쪽)을 보게: 공격1·2는 손잡이 세움, 공격3은 날을 앞으로 눕힘, 공격4는 거꾸로 늘어뜨려 날 끝이 몸 쪽. 갈고리처럼 끝을 말면 안 됨. 실제 그림은 호미 그림에서 호미를 지우고 붙여 만들었으므로, 이 파일로 다시 만들면 머리 쪽 픽셀이 조금 다를 수 있음(무기 위치·각도는 같음).",
+  "weapon": "pitchfork_atk",
+  "hands": "대기 한 손 (앞손), 공격 두 손",
+  "note": "2026-12-14 낫에서 삼지창으로 바꿈. 몸·얼굴·옷은 예전 대기(빈손) 그림 그대로(idle0). 대기는 idle0 옆 (186,186)에 삼지창을 세운 안내 그림을 pixen(1회)으로 앞팔만 뻗어 쥐게 한 뒤(p_i), 머리 y40~143 x40~179를 idle0으로 되돌리고, 삼지창을 (194,186) 각도 0 front로 다시 그리고 p_i 주먹 (195,155) r 11을 img fist로 위에 덮음 (idle2). 공격은 idle0에 수평 삼지창을 먼저 놓은 안내 그림을 (40,40) 216x200으로 잘라 pixen으로 두 손 팔만 바꾼 뒤(p_a1~3, 1회씩), 같은 자리에 붙이고 y40~149 머리는 idle0으로 되돌리고, 삼지창을 다시 그리고 pixen 그림 살색을 r 45 안에 덮음. 공격4는 공격2 재사용. 2026-12-14 사용자 요청으로 공격2·3 왼손(뒷손)을 창 위로: 창 아래 손은 idle0 몸·몸 왼쪽 테두리(y194 줄)로 지우고, 공격3 앞주먹(186,171) r 11을 img fist로 창 위 (126,174)·(132,172)에 찍음 (s_a2c, s_a3b). 그 위에 공격1 뒷손 (141,174) r 11을 공격2 (128,172)·공격3 (134,170)에 찍어 공격1처럼 손이 창 앞으로 (u_a2, u_a3).",
   "frames": [
-    { "name": "attack1", "src": "cl_attack1.png", "out": "n_attack1.png", "angle": 0, "grip": [182, 127], "mode": "front", "skin": "e_attack1.png", "r": 12 },
-    { "name": "attack2", "src": "cl_attack2.png", "out": "n_attack2.png", "angle": 0, "grip": [189, 161], "mode": "front", "skin": "e_attack2.png", "r": 12 },
-    { "name": "attack3", "src": "e_attack3b.png", "out": "n_attack3.png", "angle": 90, "grip": [194, 168], "mode": "front", "skin": "e_attack3b.png", "r": 12 },
-    { "name": "attack4", "src": "idle_clean2.png", "out": "n_attack4b.png", "angle": 180, "grip": [161, 171], "mode": "front", "skin": "idle_clean2.png", "r": 12 }
+    { "name": "attack1", "src": "h_a1.png", "out": "r_a1.png", "angle": 90, "grip": [172, 176], "mode": "front", "skin": "q_a1.png", "r": 45 },
+    { "name": "attack2", "src": "h_a2.png", "out": "r_a2.png", "angle": 90, "grip": [184, 174], "mode": "front", "skin": "q_a2.png", "r": 45 },
+    { "name": "attack3", "src": "h_a3.png", "out": "r_a3.png", "angle": 90, "grip": [196, 172], "mode": "front", "skin": "q_a3.png", "r": 45 },
+    { "name": "attack4", "note": "attack2 그림 재사용" }
   ]
 }

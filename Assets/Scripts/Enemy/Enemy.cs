@@ -24,6 +24,10 @@ public class Enemy : MonoBehaviour
     public bool IsAlive => currentHp > 0f;
     public bool IsSlowed => slowTimer > 0f;
 
+    // 적은 풀에서 돌려 쓰므로 같은 오브젝트가 다른 적이 될 수 있다. 나올 때마다 새 번호를 받는다.
+    private static int nextSpawnId;
+    public int SpawnId { get; private set; }
+
     // 곡괭이 깨기 (광부): 받는 물리 피해 증가. 중첩되지 않는다. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것).
     private float breakRate;
     private float breakTimer;
@@ -40,7 +44,9 @@ public class Enemy : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
-    // 머리 위 체력바의 빨간 칸. 남은 체력 비율만큼 가로로 줄인다.
+    private Color baseColor;
+    // 머리 위 체력바 바탕과 빨간 칸. 빨간 칸은 남은 체력 비율만큼 가로로 줄인다.
+    private GameObject hpBack;
     private Transform hpFill;
 
     // 분노 (고블린 족장). 보스 이펙트 미리보기(boss-effect-motion.html)의 위치를 게임 px ÷ 109로 옮겼다.
@@ -55,14 +61,32 @@ public class Enemy : MonoBehaviour
     private const float SplitAhead = 24f / 109f;
     private float speedMultiplier = 1f;
     private int splitsDone;
-    // 재생 중인 분열 이펙트. 보스가 죽으면 같이 지운다 (웅덩이 전에 죽으면 슬라임도 안 나옴).
-    private readonly List<GameObject> splitEffects = new List<GameObject>();
+    // 재생 중인 분열 이펙트와 그때의 재생 번호. 보스가 죽으면 같이 지운다 (웅덩이 전에 죽으면 슬라임도 안 나옴).
+    // 이펙트는 풀에서 돌려 쓰므로 번호가 그대로일 때만 거둔다 (이미 끝나 다른 이펙트가 된 것은 두기).
+    private readonly List<(PooledEffect fx, int use)> splitEffects = new List<(PooledEffect fx, int use)>();
 
     // startWaypoint: 처음 향할 지점. -1이면 출발점(0번)에서 나와 1번으로 간다. 보스가 낳은 적은 보스가 가던 지점.
     public void Init(EnemyData data, Transform[] path, float hp, float speedMultiplier, int startWaypoint = -1)
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            baseColor = spriteRenderer.color;
+        }
         spriteRenderer.flipX = false; // 처음엔 오른쪽을 본다
+        spriteRenderer.color = baseColor;
+        SpawnId = ++nextSpawnId;
+
+        // 풀에서 다시 쓰는 적이면 지난번 상태를 지운다.
+        slowRate = 1f;
+        slowTimer = 0f;
+        breakRate = breakTimer = 0f;
+        corrodeRate = corrodeTimer = 0f;
+        netRate = netTimer = 0f;
+        raged = false;
+        dust = null;
+        splitsDone = 0;
+        splitEffects.Clear();
         enemyData = data;
         name = data.id;
         waypoints = path;
@@ -77,24 +101,40 @@ public class Enemy : MonoBehaviour
         animator.SetSprite(data.idleSprite);
         animator.PlayLoop(data.moveFrames);
         // 보스는 머리 위 작은 바 대신 화면 위쪽 큰 바(BossHpBar)에 체력을 보인다.
-        if (data.isBoss && BossHpBar.Instance != null)
+        bool bossBar = data.isBoss && BossHpBar.Instance != null;
+        if (bossBar)
             BossHpBar.Instance.Track(this);
-        else
-            CreateHpBar(data);
+        SetupHpBar(data, !bossBar);
+        UpdateHpBar();
     }
 
     // 체력바 (미리보기 .cp-hp): 바탕 24×5px 위에 빨간 칸 22×3px, 1칸 = 45px 크기. 머리 위 0.07칸.
-    // 적 그림 위(정렬 30)에 그리고 적이 뒤집혀도 그대로.
-    private void CreateHpBar(EnemyData data)
+    // 적 그림 위(정렬 30)에 그리고 적이 뒤집혀도 그대로. 한 번 만들고 풀에서 다시 쓸 때는 높이만 맞춘다.
+    private void SetupHpBar(EnemyData data, bool show)
     {
+        if (!show)
+        {
+            if (hpBack != null)
+                hpBack.SetActive(false);
+            return;
+        }
+
         EffectLibrary lib = EffectLibrary.Instance;
-        if (lib == null || lib.hpBarBack == null || lib.hpBarFill == null || hpFill != null)
+        if (lib == null || lib.hpBarBack == null || lib.hpBarFill == null)
             return;
 
         float top = data.idleSprite != null ? data.idleSprite.bounds.max.y : 0.5f;
         float half = lib.hpBarBack.bounds.extents.y;
 
+        if (hpBack != null)
+        {
+            hpBack.SetActive(true);
+            hpBack.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
+            return;
+        }
+
         SpriteRenderer back = new GameObject("HpBar", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+        hpBack = back.gameObject;
         back.transform.SetParent(transform, false);
         back.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
         back.sprite = lib.hpBarBack;
@@ -122,10 +162,10 @@ public class Enemy : MonoBehaviour
 
     private void StopSplitEffects()
     {
-        foreach (GameObject fx in splitEffects)
+        foreach ((PooledEffect fx, int use) in splitEffects)
         {
-            if (fx != null)
-                Destroy(fx);
+            if (fx != null && fx.UseId == use)
+                fx.Release();
         }
         splitEffects.Clear();
     }
@@ -235,9 +275,10 @@ public class Enemy : MonoBehaviour
         {
             frames = lib.slimeKingSplit.Length;
             GameObject fx = EffectLibrary.Play(lib.slimeKingSplit, spot, 50, 1f / SplitFrameTime);
-            fx.GetComponent<SpriteRenderer>().flipX = spriteRenderer.flipX;
-            splitEffects.RemoveAll(e => e == null);
-            splitEffects.Add(fx);
+            PooledEffect pooled = fx.GetComponent<PooledEffect>();
+            pooled.Renderer.flipX = spriteRenderer.flipX;
+            splitEffects.RemoveAll(e => e.fx == null || e.fx.UseId != e.use);
+            splitEffects.Add((pooled, pooled.UseId));
         }
 
         // 보스 코루틴이라 보스가 죽으면 멈춘다: 웅덩이 전에 죽으면 슬라임은 안 나온다.
@@ -370,6 +411,13 @@ public class Enemy : MonoBehaviour
         EffectLibrary.Play(EffectLibrary.Instance.enemyDeath, transform.position + new Vector3(0f, bodyY, 0f));
 
         Alive.Remove(this);
-        Destroy(gameObject);
+        StopAllCoroutines();
+        // 몸에 붙은 이펙트(분노 흙먼지, 곡괭이 깨기 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.
+        EffectLibrary.ReleaseChildren(transform);
+        dust = null;
+        if (EnemySpawner.Instance != null)
+            EnemySpawner.Instance.Release(this);
+        else
+            Destroy(gameObject);
     }
 }

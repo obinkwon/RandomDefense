@@ -23,6 +23,8 @@ public class GameManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        // 모바일은 정하지 않으면 30fps로 돈다.
+        Application.targetFrameRate = 60;
     }
 
     private void Start()

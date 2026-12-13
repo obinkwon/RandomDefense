@@ -10,6 +10,7 @@ public class JobAttack : MonoBehaviour
     private float attackTimer;
     // 휘두르는 중인 공격: 노린 적과 타격까지 남은 시간. 휘두르는 중이 아니면 hitPending은 false.
     private Enemy hitTarget;
+    private int hitTargetId; // 적은 풀에서 돌려 쓰므로, 노린 그 적이 맞는지 SpawnId로 확인한다.
     private float hitTimer;
     private bool hitPending;
 
@@ -30,7 +31,7 @@ public class JobAttack : MonoBehaviour
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
 
     // 집중 경호 (경호원): 둘레 specialRange칸(사거리처럼 네모) 안 다른 아군의 공격속도 +effectValue%, 계속 유지.
-    // 경호원이 여럿이어도 쌓이지 않는다 (가장 큰 값). 공격과 상관없이 10초마다 발밑에 고리 파동.
+    // 경호원이 여럿이면 둘레 안 경호원 수만큼 더한다 (20% × 2명 = 40%). 공격과 상관없이 10초마다 발밑에 고리 파동.
     private const float GuardPulseInterval = 10f;
     // 128 그림의 고리가 가장 클 때(3번째 장) 폭 124px → 지름이 (둘레 × 2)칸이 되게 키운다.
     private const float GuardRingWidth = 124f / 109f;
@@ -46,12 +47,12 @@ public class JobAttack : MonoBehaviour
     // 풍작으로 늘어난 피해 배율. 정보 창에도 보인다.
     public float DamageMultiplier => 1f + harvestPercent / 100f;
 
-    // 받은 집중 경호(공격속도 %). 둘레 안 다른 경호원 중 가장 큰 값, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
+    // 받은 집중 경호(공격속도 %). 둘레 안 다른 경호원 값의 합, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
     public float GuardBonusPercent
     {
         get
         {
-            float best = 0f;
+            float total = 0f;
             foreach (JobAttack other in All)
             {
                 JobData guard = other.unit.JobData;
@@ -60,9 +61,9 @@ public class JobAttack : MonoBehaviour
 
                 Vector2 d = other.transform.position - transform.position;
                 if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) <= guard.specialRange)
-                    best = Mathf.Max(best, guard.effectValue);
+                    total += guard.effectValue;
             }
-            return best;
+            return total;
         }
     }
 
@@ -222,6 +223,7 @@ public class JobAttack : MonoBehaviour
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
         hitTarget = target;
+        hitTargetId = target.SpawnId;
         hitTimer = HitDelay;
         hitPending = true;
 
@@ -236,11 +238,12 @@ public class JobAttack : MonoBehaviour
 
         // 휘두르는 사이 노린 적이 죽었으면 사거리 안의 다음 적을 때린다. 없으면 빗나간다.
         Enemy target = hitTarget;
+        bool sameSwing = target != null && target.IsAlive && target.SpawnId == hitTargetId;
 
-        if (target == null || !target.IsAlive)
+        if (!sameSwing)
             target = targeting.CurrentTarget;
 
-        if (target == null || !target.IsAlive || (target != hitTarget && !targeting.InRange(target)))
+        if (target == null || !target.IsAlive || (!sameSwing && !targeting.InRange(target)))
             return;
 
         Damage damage = DamageCalculator.Calculate(job, DamageMultiplier);

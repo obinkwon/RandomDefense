@@ -69,6 +69,8 @@ public class JobData : ScriptableObject
     [Header("Sprites")]
     [Tooltip("기본 이미지. 정보 팝업 등에 쓰고, 필드에서는 쓰지 않는다")]
     public Sprite idleSprite;
+    [Tooltip("조합표 얼굴: 기본 이미지 위에서부터 얼굴 아래(턱 바로 밑)까지 픽셀 수. 이 줄을 얼굴 칸 아래에 맞춰 위로 48px만 보인다. 0이면 그림 맨 위부터 48px")]
+    public int faceBottom;
     [Tooltip("공격 1~4. 필드에서는 4(쉬는 자세)-1-2-3-4 순서로 반복한다")]
     public Sprite[] attackFrames;
 

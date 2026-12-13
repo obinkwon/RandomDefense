@@ -254,7 +254,7 @@ public class SummonManager : MonoBehaviour
         fillObject.transform.localScale = Vector3.one * radius * 2f;
         SpriteRenderer fill = fillObject.GetComponent<SpriteRenderer>();
         fill.sprite = squareSprite;
-        fill.color = new Color(1f, 1f, 1f, 0.08f);
+        fill.color = new Color(1f, 1f, 1f, 0.05f);
         fill.sortingOrder = 15;
 
         LineRenderer line = new GameObject("Dash", typeof(LineRenderer)).GetComponent<LineRenderer>();

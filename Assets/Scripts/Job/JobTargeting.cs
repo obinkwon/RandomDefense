@@ -5,12 +5,16 @@ public class JobTargeting : MonoBehaviour
 {
     private JobUnit unit;
     private Enemy currentTarget;
+    // 대상이 없을 때 적 전체를 훑는 간격. 유닛 수 × 적 수 검사를 매 프레임 하지 않게.
+    private const float SearchInterval = 0.1f;
+    private float searchTimer;
 
     public Enemy CurrentTarget => currentTarget;
 
     private void Awake()
     {
         unit = GetComponent<JobUnit>();
+        searchTimer = Random.Range(0f, SearchInterval);
     }
 
     private void Update()
@@ -26,7 +30,14 @@ public class JobTargeting : MonoBehaviour
         if (currentTarget != null && currentTarget.IsAlive && InRange(currentTarget))
             return;
 
+        // 노리던 적이 죽거나 사거리를 벗어나면 바로 새로 찾고, 그 뒤 못 찾으면 0.1초마다 다시 찾는다.
+        // 유닛마다 찾는 프레임이 겹치지 않게 첫 대기는 무작위로 흩는다.
+        searchTimer -= Time.deltaTime;
+        if (currentTarget == null && searchTimer > 0f)
+            return;
+
         currentTarget = FindTarget();
+        searchTimer = currentTarget == null ? SearchInterval : 0f;
     }
 
     public bool InRange(Enemy enemy)

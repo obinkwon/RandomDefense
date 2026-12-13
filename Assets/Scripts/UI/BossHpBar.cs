@@ -17,6 +17,7 @@ public class BossHpBar : MonoBehaviour
     [SerializeField] private Image delay;
 
     private Enemy boss;
+    private int bossId; // 적은 풀에서 돌려 쓰므로 같은 보스인지 SpawnId로 확인한다.
     private float shown;      // 빨간 칸 비율
     private float trailing;   // 주황 칸 비율
     private float lastHit;
@@ -31,13 +32,14 @@ public class BossHpBar : MonoBehaviour
     public void Track(Enemy enemy)
     {
         boss = enemy;
+        bossId = enemy.SpawnId;
         shown = trailing = 1f;
         Apply();
     }
 
     private void Update()
     {
-        bool alive = boss != null && boss.IsAlive;
+        bool alive = boss != null && boss.IsAlive && boss.SpawnId == bossId;
         bool intro = BossIntro.Instance != null && BossIntro.Instance.IsPlaying;
         if (bar.activeSelf != (alive && !intro))
             bar.SetActive(alive && !intro);

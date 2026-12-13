@@ -96,6 +96,11 @@ public class GameUI : MonoBehaviour
     private TMP_Text combineLabel;
     private TMP_Text sellLabel;
     private Outline moveOutline;
+    private CanvasGroup combineGroup;
+    private Button[] actionButtons;
+    // 위쪽·아래쪽 카운터에 마지막으로 쓴 값. 바뀔 때만 글자를 새로 만든다 (매 프레임 문자열 생성 방지).
+    private int shownCrystals = -1, shownLife = -1, shownStage = -1, shownMaxStage = -1, shownTime = -1;
+    private int shownEnemies = -1, shownEnemyLimit = -1, shownCombineCount = -1, shownSell = -1;
     private float toastUntil;
     private const float PortraitScale = 138f * 1.6f / 128f;
     private JobUnit skillUnit; // 특수공격 자세히를 연 직업. 바뀌면 닫는다.
@@ -130,6 +135,8 @@ public class GameUI : MonoBehaviour
         cancelButton.onClick.AddListener(() => SummonManager.Instance.ClearSelection());
         combineLabel = combineButton.GetComponentInChildren<TMP_Text>();
         sellLabel = sellButton.GetComponentInChildren<TMP_Text>();
+        combineGroup = combineButton.GetComponent<CanvasGroup>();
+        actionButtons = new[] { combineButton, sellButton, moveButton, cancelButton };
         moveOutline = moveButton.gameObject.AddComponent<Outline>();
         moveOutline.effectColor = new Color(0.184f, 0.49f, 0.878f); // #2f7de0
         moveOutline.effectDistance = new Vector2(4f, -4f);
@@ -141,13 +148,40 @@ public class GameUI : MonoBehaviour
         GameManager game = GameManager.Instance;
         StageManager stage = StageManager.Instance;
 
-        crystalText.text = ManaCrystalManager.Instance.CurrentCrystals.ToString();
-        lifeText.text = game.Life.ToString();
+        int crystals = ManaCrystalManager.Instance.CurrentCrystals;
+        if (crystals != shownCrystals)
+        {
+            shownCrystals = crystals;
+            crystalText.text = crystals.ToString();
+        }
 
-        float time = Mathf.Max(0f, stage.RemainingTime);
-        stageText.text = $"{stage.CurrentStage}/{stage.MaxStage}";
-        timeText.text = $"{(int)time / 60}:{(int)time % 60:00}";
-        enemyText.text = $"{stage.CountTowardLimit()}/{stage.EnemyLimit}";
+        if (game.Life != shownLife)
+        {
+            shownLife = game.Life;
+            lifeText.text = shownLife.ToString();
+        }
+
+        if (stage.CurrentStage != shownStage || stage.MaxStage != shownMaxStage)
+        {
+            shownStage = stage.CurrentStage;
+            shownMaxStage = stage.MaxStage;
+            stageText.text = $"{shownStage}/{shownMaxStage}";
+        }
+
+        int time = (int)Mathf.Max(0f, stage.RemainingTime);
+        if (time != shownTime)
+        {
+            shownTime = time;
+            timeText.text = $"{time / 60}:{time % 60:00}";
+        }
+
+        int enemies = stage.CountTowardLimit();
+        if (enemies != shownEnemies || stage.EnemyLimit != shownEnemyLimit)
+        {
+            shownEnemies = enemies;
+            shownEnemyLimit = stage.EnemyLimit;
+            enemyText.text = $"{enemies}/{shownEnemyLimit}";
+        }
 
         pauseButton.image.sprite = game.CurrentState == GameState.Paused ? playSprite : pauseSprite;
         // 설정 창도 게임을 멈추지만 그때는 설정 창만 보인다.
@@ -165,12 +199,20 @@ public class GameUI : MonoBehaviour
         actionBar.SetActive(count > 0);
         if (count > 0)
         {
-            combineLabel.text = count >= 2 ? $"조합 {count}" : "조합";
-            combineButton.GetComponent<CanvasGroup>().alpha = count >= 2 ? 1f : 0.6f;
-            sellLabel.text = $"판매 +{summon.SellTotal}";
+            if (count != shownCombineCount)
+            {
+                shownCombineCount = count;
+                combineLabel.text = count >= 2 ? $"조합 {count}" : "조합";
+            }
+            combineGroup.alpha = count >= 2 ? 1f : 0.6f;
+            if (summon.SellTotal != shownSell)
+            {
+                shownSell = summon.SellTotal;
+                sellLabel.text = $"판매 +{shownSell}";
+            }
             moveButton.gameObject.SetActive(count == 1);
             moveOutline.enabled = summon.Moving;
-            foreach (Button button in new[] { combineButton, sellButton, moveButton, cancelButton })
+            foreach (Button button in actionButtons)
                 button.interactable = !tableOpen;
         }
 

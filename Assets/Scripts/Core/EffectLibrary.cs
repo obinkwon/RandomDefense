@@ -59,18 +59,18 @@ public class EffectLibrary : ScriptableObject
     public static EffectLibrary Instance => instance != null ? instance : instance = Resources.Load<EffectLibrary>("EffectLibrary");
 
     // 한 번 재생하고 사라지는 이펙트. 프레임이 없으면 아무것도 하지 않고 null. framesPerSecond가 0이면 기본 속도.
+    // 이펙트 오브젝트는 PooledEffect로 돌려 쓴다: 직접 지울 때는 Destroy 대신 Release.
     public static GameObject Play(Sprite[] frames, Vector3 position, int sortingOrder = 50, float framesPerSecond = 0f)
     {
         if (frames == null || frames.Length == 0)
             return null;
 
-        GameObject go = Spawn("Effect", position, sortingOrder);
-        FrameAnimator animator = go.GetComponent<FrameAnimator>();
+        PooledEffect fx = PooledEffect.Get(position, sortingOrder);
         if (framesPerSecond > 0f)
-            animator.FramesPerSecond = framesPerSecond;
-        animator.PlayOnce(frames, null);
-        Destroy(go, frames.Length / animator.FramesPerSecond);
-        return go;
+            fx.Animator.FramesPerSecond = framesPerSecond;
+        fx.Animator.PlayOnce(frames, null);
+        fx.ReleaseAfter(frames.Length / fx.Animator.FramesPerSecond);
+        return fx.gameObject;
     }
 
     // 장마다 시간이 다른 한 번 재생 이펙트. frameTimes 개수가 프레임 수와 다르면 기본 속도.
@@ -79,28 +79,42 @@ public class EffectLibrary : ScriptableObject
         if (frameTimes == null || frames == null || frameTimes.Length != frames.Length)
             return Play(frames, position, sortingOrder);
 
-        GameObject go = Spawn("Effect", position, sortingOrder);
-        go.GetComponent<FrameAnimator>().PlayOnce(frames, null, frameTimes);
+        PooledEffect fx = PooledEffect.Get(position, sortingOrder);
+        fx.Animator.PlayOnce(frames, null, frameTimes);
         float total = 0f;
         foreach (float t in frameTimes)
             total += t;
-        Destroy(go, total);
-        return go;
+        fx.ReleaseAfter(total);
+        return fx.gameObject;
     }
 
-    // 계속 반복되는 이펙트. 지울 때는 돌려받은 오브젝트를 Destroy한다.
+    // 계속 반복되는 이펙트. 지울 때는 돌려받은 오브젝트를 Release한다.
     public static GameObject Loop(Sprite[] frames, Vector3 position, int sortingOrder)
     {
-        GameObject go = Spawn("EffectLoop", position, sortingOrder);
-        go.GetComponent<FrameAnimator>().PlayLoop(frames);
-        return go;
+        PooledEffect fx = PooledEffect.Get(position, sortingOrder);
+        fx.Animator.PlayLoop(frames);
+        return fx.gameObject;
     }
 
-    private static GameObject Spawn(string name, Vector3 position, int sortingOrder)
+    // Play·Loop로 받은 이펙트를 다 쓰기 전에 거둔다.
+    public static void Release(GameObject effect)
     {
-        GameObject go = new GameObject(name, typeof(SpriteRenderer), typeof(FrameAnimator));
-        go.transform.position = position;
-        go.GetComponent<SpriteRenderer>().sortingOrder = sortingOrder;
-        return go;
+        if (effect == null)
+            return;
+
+        if (effect.TryGetComponent(out PooledEffect fx))
+            fx.Release();
+        else
+            Destroy(effect);
+    }
+
+    // parent 바로 아래에 붙여 둔 이펙트를 모두 거둔다 (적을 풀에 돌려놓기 전에).
+    public static void ReleaseChildren(Transform parent)
+    {
+        for (int i = parent.childCount - 1; i >= 0; i--)
+        {
+            if (parent.GetChild(i).TryGetComponent(out PooledEffect fx))
+                fx.Release();
+        }
     }
 }

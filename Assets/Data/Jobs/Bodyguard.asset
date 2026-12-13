@@ -29,6 +29,7 @@ MonoBehaviour:
   armorPenetration: 0
   magicPenetration: 0
   idleSprite: {fileID: 21300000, guid: d276c3847bce47ea924fda8f9e63b9d9, type: 3}
+  faceBottom: 45
   attackFrames:
   - {fileID: 21300000, guid: 37f3365c59984a748e74ffccddfafc97, type: 3}
   - {fileID: 21300000, guid: eb6bd5823f0e4b9da2b4f06200004d30, type: 3}

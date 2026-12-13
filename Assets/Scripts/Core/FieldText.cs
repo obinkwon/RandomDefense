@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -15,11 +16,31 @@ public class FieldText : MonoBehaviour
     private const float OffsetX = (16f + 3f) / 109f; // 이펙트 반폭 + 3px
     private const float OffsetY = 8f / 109f;          // 이펙트 높이의 1/4
 
+    // 다 뜬 글씨는 지우지 않고 꺼 두었다가 다시 쓴다.
+    private static readonly Stack<FieldText> Pool = new Stack<FieldText>();
+
+    private TextMeshPro tmp;
     private Vector3 start;
     private float age;
 
     // effectBottom: 함께 나오는 32×32 이펙트의 아래 가운데.
     public static void Show(string text, Vector3 effectBottom)
+    {
+        FieldText field = null;
+        // 씬이 바뀌면 지워진 것이 남아 있을 수 있으니 건너뛴다.
+        while (field == null && Pool.Count > 0)
+            field = Pool.Pop();
+        if (field == null)
+            field = Create();
+
+        field.tmp.text = text;
+        field.start = effectBottom + new Vector3(OffsetX, OffsetY, 0f);
+        field.age = 0f;
+        field.transform.position = field.start;
+        field.gameObject.SetActive(true);
+    }
+
+    private static FieldText Create()
     {
         EffectLibrary lib = EffectLibrary.Instance;
 
@@ -27,7 +48,6 @@ public class FieldText : MonoBehaviour
         TextMeshPro tmp = go.GetComponent<TextMeshPro>();
         if (lib != null && lib.fieldFont != null)
             tmp.font = lib.fieldFont;
-        tmp.text = text;
         tmp.fontSize = FontSize;
         tmp.color = TextColor;
         tmp.alignment = TextAlignmentOptions.BottomLeft;
@@ -39,8 +59,8 @@ public class FieldText : MonoBehaviour
         tmp.GetComponent<MeshRenderer>().sortingOrder = 55;
 
         FieldText field = go.GetComponent<FieldText>();
-        field.start = effectBottom + new Vector3(OffsetX, OffsetY, 0f);
-        go.transform.position = field.start;
+        field.tmp = tmp;
+        return field;
     }
 
     private void Update()
@@ -49,7 +69,8 @@ public class FieldText : MonoBehaviour
 
         if (age >= LifeTime)
         {
-            Destroy(gameObject);
+            gameObject.SetActive(false);
+            Pool.Push(this);
             return;
         }
 

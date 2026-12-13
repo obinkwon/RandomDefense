@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
@@ -12,6 +13,9 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float spawnInterval = 0.5f;
     [Tooltip("적 출발점 균열. 나오기 시작하면 열리고 다 나오면 닫힌다. 맵 배치 메뉴가 채운다.")]
     [SerializeField] private EnemyRift rift;
+
+    // 죽은 적을 지우지 않고 꺼 두었다가 다음 적으로 다시 쓴다 (생성·파괴 끊김 방지).
+    private readonly Stack<Enemy> pool = new Stack<Enemy>();
 
     private int runningSpawns;
     // 균열이 벌어져 첫 적이 나올 수 있는 시각. 같이 시작한 생성(보스 등)도 이때까지 기다린다.
@@ -32,7 +36,7 @@ public class EnemySpawner : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            Enemy enemy = Instantiate(enemyPrefab, position, Quaternion.identity);
+            Enemy enemy = Get(position);
             enemy.Init(data, waypoints, hp, speedMultiplier, nextWaypoint);
         }
     }
@@ -66,7 +70,7 @@ public class EnemySpawner : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            Enemy enemy = Instantiate(enemyPrefab, waypoints[0].position, Quaternion.identity);
+            Enemy enemy = Get(waypoints[0].position);
             enemy.Init(data, waypoints, hp, speedMultiplier);
 
             yield return new WaitForSeconds(spawnInterval);
@@ -75,5 +79,23 @@ public class EnemySpawner : MonoBehaviour
         runningSpawns--;
         if (runningSpawns == 0 && rift != null)
             rift.Close();
+    }
+
+    private Enemy Get(Vector3 position)
+    {
+        Enemy enemy = pool.Count > 0 ? pool.Pop() : null;
+        if (enemy == null)
+            return Instantiate(enemyPrefab, position, Quaternion.identity);
+
+        enemy.transform.SetPositionAndRotation(position, Quaternion.identity);
+        enemy.gameObject.SetActive(true);
+        return enemy;
+    }
+
+    // 죽은 적을 풀에 돌려놓는다 (Enemy.Die).
+    public void Release(Enemy enemy)
+    {
+        enemy.gameObject.SetActive(false);
+        pool.Push(enemy);
     }
 }
