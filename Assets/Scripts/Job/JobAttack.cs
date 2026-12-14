@@ -26,6 +26,7 @@ public class JobAttack : MonoBehaviour
     private const string EntomologistId = "entomologist";
     private const string BodyguardId = "bodyguard";
     private const string BusinessmanId = "businessman";
+    private const string GeologistId = "geologist";
 
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
@@ -36,6 +37,11 @@ public class JobAttack : MonoBehaviour
     // 128 그림의 고리가 가장 클 때(3번째 장) 폭 124px → 지름이 (둘레 × 2)칸이 되게 키운다.
     private const float GuardRingWidth = 124f / 109f;
     private float guardPulseTimer;
+
+    // 단층 (지질학자): triggerValue번째로 맞힌 공격마다 맞은 적 앞뒤로 길이 specialRange칸씩 갈라지고, 그 길 위의 적이 피해량 specialMultiplier배를 받는다.
+    // 그림은 길 한 칸짜리 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 이어 놓는다. 그래서 모서리에서도 길을 따라 꺾인다.
+    private static readonly float[] FaultFrameTimes = { 0.1f, 0.1f, 0.15f, 0.15f };
+    private int faultHits;
 
     // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +100%.
     private const float HarvestMaxPercent = 100f;
@@ -99,6 +105,10 @@ public class JobAttack : MonoBehaviour
             case BusinessmanId:
                 description = $"스테이지가 끝날 때마다 마나 결정을 {job.effectValue:0.##}개 더 받아요.";
                 value = $"스테이지마다 마나 결정 +{job.effectValue:0.##}";
+                return true;
+            case GeologistId:
+                description = $"{job.triggerValue:0.##}번째 공격마다 맞은 적 앞뒤로 길이 {job.specialRange:0.##}칸씩 갈라져 그 위의 적에게 {job.specialMultiplier:0.##}배 피해를 줘요.";
+                value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
                 return true;
             case BodyguardId:
                 description = $"둘레 {job.specialRange:0.##}칸 안 아군의 공격속도가 {job.effectValue:0.##}% 빨라져요. 계속 유지돼요.";
@@ -218,7 +228,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호만 구현. 나머지 직업은 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
@@ -246,12 +256,43 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || (!sameSwing && !targeting.InRange(target)))
             return;
 
-        Damage damage = DamageCalculator.Calculate(job, DamageMultiplier);
+        bool fault = job.id == GeologistId && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
+        Damage damage = DamageCalculator.Calculate(job, fault ? DamageMultiplier * job.specialMultiplier : DamageMultiplier);
 
-        if (job.areaRadius > 0f)
+        if (fault)
+        {
+            faultHits = 0;
+            HitFault(job, target, damage);
+        }
+        else if (job.areaRadius > 0f)
             HitArea(job, target.transform.position, job.areaRadius, damage);
         else
             Strike(job, target, damage);
+    }
+
+    private static void HitFault(JobData job, Enemy target, Damage damage)
+    {
+        int cells = Mathf.RoundToInt(job.specialRange * 2f);
+        float start = Mathf.Round(target.PathDistance - job.specialRange);
+        float lap = target.PathLength;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        for (int i = 0; lib != null && i < cells; i++)
+        {
+            Vector3 from = target.PointOnPath(start + i);
+            Vector3 to = target.PointOnPath(start + i + 1);
+            bool vertical = Mathf.Abs(to.y - from.y) > Mathf.Abs(to.x - from.x);
+            EffectLibrary.Play(vertical ? lib.geologistFaultVertical : lib.geologistFault, (from + to) * 0.5f, -1, FaultFrameTimes);
+        }
+
+        // 처치되면 Alive에서 빠지므로 뒤에서부터 돈다.
+        for (int i = Enemy.Alive.Count - 1; i >= 0; i--)
+        {
+            Enemy enemy = Enemy.Alive[i];
+
+            if (Mathf.Repeat(enemy.PathDistance - start, lap) <= cells)
+                Strike(job, enemy, damage);
+        }
     }
 
     // 곡괭이 깨기 (광부) / 부식 (과학자): 때릴 때마다 맞은 적이 받는 물리 / 마법 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.

@@ -162,7 +162,10 @@ public class RecipeTablePanel : MonoBehaviour
         RectTransform row = NewRect("Row", card);
         Stretch(row, 29, 14, 6, 14);
         HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 10;
+        // 재료가 많아도(4개 이상) 카드 테두리 안에 들어오게 간격을 줄인다. 양옆 여백 29.
+        int n = recipe.materials.Length;
+        float content = (70 + 16) + 42 + n * (64 + 16) + (n - 1) * 29;
+        layout.spacing = Mathf.Min(10f, (list.cellSize.x - 29 * 2 - content) / (n * 2));
         layout.childAlignment = TextAnchor.MiddleLeft;
         layout.childControlWidth = false;
         layout.childControlHeight = false;

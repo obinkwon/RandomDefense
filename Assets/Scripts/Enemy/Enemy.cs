@@ -213,6 +213,47 @@ public class Enemy : MonoBehaviour
             nextWaypoint = (nextWaypoint + 1) % waypoints.Length;
     }
 
+    // 순환 경로 한 바퀴 길이(칸).
+    public float PathLength
+    {
+        get
+        {
+            float total = 0f;
+            for (int i = 0; i < waypoints.Length; i++)
+                total += Vector2.Distance(waypoints[i].position, waypoints[(i + 1) % waypoints.Length].position);
+            return total;
+        }
+    }
+
+    // 첫 지점에서 길을 따라 지금 자리까지의 거리(칸).
+    public float PathDistance
+    {
+        get
+        {
+            int previous = (nextWaypoint + waypoints.Length - 1) % waypoints.Length;
+            float walked = 0f;
+            for (int i = 0; i < previous; i++)
+                walked += Vector2.Distance(waypoints[i].position, waypoints[i + 1].position);
+            return walked + Vector2.Distance(waypoints[previous].position, transform.position);
+        }
+    }
+
+    // 첫 지점에서 길을 따라 distance칸 간 자리. 한 바퀴를 넘거나 음수여도 된다.
+    public Vector3 PointOnPath(float distance)
+    {
+        distance = Mathf.Repeat(distance, PathLength);
+        for (int i = 0; i < waypoints.Length; i++)
+        {
+            Vector3 from = waypoints[i].position;
+            Vector3 to = waypoints[(i + 1) % waypoints.Length].position;
+            float length = Vector2.Distance(from, to);
+            if (distance <= length)
+                return Vector3.MoveTowards(from, to, distance);
+            distance -= length;
+        }
+        return waypoints[0].position;
+    }
+
     // 뛰는 적은 도약·공중(1, 2번 프레임)에만 2배로 가고 눌림·착지 때는 멈춘다. 평균 속도는 그대로.
     private float HopFactor()
     {

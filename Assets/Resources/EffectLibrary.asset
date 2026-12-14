@@ -105,4 +105,14 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3b585254554f446c82e0e1fbdc62aa53, type: 3}
   - {fileID: 21300000, guid: 3182114d511747248556b66ef0d7492e, type: 3}
   - {fileID: 21300000, guid: e4a99275a56d46d9b372d3eb37e59138, type: 3}
+  geologistFault:
+  - {fileID: 21300000, guid: b77a3887b7b546c8a236a0c334dd0a3e, type: 3}
+  - {fileID: 21300000, guid: 5ecca53d7a0b43b082d23d8504aab9b3, type: 3}
+  - {fileID: 21300000, guid: 17a21ca81b524192832429e9e9c5b43d, type: 3}
+  - {fileID: 21300000, guid: 70551fdba4974890b25c2cbfc7e109f0, type: 3}
+  geologistFaultVertical:
+  - {fileID: 21300000, guid: 7ffb2f5dff0f4d64966ddbbeb3596091, type: 3}
+  - {fileID: 21300000, guid: a5d19b656fea498689895637e5a92d68, type: 3}
+  - {fileID: 21300000, guid: 2dc46e4137b34c56b550eef64eb8435a, type: 3}
+  - {fileID: 21300000, guid: 88c59065ab3b42de96c804754d9f0f4f, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}
