@@ -26,13 +26,24 @@ public class JobTargeting : MonoBehaviour
             return;
         }
 
+        searchTimer -= Time.deltaTime;
+
         // 공격 중인 적이 사거리 안에 살아 있으면 계속 그 적을 공격한다.
         if (currentTarget != null && currentTarget.IsAlive && InRange(currentTarget))
+        {
+            // 곤충학자: 노리던 적이 느려졌으면 아직 안 느려진 적으로 옮긴다. 모두 느려져 있으면 그대로 때린다.
+            if (unit.JobData.targetRule == TargetRule.NotSlowed && currentTarget.IsSlowed && searchTimer <= 0f)
+            {
+                Enemy next = FindTarget();
+                if (!next.IsSlowed)
+                    currentTarget = next;
+                searchTimer = SearchInterval;
+            }
             return;
+        }
 
         // 노리던 적이 죽거나 사거리를 벗어나면 바로 새로 찾고, 그 뒤 못 찾으면 0.1초마다 다시 찾는다.
         // 유닛마다 찾는 프레임이 겹치지 않게 첫 대기는 무작위로 흩는다.
-        searchTimer -= Time.deltaTime;
         if (currentTarget == null && searchTimer > 0f)
             return;
 
