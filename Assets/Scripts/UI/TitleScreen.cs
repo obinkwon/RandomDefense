@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -7,9 +8,13 @@ using UnityEngine.UI;
 
 // 홈 화면: 검은 화면에서 밝아지며(스플래시 대신) 타이틀이 나온다.
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 나오고, 난이도를 고르면 InGame 씬을 연다 (F-02).
+// 앱을 처음 켜면 타이틀 전에 오프닝 스토리 4컷을 먼저 보여 준다 (Planning/04_스토리.md, 미리보기 story-preview.html).
 // 화면 구성은 Editor/TitleSetup.cs가 만든다 (메뉴 RandomDefense/타이틀 씬 만들기).
 public class TitleScreen : MonoBehaviour
 {
+    // 스토리를 한 번 다 봤거나 건너뛰면 1. 지우면 다음 실행 때 다시 나온다.
+    private const string StorySeenKey = "story_seen";
+
     [SerializeField] private Button startButton;
     [Tooltip("난이도 버튼들을 묶은 오브젝트. 처음엔 꺼 두고 게임 시작을 누르면 켠다.")]
     [SerializeField] private GameObject difficultyGroup;
@@ -20,6 +25,33 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private CanvasGroup fade;
     [SerializeField] private string gameScene = "InGame";
     [SerializeField] private float fadeTime = 0.8f;
+
+    [Header("오프닝 스토리 (첫 실행만)")]
+    [Tooltip("스토리 화면 전체. 검은 판이고, 누르면 다음 컷으로 넘어간다.")]
+    [SerializeField] private Button storyPanel;
+    [Tooltip("컷 그림과 내레이션을 묶은 것. 컷이 바뀔 때 이것만 사라졌다 나타난다.")]
+    [SerializeField] private CanvasGroup storyCut;
+    [SerializeField] private Image storyImage;
+    [SerializeField] private TMP_Text storyText;
+    [Tooltip("아래쪽 '1 / 4' 표시")]
+    [SerializeField] private TMP_Text storyPage;
+    [SerializeField] private Button skipButton;
+    [SerializeField] private Sprite[] storyCuts;
+    [Tooltip("storyCuts와 같은 순서의 내레이션")]
+    [SerializeField] private string[] storyLines =
+    {
+        "세계의 중심에는 차원의 균열을 봉인해 온 탑이 있었다.",
+        "그러던 어느 날, 아주 사소한 이유로 탑이 무너졌다.",
+        "봉인이 풀린 균열에서 몬스터가 쏟아졌고,\n차원 소환술사들은 차원문을 열어\n여러 세계의 직업자를 불러냈다.",
+        "하지만 차원문은 불안정했다.\n누가 올지는 아무도 모른다."
+    };
+    [Tooltip("누르지 않으면 이 시간 뒤 다음 컷으로 넘어간다")]
+    [SerializeField] private float storyCutTime = 5f;
+    [SerializeField] private float storyCutFade = 0.5f;
+
+    private Coroutine storyRoutine;
+    private bool storyTapped;
+    private bool storyEnding;
 
     private void Awake()
     {
@@ -40,7 +72,84 @@ public class TitleScreen : MonoBehaviour
             difficultyButtons[i].onClick.AddListener(() => StartGame(data));
         }
 
-        StartCoroutine(Fade(0f, null));
+        bool showStory = storyPanel != null && storyCuts != null && storyCuts.Length > 0
+            && PlayerPrefs.GetInt(StorySeenKey, 0) == 0;
+        if (storyPanel != null)
+            storyPanel.gameObject.SetActive(showStory);
+
+        if (showStory)
+        {
+            storyPanel.onClick.AddListener(() => storyTapped = true);
+            skipButton.onClick.AddListener(EndStory);
+            storyRoutine = StartCoroutine(PlayStory());
+        }
+        else
+        {
+            StartCoroutine(Fade(0f, null));
+        }
+    }
+
+    // 검은 화면에서 첫 컷이 밝아지고, 컷마다 누르거나 storyCutTime이 지나면 다음 컷. 마지막 컷 뒤엔 타이틀로.
+    private IEnumerator PlayStory()
+    {
+        storyCut.alpha = 0f;
+        yield return Fade(0f, null);
+
+        for (int i = 0; i < storyCuts.Length; i++)
+        {
+            storyImage.sprite = storyCuts[i];
+            storyText.text = i < storyLines.Length ? storyLines[i] : "";
+            storyPage.text = $"{i + 1} / {storyCuts.Length}";
+
+            // 나타나는 중에 누르면 바로 다 보인다
+            storyTapped = false;
+            yield return FadeCut(1f, true);
+
+            storyTapped = false;
+            for (float time = 0f; time < storyCutTime && !storyTapped; time += Time.unscaledDeltaTime)
+                yield return null;
+
+            if (i < storyCuts.Length - 1)
+                yield return FadeCut(0f, false);
+        }
+
+        storyRoutine = null;
+        EndStory();
+    }
+
+    private IEnumerator FadeCut(float target, bool tapSkips)
+    {
+        float start = storyCut.alpha;
+        for (float time = 0f; time < storyCutFade; time += Time.unscaledDeltaTime)
+        {
+            if (tapSkips && storyTapped)
+                break;
+            storyCut.alpha = Mathf.Lerp(start, target, time / storyCutFade);
+            yield return null;
+        }
+        storyCut.alpha = target;
+    }
+
+    // 다 봤거나 건너뛰기: 본 것으로 저장하고 검은 화면을 거쳐 타이틀을 보여 준다.
+    private void EndStory()
+    {
+        // 화면이 바뀌는 중(검은 판이 막는 중)이거나 이미 끝내는 중이면 무시
+        if (storyEnding || fade.blocksRaycasts)
+            return;
+        storyEnding = true;
+
+        if (storyRoutine != null)
+            StopCoroutine(storyRoutine);
+        storyRoutine = null;
+
+        PlayerPrefs.SetInt(StorySeenKey, 1);
+        PlayerPrefs.Save();
+
+        StartCoroutine(Fade(1f, () =>
+        {
+            storyPanel.gameObject.SetActive(false);
+            StartCoroutine(Fade(0f, null));
+        }));
     }
 
     private void ShowDifficulties()

@@ -26,7 +26,7 @@ h1{margin:0;font-size:28px}
 .slot::after{content:"";position:absolute;inset:4%;border:2px dashed rgba(255,255,255,.45);border-radius:4px}
 .deco,.tower{position:absolute;image-rendering:pixelated;pointer-events:none}
 .sh{position:absolute;left:30%;bottom:34%;width:40%;height:29%;border-radius:50%;background:rgba(0,0,0,.35);z-index:1}
-.u{position:absolute;left:-15%;bottom:18%;width:130%;aspect-ratio:1/1;image-rendering:pixelated;z-index:2}
+.u{position:absolute;left:-6.25%;bottom:39%;width:112.5%;aspect-ratio:1/1;image-rendering:pixelated;z-index:2}
 .hud{position:absolute;display:flex;align-items:center;justify-content:space-evenly;gap:6px;padding:6px;box-sizing:border-box;background:rgba(29,20,13,.78);z-index:100}
 .hud span{display:flex;align-items:center;justify-content:center;padding:4px 6px;border:2px solid #8a6a45;border-radius:6px;background:#482a17;color:#f3e6d0;font-size:12px;font-weight:700;white-space:nowrap}
 .hud.v{flex-direction:column}
@@ -38,7 +38,7 @@ h1{margin:0;font-size:28px}
 <div class="page">
 <p class="kicker">랜덤직업디펜스 · 맵 · 정적 비교</p>
 <h1>직업 배치 칸 비교: 가로형 3×6 · 세로형 6×3</h1>
-<p class="desc">기기를 고르면 그 화면 비율로 두 방향을 그려요. 가로형은 정보 칸(왼쪽)과 버튼(오른쪽)을 화면 양옆에 세우고, 적이 도는 길이 화면 위아래에 꼭 맞게 칸을 키워요. 세로형은 정보 칸(위)과 버튼(아래)을 위아래에 두고, 길이 화면 좌우에 꼭 맞게 칸을 키워요. 화면이 짧아 길이 다 안 들어가면 들어가는 만큼만 키워요(아래 설명에 표시). 점선 칸이 직업 배치 칸, 검사는 크기 비교용, 갈색 띠는 UI 자리 표시예요(실제 UI 아님). 정보 칸·버튼 줄 두께는 72dp로 잡았어요.</p>
+<p class="desc">기기를 고르면 그 화면 비율로 두 방향을 그려요. 가로형은 정보 칸(왼쪽)과 버튼(오른쪽)을 화면 양옆에 세우고, 적이 도는 길이 화면 위아래에 꼭 맞게 칸을 키워요. 세로형은 정보 칸(위)과 버튼(아래)을 위아래에 두고, 길이 화면 좌우에 꼭 맞게 칸을 키워요. 화면이 짧아 길이 다 안 들어가면 들어가는 만큼만 키워요(아래 설명에 표시). 점선 칸이 직업 배치 칸, 기본 몸 유닛은 크기 비교용, 갈색 띠는 UI 자리 표시예요(실제 UI 아님). 정보 칸·버튼 줄 두께는 72dp로 잡았어요.</p>
 <label class="ctrl">기기 크기
   <select id="dev">
     <option value="360,780">갤럭시 S 기본형 (360×780dp, 19.5:9)</option>
@@ -78,7 +78,7 @@ const T = {
   tree: 'assets/maps/map_tree_new.png?v=2',
   bush: 'assets/maps/map_bush_new.png?v=2',
   tower: 'assets/maps/map_tower_ruin.png?v=1',
-  unit: 'assets/units/unit_swordsman_preview.png'
+  unit: 'assets/units/unit_base_body_right.png'
 };
 const DECOR = ['tree', 'bush', 'tree', 'bush', 'bush', 'tree', null];
 const INFO = ['마나', '라이프', '스테이지', '시간', '적 수'];
@@ -116,7 +116,7 @@ function build(el, frame, info, W, H, sr, sc, landscape, units) {
       }
       let inner = '<img class="t" src="' + src + '" alt="">';
       if (isSlot && units.includes((r - 1) * sc + (c - 1)))
-        inner += '<span class="sh"></span><img class="u" src="' + T.unit + '" alt="검사">';
+        inner += '<span class="sh"></span><img class="u" src="' + T.unit + '" alt="기본 몸">';
       html += '<div class="cell' + (isSlot ? ' slot' : '') + '" style="left:' + x + 'px;top:' + y + 'px;width:' + cell + 'px;height:' + cell + 'px;z-index:' + (isSlot ? 50 + r : 0) + '">' + inner + '</div>';
       if (!inRing && !(r >= -1 && r <= 0 && c >= -1 && c <= 0)) {
         const d = DECOR[(((r * 5 + c * 3) % DECOR.length) + DECOR.length) % DECOR.length];

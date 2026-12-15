@@ -31,7 +31,7 @@ public class StageManager : MonoBehaviour
     public int CurrentStage => currentStage;
     public float HpMultiplier => difficulty != null ? difficulty.hpMultiplier : 1f;
     // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
-    // ponytail: 오크(21~) 이후 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
+    // ponytail: 오크 대장(30~) 이후 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
     public int MaxStage => difficulty.maxStage;
     public float RemainingTime => stageTimer;
     public int EnemyLimit => enemyLimit;

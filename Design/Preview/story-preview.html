@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오프닝 스토리 미리보기 (세로형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0 6px;font-size:26px}
+h2{margin:8px 0 0;font-size:16px;color:var(--muted)}
+p{margin:0;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.controls button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.controls button:hover{border-color:var(--accent)}
+
+/* 게임 화면: 게임 좌표(720×1560) 그대로 그리고 칸 너비에 맞게 줄인다 (기본 450×975 = 1/1.6) */
+.frame{width:100%;max-width:450px;aspect-ratio:720/1560;position:relative;overflow:hidden;background:#0a0a0f;border-radius:8px}
+.screen{position:absolute;left:0;top:0;width:720px;height:1560px;transform-origin:0 0;overflow:hidden;font-family:'Noto Sans KR',sans-serif}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.logo{position:absolute;left:215px;top:36px;width:290px;height:236px;object-fit:contain;pointer-events:none}
+
+/* 스토리 화면: 검은 판 전체가 누르는 곳 (다음 컷) */
+.story{position:absolute;inset:0;background:#000;cursor:pointer}
+.story.off{display:none}
+.cut{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* 컷 그림: 720×720, 가운데에서 90 위 → 위에서 330 */
+.cutimg{position:absolute;left:0;top:330px;width:720px;height:720px;object-fit:contain}
+/* 내레이션: 그림 아래 40, 640 폭, 글자 34, 줄 사이 10 */
+.narr{position:absolute;left:40px;top:1090px;width:640px;text-align:center;color:#f3e6d0;font-size:34px;line-height:1.55;white-space:pre-line}
+.page{position:absolute;left:160px;bottom:40px;width:400px;text-align:center;color:#d9c7a8;font-size:24px}
+.hint{position:absolute;left:160px;bottom:6px;width:400px;text-align:center;color:#8a8072;font-size:22px}
+
+/* 건너뛰기: 돌 버튼(Button_Stone) 170×84, 오른쪽 위 24 띄움 */
+.stone{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;transition:transform .08s}
+.stone:active{transform:scale(.96)}
+.stone:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
+.n9{position:absolute;inset:0;box-sizing:border-box;border:41.6px solid transparent;border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 41.6px round;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
+.lbl{position:relative;color:#f3e6d0;font-size:30px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
+.skip{right:24px;top:24px;width:170px;height:84px}
+
+.fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 60px;color:#f3e6d0;font-size:36px;font-weight:700}
+
+/* 컷 네 장 한눈에 */
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.strip figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.strip img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.strip figcaption{padding:8px 10px;font-size:13px;line-height:1.5}
+.strip .m{display:block;color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 오프닝 스토리 (Title 씬, 세로형, 첫 실행만)</p>
+<h1>오프닝 스토리 미리보기</h1>
+<p class="muted">앱을 처음 켜면 홈 화면보다 먼저 4컷 스토리가 나와요. 검은 화면에서 첫 컷이 밝아지고, <b>화면을 누르거나 5초가 지나면</b> 다음 컷으로 넘어가요. 오른쪽 위 <b>건너뛰기</b>를 누르거나 마지막 컷이 끝나면 검은 화면을 거쳐 홈 화면이 나와요. 한 번 보거나 건너뛰면 다음부터는 나오지 않아요. 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
+</header>
+
+<div class="controls">
+  <button type="button" id="restart">처음부터 (첫 실행처럼)</button>
+  <button type="button" id="seen">다음 실행처럼 (스토리 없이 홈 화면)</button>
+</div>
+
+<div class="frame" id="frame">
+  <div class="screen" id="screen">
+    <img class="bg" src="assets/title/title_bg.png?v=1" alt="">
+    <img class="logo" src="assets/title/title_logo.png?v=1" alt="랜덤 직업 디펜스 로고">
+    <div class="story" id="story">
+      <div class="cut" id="cut">
+        <img class="cutimg" id="cutimg" src="assets/story/story_1.png?v=1" alt="">
+        <p class="narr" id="narr"></p>
+      </div>
+      <button type="button" class="stone skip" id="skip"><div class="n9" aria-hidden="true"></div><span class="lbl">건너뛰기</span></button>
+      <div class="page" id="page">1 / 4</div>
+      <div class="hint">화면을 누르면 다음</div>
+    </div>
+    <div class="fade" id="fade"></div>
+  </div>
+</div>
+
+<h2>컷 네 장</h2>
+<div class="strip" id="strip"></div>
+</main>
+
+<script>
+(function () {
+  var W = 720;
+  var CUT_TIME = 5000, CUT_FADE = 500, FADE = 800;   // TitleScreen: storyCutTime 5, storyCutFade 0.5, fadeTime 0.8
+  var CUTS = [
+    { src: 'assets/story/story_1.png?v=1', line: '세계의 중심에는 차원의 균열을 봉인해 온 탑이 있었다.', note: '평화로운 들판 위 균열의 탑' },
+    { src: 'assets/story/story_2.png?v=1', line: '그러던 어느 날, 아주 사소한 이유로 탑이 무너졌다.', note: '고블린이 봉인석을 빼 가고 탑이 무너짐' },
+    { src: 'assets/story/story_3.png?v=1', line: '봉인이 풀린 균열에서 몬스터가 쏟아졌고,\n차원 소환술사들은 차원문을 열어\n여러 세계의 직업자를 불러냈다.', note: '몬스터가 쏟아지고 소환술사들이 차원문을 엶' },
+    { src: 'assets/story/story_4.png?v=1', line: '하지만 차원문은 불안정했다.\n누가 올지는 아무도 모른다.', note: '기사를 부르려다 요리사가 나옴' }
+  ];
+
+  var story = document.getElementById('story');
+  var cut = document.getElementById('cut');
+  var cutimg = document.getElementById('cutimg');
+  var narr = document.getElementById('narr');
+  var page = document.getElementById('page');
+  var fade = document.getElementById('fade');
+
+  // 숫자 하나를 시간에 따라 바꾼다. 다른 애니메이션이 같은 대상을 잡으면 이전 것은 멈춘다.
+  function tween(el, target, ms, done) {
+    if (el._anim) cancelAnimationFrame(el._anim);
+    el._dir = target;   // 1이면 나타나는 중
+    var start = Number(el.style.opacity === '' ? getComputedStyle(el).opacity : el.style.opacity);
+    var t0 = performance.now();
+    function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      el.style.opacity = String(start + (target - start) * k);
+      if (k < 1) { el._anim = requestAnimationFrame(step); return; }
+      el._anim = null;
+      if (done) done();
+    }
+    el._anim = requestAnimationFrame(step);
+  }
+  function stopTween(el) { if (el._anim) { cancelAnimationFrame(el._anim); el._anim = null; } }
+
+  var index = 0, timer = null, state = 'off';   // off | fading | showing | ending
+
+  function fadeTo(target, done) {
+    fade.style.pointerEvents = 'auto';
+    tween(fade, target, FADE, function () {
+      fade.style.pointerEvents = target > 0 ? 'auto' : 'none';
+      if (done) done();
+    });
+  }
+
+  function showCut(i) {
+    index = i;
+    cutimg.src = CUTS[i].src;
+    narr.textContent = CUTS[i].line;
+    page.textContent = (i + 1) + ' / ' + CUTS.length;
+    state = 'fading';
+    tween(cut, 1, CUT_FADE, waitCut);
+  }
+  function waitCut() {
+    state = 'showing';
+    clearTimeout(timer);
+    timer = setTimeout(next, CUT_TIME);
+  }
+  function next() {
+    clearTimeout(timer);
+    if (index >= CUTS.length - 1) { end(); return; }
+    state = 'fading';
+    tween(cut, 0, CUT_FADE, function () { showCut(index + 1); });
+  }
+
+  // 화면 누르기: 나타나는 중이면 바로 다 보이고, 보이는 중이면 다음 컷 (사라지는 중엔 무시)
+  story.addEventListener('click', function (e) {
+    if (e.target.closest('#skip')) return;
+    if (fade.style.pointerEvents === 'auto') return;
+    if (state === 'fading' && cut._dir === 1) { stopTween(cut); cut.style.opacity = '1'; waitCut(); return; }
+    if (state === 'showing') next();
+  });
+
+  document.getElementById('skip').addEventListener('click', end);
+
+  function end() {
+    if (state === 'ending' || state === 'off' || fade.style.pointerEvents === 'auto') return;
+    state = 'ending';
+    clearTimeout(timer);
+    stopTween(cut);
+    fadeTo(1, function () {
+      story.classList.add('off');
+      state = 'off';
+      fadeTo(0);
+    });
+  }
+
+  function restart() {
+    clearTimeout(timer);
+    stopTween(cut); stopTween(fade);
+    story.classList.remove('off');
+    cut.style.opacity = '0';
+    fade.style.opacity = '1';
+    state = 'fading';
+    showCutImmediate(0);
+    fadeTo(0, function () { showCut(0); });
+  }
+  function showCutImmediate(i) {
+    cutimg.src = CUTS[i].src;
+    narr.textContent = CUTS[i].line;
+    page.textContent = (i + 1) + ' / ' + CUTS.length;
+  }
+
+  function seen() {
+    clearTimeout(timer);
+    stopTween(cut); stopTween(fade);
+    story.classList.add('off');
+    state = 'off';
+    fade.style.opacity = '1';
+    fadeTo(0);
+  }
+
+  document.getElementById('restart').addEventListener('click', restart);
+  document.getElementById('seen').addEventListener('click', seen);
+
+  // 컷 네 장 목록
+  var strip = document.getElementById('strip');
+  CUTS.forEach(function (c, i) {
+    var f = document.createElement('figure');
+    f.innerHTML = '<img src="' + c.src + '" alt=""><figcaption><b>' + (i + 1) + '컷</b> · ' + c.note +
+      '<br>' + c.line.replace(/\n/g, ' ') + '<span class="m">story_' + (i + 1) + '.png</span></figcaption>';
+    strip.appendChild(f);
+  });
+
+  var frame = document.getElementById('frame');
+  var screen = document.getElementById('screen');
+  function fit() { screen.style.transform = 'scale(' + (frame.clientWidth / W) + ')'; }
+  window.addEventListener('resize', fit);
+  fit();
+
+  restart();
+})();
+</script>
+</body>
+</html>

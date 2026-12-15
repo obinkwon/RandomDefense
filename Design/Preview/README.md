@@ -37,6 +37,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `boss-effect-frames.html` | 보스 이펙트 (보스 기믹 이펙트 4프레임) | 정적 |
 | `effect-motion.html` | 공통 이펙트 모션 (이펙트마다 장별 설명과 시간, 잔디·돌바닥·흰색 배경 바꾸기) | 움직임 |
 | `boss-effect-motion.html` | 보스 이펙트 모션 (보스 기믹 이펙트를 보스 그림과 겹쳐 장별 설명과 시간으로 재생, 보스 숨기기·배경 바꾸기) | 움직임 |
+| `story-preview.html` | 오프닝 스토리 미리보기 (세로형, 첫 실행에만 홈 화면 전에 4컷, 누르거나 5초면 다음 컷, 오른쪽 위 건너뛰기 버튼, 컷 네 장 목록) | 움직임 |
 | `title-preview.html` | 홈 화면 미리보기 (세로형: 배경 일러스트 + 로고, 검은 화면에서 밝아짐, 게임 시작 → 난이도 3개) | 움직임 |
 | `combine-preview-portrait.html` | 화면 배치 미리보기 · 세로형 (배치 칸 6×3, 선택·사거리·조합 모드·소환·조합표, 오른쪽 위 < 버튼으로 펼치는 일시정지·배속·설정, 임시 버튼: 보스 등장·특수공격(농부 풍작, 광부 돌 깨기, 과학자 부식, 곤충학자 곤충 채집)·히든 조합·결과 화면, 정보 창 특수공격 줄·받은 버프 칸) | 움직임 |
 | `unit-swordsman.html` | 검사 · 기본과 공격 모션 (좌·우) | 왼쪽 방향 체크박스 |
@@ -58,12 +59,13 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-slime-king.html` | 슬라임 킹 (보스) · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `enemy-goblin.html` | 고블린 · 기본과 이동 모션 (좌·우) | 왼쪽 방향 체크박스 |
 | `enemy-goblin-chief.html` | 고블린 족장 (보스) · 기본과 이동 모션 (좌·우), 2026-12-03 시안 | 왼쪽 방향 체크박스 |
+| `enemy-orc.html` | 오크 · 기본과 이동 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
 | `assets/` | 보드에 쓰인 이미지 246장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 
-`assets/`의 이미지는 `units`(직업·적), `ui`(공통 UI), `effects`(이펙트), `maps`(맵) 폴더로 나눴다. 파일 이름은 `<분류>_<이름>.png`로 지었다. 같은 그림이 여러 보드에 쓰이면 파일 하나를 같이 쓴다.
+`assets/`의 이미지는 `units`(직업·적), `ui`(공통 UI), `effects`(이펙트), `maps`(맵), `title`(홈 화면), `story`(오프닝 스토리) 폴더로 나눴다. 파일 이름은 `<분류>_<이름>.png`로 지었다. 같은 그림이 여러 보드에 쓰이면 파일 하나를 같이 쓴다.
 
 | 앞머리 | 폴더 | 내용 | 예 |
 | --- | --- | --- | --- |
@@ -74,6 +76,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `fx_` | `effects/` | 이펙트 프레임 | `fx_sell_1` |
 | `unit_` | `units/` | 직업 캐릭터 | `unit_archer_attack2_left`, `unit_base_body_right` |
 | `enemy_` | `units/` | 적 캐릭터 | `enemy_slime_king_move3` |
+| `story_` | `story/` | 오프닝 스토리 컷 (1264×1264, Canva로 만듦) | `story_1` |
 
 - `_left`는 왼쪽을 보는 반전본이다.
 - `_game`은 게임 파일(`Assets/Art/Sprites/`)을 그대로 복사한 배경 없는 그림이다. 홈 화면 미리보기처럼 캐릭터를 배경 위에 올릴 때 쓴다.

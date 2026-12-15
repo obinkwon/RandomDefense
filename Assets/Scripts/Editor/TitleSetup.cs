@@ -9,11 +9,14 @@ using UnityEngine.UI;
 // 홈 화면(Title.unity)을 만든다. 다시 실행하면 덮어쓴다.
 // 세로형 (기준 720×1560 = Design/Preview/title-preview.html × 1.6).
 // 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 버튼.
+// 그 위를 첫 실행용 오프닝 스토리 화면(Art/Sprites/Story/story_1~4, 미리보기 story-preview.html × 1.6)이 덮는다.
 public static class TitleSetup
 {
     private const string ScenePath = "Assets/Scenes/Title.unity";
     // Assets/Data/Stages의 난이도 파일 이름. 버튼은 이 순서로 왼쪽부터 놓는다.
     private static readonly string[] DifficultyNames = { "Easy", "Normal", "Hard" };
+    private const int StoryCutCount = 4;
+    private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
 
     [MenuItem("RandomDefense/타이틀 씬 만들기")]
     public static void Build()
@@ -78,6 +81,9 @@ public static class TitleSetup
         }
         difficultyGroup.gameObject.SetActive(false);
 
+        // 오프닝 스토리 (첫 실행만 켜진다, TitleScreen). 타이틀 위·검은 판 아래.
+        StoryParts story = BuildStory(root);
+
         // 처음엔 검은 화면에서 밝아진다 (TitleScreen)
         Image black = NewImage("Fade", root);
         Stretch(black.rectTransform);
@@ -92,11 +98,115 @@ public static class TitleSetup
         SetArray(so.FindProperty("difficultyButtons"), difficultyButtons);
         SetArray(so.FindProperty("difficulties"), difficulties);
         so.FindProperty("fade").objectReferenceValue = fade;
+        so.FindProperty("storyPanel").objectReferenceValue = story.panel;
+        so.FindProperty("storyCut").objectReferenceValue = story.cut;
+        so.FindProperty("storyImage").objectReferenceValue = story.image;
+        so.FindProperty("storyText").objectReferenceValue = story.text;
+        so.FindProperty("storyPage").objectReferenceValue = story.page;
+        so.FindProperty("skipButton").objectReferenceValue = story.skip;
+        SetArray(so.FindProperty("storyCuts"), story.cuts);
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildFirst(ScenePath);
         Debug.Log($"타이틀 씬을 {ScenePath}에 만들었습니다.");
+    }
+
+    private struct StoryParts
+    {
+        public Button panel;
+        public CanvasGroup cut;
+        public Image image;
+        public TMP_Text text;
+        public TMP_Text page;
+        public Button skip;
+        public Sprite[] cuts;
+    }
+
+    // 검은 화면 가운데보다 조금 위에 정사각 컷 그림(720×720), 그 아래 내레이션,
+    // 안전 영역 오른쪽 위에 건너뛰기, 아래에 쪽 번호와 안내. 화면 아무 데나 누르면 다음 컷.
+    private static StoryParts BuildStory(RectTransform root)
+    {
+        StoryParts parts = new StoryParts();
+
+        Image panel = NewImage("Story", root);
+        Stretch(panel.rectTransform);
+        panel.color = Color.black;
+        panel.raycastTarget = true;
+        parts.panel = panel.gameObject.AddComponent<Button>();
+        parts.panel.transition = Selectable.Transition.None;
+        Navigation none = new Navigation { mode = Navigation.Mode.None };
+        parts.panel.navigation = none;
+
+        RectTransform cut = NewRect("Cut", panel.rectTransform);
+        parts.cut = cut.gameObject.AddComponent<CanvasGroup>();
+        parts.cut.blocksRaycasts = false;
+
+        // 컷 그림: 화면 가운데에서 90 위, 가로 꽉 채움
+        parts.image = NewImage("CutImage", cut);
+        RectTransform imageRect = parts.image.rectTransform;
+        imageRect.anchorMin = imageRect.anchorMax = new Vector2(0.5f, 0.5f);
+        imageRect.sizeDelta = new Vector2(720, 720);
+        imageRect.anchoredPosition = new Vector2(0, 90);
+        parts.image.preserveAspect = true;
+
+        // 내레이션: 그림 아래 40 띄우고 위 정렬
+        parts.text = NewText("Narration", cut, 34, new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        RectTransform textRect = parts.text.rectTransform;
+        textRect.anchorMin = textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.pivot = new Vector2(0.5f, 1f);
+        textRect.sizeDelta = new Vector2(640, 260);
+        textRect.anchoredPosition = new Vector2(0, 90 - 360 - 40);
+        parts.text.alignment = TextAlignmentOptions.Top;
+        parts.text.lineSpacing = 10f;
+
+        RectTransform safe = NewRect("StorySafeArea", panel.rectTransform);
+        safe.gameObject.AddComponent<SafeArea>();
+
+        // 건너뛰기: 안전 영역 오른쪽 위
+        RectTransform skip = StoneButton("Button_Skip", safe, new Vector2(170, 84), Vector2.zero, "건너뛰기");
+        skip.anchorMin = skip.anchorMax = new Vector2(1f, 1f);
+        skip.pivot = new Vector2(1f, 1f);
+        skip.anchoredPosition = new Vector2(-24, -24);
+        skip.GetComponentInChildren<TMP_Text>().fontSize = 30;
+        parts.skip = skip.GetComponent<Button>();
+
+        // 쪽 번호·안내: 안전 영역 아래에서 60
+        parts.page = NewText("Page", safe, 24, new Color32(0xd9, 0xc7, 0xa8, 0xff));
+        RectTransform pageRect = parts.page.rectTransform;
+        pageRect.anchorMin = pageRect.anchorMax = new Vector2(0.5f, 0f);
+        pageRect.sizeDelta = new Vector2(400, 40);
+        pageRect.anchoredPosition = new Vector2(0, 60);
+        parts.page.text = "1 / 4";
+        TMP_Text hint = NewText("Hint", safe, 22, new Color32(0x8a, 0x80, 0x72, 0xff));
+        RectTransform hintRect = hint.rectTransform;
+        hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0f);
+        hintRect.sizeDelta = new Vector2(400, 36);
+        hintRect.anchoredPosition = new Vector2(0, 24);
+        hint.text = "화면을 누르면 다음";
+
+        parts.cuts = new Sprite[StoryCutCount];
+        for (int i = 0; i < StoryCutCount; i++)
+        {
+            string path = "Assets/Art/Sprites/Story/story_" + (i + 1) + ".png";
+            parts.cuts[i] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (parts.cuts[i] == null)
+                Debug.LogWarning("그림 없음: " + path);
+        }
+        parts.image.sprite = parts.cuts[0];
+        return parts;
+    }
+
+    private static TMP_Text NewText(string name, RectTransform parent, float size, Color color)
+    {
+        TextMeshProUGUI text = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        text.transform.SetParent(parent, false);
+        text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        text.fontSize = size;
+        text.color = color;
+        text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        return text;
     }
 
     // 빌드 목록 맨 앞에 둔다 (게임을 켜면 홈 화면부터).
