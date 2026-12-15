@@ -38,6 +38,23 @@ public class Enemy : MonoBehaviour
     private float corrodeTimer;
     public float MagicVulnerability => corrodeTimer > 0f ? corrodeRate : 0f;
 
+    // 곡괭이 깨기와 부식은 이펙트 없이 체력바 테두리 색으로 보인다 (깨기 주황, 부식 산성 연두).
+    // 둘 다 걸려 있으면 마지막에 걸린 쪽(다시 맞은 것 포함) 색. 하나가 끝나면 남은 쪽 색으로 돌아간다.
+    public enum DebuffBorder { None, Corrode, Break }
+    private float breakAt;
+    private float corrodeAt;
+
+    public DebuffBorder Border
+    {
+        get
+        {
+            bool broken = breakTimer > 0f, corroded = corrodeTimer > 0f;
+            if (broken && corroded)
+                return breakAt >= corrodeAt ? DebuffBorder.Break : DebuffBorder.Corrode;
+            return broken ? DebuffBorder.Break : corroded ? DebuffBorder.Corrode : DebuffBorder.None;
+        }
+    }
+
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
     private Color baseColor;
@@ -82,6 +99,7 @@ public class Enemy : MonoBehaviour
         slowTimer = 0f;
         breakRate = breakTimer = 0f;
         corrodeRate = corrodeTimer = 0f;
+        breakAt = corrodeAt = 0f;
         raged = false;
         dust = null;
         splitsDone = 0;
@@ -190,7 +208,10 @@ public class Enemy : MonoBehaviour
         {
             breakTimer -= Time.deltaTime;
             if (breakTimer <= 0f)
+            {
                 breakRate = 0f;
+                UpdateBorderLook();
+            }
         }
 
         if (corrodeTimer > 0f)
@@ -199,7 +220,7 @@ public class Enemy : MonoBehaviour
             if (corrodeTimer <= 0f)
             {
                 corrodeRate = 0f;
-                UpdateCorrodeLook();
+                UpdateBorderLook();
             }
         }
 
@@ -406,30 +427,40 @@ public class Enemy : MonoBehaviour
         spriteRenderer.sharedMaterial = show ? lib.enemySlow : baseMaterial;
     }
 
-    // 곡괭이 깨기. percent: 받는 물리 피해 증가(20 = +20%), duration: 초.
-    // 처음 걸릴 때만 몸 가운데에 금 4장을 보여 주고, 걸려 있는 동안 다시 맞으면 시간만 처음부터 다시 센다 (%는 늘지 않음).
+    // 곡괭이 깨기. percent: 받는 물리 피해 증가(20 = +20%), duration: 초. 걸려 있는 동안 다시 맞으면 시간만 처음부터 (%는 늘지 않음).
     public void ApplyBreak(float percent, float duration)
     {
-        if (ApplyDebuff(ref breakRate, ref breakTimer, percent, duration))
-            PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.minerBreak : null);
+        if (!ApplyDebuff(ref breakRate, ref breakTimer, percent, duration))
+            return;
+
+        breakAt = Time.time;
+        UpdateBorderLook();
     }
 
-    // 부식. percent: 받는 마법 피해 증가(20 = +20%), duration: 초. 곡괭이 깨기와 같은 방식 (쌓이지 않음, 다시 맞으면 시간만 처음부터).
-    // 이펙트 없이 걸려 있는 동안 체력바 테두리만 산성 연두로 보인다. 보스는 화면 위 큰 체력바(BossHpBar)가 MagicVulnerability를 보고 바꾼다.
+    // 부식. percent: 받는 마법 피해 증가(20 = +20%), duration: 초. 곡괭이 깨기와 같은 방식.
     public void ApplyCorrode(float percent, float duration)
     {
-        if (ApplyDebuff(ref corrodeRate, ref corrodeTimer, percent, duration))
-            UpdateCorrodeLook();
+        if (!ApplyDebuff(ref corrodeRate, ref corrodeTimer, percent, duration))
+            return;
+
+        corrodeAt = Time.time;
+        UpdateBorderLook();
     }
 
-    private void UpdateCorrodeLook()
+    // 머리 위 체력바 바탕을 Border에 맞춘다. 보스는 화면 위 큰 체력바(BossHpBar)가 Border를 보고 바꾼다.
+    private void UpdateBorderLook()
     {
         EffectLibrary lib = EffectLibrary.Instance;
         if (hpBackRenderer == null || lib == null)
             return;
 
-        bool corroded = corrodeTimer > 0f && lib.hpBarBackCorrode != null;
-        hpBackRenderer.sprite = corroded ? lib.hpBarBackCorrode : lib.hpBarBack;
+        Sprite sprite = Border switch
+        {
+            DebuffBorder.Break => lib.hpBarBackBreak,
+            DebuffBorder.Corrode => lib.hpBarBackCorrode,
+            _ => null
+        };
+        hpBackRenderer.sprite = sprite != null ? sprite : lib.hpBarBack;
     }
 
     // 채집망. percent: 이동 속도 감소(30 = -30%), duration: 초. 다시 맞으면 시간만 처음부터. 이펙트 없이 몸 색으로만 보인다.
@@ -439,28 +470,15 @@ public class Enemy : MonoBehaviour
             ApplySlow(1f - Mathf.Min(percent, 100f) / 100f, duration);
     }
 
-    // 처음 걸렸으면 true. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것, 쌓이지 않음).
+    // 걸렸으면 true (죽었거나 값이 없으면 false). 다시 맞으면 시간만 처음부터 (값은 가장 큰 것, 쌓이지 않음).
     private bool ApplyDebuff(ref float rate, ref float timer, float percent, float duration)
     {
         if (!IsAlive || percent <= 0f || duration <= 0f)
             return false;
 
-        bool first = timer <= 0f;
-        rate = first ? percent / 100f : Mathf.Max(rate, percent / 100f);
+        rate = timer <= 0f ? percent / 100f : Mathf.Max(rate, percent / 100f);
         timer = duration;
-        return first;
-    }
-
-    // 적 몸 가운데에서 4장 (0.1초씩). 적을 따라 움직인다.
-    private void PlayBodyEffect(Sprite[] frames)
-    {
-        if (frames == null || frames.Length == 0)
-            return;
-
-        float bodyY = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0f;
-        GameObject fx = EffectLibrary.Play(frames, transform.position + new Vector3(0f, bodyY, 0f), 50, 10f);
-        if (fx != null)
-            fx.transform.SetParent(transform, true);
+        return true;
     }
 
     private void Die()
@@ -476,7 +494,7 @@ public class Enemy : MonoBehaviour
 
         Alive.Remove(this);
         StopAllCoroutines();
-        // 몸에 붙은 이펙트(분노 흙먼지, 곡괭이 깨기 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.
+        // 몸에 붙은 이펙트(분노 흙먼지 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.
         EffectLibrary.ReleaseChildren(transform);
         dust = null;
         if (EnemySpawner.Instance != null)

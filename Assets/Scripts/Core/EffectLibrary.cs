@@ -31,6 +31,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite hpBarBackCorrode;
     [Tooltip("부식이 걸린 보스의 큰 체력바 바탕: 테두리만 산성 연두 (16×7, 9분할 2px, boss_hp_back과 같은 모양)")]
     public Sprite bossHpBackCorrode;
+    [Tooltip("곡괭이 깨기(광부)가 걸린 동안의 체력바 바탕: 테두리만 주황 (24×5). 부식과 같이 걸리면 나중에 걸린(다시 맞은) 쪽 색")]
+    public Sprite hpBarBackBreak;
+    [Tooltip("곡괭이 깨기가 걸린 보스의 큰 체력바 바탕: 테두리만 주황 (16×7, 9분할 2px)")]
+    public Sprite bossHpBackBreak;
     [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;
 
@@ -45,8 +49,6 @@ public class EffectLibrary : ScriptableObject
     [Header("Job Skill")]
     [Tooltip("farmer_harvest: 스테이지가 바뀔 때 농부 머리 위. 싹 → 떡잎 → 잎 → 꽃 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]
     public Sprite[] farmerHarvest;
-    [Tooltip("miner_break: 곡괭이 깨기가 처음 걸릴 때 적 몸 가운데. 금 → 갈라짐 → 돌 조각 튐 → 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
-    public Sprite[] minerBreak;
     [Tooltip("느려진 적(곤충학자 곤충 채집)의 몸을 하늘색으로 바꾸는 재질. 분노한 보스에게는 쓰지 않는다")]
     public Material enemySlow;
     [Tooltip("bodyguard_guard: 경호원 발밑에 10초마다 퍼지는 금색 고리 파동 (128×128, 가운데 = 발밑, 몸 뒤, 고리 지름이 3칸 되게 키움, 0.1초씩)")]

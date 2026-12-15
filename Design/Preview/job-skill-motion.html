@@ -69,7 +69,7 @@ p{margin:0;line-height:1.6}
   // unit: 직업 그림 (assets/units/), icon: 정보 창 스킬 아이콘 (assets/ui/), time: 한 장 시간(초), ver: 그림을 바꾸면 올리는 번호
   // ew·eh: 이펙트 그림 크기(게임 px), dx·dy: 발밑 가운데 기준 이펙트 아래 가운데 위치 (게임 px), behind: 직업 몸 뒤에 그림
   // ground: 무대 아래에서 발밑까지 (화면 px, 없으면 40). 발밑 둘레로 퍼지는 큰 이펙트가 잘리지 않게 올릴 때
-  // tint: 이펙트 그림 없이 색만 바꾸는 효과. "slow": 적 몸을 하늘색으로 (게임 EnemySlow.shader와 같은 계산), "corrode": 체력바 테두리를 산성 연두로
+  // tint: 이펙트 그림 없이 색만 바꾸는 효과. "slow": 적 몸을 하늘색으로 (게임 EnemySlow.shader와 같은 계산), "corrode"·"break": 체력바 테두리를 산성 연두·주황으로
   // stack: 쌓이는 효과면 { per: 한 번에 늘어나는 %, max: 최대 % } — 한 번 나올 때마다 오른쪽 위 숫자가 늘어남
   var EFFECTS = [
     { id: "farmer_harvest", name: "농부 · 풍작", unit: "unit_farmer_attack4.png", icon: "icon_skill_harvest.png", time: 0.15, ver: 3,
@@ -92,15 +92,11 @@ p{margin:0;line-height:1.6}
       ["화살표", "막대가 가장 높고 초록 화살표가 오른쪽 위로 솟음"],
       ["마나 결정", "막대가 줄고 화살표 대신 마나 결정이 튀어 오름 (조금 길게 보여 준 뒤 사라짐)", 0.3]
     ] },
-    { id: "miner_break", name: "광부 · 돌 깨기", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", time: 0.1, ver: 1,
-      ew: 32, eh: 32, dx: 0, dy: -72, hp: 58,
-      skill: "맞은 적이 받는 물리 피해 3초 동안 +20%. 늘 켜진 효과라 광부가 때릴 때마다 걸림. 4장은 처음 걸릴 때만 나오고, 다시 맞으면 3초만 새로 시작 (적 위에는 따로 표시 없음)",
-      note: "적에게 붙는 이펙트라 직업 대신 맞는 적(슬라임)을 보여 줌. 32×32 4장은 적 몸 가운데. 적 위에는 숫자·글씨 없음",
+    { id: "miner_break", name: "광부 · 돌 깨기", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", icon: "icon_skill_break.png", time: 3, tint: "break", hp: 58,
+      skill: "맞은 적이 받는 물리 피해 3초 동안 +20%. 늘 켜진 효과라 광부가 때릴 때마다 걸림. 다시 맞으면 3초만 새로 시작",
+      note: "이펙트 그림 없이 체력바 테두리만 주황(ui_hp_bar_back_break)으로 바뀜. 부식과 같이 걸리면 나중에 걸린(다시 맞은) 쪽 색, 하나가 끝나면 남은 쪽 색. 보스는 화면 위 큰 체력바 테두리(ui_boss_hp_back_break)",
       steps: [
-      ["금", "적 몸 가운데에 빛나는 작은 금이 생김"],
-      ["갈라짐", "금이 위아래로 길게 쩍 갈라짐"],
-      ["돌 조각 튐", "가장 크게 갈라지고 돌 조각 두 개가 위로 튐"],
-      ["흩어짐", "금은 사라지고 돌 조각이 작아지며 흩어짐"]
+      ["주황 테두리", "돌 깨기가 걸린 동안 체력바 테두리가 주황으로 보이고, 끝나면 검정(또는 남은 부식의 연두)으로 돌아옴"]
     ] },
     { id: "scientist_corrode", name: "과학자 · 부식", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", icon: "icon_skill_corrode.png", time: 3, tint: "corrode", hp: 58,
       skill: "맞은 적이 받는 마법 피해 3초 동안 +20%. 늘 켜진 효과라 과학자가 맞힐 때마다 걸림. 다시 맞으면 3초만 새로 시작",
@@ -252,7 +248,7 @@ p{margin:0;line-height:1.6}
       p.frame = frame;
       p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
       if (p.e.tint === 'slow') p.unit.style.filter = frame >= 0 ? 'url(#slow-tint)' : '';
-      if (p.e.tint === 'corrode' && p.hp) p.hp.style.borderColor = frame >= 0 ? '#8CD838' : '';
+      if ((p.e.tint === 'corrode' || p.e.tint === 'break') && p.hp) p.hp.style.borderColor = frame >= 0 ? (p.e.tint === 'break' ? '#F0902C' : '#8CD838') : '';
       if (p.hp) p.hp.classList.add('on');
       if (p.txt) p.txt.classList.toggle('on', p.e.float ? frame === 0 : frame >= 0);
       p.items.forEach(function (li, i) { li.classList.toggle('on', i === frame); });
