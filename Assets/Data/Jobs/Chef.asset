@@ -20,7 +20,7 @@ MonoBehaviour:
   spellPower: 5
   attackRange: 2
   attackSpeed: 0.8
-  targetRule: 3
+  targetRule: 0
   areaRadius: 0
   targetCount: 1
   sellPrice: 6
@@ -29,6 +29,7 @@ MonoBehaviour:
   armorPenetration: 0
   magicPenetration: 0
   idleSprite: {fileID: 21300000, guid: c2cdfff70f0d4baba3af010af00ed01d, type: 3}
+  faceBottom: 63
   attackFrames:
   - {fileID: 21300000, guid: 977218bd044741aebde6354b03f627c9, type: 3}
   - {fileID: 21300000, guid: e4164b14e64049ed802c0df9c2bc3c01, type: 3}

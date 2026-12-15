@@ -18,7 +18,10 @@ public class StageManager : MonoBehaviour
     [SerializeField] private EnemyData[] bosses;
 
     [Header("Rules")]
+    [Tooltip("보스 스테이지 제한 시간(초)")]
     [SerializeField] private float stageDuration = 60f;
+    [Tooltip("보스 없는 스테이지 시간(초)")]
+    [SerializeField] private float normalStageDuration = 30f;
     [SerializeField] private int enemyLimit = 100;
     // 이름을 바꿔 씬에 남은 옛 값(10초)을 쓰지 않게 했다.
     [Tooltip("적이 한계 수 이상일 때 라이프가 1 줄어드는 간격(초)")]
@@ -92,7 +95,7 @@ public class StageManager : MonoBehaviour
     private void StartNextStage()
     {
         currentStage++;
-        stageTimer = stageDuration;
+        stageTimer = IsBossStage(currentStage) ? stageDuration : normalStageDuration;
 
         int band = Mathf.Min((currentStage - 1) / 10, normalEnemies.Length - 1);
         float hpMul = difficulty.hpMultiplier;

@@ -19,8 +19,9 @@ public class JobTargeting : MonoBehaviour
 
     private void Update()
     {
-        // 아군 버프 직업은 적을 노리지 않는다.
-        if (unit.JobData == null || unit.JobData.targetRule == TargetRule.AllyBuff)
+        // 아군 버프 직업은 피해량이 없을 때만 적을 노리지 않는다. 피해량이 있으면 체력 가장 많은 적을 때린다.
+        JobData job = unit.JobData;
+        if (job == null || (job.targetRule == TargetRule.AllyBuff && job.attackDamage <= 0f && job.spellPower <= 0f))
         {
             currentTarget = null;
             return;
