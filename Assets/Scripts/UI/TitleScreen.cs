@@ -9,6 +9,7 @@ using UnityEngine.UI;
 // 홈 화면: 검은 화면에서 밝아지며(스플래시 대신) 타이틀이 나온다.
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 나오고, 난이도를 고르면 InGame 씬을 연다 (F-02).
 // 앱을 처음 켜면 타이틀 전에 오프닝 스토리 4컷을 먼저 보여 준다 (Planning/04_스토리.md, 미리보기 story-preview.html).
+// 오른쪽 위 설정 버튼 → 설정 창의 "스토리 다시 보기"로 언제든 다시 볼 수 있다.
 // 화면 구성은 Editor/TitleSetup.cs가 만든다 (메뉴 RandomDefense/타이틀 씬 만들기).
 public class TitleScreen : MonoBehaviour
 {
@@ -49,6 +50,14 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private float storyCutTime = 5f;
     [SerializeField] private float storyCutFade = 0.5f;
 
+    [Header("설정 창 (오른쪽 위 톱니)")]
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private GameObject settingsWindow;
+    [SerializeField] private Button settingsClose;
+    [Tooltip("창 뒤를 어둡게 가리는 막. 누르면 창이 닫힌다.")]
+    [SerializeField] private Button settingsOverlay;
+    [SerializeField] private Button replayStoryButton;
+
     private Coroutine storyRoutine;
     private bool storyTapped;
     private bool storyEnding;
@@ -77,16 +86,45 @@ public class TitleScreen : MonoBehaviour
         if (storyPanel != null)
             storyPanel.gameObject.SetActive(showStory);
 
-        if (showStory)
+        if (storyPanel != null)
         {
             storyPanel.onClick.AddListener(() => storyTapped = true);
             skipButton.onClick.AddListener(EndStory);
+        }
+
+        if (settingsWindow != null)
+        {
+            settingsWindow.SetActive(false);
+            settingsButton.onClick.AddListener(() => settingsWindow.SetActive(true));
+            settingsClose.onClick.AddListener(() => settingsWindow.SetActive(false));
+            settingsOverlay.onClick.AddListener(() => settingsWindow.SetActive(false));
+            replayStoryButton.onClick.AddListener(ReplayStory);
+        }
+
+        if (showStory)
+        {
+            storyEnding = false;
             storyRoutine = StartCoroutine(PlayStory());
         }
         else
         {
             StartCoroutine(Fade(0f, null));
         }
+    }
+
+    // 설정 창의 "스토리 다시 보기": 검은 화면으로 가렸다가 첫 실행 때처럼 스토리를 튼다. 끝나면 홈 화면으로 돌아온다.
+    private void ReplayStory()
+    {
+        if (fade.blocksRaycasts || storyPanel == null || storyCuts == null || storyCuts.Length == 0)
+            return;
+
+        StartCoroutine(Fade(1f, () =>
+        {
+            settingsWindow.SetActive(false);
+            storyPanel.gameObject.SetActive(true);
+            storyEnding = false;
+            storyRoutine = StartCoroutine(PlayStory());
+        }));
     }
 
     // 검은 화면에서 첫 컷이 밝아지고, 컷마다 누르거나 storyCutTime이 지나면 다음 컷. 마지막 컷 뒤엔 타이틀로.

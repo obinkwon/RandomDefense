@@ -9,6 +9,7 @@ using UnityEngine.UI;
 // 홈 화면(Title.unity)을 만든다. 다시 실행하면 덮어쓴다.
 // 세로형 (기준 720×1560 = Design/Preview/title-preview.html × 1.6).
 // 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 버튼.
+// 오른쪽 위 톱니(Button_Settings) → 설정 창(스토리 다시 보기). 게임 중 설정 창(HudSetup)과 같은 모양.
 // 그 위를 첫 실행용 오프닝 스토리 화면(Art/Sprites/Story/story_1~4, 미리보기 story-preview.html × 1.6)이 덮는다.
 public static class TitleSetup
 {
@@ -81,6 +82,12 @@ public static class TitleSetup
         }
         difficultyGroup.gameObject.SetActive(false);
 
+        // 설정 버튼: 안전 영역 오른쪽 위 (게임 중 메뉴 버튼과 같은 100 높이, 오른쪽 13·위 10 띄움)
+        RectTransform settingsButton = Instantiate("Button_Settings", safe);
+        FitHeight(settingsButton, 100);
+        Anchor(settingsButton, new Vector2(1, 1), new Vector2(-13, -10));
+        SettingsParts settings = BuildSettings(root);
+
         // 오프닝 스토리 (첫 실행만 켜진다, TitleScreen). 타이틀 위·검은 판 아래.
         StoryParts story = BuildStory(root);
 
@@ -105,11 +112,98 @@ public static class TitleSetup
         so.FindProperty("storyPage").objectReferenceValue = story.page;
         so.FindProperty("skipButton").objectReferenceValue = story.skip;
         SetArray(so.FindProperty("storyCuts"), story.cuts);
+        so.FindProperty("settingsButton").objectReferenceValue = settingsButton.GetComponent<Button>();
+        so.FindProperty("settingsWindow").objectReferenceValue = settings.window;
+        so.FindProperty("settingsClose").objectReferenceValue = settings.close;
+        so.FindProperty("settingsOverlay").objectReferenceValue = settings.overlay;
+        so.FindProperty("replayStoryButton").objectReferenceValue = settings.replay;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddToBuildFirst(ScenePath);
         Debug.Log($"타이틀 씬을 {ScenePath}에 만들었습니다.");
+    }
+
+    private struct SettingsParts
+    {
+        public GameObject window;
+        public Button close;
+        public Button overlay;
+        public Button replay;
+    }
+
+    // 설정 창: 어두운 막 + frame_panel 640×400(미리보기 400×250), 제목 "설정", 오른쪽 위 닫기, 아래 "스토리 다시 보기".
+    // 게임 중 설정 창(HudSetup.BuildSettings)과 같은 크기·자리. 처음엔 꺼 둔다.
+    private static SettingsParts BuildSettings(RectTransform root)
+    {
+        SettingsParts parts = new SettingsParts();
+
+        RectTransform window = NewRect("Settings", root);
+        // 막은 창(Panel)과 형제로 둔다. 창의 부모에 버튼을 달면 창을 눌러도 닫혀 버린다.
+        Image dim = NewImage("Dim", window);
+        Stretch(dim.rectTransform);
+        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        dim.raycastTarget = true;
+        parts.overlay = dim.gameObject.AddComponent<Button>();
+        parts.overlay.targetGraphic = dim;
+        parts.overlay.transition = Selectable.Transition.None;
+
+        Image panel = NewImage("Panel", window);
+        panel.raycastTarget = true;
+        RectTransform panelRect = panel.rectTransform;
+        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRect.sizeDelta = new Vector2(640, 400);
+        panel.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/UI/frame_panel.png");
+        panel.type = Image.Type.Tiled;
+        panel.pixelsPerUnitMultiplier = 1f / 3.2f;
+
+        TMP_Text title = NewText("Title", panelRect, 56, new Color32(0xff, 0xe2, 0xa8, 0xff));
+        RectTransform titleRect = title.rectTransform;
+        titleRect.anchorMin = new Vector2(0, 1);
+        titleRect.anchorMax = new Vector2(1, 1);
+        titleRect.pivot = new Vector2(0.5f, 1);
+        titleRect.sizeDelta = new Vector2(-120, 90);
+        titleRect.anchoredPosition = new Vector2(0, -60);
+        title.text = "설정";
+        title.fontStyle = FontStyles.Bold;
+        title.outlineWidth = 0.2f;
+        title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+
+        RectTransform close = Instantiate("Button_Close", panelRect);
+        FitHeight(close, 77);
+        Anchor(close, new Vector2(1, 1), new Vector2(-40, -40));
+        parts.close = close.GetComponent<Button>();
+
+        RectTransform replay = StoneButton("Button_ReplayStory", panelRect, new Vector2(360, 90), new Vector2(0, 80), "스토리 다시 보기");
+        replay.pivot = new Vector2(0.5f, 0f); // 창 아래에서 버튼 아래 끝까지 80 (게임 중 "메인 화면으로"와 같은 자리)
+        replay.anchoredPosition = new Vector2(0, 80);
+        replay.GetComponentInChildren<TMP_Text>().fontSize = 29;
+        parts.replay = replay.GetComponent<Button>();
+
+        parts.window = window.gameObject;
+        window.gameObject.SetActive(false);
+        return parts;
+    }
+
+    private static RectTransform Instantiate(string prefab, RectTransform parent)
+    {
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/" + prefab + ".prefab");
+        return (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(asset, parent)).transform;
+    }
+
+    // corner 모서리에 붙이고, 그 모서리 기준으로 offset만큼 띄운다.
+    private static void Anchor(RectTransform rt, Vector2 corner, Vector2 offset)
+    {
+        rt.anchorMin = corner;
+        rt.anchorMax = corner;
+        rt.pivot = corner;
+        rt.anchoredPosition = offset;
+    }
+
+    private static void FitHeight(RectTransform rt, float height)
+    {
+        Vector2 size = rt.sizeDelta;
+        rt.sizeDelta = new Vector2(size.x * height / size.y, height);
     }
 
     private struct StoryParts
@@ -163,13 +257,23 @@ public static class TitleSetup
         RectTransform safe = NewRect("StorySafeArea", panel.rectTransform);
         safe.gameObject.AddComponent<SafeArea>();
 
-        // 건너뛰기: 안전 영역 오른쪽 위
-        RectTransform skip = StoneButton("Button_Skip", safe, new Vector2(170, 84), Vector2.zero, "건너뛰기");
+        // 건너뛰기: 안전 영역 오른쪽 위. 돌 테두리 없이 글자만 (누르는 칸은 170×84).
+        TMP_Text skipText = NewText("Button_Skip", safe, 30, new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        RectTransform skip = skipText.rectTransform;
         skip.anchorMin = skip.anchorMax = new Vector2(1f, 1f);
         skip.pivot = new Vector2(1f, 1f);
+        skip.sizeDelta = new Vector2(170, 84);
         skip.anchoredPosition = new Vector2(-24, -24);
-        skip.GetComponentInChildren<TMP_Text>().fontSize = 30;
-        parts.skip = skip.GetComponent<Button>();
+        skipText.text = "건너뛰기";
+        skipText.fontStyle = FontStyles.Bold;
+        skipText.outlineWidth = 0.2f;
+        skipText.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        skipText.raycastTarget = true; // 글자 칸 전체가 누르는 곳
+        parts.skip = skipText.gameObject.AddComponent<Button>();
+        parts.skip.targetGraphic = skipText;
+        ColorBlock colors = parts.skip.colors;
+        colors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
+        parts.skip.colors = colors;
 
         // 쪽 번호·안내: 안전 영역 아래에서 60
         parts.page = NewText("Page", safe, 24, new Color32(0xd9, 0xc7, 0xa8, 0xff));

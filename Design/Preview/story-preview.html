@@ -36,13 +36,33 @@ p{margin:0;line-height:1.6}
 .page{position:absolute;left:160px;bottom:40px;width:400px;text-align:center;color:#d9c7a8;font-size:24px}
 .hint{position:absolute;left:160px;bottom:6px;width:400px;text-align:center;color:#8a8072;font-size:22px}
 
-/* 건너뛰기: 돌 버튼(Button_Stone) 170×84, 오른쪽 위 24 띄움 */
+/* 돌 버튼 (Button_Stone): 설정 창의 스토리 다시 보기 */
 .stone{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;transition:transform .08s}
 .stone:active{transform:scale(.96)}
 .stone:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
 .n9{position:absolute;inset:0;box-sizing:border-box;border:41.6px solid transparent;border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 41.6px round;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
 .lbl{position:relative;color:#f3e6d0;font-size:30px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
-.skip{right:24px;top:24px;width:170px;height:84px}
+/* 건너뛰기: 테두리 없이 글자만, 누르는 칸 170×84, 오른쪽 위 24 띄움 */
+.skip{position:absolute;right:24px;top:24px;width:170px;height:84px;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;color:#f3e6d0;font-size:30px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
+.skip:active{color:#aaa196}
+.skip:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
+
+/* 설정 버튼: 오른쪽 위 100×100, 오른쪽 13·위 10 (게임 중 메뉴 버튼과 같은 그림) */
+.gear{position:absolute;right:13px;top:10px;width:100px;height:100px;padding:0;border:0;background:none;cursor:pointer}
+.gear img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+/* 설정 창: 어두운 막 + frame_panel 640×400 (게임 중 설정 창과 같은 크기·자리) */
+.set{position:absolute;inset:0;background:rgba(10,8,6,.7);display:none;align-items:center;justify-content:center}
+.set.on{display:flex}
+.set .dimbtn{position:absolute;inset:0;background:none;border:0;padding:0;cursor:pointer}
+.setp{position:relative;width:640px;height:400px}
+.setp .fp{position:absolute;inset:0;box-sizing:border-box;border:41.6px solid transparent;border-image:url(assets/ui/ui_frame_panel.png?v=2) 13 fill / 41.6px round;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
+.setp .st{position:absolute;left:60px;right:60px;top:60px;text-align:center;font-size:56px;font-weight:700;color:#ffe2a8;text-shadow:3px 3px 0 #1d140d}
+.setp .x{position:absolute;right:40px;top:40px;width:77px;height:77px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.setp .x img{image-rendering:pixelated;object-fit:contain}
+.setp .x .ring{position:absolute;inset:0;width:100%;height:100%}
+.setp .x .ic{position:relative;width:32px;height:32px}
+.setp .replay{left:140px;bottom:80px;width:360px;height:90px}
+.setp .replay .lbl{font-size:29px}
 
 .fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 60px;color:#f3e6d0;font-size:36px;font-weight:700}
 
@@ -59,7 +79,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 오프닝 스토리 (Title 씬, 세로형, 첫 실행만)</p>
 <h1>오프닝 스토리 미리보기</h1>
-<p class="muted">앱을 처음 켜면 홈 화면보다 먼저 4컷 스토리가 나와요. 검은 화면에서 첫 컷이 밝아지고, <b>화면을 누르거나 5초가 지나면</b> 다음 컷으로 넘어가요. 오른쪽 위 <b>건너뛰기</b>를 누르거나 마지막 컷이 끝나면 검은 화면을 거쳐 홈 화면이 나와요. 한 번 보거나 건너뛰면 다음부터는 나오지 않아요. 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
+<p class="muted">앱을 처음 켜면 홈 화면보다 먼저 4컷 스토리가 나와요. 검은 화면에서 첫 컷이 밝아지고, <b>화면을 누르거나 5초가 지나면</b> 다음 컷으로 넘어가요. 오른쪽 위 <b>건너뛰기</b>를 누르거나 마지막 컷이 끝나면 검은 화면을 거쳐 홈 화면이 나와요. 한 번 보거나 건너뛰면 다음부터는 나오지 않고, 홈 화면 오른쪽 위 <b>톱니(설정)</b> → <b>스토리 다시 보기</b>로 다시 볼 수 있어요. 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
 </header>
 
 <div class="controls">
@@ -71,12 +91,22 @@ p{margin:0;line-height:1.6}
   <div class="screen" id="screen">
     <img class="bg" src="assets/title/title_bg.png?v=1" alt="">
     <img class="logo" src="assets/title/title_logo.png?v=1" alt="랜덤 직업 디펜스 로고">
+    <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
+    <div class="set" id="set" role="dialog" aria-label="설정">
+      <button type="button" class="dimbtn" id="setDim" aria-label="설정 닫기"></button>
+      <div class="setp">
+        <div class="fp" aria-hidden="true"></div>
+        <div class="st">설정</div>
+        <button type="button" class="x" id="setClose" aria-label="닫기"><img class="ring" src="assets/ui/ui_round_button_empty.png?v=2" alt=""><img class="ic" src="assets/ui/icon_close.png?v=2" alt=""></button>
+        <button type="button" class="stone replay" id="replay"><div class="n9" aria-hidden="true"></div><span class="lbl">스토리 다시 보기</span></button>
+      </div>
+    </div>
     <div class="story" id="story">
       <div class="cut" id="cut">
         <img class="cutimg" id="cutimg" src="assets/story/story_1.png?v=1" alt="">
         <p class="narr" id="narr"></p>
       </div>
-      <button type="button" class="stone skip" id="skip"><div class="n9" aria-hidden="true"></div><span class="lbl">건너뛰기</span></button>
+      <button type="button" class="skip" id="skip">건너뛰기</button>
       <div class="page" id="page">1 / 4</div>
       <div class="hint">화면을 누르면 다음</div>
     </div>
@@ -178,9 +208,13 @@ p{margin:0;line-height:1.6}
   function restart() {
     clearTimeout(timer);
     stopTween(cut); stopTween(fade);
+    if (typeof setOpen === 'function') setOpen(false);
+    fade.style.opacity = '1';
+    restartFromBlack();
+  }
+  function restartFromBlack() {
     story.classList.remove('off');
     cut.style.opacity = '0';
-    fade.style.opacity = '1';
     state = 'fading';
     showCutImmediate(0);
     fadeTo(0, function () { showCut(0); });
@@ -194,11 +228,24 @@ p{margin:0;line-height:1.6}
   function seen() {
     clearTimeout(timer);
     stopTween(cut); stopTween(fade);
+    setOpen(false);
     story.classList.add('off');
     state = 'off';
     fade.style.opacity = '1';
     fadeTo(0);
   }
+
+  // 설정 창 (오른쪽 위 톱니)
+  var setWin = document.getElementById('set');
+  function setOpen(on) { setWin.classList.toggle('on', on); }
+  document.getElementById('gear').addEventListener('click', function () { setOpen(true); });
+  document.getElementById('setDim').addEventListener('click', function () { setOpen(false); });
+  document.getElementById('setClose').addEventListener('click', function () { setOpen(false); });
+  // 스토리 다시 보기: 검은 화면으로 가렸다가 첫 실행처럼 튼다
+  document.getElementById('replay').addEventListener('click', function () {
+    if (fade.style.pointerEvents === 'auto') return;
+    fadeTo(1, function () { setOpen(false); restartFromBlack(); });
+  });
 
   document.getElementById('restart').addEventListener('click', restart);
   document.getElementById('seen').addEventListener('click', seen);
