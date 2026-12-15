@@ -7,8 +7,8 @@ using UnityEngine;
 )]
 public class SummonRates : ScriptableObject
 {
-    public float normal = 80f;
-    public float advanced = 19f;
+    public float normal = 95f;
+    public float advanced = 4f;
     public float rare = 1f;
 
     // roll: 0 이상 1 미만.
