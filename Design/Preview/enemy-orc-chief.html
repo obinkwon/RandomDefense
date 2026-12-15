@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오크 대장 · 기본과 이동 모션</title>
+<style>html{background:#e9ebef}body{margin:0}.board{width:max-content;margin:0 auto}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+</style>
+</head>
+<body>
+<div class="board">
+<div style="width: 1400px; height: 620px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 적 유닛 · 보스 · 일반 오크와 같은 그림체로 크게 · 시안 (2026-12-15)</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700">오크 대장 (보스) · 기본과 이동 모션 (천천히 행진)</h1>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label style="align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #374151; cursor: pointer"><input id="left" type="checkbox"> 왼쪽 방향 보기 (좌우 반전)</label>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/enemy_orc_chief_idle.png" alt="오크 대장 기본 모습" style="width: 184px; height: 184px; object-fit: contain"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">기본</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">오크와 같은 얼굴(눈썹·점 눈, 송곳니)에 몸을 크게. 뿔 달린 쇠 투구, 철판 갑옷과 털 망토, 세워 든 양날 대도끼</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/enemy_orc_chief_move1.png" alt="오크 대장 이동 1 · 디딤" style="width: 184px; height: 184px; object-fit: contain"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 1 · 디딤</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">앞발을 무겁게 내디딤</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/enemy_orc_chief_move2.png" alt="오크 대장 이동 2 · 지나감" style="width: 184px; height: 184px; object-fit: contain"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 2 · 지나감</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">뒷발을 들고 지나감</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/enemy_orc_chief_move3.png" alt="오크 대장 이동 3 · 반대 디딤" style="width: 184px; height: 184px; object-fit: contain"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 3 · 반대 디딤</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">반대 발을 내디딤</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/enemy_orc_chief_move4.png" alt="오크 대장 이동 4 · 지나감" style="width: 184px; height: 184px; object-fit: contain"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">이동 4 · 지나감</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">앞발을 들어 이동 1로 이어짐</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('left');
+  var imgs = [].slice.call(document.querySelectorAll('.board img'));
+  // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
+  var sets = imgs.map(function (img) {
+    var right = img.getAttribute('src');
+    var left = right.replace('.png', '_left.png');
+    var pre = new Image();
+    pre.src = left;
+    return { img: img, right: right, left: left, pre: pre };
+  });
+  function apply() {
+    sets.forEach(function (s) { s.img.src = box.checked ? s.left : s.right; });
+  }
+  box.addEventListener('change', apply);
+  apply(); // 새로고침 뒤에도 체크 상태와 그림을 맞춘다
+})();
+</script>
+</body>
+</html>
