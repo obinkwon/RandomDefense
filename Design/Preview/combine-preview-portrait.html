@@ -235,14 +235,15 @@ class Component extends DCLogic {
       bodyguard: { name: '경호원', grade: 1, role: 0, atk: 25, sp: 0, spd: 0.9, rng: 1.5, price: 6, cx: 127.5, sk: { icon: 'icon_skill_guard.png', name: '집중 경호', desc: '둘레 1.5칸 안 아군의 공격속도가 40% 빨라져요. 계속 유지돼요.', val: '주변 공격속도 +40% · 영구' } },
       entomologist: { name: '곤충학자', grade: 1, role: 3, atk: 0, sp: 12, spd: 0.8, rng: 2.5, price: 6, cx: 129.5, sk: { icon: 'icon_skill_net.png', name: '곤충 채집', desc: '공격할 때마다 맞은 적의 이동속도가 3초 동안 30% 느려져요. 걸려 있는 동안 다시 맞으면 3초만 새로 시작해요.', val: '적 이동속도 -30% · 3초' } },
       geologist: { name: '지질학자', grade: 1, role: 2, atk: 0, sp: 14, spd: 0.6, rng: 2.5, price: 6, cx: 128, sk: { icon: 'icon_skill_fault.png', name: '단층', desc: '3번째 공격마다 맞은 적 앞뒤로 길이 2칸씩 갈라져 그 위의 적에게 1.5배 피해를 줘요.', val: '3번째마다 피해 1.5배 · 길 앞뒤 2칸' } },
-      jeweler: { name: '보석상', grade: 1, role: 4, atk: 0, sp: 15, spd: 0.8, rng: 2, price: 6, cx: 127.5, sk: { icon: 'icon_skill_appraise.png', name: '감정', desc: '둘레 2칸 안에서 적이 처치되면 20% 확률로 마나 결정을 1개 더 받아요.', val: '처치 시 20% · 마나 결정 +1' } }
+      jeweler: { name: '보석상', grade: 1, role: 4, atk: 0, sp: 15, spd: 0.8, rng: 2, price: 6, cx: 127.5, sk: { icon: 'icon_skill_appraise.png', name: '감정', desc: '둘레 2칸 안에서 적이 처치되면 20% 확률로 마나 결정을 1개 더 받아요.', val: '처치 시 20% · 마나 결정 +1' } },
+      chef: { name: '요리사', grade: 1, role: 4, atk: 0, sp: 15, spd: 0.8, rng: 2, price: 6, cx: 128, sk: { icon: 'icon_skill_meal.png', name: '든든한 한 끼', desc: '둘레 2칸 안에 있는 직업들의 피해량이 30% 올라요.', val: '범위 2칸 · 피해량 +30%' } }
     };
     const GRADE_TAG = [{ label: '일반', bg: '#8a8f86' }, { label: '고급', bg: '#3f9a3a' }];
     const ROLE_TAG = { 0: { label: '단일 딜러', bg: '#b5483a' }, 2: { label: '광역 딜러', bg: '#c77a22' }, 3: { label: '군중 제어', bg: '#2a9a9a' }, 4: { label: '서포터', bg: '#c65a94' } };
     const pId = PJOB[s.panel] ? s.panel : 'farmer', pJ = PJOB[pId], pSk = pJ.sk;
     const pMiner = pId === 'miner', pSci = pId === 'scientist';
     // 받은 버프(up)·디버프(down) 보기용 예시. 칸에서는 ▲·▼ 하나씩으로 묶어 보여 줌
-    const BF_CHEF = { k: 'chef', up: true, color: '#ffd23f', name: '든든한 한 끼 (요리사)', val: '공격속도 +15%' };
+    const BF_CHEF = { k: 'chef', up: true, color: '#ffd23f', name: '든든한 한 끼 (요리사)', val: '피해량 +30%' };
     const BF_NUTRI = { k: 'nutri', up: true, color: '#ff6b5a', name: '균형 식단 (영양사)', val: '피해량 +20%' };
     const BF_GUARD = { k: 'guard', up: true, color: '#f8c838', name: '집중 경호 (경호원)', val: '공격속도 +40%' };
     const DF_SAMPLE = { k: 'slow', up: false, color: '#b48cff', name: '예시 디버프 (공격속도 감소)', val: '공격속도 -20%' };

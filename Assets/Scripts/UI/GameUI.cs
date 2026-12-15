@@ -252,7 +252,7 @@ public class GameUI : MonoBehaviour
         gradeTag.SetGrade(job.grade);
         roleTag.SetRole(job.role);
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
-        // 늘어난 값(지금은 농부 풍작만)은 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
+        // 늘어난 값(농부 풍작, 받은 든든한 한 끼, 받은 집중 경호)은 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
         float baseDamage = job.attackDamage + job.spellPower;
         bool hasAttack = unit.TryGetComponent(out JobAttack attack);
         float bonus = hasAttack ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
@@ -302,17 +302,30 @@ public class GameUI : MonoBehaviour
             }
         }
 
-        // 받은 버프▲ 칸: 지금 받는 버프는 경호원 집중 경호뿐. 받은 게 없으면 칸과 목록을 숨긴다.
+        // 받은 버프▲ 칸: 경호원 집중 경호와 요리사 든든한 한 끼. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
         if (infoBuffButton != null)
         {
-            bool hasBuff = guard > 0f;
+            float meal = hasAttack ? attack.MealBonusPercent : 0f;
+            bool hasBuff = guard > 0f || meal > 0f;
             infoBuffButton.gameObject.SetActive(hasBuff);
             if (!hasBuff)
                 buffPopup.SetActive(false);
             else if (buffPopup.activeSelf)
             {
-                buffPopupNames.text = "집중 경호 (경호원)";
-                buffPopupValues.text = $"공격속도 +{guard:0.##}%";
+                var names = new System.Collections.Generic.List<string>();
+                var values = new System.Collections.Generic.List<string>();
+                if (meal > 0f)
+                {
+                    names.Add("든든한 한 끼 (요리사)");
+                    values.Add($"피해량 +{meal:0.##}%");
+                }
+                if (guard > 0f)
+                {
+                    names.Add("집중 경호 (경호원)");
+                    values.Add($"공격속도 +{guard:0.##}%");
+                }
+                buffPopupNames.text = string.Join("\n", names);
+                buffPopupValues.text = string.Join("\n", values);
             }
         }
         infoPrice.text = job.sellPrice.ToString();

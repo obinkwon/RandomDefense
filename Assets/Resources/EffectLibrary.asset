@@ -110,4 +110,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bb7e0a5ae1a04d369b266fa8759fcf4e, type: 3}
   - {fileID: 21300000, guid: b5240f151a904fbaad405e1cac4ffb61, type: 3}
   - {fileID: 21300000, guid: 532fe14adcc14b52b1de9aa20a7db6a7, type: 3}
+  chefMeal:
+  - {fileID: 21300000, guid: 0ed09e65cace426fa11919753ae38e9a, type: 3}
+  - {fileID: 21300000, guid: 616fd74a463a4b3ca6705a2ea84b548a, type: 3}
+  - {fileID: 21300000, guid: 790afe25471241678b4792abd3922f72, type: 3}
+  - {fileID: 21300000, guid: b5b5d9308fb14d3ca9e62e3fd9b87897, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

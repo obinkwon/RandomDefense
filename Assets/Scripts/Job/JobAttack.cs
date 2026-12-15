@@ -28,6 +28,7 @@ public class JobAttack : MonoBehaviour
     private const string BusinessmanId = "businessman";
     private const string GeologistId = "geologist";
     private const string JewelerId = "jeweler";
+    private const string ChefId = "chef";
 
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
@@ -51,27 +52,36 @@ public class JobAttack : MonoBehaviour
     private const float HarvestRise = 90.5f / 109f;
     private float harvestPercent;
 
-    // 풍작으로 늘어난 피해 배율. 정보 창에도 보인다.
-    public float DamageMultiplier => 1f + harvestPercent / 100f;
+    // 든든한 한 끼 (요리사): 둘레 specialRange칸(네모) 안 다른 아군의 피해량 +effectValue%, 계속 유지.
+    // 요리사가 여럿이면 둘레 안 요리사 수만큼 더한다. 공격과 상관없이 놓이자마자 한 번, 그 뒤 10초마다 머리 위에 국그릇 4장.
+    private const float MealInterval = 10f;
+    private static readonly float[] MealFrameTimes = { 0.12f, 0.12f, 0.12f, 0.3f };
+    private float mealTimer;
+
+    // 풍작과 받은 든든한 한 끼로 늘어난 피해 배율 (둘 다 기본 피해의 %를 더함). 정보 창에도 보인다.
+    public float DamageMultiplier => 1f + (harvestPercent + MealBonusPercent) / 100f;
 
     // 받은 집중 경호(공격속도 %). 둘레 안 다른 경호원 값의 합, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
-    public float GuardBonusPercent
-    {
-        get
-        {
-            float total = 0f;
-            foreach (JobAttack other in All)
-            {
-                JobData guard = other.unit.JobData;
-                if (other == this || guard == null || guard.id != BodyguardId)
-                    continue;
+    public float GuardBonusPercent => AuraBonus(BodyguardId);
 
-                Vector2 d = other.transform.position - transform.position;
-                if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) <= guard.specialRange)
-                    total += guard.effectValue;
-            }
-            return total;
+    // 받은 든든한 한 끼(피해량 %). 둘레 안 다른 요리사 값의 합, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
+    public float MealBonusPercent => AuraBonus(ChefId);
+
+    // 둘레 안에 있는 다른 아군 중 그 직업의 effectValue 합 (집중 경호, 든든한 한 끼).
+    private float AuraBonus(string sourceId)
+    {
+        float total = 0f;
+        foreach (JobAttack other in All)
+        {
+            JobData source = other.unit.JobData;
+            if (other == this || source == null || source.id != sourceId)
+                continue;
+
+            Vector2 d = other.transform.position - transform.position;
+            if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) <= source.specialRange)
+                total += source.effectValue;
         }
+        return total;
     }
 
     public float AttackSpeedMultiplier => 1f + GuardBonusPercent / 100f;
@@ -119,6 +129,10 @@ public class JobAttack : MonoBehaviour
                 description = $"둘레 {job.specialRange:0.##}칸 안 아군의 공격속도가 {job.effectValue:0.##}% 빨라져요. 계속 유지돼요.";
                 value = $"주변 공격속도 +{job.effectValue:0.##}% · 영구";
                 return true;
+            case ChefId:
+                description = $"둘레 {job.specialRange:0.##}칸 안에 있는 직업들의 피해량이 {job.effectValue:0.##}% 올라요.";
+                value = $"범위 {job.specialRange:0.##}칸 · 피해량 +{job.effectValue:0.##}%";
+                return true;
             default:
                 return false;
         }
@@ -162,6 +176,22 @@ public class JobAttack : MonoBehaviour
         GameObject fx = EffectLibrary.Play(lib.bodyguardGuard, transform.position, -1, 10f);
         if (fx != null)
             fx.transform.localScale = Vector3.one * (job.specialRange * 2f / GuardRingWidth);
+    }
+
+    // 든든한 한 끼 국그릇: 놓이자마자 한 번, 그 뒤 10초마다 머리 위 (이자·감정과 같은 자리, 0.12·0.12·0.12·0.3초). 글씨·숫자는 띄우지 않음.
+    private void UpdateMeal(JobData job)
+    {
+        if (job.id != ChefId || job.specialRange <= 0f)
+            return;
+
+        mealTimer -= Time.deltaTime;
+        if (mealTimer > 0f)
+            return;
+
+        mealTimer = MealInterval;
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib != null)
+            EffectLibrary.Play(lib.chefMeal, transform.position + new Vector3(0f, HarvestRise, 0f), 50, MealFrameTimes);
     }
 
     // 다음 스테이지가 시작되는 순간 = 앞 스테이지가 끝난 순간. 풍작(농부)과 이자(사업가)가 여기서 나온다.
@@ -248,6 +278,7 @@ public class JobAttack : MonoBehaviour
 
         Face(targeting.CurrentTarget);
         UpdateGuardPulse(job);
+        UpdateMeal(job);
         attackTimer -= Time.deltaTime;
 
         if (hitPending)
@@ -267,7 +298,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층만 구현. 나머지 직업은 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 

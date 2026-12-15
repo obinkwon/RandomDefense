@@ -57,6 +57,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] businessmanInterest;
     [Tooltip("jeweler_appraise: 감정이 터질 때 보석상 머리 위. 반짝 → 루비 → 빛살 → 흩어짐 (32×32, 아래 가운데 기준, 0.12·0.12·0.12·0.3초)")]
     public Sprite[] jewelerAppraise;
+    [Tooltip("chef_meal: 든든한 한 끼, 요리사가 놓이자마자 한 번, 그 뒤 10초마다 머리 위. 김 한 줄기 → 국그릇 → 김 세 줄기 → 흩어짐 (32×32, 아래 가운데 기준, 0.12·0.12·0.12·0.3초)")]
+    public Sprite[] chefMeal;
     [Tooltip("geologist_fault: 3번째 공격마다 맞은 적 앞뒤 길이 갈라짐. 금 → 벌어짐 → 바위 솟음 → 가라앉음. 가로 길 한 칸 조각 (128×128, 가운데 기준, 몸 뒤, 0.1·0.1·0.15·0.15초)")]
     public Sprite[] geologistFault;
     [Tooltip("geologist_fault_v: 단층의 세로 길 한 칸 조각")]
