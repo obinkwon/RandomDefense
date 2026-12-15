@@ -487,6 +487,7 @@ public class Enemy : MonoBehaviour
 
         if (ManaCrystalManager.Instance != null)
             ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
+        JobAttack.OnEnemyKilled(transform.position); // 감정 (보석상)
 
         // 적마다 키가 다르므로 기본 그림의 세로 가운데(몸 가운데)에서 재생한다.
         float bodyY = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0f;

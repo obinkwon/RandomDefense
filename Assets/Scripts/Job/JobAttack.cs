@@ -27,6 +27,7 @@ public class JobAttack : MonoBehaviour
     private const string BodyguardId = "bodyguard";
     private const string BusinessmanId = "businessman";
     private const string GeologistId = "geologist";
+    private const string JewelerId = "jeweler";
 
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
@@ -105,6 +106,10 @@ public class JobAttack : MonoBehaviour
             case BusinessmanId:
                 description = $"스테이지가 끝날 때마다 마나 결정을 {job.effectValue:0.##}개 더 받아요.";
                 value = $"스테이지마다 마나 결정 +{job.effectValue:0.##}";
+                return true;
+            case JewelerId:
+                description = $"둘레 {job.specialRange:0.##}칸 안에서 적이 처치되면 {job.triggerValue:0.##}% 확률로 마나 결정을 {job.effectValue:0.##}개 더 받아요.";
+                value = $"처치 시 {job.triggerValue:0.##}% · 마나 결정 +{job.effectValue:0.##}";
                 return true;
             case GeologistId:
                 description = $"{job.triggerValue:0.##}번째 공격마다 맞은 적 앞뒤로 길이 {job.specialRange:0.##}칸씩 갈라져 그 위의 적에게 {job.specialMultiplier:0.##}배 피해를 줘요.";
@@ -198,6 +203,40 @@ public class JobAttack : MonoBehaviour
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
             EffectLibrary.Play(lib.businessmanInterest, transform.position + new Vector3(0f, HarvestRise, 0f), 50, HarvestFrameTimes);
+    }
+
+    // 감정 (보석상): 둘레 specialRange칸(사각형) 안에서 적이 처치되면 보석상마다 triggerValue% 확률로 마나 결정 +effectValue개.
+    // 머리 위에 루비 4장 (이자와 같은 자리, 0.12·0.12·0.12·0.3초). 글씨·숫자는 띄우지 않음. Enemy.Die가 부른다.
+    private static readonly float[] AppraiseFrameTimes = { 0.12f, 0.12f, 0.12f, 0.3f };
+
+    public static void OnEnemyKilled(Vector3 position)
+    {
+        foreach (JobAttack jeweler in All)
+        {
+            JobData job = jeweler.unit.JobData;
+            if (job == null || job.id != JewelerId)
+                continue;
+
+            Vector2 d = position - jeweler.transform.position;
+            if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) > job.specialRange)
+                continue;
+            if (Random.value * 100f >= job.triggerValue)
+                continue;
+
+            jeweler.PayAppraise(job);
+        }
+    }
+
+    private void PayAppraise(JobData job)
+    {
+        int amount = Mathf.RoundToInt(job.effectValue);
+        if (amount <= 0 || ManaCrystalManager.Instance == null)
+            return;
+
+        ManaCrystalManager.Instance.AddCrystals(amount);
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib != null)
+            EffectLibrary.Play(lib.jewelerAppraise, transform.position + new Vector3(0f, HarvestRise, 0f), 50, AppraiseFrameTimes);
     }
 
     private void Update()

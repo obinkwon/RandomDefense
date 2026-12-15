@@ -105,4 +105,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: a5d19b656fea498689895637e5a92d68, type: 3}
   - {fileID: 21300000, guid: 2dc46e4137b34c56b550eef64eb8435a, type: 3}
   - {fileID: 21300000, guid: 88c59065ab3b42de96c804754d9f0f4f, type: 3}
+  jewelerAppraise:
+  - {fileID: 21300000, guid: f33a114f75714d84be1a00d120c26988, type: 3}
+  - {fileID: 21300000, guid: bb7e0a5ae1a04d369b266fa8759fcf4e, type: 3}
+  - {fileID: 21300000, guid: b5240f151a904fbaad405e1cac4ffb61, type: 3}
+  - {fileID: 21300000, guid: 532fe14adcc14b52b1de9aa20a7db6a7, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}
