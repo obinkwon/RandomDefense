@@ -27,6 +27,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite hpBarBack;
     [Tooltip("체력바 빨간 칸 (22×3, 왼쪽 기준). 남은 체력만큼 가로로 줄인다")]
     public Sprite hpBarFill;
+    [Tooltip("부식(과학자)이 걸린 동안의 체력바 바탕: 테두리만 산성 연두 (24×5, hp_bar_back과 같은 모양)")]
+    public Sprite hpBarBackCorrode;
+    [Tooltip("부식이 걸린 보스의 큰 체력바 바탕: 테두리만 산성 연두 (16×7, 9분할 2px, boss_hp_back과 같은 모양)")]
+    public Sprite bossHpBackCorrode;
     [Tooltip("boss_appear 경고 띠: 화면 위아래에 이어 붙여 깜빡임 (BossIntro)")]
     public Sprite bossBand;
 
@@ -43,10 +47,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] farmerHarvest;
     [Tooltip("miner_break: 곡괭이 깨기가 처음 걸릴 때 적 몸 가운데. 금 → 갈라짐 → 돌 조각 튐 → 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
     public Sprite[] minerBreak;
-    [Tooltip("scientist_corrode: 부식이 처음 걸릴 때 적 몸 가운데. 작은 산성 방울 → 부풂 → 터짐 → 방울 흩어짐 (32×32, 가운데 기준, 0.1초씩)")]
-    public Sprite[] scientistCorrode;
-    [Tooltip("entomologist_net: 채집망이 처음 걸릴 때 적 몸 가운데. 떨어짐 → 펼쳐짐 → 덮음 → 조여짐 (32×32, 가운데 기준, 0.1초씩)")]
-    public Sprite[] entomologistNet;
+    [Tooltip("느려진 적(곤충학자 곤충 채집)의 몸을 하늘색으로 바꾸는 재질. 분노한 보스에게는 쓰지 않는다")]
+    public Material enemySlow;
     [Tooltip("bodyguard_guard: 경호원 발밑에 10초마다 퍼지는 금색 고리 파동 (128×128, 가운데 = 발밑, 몸 뒤, 고리 지름이 3칸 되게 키움, 0.1초씩)")]
     public Sprite[] bodyguardGuard;
     [Tooltip("businessman_interest: 스테이지가 끝날 때 사업가 머리 위. 작은 막대 → 자람 → 초록 화살표 → 마나 결정 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]

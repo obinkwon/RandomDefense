@@ -32,7 +32,7 @@ public class JobAttack : MonoBehaviour
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
 
     // 집중 경호 (경호원): 둘레 specialRange칸(사거리처럼 네모) 안 다른 아군의 공격속도 +effectValue%, 계속 유지.
-    // 경호원이 여럿이면 둘레 안 경호원 수만큼 더한다 (20% × 2명 = 40%). 공격과 상관없이 10초마다 발밑에 고리 파동.
+    // 경호원이 여럿이면 둘레 안 경호원 수만큼 더한다 (40% × 2명 = 80%). 공격과 상관없이 10초마다 발밑에 고리 파동.
     private const float GuardPulseInterval = 10f;
     // 128 그림의 고리가 가장 클 때(3번째 장) 폭 124px → 지름이 (둘레 × 2)칸이 되게 키운다.
     private const float GuardRingWidth = 124f / 109f;

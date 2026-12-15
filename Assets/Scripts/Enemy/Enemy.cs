@@ -38,15 +38,13 @@ public class Enemy : MonoBehaviour
     private float corrodeTimer;
     public float MagicVulnerability => corrodeTimer > 0f ? corrodeRate : 0f;
 
-    // 채집망 (곤충학자): 이동 속도 감소는 ApplySlow로. 여기서는 그물 4장을 처음 걸릴 때만 보이려고 시간만 센다.
-    private float netRate;
-    private float netTimer;
-
     private SpriteRenderer spriteRenderer;
     private FrameAnimator animator;
     private Color baseColor;
+    private Material baseMaterial;
     // 머리 위 체력바 바탕과 빨간 칸. 빨간 칸은 남은 체력 비율만큼 가로로 줄인다.
     private GameObject hpBack;
+    private SpriteRenderer hpBackRenderer;
     private Transform hpFill;
 
     // 분노 (고블린 족장). 보스 이펙트 미리보기(boss-effect-motion.html)의 위치를 게임 px ÷ 109로 옮겼다.
@@ -72,9 +70,11 @@ public class Enemy : MonoBehaviour
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
             baseColor = spriteRenderer.color;
+            baseMaterial = spriteRenderer.sharedMaterial;
         }
         spriteRenderer.flipX = false; // 처음엔 오른쪽을 본다
         spriteRenderer.color = baseColor;
+        spriteRenderer.sharedMaterial = baseMaterial;
         SpawnId = ++nextSpawnId;
 
         // 풀에서 다시 쓰는 적이면 지난번 상태를 지운다.
@@ -82,7 +82,6 @@ public class Enemy : MonoBehaviour
         slowTimer = 0f;
         breakRate = breakTimer = 0f;
         corrodeRate = corrodeTimer = 0f;
-        netRate = netTimer = 0f;
         raged = false;
         dust = null;
         splitsDone = 0;
@@ -130,11 +129,13 @@ public class Enemy : MonoBehaviour
         {
             hpBack.SetActive(true);
             hpBack.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
+            hpBackRenderer.sprite = lib.hpBarBack;
             return;
         }
 
         SpriteRenderer back = new GameObject("HpBar", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
         hpBack = back.gameObject;
+        hpBackRenderer = back;
         back.transform.SetParent(transform, false);
         back.transform.localPosition = new Vector3(0f, top + 0.07f + half, 0f);
         back.sprite = lib.hpBarBack;
@@ -179,7 +180,10 @@ public class Enemy : MonoBehaviour
         {
             slowTimer -= Time.deltaTime;
             if (slowTimer <= 0f)
+            {
                 slowRate = 1f;
+                UpdateSlowLook();
+            }
         }
 
         if (breakTimer > 0f)
@@ -193,11 +197,11 @@ public class Enemy : MonoBehaviour
         {
             corrodeTimer -= Time.deltaTime;
             if (corrodeTimer <= 0f)
+            {
                 corrodeRate = 0f;
+                UpdateCorrodeLook();
+            }
         }
-
-        if (netTimer > 0f)
-            netTimer -= Time.deltaTime;
 
         Vector3 target = waypoints[nextWaypoint].position;
 
@@ -351,6 +355,7 @@ public class Enemy : MonoBehaviour
         raged = true;
         moveSpeed *= enemyData.rageSpeedMultiplier;
         spriteRenderer.color = RageTint;
+        UpdateSlowLook();
 
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib == null)
@@ -390,6 +395,15 @@ public class Enemy : MonoBehaviour
             slowTimer = duration;
 
         slowRate = rate;
+        UpdateSlowLook();
+    }
+
+    // 느려진 동안 몸을 하늘색으로 보인다. 분노한 보스는 느려져도 분노 색(붉은색) 그대로 둔다.
+    private void UpdateSlowLook()
+    {
+        EffectLibrary lib = EffectLibrary.Instance;
+        bool show = IsSlowed && !raged && lib != null && lib.enemySlow != null;
+        spriteRenderer.sharedMaterial = show ? lib.enemySlow : baseMaterial;
     }
 
     // 곡괭이 깨기. percent: 받는 물리 피해 증가(20 = +20%), duration: 초.
@@ -400,18 +414,27 @@ public class Enemy : MonoBehaviour
             PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.minerBreak : null);
     }
 
-    // 부식. percent: 받는 마법 피해 증가(20 = +20%), duration: 초. 곡괭이 깨기와 같은 방식, 이펙트는 산성 방울 4장.
+    // 부식. percent: 받는 마법 피해 증가(20 = +20%), duration: 초. 곡괭이 깨기와 같은 방식 (쌓이지 않음, 다시 맞으면 시간만 처음부터).
+    // 이펙트 없이 걸려 있는 동안 체력바 테두리만 산성 연두로 보인다. 보스는 화면 위 큰 체력바(BossHpBar)가 MagicVulnerability를 보고 바꾼다.
     public void ApplyCorrode(float percent, float duration)
     {
         if (ApplyDebuff(ref corrodeRate, ref corrodeTimer, percent, duration))
-            PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.scientistCorrode : null);
+            UpdateCorrodeLook();
     }
 
-    // 채집망. percent: 이동 속도 감소(30 = -30%), duration: 초. 곡괭이 깨기와 같은 방식, 이펙트는 그물 4장.
+    private void UpdateCorrodeLook()
+    {
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (hpBackRenderer == null || lib == null)
+            return;
+
+        bool corroded = corrodeTimer > 0f && lib.hpBarBackCorrode != null;
+        hpBackRenderer.sprite = corroded ? lib.hpBarBackCorrode : lib.hpBarBack;
+    }
+
+    // 채집망. percent: 이동 속도 감소(30 = -30%), duration: 초. 다시 맞으면 시간만 처음부터. 이펙트 없이 몸 색으로만 보인다.
     public void ApplyNet(float percent, float duration)
     {
-        if (ApplyDebuff(ref netRate, ref netTimer, percent, duration))
-            PlayBodyEffect(EffectLibrary.Instance != null ? EffectLibrary.Instance.entomologistNet : null);
         if (IsAlive && percent > 0f && duration > 0f)
             ApplySlow(1f - Mathf.Min(percent, 100f) / 100f, duration);
     }

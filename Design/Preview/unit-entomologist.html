@@ -13,6 +13,7 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="slow-tint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.2294 0.2672 0.0270 0 0 0.2091 0.8533 0.0710 0 0 0.2640 0.8881 0.2397 0 0 0 0 0 1 0"></feColorMatrix></filter></svg>
 <div class="board">
 <div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
 <div style="display: flex; flex-direction: column; gap: 6px">
@@ -48,9 +49,9 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">채집망을 아래로 든 쉬는 자세 (4-1-2-3-4 순서로 반복)</p>
 </div>
 <div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
-<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_entomologist_net_1.png?v=1" alt="곤충 채집 1프레임 작은 그물" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_entomologist_net_2.png?v=1" alt="곤충 채집 2프레임 펼쳐짐" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_entomologist_net_3.png?v=1" alt="곤충 채집 3프레임 적을 덮음" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_entomologist_net_4.png?v=1" alt="곤충 채집 4프레임 조여지며 사라짐" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img data-noflip src="assets/units/enemy_slime_idle.png" alt="원래 색 슬라임" style="width: 128px; height: 128px; object-fit: contain; image-rendering: pixelated"><img data-noflip src="assets/units/enemy_slime_idle.png" alt="느려져 하늘색이 된 슬라임" style="width: 128px; height: 128px; object-fit: contain; image-rendering: pixelated; filter: url(#slow-tint)"></div>
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 곤충 채집</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">적에게 붙는 이펙트. 32×32 4장 (작은 그물이 떨어짐 → 펼쳐짐 → 적을 덮음 → 조여지며 사라짐)은 처음 걸릴 때 적 몸 가운데에서 한 번 (0.1초씩). 그물코 사이는 비어 있어 적이 비쳐 보임. 적 위에 따로 표시는 없고, 걸려 있는 3초 동안 다시 맞으면 3초만 새로 시작. 맞은 적 이동속도 -30%. 움직임은 job-skill-motion.html</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">이펙트 그림 없이 맞은 적의 몸 색만 바뀜 (왼쪽 원래 색 → 오른쪽 느려진 색). 명암과 검은 외곽선은 그대로. 이동속도 -30%인 3초 동안 하늘색이고, 다시 맞으면 3초만 새로 시작. 분노한 고블린 족장은 느려져도 붉은색 그대로. 움직임은 job-skill-motion.html</p>
 </div>
 </div>
 </div>
