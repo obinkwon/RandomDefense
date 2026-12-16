@@ -41,6 +41,7 @@ public class PooledEffect : MonoBehaviour
         t.localScale = Vector3.one;
         fx.Renderer.sprite = null;
         fx.Renderer.flipX = false;
+        fx.Renderer.flipY = false;
         fx.Renderer.color = Color.white;
         fx.Renderer.sortingOrder = sortingOrder;
         fx.Animator.FramesPerSecond = DefaultFramesPerSecond;

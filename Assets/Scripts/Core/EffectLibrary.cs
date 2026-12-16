@@ -67,6 +67,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] geologistFault;
     [Tooltip("geologist_fault_v: 단층의 세로 길 한 칸 조각")]
     public Sprite[] geologistFaultVertical;
+    [Tooltip("beekeeper_swarm: 양봉가가 때린 적 앞뒤 길에 3초 머무는 벌떼 7마리 (반복). 가로 길 한 칸 조각 (128×128, 가운데 기준, 적 몸 위·체력바 아래, 한 장 0.1초)")]
+    public Sprite[] beekeeperSwarm;
+    [Tooltip("beekeeper_swarm_v: 벌떼의 세로 길 한 칸 조각 (가로를 90° 돌림)")]
+    public Sprite[] beekeeperSwarmVertical;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

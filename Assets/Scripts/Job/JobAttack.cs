@@ -30,6 +30,7 @@ public class JobAttack : MonoBehaviour
     private const string JewelerId = "jeweler";
     private const string ChefId = "chef";
     private const string SniperId = "sniper";
+    private const string BeekeeperId = "beekeeper";
 
     // 헤드샷 (저격수): 맞힐 때마다 triggerValue% 확률로 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
@@ -49,6 +50,34 @@ public class JobAttack : MonoBehaviour
     // 그림은 길 한 칸짜리 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 이어 놓는다. 그래서 모서리에서도 길을 따라 꺾인다.
     private static readonly float[] FaultFrameTimes = { 0.1f, 0.1f, 0.15f, 0.15f };
     private int faultHits;
+
+    // 벌떼 (양봉가): 때릴 때마다 맞은 적 앞뒤 길 SwarmCells칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
+    // 공격마다 새 벌떼가 생기고 앞 벌떼와 겹쳐도 그대로 둔다 (겹친 곳의 적은 벌떼마다 피해). 그림은 단층처럼 길 한 칸 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 잇는다.
+    // 날아다니는 벌이라 적 몸 위·체력바(30) 아래. 미리보기(combine-preview-portrait.html)처럼 조각마다 시작 장을 3장씩 어긋나게, 홀수 조각은 뒤집고,
+    // 길을 따라 살짝 흔들고, 처음 0.2초 나타나고 마지막 0.4초 사라진다. 겹친 벌떼가 한 덩어리로 보이지 않게 벌떼마다 시작 장과 흔들림을 무작위로 어긋낸다.
+    private const int SwarmCells = 1;
+    private const int SwarmOrder = 20;
+    private const float SwarmFadeIn = 0.2f;
+    private const float SwarmFadeOut = 0.4f;
+    private const float SwarmSway = 0.06f; // 흔들리는 폭(칸)
+    private const float SwarmSwaySpeed = 5f; // 라디안/초
+
+    private class Swarm
+    {
+        public readonly PooledEffect[] pieces = new PooledEffect[SwarmCells * 2];
+        public readonly int[] useIds = new int[SwarmCells * 2];
+        public readonly Vector3[] centers = new Vector3[SwarmCells * 2];
+        public readonly Vector3[] directions = new Vector3[SwarmCells * 2];
+        public float start;
+        public float lap;
+        public float age;
+        public float life;
+        public float phase;
+        public int ticks;
+        public Damage damage;
+    }
+
+    private readonly System.Collections.Generic.List<Swarm> swarms = new System.Collections.Generic.List<Swarm>();
 
     // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +100%.
     private const float HarvestMaxPercent = 100f;
@@ -142,6 +171,10 @@ public class JobAttack : MonoBehaviour
                 description = $"공격할 때 {job.triggerValue:0.##}% 확률로 {job.specialMultiplier:0.##}배 피해를 줘요.";
                 value = $"{job.triggerValue:0.##}% · 피해 {job.specialMultiplier:0.##}배";
                 return true;
+            case BeekeeperId:
+                description = $"공격할 때마다 맞은 적 앞뒤 길 {SwarmCells}칸에 벌떼가 {job.effectDuration:0.##}초 동안 머물러, 그 위의 적에게 1초마다 피해의 {job.effectValue:0.##}%를 줘요. 공격마다 새 벌떼가 생겨 겹치면 피해도 겹쳐요.";
+                value = $"1초마다 피해 {job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                return true;
             default:
                 return false;
         }
@@ -164,6 +197,7 @@ public class JobAttack : MonoBehaviour
     private void OnDisable()
     {
         All.Remove(this);
+        EndSwarms();
         StageManager.StageStarted -= OnStageStarted;
     }
 
@@ -288,6 +322,7 @@ public class JobAttack : MonoBehaviour
         Face(targeting.CurrentTarget);
         UpdateGuardPulse(job);
         UpdateMeal(job);
+        UpdateSwarms();
         attackTimer -= Time.deltaTime;
 
         if (hitPending)
@@ -307,7 +342,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 저격수 헤드샷만 구현. 나머지 직업은 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 저격수 헤드샷 · 양봉가 벌떼만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
@@ -339,6 +374,10 @@ public class JobAttack : MonoBehaviour
         bool headshot = job.id == SniperId && Random.value * 100f < job.triggerValue;
         float multiplier = fault || headshot ? DamageMultiplier * job.specialMultiplier : DamageMultiplier;
         Damage damage = DamageCalculator.Calculate(job, multiplier);
+
+        // 벌떼 자리는 때리기 전에 잡는다 (이번 타격에 처치되면 적이 풀로 돌아가므로).
+        if (job.id == BeekeeperId)
+            StartSwarm(job, target, damage);
 
         if (headshot)
             HitHeadshot(job, target, damage);
@@ -389,6 +428,113 @@ public class JobAttack : MonoBehaviour
             if (Mathf.Repeat(enemy.PathDistance - start, lap) <= cells)
                 Strike(job, enemy, damage);
         }
+    }
+
+    private void StartSwarm(JobData job, Enemy target, Damage damage)
+    {
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (job.effectDuration <= 0f || lib == null)
+            return;
+
+        float scale = job.effectValue / 100f;
+        Swarm swarm = new Swarm
+        {
+            damage = new Damage { physical = damage.physical * scale, magic = damage.magic * scale },
+            start = Mathf.Round(target.PathDistance) - SwarmCells,
+            lap = target.PathLength,
+            life = job.effectDuration,
+            phase = Random.value * Mathf.PI * 2f,
+        };
+        int frameShift = Random.Range(0, 4);
+
+        for (int i = 0; i < swarm.pieces.Length; i++)
+        {
+            Vector3 from = target.PointOnPath(swarm.start + i);
+            Vector3 to = target.PointOnPath(swarm.start + i + 1);
+            bool vertical = Mathf.Abs(to.y - from.y) > Mathf.Abs(to.x - from.x);
+            Sprite[] frames = vertical ? lib.beekeeperSwarmVertical : lib.beekeeperSwarm;
+            if (frames == null || frames.Length == 0)
+                continue;
+
+            // 길 칸 번호(4개마다 되풀이)로 시작 장과 뒤집기를 정한다. 그래서 옆 조각과 날갯짓이 어긋난다.
+            int cell = Mathf.RoundToInt(Mathf.Repeat(swarm.start + i, swarm.lap)) % 4;
+            Sprite[] shifted = new Sprite[frames.Length];
+            for (int f = 0; f < frames.Length; f++)
+                shifted[f] = frames[(f + cell * 3 + frameShift) % frames.Length];
+
+            PooledEffect fx = PooledEffect.Get((from + to) * 0.5f, SwarmOrder);
+            fx.Animator.PlayLoop(shifted);
+            if (cell % 2 == 1)
+            {
+                fx.Renderer.flipX = !vertical;
+                fx.Renderer.flipY = vertical;
+            }
+            fx.Renderer.color = new Color(1f, 1f, 1f, 0f);
+            swarm.pieces[i] = fx;
+            swarm.useIds[i] = fx.UseId;
+            swarm.centers[i] = (from + to) * 0.5f;
+            swarm.directions[i] = (to - from).normalized;
+        }
+
+        swarms.Add(swarm);
+    }
+
+    private void UpdateSwarms()
+    {
+        for (int s = swarms.Count - 1; s >= 0; s--)
+        {
+            Swarm swarm = swarms[s];
+            swarm.age += Time.deltaTime;
+
+            // 1초마다 벌떼 위의 적에게 피해. 처치되면 Alive에서 빠지므로 뒤에서부터 돈다.
+            while (swarm.ticks < Mathf.FloorToInt(Mathf.Min(swarm.age, swarm.life)))
+            {
+                swarm.ticks++;
+                for (int i = Enemy.Alive.Count - 1; i >= 0; i--)
+                {
+                    Enemy enemy = Enemy.Alive[i];
+                    if (Mathf.Repeat(enemy.PathDistance - swarm.start, swarm.lap) <= SwarmCells * 2)
+                        enemy.TakeDamage(swarm.damage);
+                }
+            }
+
+            if (swarm.age >= swarm.life)
+            {
+                ReleaseSwarm(swarm);
+                swarms.RemoveAt(s);
+                continue;
+            }
+
+            float alpha = Mathf.Min(swarm.age / SwarmFadeIn, (swarm.life - swarm.age) / SwarmFadeOut, 1f);
+            for (int i = 0; i < swarm.pieces.Length; i++)
+            {
+                PooledEffect fx = swarm.pieces[i];
+                if (fx == null || fx.UseId != swarm.useIds[i])
+                    continue;
+
+                fx.Renderer.color = new Color(1f, 1f, 1f, alpha);
+                float sway = Mathf.Sin(swarm.age * SwarmSwaySpeed + swarm.phase + i * 1.7f) * SwarmSway;
+                fx.transform.position = swarm.centers[i] + swarm.directions[i] * sway;
+            }
+        }
+    }
+
+    private static void ReleaseSwarm(Swarm swarm)
+    {
+        for (int i = 0; i < swarm.pieces.Length; i++)
+        {
+            if (swarm.pieces[i] != null && swarm.pieces[i].UseId == swarm.useIds[i])
+                swarm.pieces[i].Release();
+            swarm.pieces[i] = null;
+        }
+    }
+
+    // 유닛이 사라질 때(판매·조합) 남은 벌떼를 모두 거둔다.
+    private void EndSwarms()
+    {
+        foreach (Swarm swarm in swarms)
+            ReleaseSwarm(swarm);
+        swarms.Clear();
     }
 
     // 곡괭이 깨기 (광부) / 부식 (과학자): 때릴 때마다 맞은 적이 받는 물리 / 마법 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.

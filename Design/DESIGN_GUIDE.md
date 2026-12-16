@@ -111,7 +111,7 @@ UI는 **빈 패널 + 아이콘 + 숫자 텍스트**를 게임에서 조립한다
 | 일반 | 검사 `swordsman`, 궁수 `archer`, 농부 `farmer`, 광부 `miner`, 과학자 `scientist`, 사업가 `businessman` | 모두 새 기본 몸(2026-12-09). 농부는 2026-12-14 낫 → 삼지창(두 손 찌르기) |
 | 고급 | 경호원 `bodyguard`, 곤충학자 `entomologist`, 지질학자 `geologist`, 보석상 `jeweler`, 요리사 `chef` | 보석상 앞머리로 눈 가리기는 PixelLab이 못 그려 뺌. 요리사 국자는 PixelLab 한 장을 장면마다 돌려 붙임 |
 | 고급 | 저격수 `sniper` | 2026-12-16. 투시경 단 헬멧·위장복, 대기는 총을 등에 멤. 저격총은 직접 그린 모양(`tool.ps1` rifle)을 장면마다 각도만 바꿔 붙임 |
-| 희귀 | 양봉가 `beekeeper` | 2026-12-16 미리보기만 (게임 반영 전). 흰 모자·망사·양봉복, 벌통을 가슴에 안음. 벌통·뚜껑·장갑·벌은 직접 그린 칸 그림(`weapons/beehive`·`beehive_open`·`hive_lid`·`glove`·`bee`). 공격1은 몸을 4px 숙인 준비 자세. 벌떼 이펙트·아이콘은 아래 완료한 특수공격 |
+| 희귀 | 양봉가 `beekeeper` | 2026-12-16 게임 반영 (`Units/beekeeper_*`, 얼굴 아래 48px). 흰 모자·망사·양봉복, 벌통을 가슴에 안음. 벌통·뚜껑·장갑·벌은 직접 그린 칸 그림(`weapons/beehive`·`beehive_open`·`hive_lid`·`glove`·`bee`). 공격1은 몸을 4px 숙인 준비 자세. 벌떼 이펙트·아이콘은 아래 완료한 특수공격 |
 
 ### 완료한 특수공격
 
@@ -127,7 +127,7 @@ UI는 **빈 패널 + 아이콘 + 숫자 텍스트**를 게임에서 조립한다
 | 보석상 | 감정 | 머리 위 루비 반짝임 32×32 4장 `fx_jeweler_appraise_1~4`, `icon_skill_appraise` |
 | 요리사 | 든든한 한 끼 | 머리 위 김·국그릇 32×32 4장 `fx_chef_meal_1~4`, `icon_skill_meal` |
 | 저격수 | 헤드샷 | 맞은 적 체력바 위 초록 조준경 32×32 4장 `fx_sniper_headshot_1~4`, `icon_skill_headshot`. 2026-12-16 |
-| 양봉가 | 벌떼 | 맞은 적 앞뒤 길에 3초 반복되는 벌 7마리, 길 한 칸 조각 128×128 가로 `fx_beekeeper_swarm_1~4`·세로 `fx_beekeeper_swarm_v_1~4`(가로를 90° 돌림), `icon_skill_swarm`. 2026-12-16 미리보기만 |
+| 양봉가 | 벌떼 | 맞은 적 앞뒤 길에 3초 반복되는 벌 7마리, 길 한 칸 조각 128×128 가로 `fx_beekeeper_swarm_1~4`·세로 `fx_beekeeper_swarm_v_1~4`(가로를 90° 돌림), `icon_skill_swarm`. 단층과 달리 적 몸 위·체력바 아래에 그림. 2026-12-16 게임 반영 |
 
 정보 창의 받은 버프▲ 칸(집중 경호, 든든한 한 끼)은 게임에 반영. 디버프▼ 칸은 아군에게 거는 디버프가 없어 미리보기만 있다.
 

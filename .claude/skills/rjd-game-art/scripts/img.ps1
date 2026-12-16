@@ -12,7 +12,9 @@
 #  flip   src out                      좌우 반전 (_left)
 #  rot90  src out                      시계 방향 90° (가로 길 이펙트 → 세로 길)
 #  fist   src dst out fx fy tx ty r    src의 (fx,fy) 둘레 주먹(살색+테두리)을 dst의 (tx,ty)에 붙임
-#  map    src x0 y0 x1 y1              글자 지도 (B 검정, s 살색, w 나무, m 쇠, o 기타, . 투명) 로 픽셀 확인
+#  thick  src out [ymax]               얇은(2~3px) 바깥 테두리에만 검은 2px를 바깥에 더 두름 (4px 이상인 곳은 그대로, ymax 아래 줄은 안 늘림. 기본 229 = 발바닥)
+#  outline src out [px] [ymax]         두께와 상관없이 바깥 전체에 검은 px(기본 2)를 더 두름 (모서리는 둥글게, ymax 아래 줄은 안 늘림. 기본 = 그림 맨 아래 줄)
+#  map    src x0 y0 x1 y1             글자 지도 (B 검정, s 살색, w 나무, m 쇠, o 기타, . 투명) 로 픽셀 확인
 param([string]$cmd, [Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)
 Add-Type -AssemblyName System.Drawing
 function Full($p){ return [IO.Path]::GetFullPath($p) }
@@ -53,6 +55,24 @@ switch($cmd){
    for($y=0;$y -lt $a.Height;$y++){for($x=0;$x -lt $a.Width;$x++){ if($a.GetPixel($x,$y).ToArgb() -ne $b.GetPixel($x,$y).ToArgb()){$n++; if($x -lt $minx){$minx=$x};if($x -gt $maxx){$maxx=$x};if($y -lt $miny){$miny=$y};if($y -gt $maxy){$maxy=$y}}}}
    "diff $n px  x$minx-$maxx y$miny-$maxy" }
  'flip' { $b=Load $rest[0]; $b.RotateFlip([System.Drawing.RotateFlipType]::RotateNoneFlipX); Save $b $rest[1] }
+ 'outline' { $b=Load $rest[0]; $W=$b.Width; $H=$b.Height; $r= if($rest.Count -gt 2){[int]$rest[2]}else{2}
+   $op=New-Object 'bool[]' ($W*$H); $oc=$null; $ym=-1
+   for($y=0;$y -lt $H;$y++){for($x=0;$x -lt $W;$x++){$c=$b.GetPixel($x,$y); if($c.A -gt 0){$op[$y*$W+$x]=$true; $ym=$y; if(-not $oc -and (IsBlack $c)){$oc=$c}}}}
+   if($rest.Count -gt 3){$ym=[int]$rest[3]}; if(-not $oc){$oc=[System.Drawing.Color]::FromArgb(255,20,16,20)}; $n=0
+   for($y=0;$y -le [math]::Min($H-1,$ym);$y++){for($x=0;$x -lt $W;$x++){ if($op[$y*$W+$x]){continue}; $hit=$false
+     for($j=-$r;$j -le $r -and -not $hit;$j++){for($i=-$r;$i -le $r;$i++){ if($i*$i+$j*$j -gt $r*$r+1){continue}; $sx=$x+$i;$sy=$y+$j
+       if($sx -ge 0 -and $sy -ge 0 -and $sx -lt $W -and $sy -lt $H -and $op[$sy*$W+$sx]){$hit=$true;break} }}
+     if($hit){ $b.SetPixel($x,$y,$oc); $n++ } }}
+   Save $b $rest[1]; "added $n" }
+ 'thick' {$b=Load $rest[0]; $W=$b.Width; $H=$b.Height; $ym= if($rest.Count -gt 2){[int]$rest[2]}else{229}
+   $op=New-Object 'bool[]' ($W*$H); $col=New-Object 'bool[]' ($W*$H); $oc=$null
+   for($y=0;$y -lt $H;$y++){for($x=0;$x -lt $W;$x++){$c=$b.GetPixel($x,$y); if($c.A -gt 0){$op[$y*$W+$x]=$true; if(IsBlack $c){ if(-not $oc){$oc=$c} }else{$col[$y*$W+$x]=$true}}}}
+   if(-not $oc){$oc=[System.Drawing.Color]::FromArgb(255,20,16,20)}; $n=0
+   function Near($arr,$x,$y,$r){ for($j=[math]::Max(0,$y-$r);$j -le [math]::Min($H-1,$y+$r);$j++){for($i=[math]::Max(0,$x-$r);$i -le [math]::Min($W-1,$x+$r);$i++){ if($arr[$j*$W+$i]){return $true} }}; return $false }
+   for($y=0;$y -le [math]::Min($H-1,$ym);$y++){for($x=0;$x -lt $W;$x++){ if($op[$y*$W+$x]){continue}
+     $d= if(Near $op $x $y 1){1}elseif(Near $op $x $y 2){2}else{0}; if($d -eq 0){continue}
+     if(Near $col $x $y ($d+3)){ $b.SetPixel($x,$y,$oc); $n++ } }}
+   Save $b $rest[1]; "added $n" }
  'rot90' { $b=Load $rest[0]; $b.RotateFlip([System.Drawing.RotateFlipType]::Rotate90FlipNone); Save $b $rest[1] }
  'fist' { $sb=Load $rest[0]; $d=Load $rest[1]; $fx=[int]$rest[3]; $fy=[int]$rest[4]; $tx=[int]$rest[5]; $ty=[int]$rest[6]; $r=[int]$rest[7]
    $skin=@{}

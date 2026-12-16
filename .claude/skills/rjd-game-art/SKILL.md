@@ -55,7 +55,7 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
   - 머리 줄(목 위)은 대기 그림의 픽셀로 되돌린다. 무기·팔이 겹치는 쪽은 남긴다.
 - 대기 그림이 나오면 기본 몸과 나란히 놓고 본다 (`STYLE_GUIDE` §1).
   - 눈: 세로 점 눈(256 그림에서 6×10px), 흰 반사광 없음. 커지거나 반사광이 있으면 직접 점 눈으로 바꾼다.
-  - 테두리: 바깥 4px(256 그림). 2px로 얇으면 바깥에 검은 2px를 더 두른다.
+  - 테두리: 바깥 4px(256 그림). 2px로 얇으면 바깥에 검은 2px를 더 두른다 (`img.ps1 thick`, 공격 4장도 같이).
   - 머리 크기·얼굴형·키가 다르면 버리고 다시 만든다.
 - 공격 4장도 장마다 얼굴·눈·머리 크기가 대기와 같은지 본다.
 - 이펙트(공통·보스·직업)는 `STYLE_GUIDE` §5를 따르고, 거기 있는 **PixelLab 설명 문장**을 매번 프롬프트에 붙인다. 보스 이펙트 색은 보스 몸 색.
@@ -67,7 +67,7 @@ PowerShell 도구로 실행한다 (`& "<경로>\img.ps1" ...`). 경로는 절대
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), gray(회색 장갑·옷 픽셀만 되돌리기), zoom(확대 확인 그림), map(글자 지도로 픽셀 확인) |
+| `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), gray(회색 장갑·옷 픽셀만 되돌리기), zoom(확대 확인 그림), rot90(90° 돌리기), thick(얇은 바깥 테두리에 검은 2px 더 두르기), outline(두께와 상관없이 바깥 전체에 검은 px 더 두르기, 보스 테두리 6px 맞출 때. 적 바깥선은 일반 4px·보스 6px, `STYLE_GUIDE` §2), map(글자 지도로 픽셀 확인) |
 | `tool.ps1` | 무기 그리기. `put`(한 장), `build jobs\<직업>.json <작업폴더>`(설정대로 여러 장), `preview`(각도별 모양 확인) |
 | `weapons/*.txt` | 3px 칸 무기 그림 (`pitchfork` 삼지창 대기용·`pitchfork_atk` 공격용(쥐는 곳만 다름), `sickle` 낫, `hoe` 호미, 양봉가 `beehive`·`beehive_open`·`hive_lid`·`glove`·`bee`). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)·지질 망치(`hammer`)·저격총(`rifle`, 0° = 총구 오른쪽 수평, 쥐는 곳 = 뒷손 손잡이)은 모양 계산이라 각도 자유 |
 | `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`, `geologist`, `sniper`, `beekeeper`). 새 직업도 여기에 적고 `build`로 만든다 |
