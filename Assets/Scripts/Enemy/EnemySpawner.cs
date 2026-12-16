@@ -23,6 +23,20 @@ public class EnemySpawner : MonoBehaviour
 
     public bool IsSpawning => runningSpawns > 0;
 
+    // 길 맨 아래 줄의 아래 끝 월드 y. 경로 지점은 칸 가운데라 반 칸 내린다. 없으면 NaN. 아래쪽 UI 자리(BottomUiArea)가 쓴다.
+    public float PathBottomY
+    {
+        get
+        {
+            float y = float.PositiveInfinity;
+            if (waypoints != null)
+                foreach (Transform w in waypoints)
+                    if (w != null)
+                        y = Mathf.Min(y, w.position.y);
+            return float.IsPositiveInfinity(y) ? float.NaN : y - 0.5f;
+        }
+    }
+
     private void Awake()
     {
         Instance = this;

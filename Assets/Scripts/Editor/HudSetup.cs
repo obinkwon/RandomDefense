@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // 열린 씬의 Canvas에 세로형 HUD를 깐다. 기준: Design/Preview/combine-preview-portrait.html (450×975)을 1.6배 → 720×1560.
 //   위쪽 한 줄: 라이프·스테이지·시간 카운터, 오른쪽 끝 < 버튼(누르면 아래로 설정·배속·일시정지). 직업을 고르면 이 자리에 직업 정보.
 //   아래쪽: 조합표 버튼(왼쪽 끝)과 마나 결정·적 수 카운터(오른쪽 끝) 한 줄, 그 아래 버튼 줄(직업을 골랐을 때 조합·판매·이동·취소).
+//   아래쪽 두 줄은 아래쪽 UI 자리(BottomArea, 길 아래 끝 ~ 화면 아래 끝) 안에 둔다. 세로로 긴 화면에서 남는 높이는 이 자리로 간다.
 // 미리보기 px × 1.6 = 게임 px. 맵 한 칸(미리보기 90px) = 144px.
 public static class HudSetup
 {
@@ -80,13 +81,24 @@ public static class HudSetup
         Button pause = Place("Button_Pause", topMenu, new Vector2(1, 1), new Vector2(0, -220), 100);
         topMenu.gameObject.SetActive(false);
 
+        // 아래쪽 UI 자리: 길 맨 아래 끝부터 화면(안전 영역) 아래 끝까지. 기준 화면에서는 높이 230,
+        // 세로로 더 긴 화면에서는 길 아래 남는 높이만큼 커진다 (BottomUiArea). 카운터 줄은 위쪽 끝, 버튼 줄은 아래쪽 끝에 붙인다.
+        RectTransform bottomArea = NewRect("BottomArea", hud);
+        bottomArea.anchorMin = new Vector2(0, 0);
+        bottomArea.anchorMax = new Vector2(1, 0);
+        bottomArea.pivot = new Vector2(0.5f, 0);
+        bottomArea.offsetMin = Vector2.zero;
+        bottomArea.offsetMax = new Vector2(0, 230); // 기준 화면 높이. 실행하면 BottomUiArea가 맞춘다
+        bottomArea.gameObject.AddComponent<BottomUiArea>();
+
         // 아래쪽 한 줄 (미리보기 bottom 81): 왼쪽 끝 조합표 버튼 62, 오른쪽 끝 마나 결정·적 수 150×48 (간격 6).
-        RectTransform lowerRow = NewRect("LowerRow", hud);
-        lowerRow.anchorMin = new Vector2(0, 0);
-        lowerRow.anchorMax = new Vector2(1, 0);
-        lowerRow.pivot = new Vector2(0.5f, 0);
-        lowerRow.offsetMin = new Vector2(13, 130);
-        lowerRow.offsetMax = new Vector2(-13, 230);
+        // 아래쪽 UI 자리 위쪽 끝에 붙인다 (기준 화면에서 아래 130~230).
+        RectTransform lowerRow = NewRect("LowerRow", bottomArea);
+        lowerRow.anchorMin = new Vector2(0, 1);
+        lowerRow.anchorMax = new Vector2(1, 1);
+        lowerRow.pivot = new Vector2(0.5f, 1);
+        lowerRow.offsetMin = new Vector2(13, -100);
+        lowerRow.offsetMax = new Vector2(-13, 0);
         RectTransform tableRect = NewRect("Button_CombineTable", lowerRow);
         tableRect.sizeDelta = new Vector2(100, 100);
         Anchor(tableRect, new Vector2(0, 0.5f), Vector2.zero);
@@ -98,8 +110,8 @@ public static class HudSetup
         TMP_Text enemy = Counter("Counter_Monster", lowerRow, 0, LowerCounter);
         TMP_Text crystal = Counter("Counter_Crystal", lowerRow, -250, LowerCounter);
 
-        // 버튼 줄 (미리보기 bottom 6, 높이 69, 버튼 100, 간격 6). 직업을 골랐을 때만 켠다 (GameUI).
-        RectTransform actionBar = NewRect("ActionBar", hud);
+        // 버튼 줄 (미리보기 bottom 6, 높이 69, 버튼 100, 간격 6). 직업을 골랐을 때만 켠다 (GameUI). 아래쪽 UI 자리 아래쪽 끝.
+        RectTransform actionBar = NewRect("ActionBar", bottomArea);
         actionBar.anchorMin = new Vector2(0f, 0f);
         actionBar.anchorMax = new Vector2(1f, 0f);
         actionBar.pivot = new Vector2(0.5f, 0f);
