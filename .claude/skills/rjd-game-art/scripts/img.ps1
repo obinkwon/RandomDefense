@@ -10,6 +10,7 @@
 #  zoom   src out x y w h k            사각형을 k배 확대한 확인용 그림 (투명은 연두 바탕)
 #  diff   a b                        다른 픽셀 수와 범위
 #  flip   src out                      좌우 반전 (_left)
+#  mirror src out x y w h            사각형 안만 좌우 반전 (다리 바꾸기)
 #  rot90  src out                      시계 방향 90° (가로 길 이펙트 → 세로 길)
 #  fist   src dst out fx fy tx ty r    src의 (fx,fy) 둘레 주먹(살색+테두리)을 dst의 (tx,ty)에 붙임
 #  thick  src out [ymax]               얇은(2~3px) 바깥 테두리에만 검은 2px를 바깥에 더 두름 (4px 이상인 곳은 그대로, ymax 아래 줄은 안 늘림. 기본 229 = 발바닥)
@@ -54,6 +55,9 @@ switch($cmd){
  'diff' { $a=Load $rest[0]; $b=Load $rest[1]; $n=0; $minx=999;$maxx=-1;$miny=999;$maxy=-1
    for($y=0;$y -lt $a.Height;$y++){for($x=0;$x -lt $a.Width;$x++){ if($a.GetPixel($x,$y).ToArgb() -ne $b.GetPixel($x,$y).ToArgb()){$n++; if($x -lt $minx){$minx=$x};if($x -gt $maxx){$maxx=$x};if($y -lt $miny){$miny=$y};if($y -gt $maxy){$maxy=$y}}}}
    "diff $n px  x$minx-$maxx y$miny-$maxy" }
+ 'mirror' { $b=Load $rest[0]; $x=[int]$rest[2];$y=[int]$rest[3];$w=[int]$rest[4];$h=[int]$rest[5]; $c=Load $rest[0]
+   for($j=$y;$j -lt $y+$h;$j++){for($i=0;$i -lt $w;$i++){$b.SetPixel($x+$i,$j,$c.GetPixel($x+$w-1-$i,$j))}}
+   Save $b $rest[1] }
  'flip' { $b=Load $rest[0]; $b.RotateFlip([System.Drawing.RotateFlipType]::RotateNoneFlipX); Save $b $rest[1] }
  'outline' { $b=Load $rest[0]; $W=$b.Width; $H=$b.Height; $r= if($rest.Count -gt 2){[int]$rest[2]}else{2}
    $op=New-Object 'bool[]' ($W*$H); $oc=$null; $ym=-1
@@ -86,5 +90,5 @@ switch($cmd){
    for($y=$y0;$y -le $y1;$y++){ $l="$y "; for($x=$x0;$x -le $x1;$x++){ $c=$b.GetPixel($x,$y); $k='.'
      if($c.A -gt 0){ if(IsBlack $c){$k='B'} elseif(IsSkin $c){$k='s'} elseif($c.R -lt 150 -and $c.G -lt 90 -and $c.B -lt 40){$k='w'} elseif([math]::Abs($c.R-$c.G) -lt 12 -and [math]::Abs($c.G-$c.B) -lt 14){$k='m'} else {$k='o'} }
      $l+=$k }; $l } }
- default { "명령: info blank crop paste region solid diff flip fist map" }
+ default { "명령: info blank crop paste region solid diff flip mirror fist map" }
 }
