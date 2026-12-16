@@ -496,24 +496,13 @@ public static class HudSetup
 
         // 받은 버프▲ 칸 · 디버프▼ 칸: 오른쪽 정렬, 64×64 (테두리 5 #1d140d, 안쪽 선 3 #8a5a2b, 바탕 #2c1a0e), 글자 20 → 32.
         // 자리는 고정: 디버프 칸이 오른쪽 끝(-32), 버프 칸은 그 왼쪽(사이 10). 받은 게 없으면 비워 둔다.
-        // 아직 적이 아군에게 거는 디버프가 없어 디버프 칸은 만들지 않는다. 누르면 받은 것 전체 목록.
-        RectTransform buffRect = NewRect("BuffSlot", panel);
-        buffRect.anchorMin = buffRect.anchorMax = buffRect.pivot = new Vector2(1, 0.5f);
-        buffRect.sizeDelta = new Vector2(64, 64);
-        buffRect.anchoredPosition = new Vector2(-32 - 64 - 10, -70);
-        buffRect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
-        Button buffButton = buffRect.gameObject.AddComponent<Button>();
-        buffButton.transition = Selectable.Transition.None;
-        Inset(buffRect, "Rim", 5, new Color32(0x8a, 0x5a, 0x2b, 0xff));
-        Inset(buffRect, "Fill", 8, new Color32(0x2c, 0x1a, 0x0e, 0xff));
-        TMP_Text buffGlyph = InfoText(buffRect, 32);
-        buffGlyph.text = "▲";
-        buffGlyph.alignment = TextAlignmentOptions.Center;
-        buffGlyph.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
-        buffGlyph.raycastTarget = false;
+        // 누르면 받은 것 전체 목록 (버프는 값 초록 #7dff8a, 디버프는 값 빨강 #ff8a8a).
+        Button buffButton = BuffSlot(panel, "BuffSlot", -32 - 64 - 10, "▲", new Color32(0x7d, 0xff, 0x8a, 0xff));
+        Button debuffButton = BuffSlot(panel, "DebuffSlot", -32, "▼", new Color32(0xff, 0x6b, 0x5a, 0xff));
 
         SkillPopup popup = BuildSkillPopup(panel);
-        var buffPopup = BuildBuffPopup(panel);
+        var buffPopup = BuildBuffPopup(panel, "BuffPopup", new Color32(0x7d, 0xff, 0x8a, 0xff));
+        var debuffPopup = BuildBuffPopup(panel, "DebuffPopup", new Color32(0xff, 0x8a, 0x8a, 0xff));
 
         // 판매 가격: 이름표 줄 오른쪽 끝(가운데 묶음 오른쪽 끝), 이름표와 세로 가운데. 마나 결정 아이콘(30 → 48)과 개수(22 → 35).
         RectTransform priceRect = NewRect("Price", panel);
@@ -551,14 +540,12 @@ public static class HudSetup
         so.FindProperty("skillPopupValue").objectReferenceValue = popup.value;
         so.FindProperty("infoBuffButton").objectReferenceValue = buffButton;
         so.FindProperty("buffPopup").objectReferenceValue = buffPopup.root;
-        SerializedProperty buffNames = so.FindProperty("buffPopupNames");
-        SerializedProperty buffValues = so.FindProperty("buffPopupValues");
-        buffNames.arraySize = buffValues.arraySize = buffPopup.names.Length;
-        for (int i = 0; i < buffPopup.names.Length; i++)
-        {
-            buffNames.GetArrayElementAtIndex(i).objectReferenceValue = buffPopup.names[i];
-            buffValues.GetArrayElementAtIndex(i).objectReferenceValue = buffPopup.values[i];
-        }
+        SetTextArray(so.FindProperty("buffPopupNames"), buffPopup.names);
+        SetTextArray(so.FindProperty("buffPopupValues"), buffPopup.values);
+        so.FindProperty("infoDebuffButton").objectReferenceValue = debuffButton;
+        so.FindProperty("debuffPopup").objectReferenceValue = debuffPopup.root;
+        SetTextArray(so.FindProperty("debuffPopupNames"), debuffPopup.names);
+        SetTextArray(so.FindProperty("debuffPopupValues"), debuffPopup.values);
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
     }
@@ -663,12 +650,39 @@ public static class HudSetup
         return new SkillPopup { root = root.gameObject, icon = icon, name = name, description = description, value = value };
     }
 
-    // 받은 버프 자세히: 특수공격 자세히와 같은 창. 한 줄에 이름(17 → 27, 금색) 왼쪽 · 값(13 → 21, 초록) 오른쪽, 받은 것 전부.
-    // 줄마다 따로 칸: 값은 제 길이만큼, 이름은 남은 폭을 쓴다. 글자 크기가 달라도 줄이 어긋나거나 겹치지 않는다 (GameUI).
-    private const int BuffPopupRows = 4;
-    private static (GameObject root, TMP_Text[] names, TMP_Text[] values) BuildBuffPopup(RectTransform panel)
+    private static void SetTextArray(SerializedProperty property, TMP_Text[] texts)
     {
-        RectTransform root = PopupFrame(panel, "BuffPopup");
+        property.arraySize = texts.Length;
+        for (int i = 0; i < texts.Length; i++)
+            property.GetArrayElementAtIndex(i).objectReferenceValue = texts[i];
+    }
+
+    // 받은 버프▲ · 디버프▼ 칸 (64×64, 오른쪽 정렬, 특수공격 칸과 같은 줄). 글자 20 → 32.
+    private static Button BuffSlot(RectTransform panel, string name, float x, string glyph, Color32 glyphColor)
+    {
+        RectTransform rect = NewRect(name, panel);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 0.5f);
+        rect.sizeDelta = new Vector2(64, 64);
+        rect.anchoredPosition = new Vector2(x, -70);
+        rect.gameObject.AddComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.transition = Selectable.Transition.None;
+        Inset(rect, "Rim", 5, new Color32(0x8a, 0x5a, 0x2b, 0xff));
+        Inset(rect, "Fill", 8, new Color32(0x2c, 0x1a, 0x0e, 0xff));
+        TMP_Text text = InfoText(rect, 32);
+        text.text = glyph;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = glyphColor;
+        text.raycastTarget = false;
+        return button;
+    }
+
+    // 받은 버프·디버프 자세히: 특수공격 자세히와 같은 창. 한 줄에 이름(17 → 27, 금색) 왼쪽 · 값(13 → 21) 오른쪽, 받은 것 전부.
+    // 값 색은 버프 초록, 디버프 빨강. 줄마다 따로 칸: 값은 제 길이만큼, 이름은 남은 폭을 쓴다 (GameUI).
+    private const int BuffPopupRows = 4;
+    private static (GameObject root, TMP_Text[] names, TMP_Text[] values) BuildBuffPopup(RectTransform panel, string popupName, Color32 valueColor)
+    {
+        RectTransform root = PopupFrame(panel, popupName);
         var names = new TMP_Text[BuffPopupRows];
         var values = new TMP_Text[BuffPopupRows];
         for (int i = 0; i < BuffPopupRows; i++)
@@ -687,7 +701,7 @@ public static class HudSetup
             name.textWrappingMode = TextWrappingModes.Normal;   // 이름이 길면 값 칸을 덮지 않고 줄바꿈
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             TMP_Text value = InfoText(rowRect, 21);
-            value.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
+            value.color = valueColor;
             value.alignment = TextAlignmentOptions.Right;
             value.gameObject.AddComponent<LayoutElement>().minWidth = 170;   // "공격속도 +100%"가 들어가는 폭
 

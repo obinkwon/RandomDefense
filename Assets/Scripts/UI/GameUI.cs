@@ -51,9 +51,14 @@ public class GameUI : MonoBehaviour
     [Tooltip("받은 버프▲ 칸 (오른쪽 정렬). 받은 게 없으면 숨긴다. 누르면 받은 것 전체 목록.")]
     [SerializeField] private Button infoBuffButton;
     [SerializeField] private GameObject buffPopup;
-    [Tooltip("받은 버프 목록: 이름(왼쪽)과 값(오른쪽)을 줄 맞춰 두 글에")]
-    [SerializeField] private TMP_Text[] buffPopupNames;   // 줄마다 이름 · 값 (줄 칸 = 부모)
+    [Tooltip("받은 버프 목록: 줄마다 이름(왼쪽) · 값(오른쪽). 줄 칸은 글의 부모")]
+    [SerializeField] private TMP_Text[] buffPopupNames;
     [SerializeField] private TMP_Text[] buffPopupValues;
+    [Tooltip("받은 디버프▼ 칸 (오른쪽 끝). 받은 게 없으면 숨긴다. 누르면 받은 것 전체 목록.")]
+    [SerializeField] private Button infoDebuffButton;
+    [SerializeField] private GameObject debuffPopup;
+    [SerializeField] private TMP_Text[] debuffPopupNames;
+    [SerializeField] private TMP_Text[] debuffPopupValues;
     [SerializeField] private TMP_Text infoPrice;
 
     [Header("Top Menu (오른쪽 위)")]
@@ -125,9 +130,11 @@ public class GameUI : MonoBehaviour
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
         tableButton.onClick.AddListener(tablePanel.Toggle);
         if (infoSkillButton != null)
-            infoSkillButton.onClick.AddListener(() => TogglePopup(skillPopup, buffPopup));
+            infoSkillButton.onClick.AddListener(() => TogglePopup(skillPopup));
         if (infoBuffButton != null)
-            infoBuffButton.onClick.AddListener(() => TogglePopup(buffPopup, skillPopup));
+            infoBuffButton.onClick.AddListener(() => TogglePopup(buffPopup));
+        if (infoDebuffButton != null)
+            infoDebuffButton.onClick.AddListener(() => TogglePopup(debuffPopup));
 
         combineButton.onClick.AddListener(OnCombine);
         sellButton.onClick.AddListener(() => SummonManager.Instance.SellSelected());
@@ -260,7 +267,11 @@ public class GameUI : MonoBehaviour
         statDamage.text = $"{baseDamage:0.##}";
         statSpeed.text = $"{job.attackSpeed:0.##}";
         statRange.text = $"{job.attackRange:0.##}";
-        deltaDamage.text = DeltaText(bonus, 0);
+        // 줄어든 값(철벽 중인 오크 대장)은 빨간 글씨로 늘어난 값 옆에. 실제로는 그 보스가 받는 피해만 줄어든다 (Enemy).
+        float ironWall = Enemy.GuardDebuffPercent;
+        string damageUp = DeltaText(bonus, 0);
+        string damageDown = DeltaText(-baseDamage * ironWall / 100f, 0);
+        deltaDamage.text = damageUp.Length > 0 && damageDown.Length > 0 ? damageUp + " " + damageDown : damageUp + damageDown;
         float guard = hasAttack ? attack.GuardBonusPercent : 0f;
         deltaSpeed.text = DeltaText(job.attackSpeed * guard / 100f, 2);
         deltaRange.text = DeltaText(0f, 0);
@@ -274,6 +285,8 @@ public class GameUI : MonoBehaviour
                 skillPopup.SetActive(false);
                 if (buffPopup != null)
                     buffPopup.SetActive(false);
+                if (debuffPopup != null)
+                    debuffPopup.SetActive(false);
             }
 
             // 미리보기처럼 특수공격이 있는 직업이면 칸을 보인다. 설명·값은 동작하는 특수공격이면 JobAttack, 아니면 데이터의 설명만.
@@ -306,45 +319,59 @@ public class GameUI : MonoBehaviour
         if (infoBuffButton != null)
         {
             float meal = hasAttack ? attack.MealBonusPercent : 0f;
-            bool hasBuff = guard > 0f || meal > 0f;
-            infoBuffButton.gameObject.SetActive(hasBuff);
-            if (!hasBuff)
-                buffPopup.SetActive(false);
-            else if (buffPopup.activeSelf)
-            {
-                var names = new System.Collections.Generic.List<string>();
-                var values = new System.Collections.Generic.List<string>();
-                if (meal > 0f)
-                {
-                    names.Add("든든한 한 끼 (요리사)");
-                    values.Add($"피해량 +{meal:0.##}%");
-                }
-                if (guard > 0f)
-                {
-                    names.Add("집중 경호 (경호원)");
-                    values.Add($"공격속도 +{guard:0.##}%");
-                }
-                for (int i = 0; i < buffPopupNames.Length; i++)
-                {
-                    bool used = i < names.Count;
-                    buffPopupNames[i].transform.parent.gameObject.SetActive(used);
-                    if (!used)
-                        continue;
-                    buffPopupNames[i].text = names[i];
-                    buffPopupValues[i].text = values[i];
-                }
-            }
+            rows.Clear();
+            if (meal > 0f)
+                rows.Add(("든든한 한 끼 (요리사)", $"피해량 +{meal:0.##}%"));
+            if (guard > 0f)
+                rows.Add(("집중 경호 (경호원)", $"공격속도 +{guard:0.##}%"));
+            ShowList(infoBuffButton, buffPopup, buffPopupNames, buffPopupValues);
+        }
+
+        // 받은 디버프▼ 칸: 철벽 중인 오크 대장이 있으면 모든 아군에게. 받은 게 없으면 칸과 목록을 숨긴다.
+        if (infoDebuffButton != null)
+        {
+            rows.Clear();
+            if (ironWall > 0f)
+                rows.Add(("철벽 (오크 대장)", $"보스 피해량 -{ironWall:0.##}%"));
+            ShowList(infoDebuffButton, debuffPopup, debuffPopupNames, debuffPopupValues);
         }
         infoPrice.text = job.sellPrice.ToString();
     }
 
-    // 자세히 창은 하나만: 열면 다른 쪽은 닫는다.
-    private static void TogglePopup(GameObject open, GameObject other)
+    // 받은 버프·디버프 목록 줄 (이름, 값). 매 프레임 다시 쓰는 임시 목록.
+    private readonly System.Collections.Generic.List<(string name, string value)> rows = new System.Collections.Generic.List<(string, string)>();
+
+    // rows가 비면 칸과 목록을 숨긴다. 목록이 열려 있으면 줄마다 이름·값을 쓰고 남는 줄은 숨긴다.
+    private void ShowList(Button slot, GameObject popup, TMP_Text[] names, TMP_Text[] values)
+    {
+        bool has = rows.Count > 0;
+        slot.gameObject.SetActive(has);
+        if (!has)
+        {
+            popup.SetActive(false);
+            return;
+        }
+        if (!popup.activeSelf)
+            return;
+        for (int i = 0; i < names.Length; i++)
+        {
+            bool used = i < rows.Count;
+            names[i].transform.parent.gameObject.SetActive(used);
+            if (!used)
+                continue;
+            names[i].text = rows[i].name;
+            values[i].text = rows[i].value;
+        }
+    }
+
+    // 자세히 창은 하나만: 열면 다른 창은 닫는다.
+    private void TogglePopup(GameObject open)
     {
         bool show = !open.activeSelf;
+        foreach (GameObject popup in new[] { skillPopup, buffPopup, debuffPopup })
+            if (popup != null)
+                popup.SetActive(false);
         open.SetActive(show);
-        if (show && other != null)
-            other.SetActive(false);
     }
 
     // 늘어난 값(+ 초록)과 줄어든 값(- 빨강). digits 자리에서 반올림해 0이면 빈 글자.

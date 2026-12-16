@@ -69,8 +69,8 @@ PowerShell 도구로 실행한다 (`& "<경로>\img.ps1" ...`). 경로는 절대
 | --- | --- |
 | `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), map(글자 지도로 픽셀 확인) |
 | `tool.ps1` | 무기 그리기. `put`(한 장), `build jobs\<직업>.json <작업폴더>`(설정대로 여러 장), `preview`(각도별 모양 확인) |
-| `weapons/*.txt` | 3px 칸 무기 그림 (`pitchfork` 삼지창 대기용·`pitchfork_atk` 공격용(쥐는 곳만 다름), `sickle` 낫, `hoe` 호미). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)·지질 망치(`hammer`)는 모양 계산이라 각도 자유 |
-| `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`, `geologist`). 새 직업도 여기에 적고 `build`로 만든다 |
+| `weapons/*.txt` | 3px 칸 무기 그림 (`pitchfork` 삼지창 대기용·`pitchfork_atk` 공격용(쥐는 곳만 다름), `sickle` 낫, `hoe` 호미). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)·지질 망치(`hammer`)·저격총(`rifle`, 0° = 총구 오른쪽 수평, 쥐는 곳 = 뒷손 손잡이)은 모양 계산이라 각도 자유 |
+| `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`, `geologist`, `sniper`). 새 직업도 여기에 적고 `build`로 만든다 |
 | `togame.ps1` | 적은 `togame.ps1 <적id> -enemy` (`enemy_<id>_idle·move1~4` → `Assets/Art/Sprites/Enemy/<id>_*.png`, .meta 없으면 새 GUID로 만들고 출력 → `Assets/Data/Enemies/<이름>.asset`의 `idleSprite`·`moveFrames`에 넣음). `togame.ps1 <직업>`: 미리보기 256 그림 5장을 게임용으로 절반 크기(최근접)로 줄이고 몸 가운데(x=128) 기준으로 잘라 `Assets/Art/Sprites/Units/<직업>_*.png`에 저장, .meta 기준점 y = 4/높이. **게임에 넣을 때 256 그림을 그대로 복사하지 말고 이것을 쓴다** (그대로 넣으면 두 배로 커짐) |
 | `finish.ps1` | `finish.ps1 <직업> <작업폴더> idle=a.png attack1=b.png ... -sheet <out>`: assets 저장, `_left` 반전, 얼굴, 반투명·발바닥 229 검사, 확인 시트 한 장 |
 

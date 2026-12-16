@@ -1,4 +1,4 @@
-# Design/Preview
+﻿# Design/Preview
 
 게임 아트 시안과 움직이는 미리보기를 HTML/CSS로 모은 폴더다. 이 폴더가 시안의 기준이다. 규칙 문서는 [Design/](../README.md)에 있다.
 
@@ -51,6 +51,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-geologist.html` | 지질학자 · 기본과 공격 모션 (좌·우), 2026-12-11 시안 | 왼쪽 방향 체크박스 |
 | `unit-jeweler.html` | 보석상 · 기본과 공격 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
 | `unit-chef.html` | 요리사 · 기본과 공격 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
+| `unit-sniper.html` | 저격수 · 기본과 공격 모션 (좌·우), 2026-12-16 시안 | 왼쪽 방향 체크박스 |
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `job-skill-motion.html` | 직업 특수공격 모션 (특수공격 이펙트를 직업 그림과 겹쳐 장별 설명과 시간으로 재생, 적에게 붙는 특수공격은 맞는 적과 체력바, 쌓이는 효과 숫자, 직업 숨기기·배경 바꾸기) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |

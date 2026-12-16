@@ -1,0 +1,12 @@
+{
+  "job": "sniper",
+  "weapon": "rifle",
+  "hands": "대기 빈손(총은 등에), 공격 두 손",
+  "note": "2026-12-16. 옷 입히기: 기본 몸 (48,56) 176x184를 pixen으로 위장복+투시경(d1), 얼굴 y120~147을 기본 몸으로 되돌림(dress). 헬멧: dress를 같은 자리로 잘라 pixen(h1, 발이 5px 내려감) → y0~159만 h1, 아래는 dress (dress2). 대기 i3 = dress2에 rifle 228° (140,170) behind + 가슴 총끈(104,160)→(152,200) 직접 그림 (총과 같은 방향, 12-16 사용자 요청으로 뒤집음). 공격: dress2에 rifle을 쥐는 곳 (141,169)에 놓은 안내 그림을 (80,56) 176x184로 잘라 pixen으로 두 손 팔만 바꿈(장면마다 1회). 결과 x96~245 y158~227만 dress2에 붙이고 rifle을 다시 그리고 앞주먹은 img fist로 덮음. 남은 옛 총 픽셀(몸 밖 회색·외딴 검정)은 지움. 공격2 앞주먹 (190,178), 공격4 (176,197), 공격1 (183,190), 공격3 (186,166). 공격3 몸 뒤로 밀기는 하지 않음.",
+  "frames": [
+    { "name": "attack1", "src": "a1_0.png", "out": "a1_1.png", "angle": 15, "grip": [141, 169], "mode": "front", "skin": "p1f.png", "r": 12 },
+    { "name": "attack2", "src": "arms0.png", "out": "a2a.png", "angle": 0, "grip": [141, 169], "mode": "front", "skin": "p1f.png", "r": 12 },
+    { "name": "attack3", "src": "a3_0.png", "out": "a3_1.png", "angle": 350, "grip": [141, 169], "mode": "front", "skin": "p3f.png", "r": 12 },
+    { "name": "attack4", "src": "a4_0.png", "out": "a4_1.png", "angle": 30, "grip": [141, 169], "mode": "front", "skin": "p4f.png", "r": 12 }
+  ]
+}
