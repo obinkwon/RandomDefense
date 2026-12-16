@@ -176,16 +176,16 @@
 
 | 구분 | 지킬 것 |
 | --- | --- |
-| 외곽선 | 검정(`#010000`). 본체는 2칸, 작은 조각(별, 결정, 마름모 반짝이)은 1칸. 작은 빛 알갱이와 조합 재료 선택의 빛줄기는 두르지 않음. 본색의 어두운 색으로 두르지 않는다. 공통·보스·직업 이펙트 모두 같다 |
+| 외곽선 | 검정(`#010000`). 본체는 2칸, 작은 조각(결정 등)은 1칸. 작은 빛 알갱이와 조합 재료 선택의 빛줄기는 두르지 않음. 본색의 어두운 색으로 두르지 않는다. 공통·보스·직업 이펙트 모두 같다 |
 | 명암 | 바깥은 밝은 테두리, 안쪽은 밝은 색과 어두운 색이 번갈아 **휘어 도는 결**. 파랑은 하늘색 테두리 + 파랑·남색 결 |
 | 연기 | 회색, 같은 방식(밝은 테두리 + 휘어 도는 결) |
-| 반짝임 | 흰색에 가까운 색은 왼쪽 위 한 군데, 그림 전체의 12% 이하 |
-| 빛 표현 | 번지는 빛 대신 뾰족한 빛살, 고리, 네 갈래 별 |
-| 흩어지는 조각 | 한 장에 8개 이하. 작은 별 10칸 안팎, 작은 결정 세로 15칸 이하, 빛 알갱이 1~2칸 |
+| 하이라이트 | 흰색에 가까운 색은 본체 음영 안의 밝은 면으로만, 왼쪽 위 한 군데, 그림 전체의 12% 이하. 따로 떠 있는 반짝이 조각으로 그리지 않는다 |
+| 빛 표현 | 번지는 빛 대신 뾰족한 빛살, 고리 |
+| 흩어지는 조각 | 한 장에 8개 이하. 작은 결정 세로 15칸 이하, 빛 알갱이 1~2칸 |
 | 색 개수 | 이펙트 하나의 모든 장 합쳐 16색 이하 |
 | 사라짐 | 흐리게 하지 않고 조각을 작게, 적게 |
 
-넣지 않는 것: 캐릭터·손·무기, 글자·숫자(히든 조합의 물음표만 예외), 네모·안개 배경, 바닥 그림자, 흐림·반투명, **공통 이펙트의 보라색**(보라는 적 출발 균열에만).
+넣지 않는 것: **별·네 갈래 별·마름모 반짝이·반짝이 조각**(2026-12-16 결정. 그 이펙트 자체가 반짝임인 보석상 감정만 예외), 캐릭터·손·무기, 글자·숫자(히든 조합의 물음표만 예외), 네모·안개 배경, 바닥 그림자, 흐림·반투명, **공통 이펙트의 보라색**(보라는 적 출발 균열에만).
 
 ### 움직임 (4장)
 
@@ -237,8 +237,10 @@
 이펙트(공통·보스·직업)를 PixelLab으로 만들 때는 아래 문장을 매번 붙인다.
 
 ```
-pixel art game VFX, 4 frames of the same size, bold black outline (2px on main shapes, 1px on small pieces), 3-4 step smooth shading with white highlight, swirl pattern inside clouds and smoke, transparent background, no box, no frame border, no character, no text
+pixel art game VFX, 4 frames of the same size, bold black outline (2px on main shapes, 1px on small pieces), 3-4 step smooth shading with white highlight, swirl pattern inside clouds and smoke, transparent background, no box, no frame border, no character, no text, no stars, no sparkles, no twinkles
 ```
+
+- 결과에 별·반짝이가 나오면 지우고 다시 만들지 않는다 (직접 지운다).
 
 ---
 
