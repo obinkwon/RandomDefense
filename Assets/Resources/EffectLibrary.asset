@@ -120,4 +120,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 616fd74a463a4b3ca6705a2ea84b548a, type: 3}
   - {fileID: 21300000, guid: 790afe25471241678b4792abd3922f72, type: 3}
   - {fileID: 21300000, guid: b5b5d9308fb14d3ca9e62e3fd9b87897, type: 3}
+  sniperHeadshot:
+  - {fileID: 21300000, guid: 0bd6df07c3fd403c985fd0098efb6257, type: 3}
+  - {fileID: 21300000, guid: bc4eb23a2a99441cab025919ef84371a, type: 3}
+  - {fileID: 21300000, guid: b8b4ff0117c749a9bc5e286f4394d0df, type: 3}
+  - {fileID: 21300000, guid: 700dd2000b09412881d828e33b26aadb, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

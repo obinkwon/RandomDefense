@@ -188,6 +188,19 @@ public class Enemy : MonoBehaviour
         hpFill = fill.transform;
     }
 
+    // 머리 위 이펙트(헤드샷 등)의 아래 끝 높이 (적 발밑 기준, 로컬). 머리 위 체력바가 있으면 그 바로 위, 없으면(보스) 머리 위 0.07칸.
+    public float HeadEffectHeight
+    {
+        get
+        {
+            float top = enemyData != null && enemyData.idleSprite != null ? enemyData.idleSprite.bounds.max.y : 0.5f;
+            float y = top + 0.07f;
+            if (hpBack != null && hpBack.activeSelf && hpBackRenderer != null && hpBackRenderer.sprite != null)
+                y += hpBackRenderer.sprite.bounds.size.y + 0.03f;
+            return y;
+        }
+    }
+
     private void UpdateHpBar()
     {
         if (hpFill != null)

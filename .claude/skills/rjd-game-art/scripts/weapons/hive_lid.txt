@@ -1,0 +1,6 @@
+# 벌통 뚜껑 (공격2에서 앞손으로 들어 올림). grip = 뚜껑 가운데
+grip 24 6
+.BBBBBBBBBBBBBB.
+BDDDDDDDDDDDDDDB
+BLLLLLLLLLLLLLLB
+BBBBBBBBBBBBBBBB

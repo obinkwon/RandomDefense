@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>양봉가 · 기본과 공격 모션</title>
+<style>html{background:#e9ebef}body{margin:0}.board{width:max-content;margin:0 auto}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+</style>
+</head>
+<body>
+<div class="board">
+<div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 희귀 등급 · 광역 딜러</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700">양봉가 · 기본과 공격 모션 (벌통을 열어 벌떼를 풀어놓음)</h1>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label style="align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #374151; cursor: pointer"><input id="left" type="checkbox"> 왼쪽 방향 보기 (좌우 반전)</label>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_beekeeper_idle.png?v=1" alt="양봉가 기본 이미지" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">기본</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">챙 넓은 흰 모자와 얼굴 앞 회색 망사, 흰 양봉복, 회색 장갑·장화. 두 손으로 꿀색 나무 벌통을 가슴에 안고, 주변에 작은 벌 3마리</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_beekeeper_attack1.png?v=1" alt="양봉가 공격 1프레임 준비" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 1 · 준비</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">벌통을 안은 채 몸을 4px 숙여 힘을 모음 (뚜껑 닫힘)</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_beekeeper_attack2.png?v=1" alt="양봉가 공격 2프레임 뚜껑 열기" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 2 · 뚜껑 열기</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">뒷손은 벌통을 받치고, 앞손으로 뚜껑을 머리 옆까지 들어 올림. 벌 1마리가 나옴</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_beekeeper_attack3.png?v=1" alt="양봉가 공격 3프레임 풀어놓기" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 3 · 풀어놓기</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">두 손으로 열린 벌통을 적(오른쪽) 쪽으로 내밂. 벌 2마리가 앞으로 날아감 (벌떼 이펙트는 따로)</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_beekeeper_attack4.png?v=1" alt="양봉가 공격 4프레임 쉬는 자세" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 4 · 쉬는 자세</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">뚜껑 닫은 벌통을 다시 가슴에 안음. 기본과 같고 벌만 없음 (4-1-2-3-4 순서로 반복)</p>
+</div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 96px); gap: 4px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_beekeeper_swarm_1.png?v=1" alt="벌떼 1프레임" style="width: 96px; height: 96px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_beekeeper_swarm_2.png?v=1" alt="벌떼 2프레임" style="width: 96px; height: 96px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_beekeeper_swarm_3.png?v=1" alt="벌떼 3프레임" style="width: 96px; height: 96px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_beekeeper_swarm_4.png?v=1" alt="벌떼 4프레임" style="width: 96px; height: 96px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 벌떼 (가로 길)</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">길 한 칸 조각 128×128 4장, 반복. 벌 7마리가 길 폭 안에서 위아래로 맴돌며 날갯짓. 맞은 적 앞뒤 길에 3초 동안 깔리고 그 위 적에게 초당 피해량의 30% 피해. 적 몸 뒤에 그림. 움직임은 job-skill-motion.html</p>
+</div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 96px); gap: 4px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_beekeeper_swarm_v_1.png?v=1" alt="벌떼 세로 1프레임" style="width: 96px; height: 96px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_beekeeper_swarm_v_2.png?v=1" alt="벌떼 세로 2프레임" style="width: 96px; height: 96px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_beekeeper_swarm_v_3.png?v=1" alt="벌떼 세로 3프레임" style="width: 96px; height: 96px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_beekeeper_swarm_v_4.png?v=1" alt="벌떼 세로 4프레임" style="width: 96px; height: 96px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 벌떼 (세로 길)</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">가로 4장을 시계 방향 90° 돌린 그림 (벌이 길을 따라 아래로 남). 모서리에서는 가로·세로 조각으로 꺾임</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('left');
+  var imgs = [].slice.call(document.querySelectorAll('.board img:not([data-noflip])'));
+  // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
+  var sets = imgs.map(function (img) {
+    var right = img.getAttribute('src');
+    var left = right.replace('.png', '_left.png');
+    var pre = new Image();
+    pre.src = left;
+    return { img: img, right: right, left: left, pre: pre };
+  });
+  function apply() {
+    sets.forEach(function (s) { s.img.src = box.checked ? s.left : s.right; });
+  }
+  box.addEventListener('change', apply);
+  apply(); // 새로고침 뒤에도 체크 상태와 그림을 맞춘다
+})();
+</script>
+</body>
+</html>

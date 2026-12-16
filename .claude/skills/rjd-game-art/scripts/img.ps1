@@ -6,8 +6,11 @@
 #  paste  dst src out x y [ycut]       src를 (x,y)에 붙임. ycut 이상 줄은 덮어쓰고, 위쪽은 dst가 빈 곳만 채움 (ycut 0 = 전부 덮어씀)
 #  region dst src out x y w h          같은 자리 사각형을 src 픽셀로 되돌림 (머리·뒷팔 복원)
 #  solid  dst src out x y w h          사각형 안에서 src가 불투명한 픽셀만 되돌림 (도구가 머리 뒤로 가게)
-#  diff   a b                          다른 픽셀 수와 범위
+#  gray   dst src out x y w h          사각형 안에서 src의 회색 픽셀(장갑 등)과 그 둘레 3px 검은 선만 되돌림 (도구 위로 손 올리기)
+#  zoom   src out x y w h k            사각형을 k배 확대한 확인용 그림 (투명은 연두 바탕)
+#  diff   a b                        다른 픽셀 수와 범위
 #  flip   src out                      좌우 반전 (_left)
+#  rot90  src out                      시계 방향 90° (가로 길 이펙트 → 세로 길)
 #  fist   src dst out fx fy tx ty r    src의 (fx,fy) 둘레 주먹(살색+테두리)을 dst의 (tx,ty)에 붙임
 #  map    src x0 y0 x1 y1              글자 지도 (B 검정, s 살색, w 나무, m 쇠, o 기타, . 투명) 로 픽셀 확인
 param([string]$cmd, [Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)
@@ -38,10 +41,19 @@ switch($cmd){
  'solid' { $d=Load $rest[0]; $sb=Load $rest[1]; $x=[int]$rest[3];$y=[int]$rest[4];$w=[int]$rest[5];$h=[int]$rest[6]
    for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ $c=$sb.GetPixel($i,$j); if($c.A -gt 0){ $d.SetPixel($i,$j,$c) } }}
    Save $d $rest[2] }
+ 'gray' { $d=Load $rest[0]; $sb=Load $rest[1]; $x=[int]$rest[3];$y=[int]$rest[4];$w=[int]$rest[5];$h=[int]$rest[6]; $g=@{}
+   for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ $c=$sb.GetPixel($i,$j); if($c.A -gt 0 -and $c.R -gt 60 -and [math]::Abs($c.R-$c.G) -lt 14 -and [math]::Abs($c.G-$c.B) -lt 16){ $d.SetPixel($i,$j,$c); $g["$i,$j"]=1 } }}
+   for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ $c=$sb.GetPixel($i,$j); if($c.A -gt 0 -and $c.R -lt 40 -and $c.G -lt 40 -and $c.B -lt 40){ $near=$false
+     for($b=-3;$b -le 3;$b++){for($a=-3;$a -le 3;$a++){ if($g.ContainsKey("$($i+$a),$($j+$b)")){$near=$true} }}; if($near){ $d.SetPixel($i,$j,$c) } } }}
+   Save $d $rest[2] }
+ 'zoom' { $sb=Load $rest[0]; $x=[int]$rest[2];$y=[int]$rest[3];$w=[int]$rest[4];$h=[int]$rest[5];$k=[int]$rest[6]
+   $o=New-Object System.Drawing.Bitmap ($w*$k),($h*$k); for($j=0;$j -lt $h*$k;$j++){for($i=0;$i -lt $w*$k;$i++){ $c=$sb.GetPixel($x+[math]::Floor($i/$k),$y+[math]::Floor($j/$k)); if($c.A -eq 0){$c=[System.Drawing.Color]::FromArgb(255,200,230,200)}; $o.SetPixel($i,$j,$c) }}
+   Save $o $rest[1] }
  'diff' { $a=Load $rest[0]; $b=Load $rest[1]; $n=0; $minx=999;$maxx=-1;$miny=999;$maxy=-1
    for($y=0;$y -lt $a.Height;$y++){for($x=0;$x -lt $a.Width;$x++){ if($a.GetPixel($x,$y).ToArgb() -ne $b.GetPixel($x,$y).ToArgb()){$n++; if($x -lt $minx){$minx=$x};if($x -gt $maxx){$maxx=$x};if($y -lt $miny){$miny=$y};if($y -gt $maxy){$maxy=$y}}}}
    "diff $n px  x$minx-$maxx y$miny-$maxy" }
  'flip' { $b=Load $rest[0]; $b.RotateFlip([System.Drawing.RotateFlipType]::RotateNoneFlipX); Save $b $rest[1] }
+ 'rot90' { $b=Load $rest[0]; $b.RotateFlip([System.Drawing.RotateFlipType]::Rotate90FlipNone); Save $b $rest[1] }
  'fist' { $sb=Load $rest[0]; $d=Load $rest[1]; $fx=[int]$rest[3]; $fy=[int]$rest[4]; $tx=[int]$rest[5]; $ty=[int]$rest[6]; $r=[int]$rest[7]
    $skin=@{}
    for($y=$fy-$r;$y -le $fy+$r;$y++){ for($x=$fx-$r;$x -le $fx+$r;$x++){ if(IsSkin $sb.GetPixel($x,$y)){ $skin["$x,$y"]=1 } } }

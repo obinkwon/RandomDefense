@@ -22,7 +22,11 @@ $Pal=@{
  'D'=[System.Drawing.Color]::FromArgb(255,82,32,1);
  'H'=[System.Drawing.Color]::FromArgb(255,210,214,220);
  'M'=[System.Drawing.Color]::FromArgb(255,150,152,156);
- 'N'=[System.Drawing.Color]::FromArgb(255,84,86,92)
+ 'N'=[System.Drawing.Color]::FromArgb(255,84,86,92);
+ 'Y'=[System.Drawing.Color]::FromArgb(255,242,194,48);
+ 'O'=[System.Drawing.Color]::FromArgb(255,214,146,36);
+ 'R'=[System.Drawing.Color]::FromArgb(255,150,90,20);
+ 'K'=[System.Drawing.Color]::FromArgb(255,60,34,10)
 }
 # ---- pickaxe: 모양 계산 (v = 손잡이 방향, u = 옆) ----
 function PickShade($u,$v,$tailLen){

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -237,9 +237,10 @@ class Component extends DCLogic {
       geologist: { name: '지질학자', grade: 1, role: 2, atk: 0, sp: 14, spd: 0.6, rng: 2.5, price: 6, cx: 128, sk: { icon: 'icon_skill_fault.png', name: '단층', desc: '3번째 공격마다 맞은 적 앞뒤로 길이 2칸씩 갈라져 그 위의 적에게 1.5배 피해를 줘요.', val: '3번째마다 피해 1.5배 · 길 앞뒤 2칸' } },
       jeweler: { name: '보석상', grade: 1, role: 4, atk: 0, sp: 15, spd: 0.8, rng: 2, price: 6, cx: 127.5, sk: { icon: 'icon_skill_appraise.png', name: '감정', desc: '둘레 2칸 안에서 적이 처치되면 20% 확률로 마나 결정을 1개 더 받아요.', val: '처치 시 20% · 마나 결정 +1' } },
       chef: { name: '요리사', grade: 1, role: 4, atk: 0, sp: 15, spd: 0.8, rng: 2, price: 6, cx: 128, sk: { icon: 'icon_skill_meal.png', name: '든든한 한 끼', desc: '둘레 2칸 안에 있는 직업들의 피해량이 30% 올라요.', val: '범위 2칸 · 피해량 +30%' } },
-      sniper: { name: '저격수', grade: 1, role: 0, atk: 30, sp: 0, spd: 2, rng: 4, price: 6, cx: 128, sk: { name: '헤드샷', desc: '공격할 때 30% 확률로 2배 피해를 줘요.', val: '30% · 피해 2배' } }
+      sniper: { name: '저격수', grade: 1, role: 0, atk: 30, sp: 0, spd: 2, rng: 4, price: 6, cx: 128, sk: { icon: 'icon_skill_headshot.png', name: '헤드샷', desc: '공격할 때 30% 확률로 2배 피해를 줘요.', val: '30% · 피해 2배' } },
+      beekeeper: { name: '양봉가', grade: 2, role: 2, atk: 0, sp: 40, spd: 0.8, rng: 2.5, price: 12, cx: 128, sk: { icon: 'icon_skill_swarm.png', name: '벌떼', desc: '공격이 맞으면 맞은 적 앞뒤 길에 벌떼가 3초 동안 맴돌며, 그 위의 적에게 1초마다 피해량의 30% 피해를 줘요.', val: '초당 피해 30% · 3초' } }
     };
-    const GRADE_TAG = [{ label: '일반', bg: '#8a8f86' }, { label: '고급', bg: '#3f9a3a' }];
+    const GRADE_TAG = [{ label: '일반', bg: '#8a8f86' }, { label: '고급', bg: '#3f9a3a' }, { label: '희귀', bg: '#3a6fd0' }];
     const ROLE_TAG = { 0: { label: '단일 딜러', bg: '#b5483a' }, 2: { label: '광역 딜러', bg: '#c77a22' }, 3: { label: '군중 제어', bg: '#2a9a9a' }, 4: { label: '서포터', bg: '#c65a94' } };
     const pId = PJOB[s.panel] ? s.panel : 'farmer', pJ = PJOB[pId], pSk = pJ.sk;
     const pMiner = pId === 'miner', pSci = pId === 'scientist';
@@ -465,7 +466,7 @@ const GRADE = {
 };
 const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '광부', scientist: '과학자', businessman: '사업가', bodyguard: '경호원', entomologist: '곤충학자', geologist: '지질학자', jeweler: '보석상', chef: '요리사', sniper: '저격수', beekeeper: '양봉가', demolition_expert: '폭파 전문가', killer: '킬러', nutritionist: '영양사', gem_cutter: '보석 세공사', gambler: '도박사' };
 // 조합표 얼굴: 게임 idle 그림 위쪽 가운데 48×48(머리)을 잘라 둔 그림. 없으면 이름 첫 글자.
-const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1, scientist: 1, businessman: 1, geologist: 1, jeweler: 1, chef: 1, sniper: 1 };
+const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1, scientist: 1, businessman: 1, geologist: 1, jeweler: 1, chef: 1, sniper: 1, beekeeper: 1 };
 const faceBg = (id) => FACE[id] ? ' url(assets/units/unit_' + id + '_face.png?v=1) center / 100% 100% no-repeat' : '';
 const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', scientist: '#8a8f86', businessman: '#8a8f86', bodyguard: '#3f9a3a', entomologist: '#3f9a3a', geologist: '#3f9a3a', jeweler: '#3f9a3a', chef: '#3f9a3a', sniper: '#3f9a3a', beekeeper: '#3a6fd0', demolition_expert: '#3a6fd0', killer: '#3a6fd0', nutritionist: '#3a6fd0', gem_cutter: '#3a6fd0', gambler: '#6b6b78' };
 // 조합법은 밸런스 시트 '조합표' 시트와 같다 (2026-12-15). 영웅 조합은 아직 없다. 히든(도박사)은 찾기 전 모습으로 ???를 보여 준다.

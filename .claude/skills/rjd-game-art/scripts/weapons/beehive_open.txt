@@ -1,0 +1,15 @@
+# 양봉가 벌통 (뚜껑 열림). 위가 열려 안쪽 벌집틀이 보임. 크기·grip은 beehive와 같음 (뚜껑 3줄 자리는 비움)
+grip 24 21
+................
+................
+................
+.BBBBBBBBBBBBBB.
+.BKYKYKYKYKYKYB.
+.BYOOOOOOOOOORB.
+.BYOOOOOOOOOORB.
+.BRRRRRRRRRRRRB.
+.BYYYYYYYYYYYYB.
+.BYOOOOOOOOOORB.
+.BYOOOBBBBOOORB.
+.BRRRRBKKBRRRRB.
+.BBBBBBBBBBBBBB.

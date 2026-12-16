@@ -1,0 +1,7 @@
+# 양봉가 장갑 낀 손 (벌통 모서리를 잡음). grip = 손 가운데
+grip 7 7
+.BBB.
+BHHMB
+BHMMB
+BMMNB
+.BBB.
