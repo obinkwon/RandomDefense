@@ -18,6 +18,8 @@ public class RecipeTablePanel : MonoBehaviour
     [SerializeField] private Button closeButton;
     [Tooltip("창 뒤를 어둡게 가리는 막. 누르면 창이 닫힌다.")]
     [SerializeField] private Button overlay;
+    [Tooltip("창을 여는 조합표 버튼. 이 버튼을 누른 것은 창 밖으로 치지 않는다.")]
+    [SerializeField] private RectTransform openButton;
 
     [Header("Art")]
     [SerializeField] private TMP_FontAsset font;
@@ -44,6 +46,14 @@ public class RecipeTablePanel : MonoBehaviour
         closeButton.onClick.AddListener(Close);
         overlay.onClick.AddListener(Close);
         filterChip.onClick.AddListener(() => SetFilter(null));
+    }
+
+    // 창과 가림막 밖(위쪽 한 줄, 아래쪽 버튼 등)을 눌러도 닫는다. 누른 버튼은 평소처럼 동작한다.
+    // 가림막을 누른 것은 가림막 버튼이 닫는다 (뒤 필드는 눌리지 않음).
+    private void Update()
+    {
+        if (OutsidePress.Pressed((RectTransform)transform, (RectTransform)overlay.transform, openButton))
+            Close();
     }
 
     public void Toggle()

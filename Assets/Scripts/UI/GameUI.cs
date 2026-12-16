@@ -84,6 +84,10 @@ public class GameUI : MonoBehaviour
 
     [Header("Panels")]
     [SerializeField] private RecipeTablePanel tablePanel;
+    [Tooltip("등급별 강화 창 (아래쪽 UI 자리를 꽉 채움)")]
+    [SerializeField] private UpgradePanel upgradePanel;
+    [Tooltip("조합표 버튼 오른쪽 강화 버튼")]
+    [SerializeField] private Button upgradeButton;
     [SerializeField] private SettingsPanel settingsPanel;
     [Tooltip("일시정지 팻말: 화면 전체를 덮는 어두운 막. 누르면 이어서 진행한다.")]
     [SerializeField] private Button pausePanel;
@@ -128,7 +132,19 @@ public class GameUI : MonoBehaviour
         if (pausePanel != null)
             pausePanel.onClick.AddListener(() => GameManager.Instance.ResumeGame());
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
-        tableButton.onClick.AddListener(tablePanel.Toggle);
+        // 조합표와 강화 창은 하나만 연다.
+        tableButton.onClick.AddListener(() =>
+        {
+            if (upgradePanel != null)
+                upgradePanel.Close();
+            tablePanel.Toggle();
+        });
+        if (upgradeButton != null && upgradePanel != null)
+            upgradeButton.onClick.AddListener(() =>
+            {
+                tablePanel.Close();
+                upgradePanel.Toggle();
+            });
         if (infoSkillButton != null)
             infoSkillButton.onClick.AddListener(() => TogglePopup(skillPopup));
         if (infoBuffButton != null)
@@ -259,7 +275,7 @@ public class GameUI : MonoBehaviour
         gradeTag.SetGrade(job.grade);
         roleTag.SetRole(job.role);
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
-        // 늘어난 값(농부 풍작, 받은 든든한 한 끼, 받은 집중 경호)은 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
+        // 늘어난 값(농부 풍작, 받은 든든한 한 끼, 받은 집중 경호, 등급 강화)은 더한 값 하나로 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
         float baseDamage = job.attackDamage + job.spellPower;
         bool hasAttack = unit.TryGetComponent(out JobAttack attack);
         float bonus = hasAttack ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
@@ -273,7 +289,8 @@ public class GameUI : MonoBehaviour
         string damageDown = DeltaText(-baseDamage * ironWall / 100f, 0);
         deltaDamage.text = damageUp.Length > 0 && damageDown.Length > 0 ? damageUp + " " + damageDown : damageUp + damageDown;
         float guard = hasAttack ? attack.GuardBonusPercent : 0f;
-        deltaSpeed.text = DeltaText(job.attackSpeed * guard / 100f, 2);
+        float speedBonus = hasAttack ? job.attackSpeed * (attack.AttackSpeedMultiplier - 1f) : 0f;
+        deltaSpeed.text = DeltaText(speedBonus, 2);
         deltaRange.text = DeltaText(0f, 0);
 
         // 특수공격 칸: 다른 직업을 고르면 자세한 설명은 닫는다. 값(풍작 %)은 열려 있는 동안 매 프레임 새로.

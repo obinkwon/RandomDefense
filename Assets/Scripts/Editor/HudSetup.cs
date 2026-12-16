@@ -107,6 +107,15 @@ public static class HudSetup
         tableImage.preserveAspect = true;
         Button table = tableRect.gameObject.AddComponent<Button>();
         table.targetGraphic = tableImage;
+        // 강화 버튼: 조합표 버튼 바로 오른쪽, 같은 크기 (간격 6 × 1.6)
+        RectTransform upgradeRect = NewRect("Button_Upgrade", lowerRow);
+        upgradeRect.sizeDelta = new Vector2(100, 100);
+        Anchor(upgradeRect, new Vector2(0, 0.5f), new Vector2(110, 0));
+        Image upgradeImage = upgradeRect.gameObject.AddComponent<Image>();
+        upgradeImage.sprite = LoadSprite("btn_upgrade");
+        upgradeImage.preserveAspect = true;
+        Button upgradeButton = upgradeRect.gameObject.AddComponent<Button>();
+        upgradeButton.targetGraphic = upgradeImage;
         TMP_Text enemy = Counter("Counter_Monster", lowerRow, 0, LowerCounter);
         TMP_Text crystal = Counter("Counter_Crystal", lowerRow, -250, LowerCounter);
 
@@ -131,6 +140,10 @@ public static class HudSetup
         Button move = TextButton("Button_Move", "이동", actionBar, 160);
         Button cancel = TextButton("Button_Cancel", "취소", actionBar, 160);
         actionBar.gameObject.SetActive(false);
+
+        // 등급별 강화 창: 아래쪽 UI 자리를 꽉 채운다 (카운터 줄·버튼 줄 위에 그린다).
+        UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, upgradeRect);
+        SetupUpgradeManager();
 
         // 안내 글자: 화면 정가운데
         RectTransform toast = NewRect("Toast", hud);
@@ -188,6 +201,11 @@ public static class HudSetup
         so.FindProperty("cancelButton").objectReferenceValue = cancel;
         so.FindProperty("toastText").objectReferenceValue = toastText;
         so.FindProperty("tablePanel").objectReferenceValue = tablePanel;
+        so.FindProperty("upgradePanel").objectReferenceValue = upgradePanel;
+        so.FindProperty("upgradeButton").objectReferenceValue = upgradeButton;
+        SerializedObject tableSo = new SerializedObject(tablePanel);
+        tableSo.FindProperty("openButton").objectReferenceValue = tableRect;
+        tableSo.ApplyModifiedProperties();
         so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
         so.FindProperty("pausePanel").objectReferenceValue = pausePanel;
         so.FindProperty("pauseSprite").objectReferenceValue = LoadSprite("btn_pause");
@@ -350,6 +368,202 @@ public static class HudSetup
 
         panel.gameObject.SetActive(false);
         return table;
+    }
+
+    // 등급별 강화 창 (세로형 미리보기: 아래쪽 UI 자리 left 8 · right 8 · bottom 6 · 높이 137, 1.6배).
+    // 테두리 frame_panel(미리보기 19px). 안쪽 여백 위 14 · 양옆 22 · 아래 21. 머리줄 51(제목 29 · 설명 18 · 닫기 54), 그 아래 6 띄워 칸 4개(간격 10).
+    // 칸: 돌 테두리(button_frame) 안에 등급 이름표 · Lv와 +% · 마나 결정 아이콘과 비용. 값은 UpgradePanel이 채운다.
+    private static UpgradePanel BuildUpgradePanel(RectTransform bottomArea, RectTransform openButton)
+    {
+        RectTransform panel = NewRect("UpgradePanel", bottomArea);
+        panel.anchorMin = Vector2.zero;
+        panel.anchorMax = Vector2.one;
+        panel.offsetMin = new Vector2(13, 10);
+        panel.offsetMax = new Vector2(-13, -2);
+        Tiled(panel, "frame_panel", 19f / 13f * 1.6f);
+
+        RectTransform header = NewRect("Header", panel);
+        header.anchorMin = new Vector2(0, 1);
+        header.anchorMax = new Vector2(1, 1);
+        header.pivot = new Vector2(0.5f, 1);
+        header.offsetMin = new Vector2(22, -14 - 51);
+        header.offsetMax = new Vector2(-22, -14);
+
+        RectTransform titleRect = NewRect("Title", header);
+        titleRect.anchorMin = Vector2.zero;
+        titleRect.anchorMax = new Vector2(0, 1);
+        titleRect.pivot = new Vector2(0, 0.5f);
+        titleRect.sizeDelta = new Vector2(160, 0);
+        TMP_Text title = Label(titleRect, "등급별 강화", 29);
+        title.raycastTarget = false;
+        title.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        title.fontStyle = FontStyles.Bold;
+        title.alignment = TextAlignmentOptions.MidlineLeft;
+        title.textWrappingMode = TextWrappingModes.NoWrap;
+
+        RectTransform subRect = NewRect("Subtitle", header);
+        subRect.anchorMin = Vector2.zero;
+        subRect.anchorMax = Vector2.one;
+        subRect.offsetMin = new Vector2(176, 0);
+        subRect.offsetMax = new Vector2(-64, 0);
+        TMP_Text sub = Label(subRect, "단계마다 피해량·공격속도 +10%", 18);
+        sub.color = new Color32(0xc9, 0xb0, 0x8a, 0xff);
+        sub.alignment = TextAlignmentOptions.MidlineLeft;
+        sub.textWrappingMode = TextWrappingModes.NoWrap;
+        sub.raycastTarget = false;
+
+        Button close = Place("Button_Close", header, new Vector2(1, 0.5f), Vector2.zero, 54);
+
+        RectTransform cellRow = NewRect("Cells", panel);
+        cellRow.anchorMin = Vector2.zero;
+        cellRow.anchorMax = Vector2.one;
+        cellRow.offsetMin = new Vector2(22, 21);
+        cellRow.offsetMax = new Vector2(-22, -14 - 51 - 6);
+        HorizontalLayoutGroup rowLayout = cellRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+        rowLayout.spacing = 10;
+        rowLayout.childControlWidth = true;
+        rowLayout.childControlHeight = true;
+        rowLayout.childForceExpandWidth = true;
+        rowLayout.childForceExpandHeight = true;
+
+        string[] names = { "Normal", "Advanced", "Rare", "Hero" };
+        Button[] cells = new Button[names.Length];
+        JobTag[] tags = new JobTag[names.Length];
+        TMP_Text[] levels = new TMP_Text[names.Length];
+        TMP_Text[] costs = new TMP_Text[names.Length];
+        GameObject[] icons = new GameObject[names.Length];
+        CanvasGroup[] groups = new CanvasGroup[names.Length];
+        Image[] flashes = new Image[names.Length];
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+
+        for (int i = 0; i < names.Length; i++)
+        {
+            RectTransform cell = NewRect("Cell_" + names[i], cellRow);
+            Image frame = Tiled(cell, "button_frame", 1.6f);
+            cells[i] = cell.gameObject.AddComponent<Button>();
+            cells[i].targetGraphic = frame;
+            groups[i] = cell.gameObject.AddComponent<CanvasGroup>();
+
+            // 강화 효과 막: 테두리 안쪽(10)을 등급 색으로 번쩍인다. 평소에는 투명 (UpgradePanel)
+            RectTransform flash = NewRect("Flash", cell);
+            Stretch(flash);
+            flash.offsetMin = new Vector2(10, 10);
+            flash.offsetMax = new Vector2(-10, -10);
+            flashes[i] = flash.gameObject.AddComponent<Image>();
+            flashes[i].color = Color.clear;
+            flashes[i].raycastTarget = false;
+
+            RectTransform content = NewRect("Content", cell);
+            Stretch(content);
+            VerticalLayoutGroup column = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.childAlignment = TextAnchor.MiddleCenter;
+            column.spacing = 2;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = false;
+            column.childForceExpandHeight = false;
+
+            RectTransform tag = Instantiate("Tag_Job", content);
+            tag.GetComponentInChildren<TMP_Text>().fontSize = 21;
+            tag.GetComponentInChildren<TMP_Text>().raycastTarget = false;
+            tag.GetComponent<Image>().raycastTarget = false;
+            tags[i] = tag.GetComponent<JobTag>();
+
+            levels[i] = CellText(content, "Level", font, 30);
+            levels[i].text = "Lv 0";
+
+            RectTransform costRow = NewRect("Cost", content);
+            HorizontalLayoutGroup costLayout = costRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            costLayout.childAlignment = TextAnchor.MiddleCenter;
+            costLayout.spacing = 5;
+            costLayout.childControlWidth = true;
+            costLayout.childControlHeight = true;
+            costLayout.childForceExpandWidth = false;
+            costLayout.childForceExpandHeight = false;
+            LayoutElement costHeight = costRow.gameObject.AddComponent<LayoutElement>();
+            costHeight.preferredHeight = 29;
+
+            RectTransform icon = NewRect("Icon", costRow);
+            Image iconImage = icon.gameObject.AddComponent<Image>();
+            iconImage.sprite = LoadSprite("icon_crystal");
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            LayoutElement iconSize = icon.gameObject.AddComponent<LayoutElement>();
+            iconSize.preferredWidth = iconSize.preferredHeight = 24;
+            icons[i] = icon.gameObject;
+
+            costs[i] = CellText(costRow, "Value", font, 29);
+            costs[i].text = "0";
+        }
+
+        UpgradePanel upgrade = panel.gameObject.AddComponent<UpgradePanel>();
+        SerializedObject so = new SerializedObject(upgrade);
+        so.FindProperty("closeButton").objectReferenceValue = close;
+        so.FindProperty("openButton").objectReferenceValue = openButton;
+        SetArray(so.FindProperty("cells"), cells);
+        SetArray(so.FindProperty("gradeTags"), tags);
+        SetArray(so.FindProperty("levelTexts"), levels);
+        SetArray(so.FindProperty("costTexts"), costs);
+        SetArray(so.FindProperty("costIcons"), icons);
+        SetArray(so.FindProperty("cellGroups"), groups);
+        SetArray(so.FindProperty("flashes"), flashes);
+        so.ApplyModifiedProperties();
+
+        panel.gameObject.SetActive(false);
+        return upgrade;
+    }
+
+    // 강화 칸 글자 (미리보기 13px × 1.6). 레이아웃 안에서 글자 폭만큼, 높이는 height.
+    private static TMP_Text CellText(RectTransform parent, string name, TMP_FontAsset font, float height)
+    {
+        RectTransform rt = NewRect(name, parent);
+        TextMeshProUGUI text = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        text.font = font;
+        text.fontSize = 21;
+        text.fontStyle = FontStyles.Bold;
+        text.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.raycastTarget = false;
+        LayoutElement size = rt.gameObject.AddComponent<LayoutElement>();
+        size.preferredHeight = height;
+        return text;
+    }
+
+    private static void SetArray(SerializedProperty property, Object[] values)
+    {
+        property.arraySize = values.Length;
+        for (int i = 0; i < values.Length; i++)
+            property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+    }
+
+    // 강화 단계를 들고 있는 UpgradeManager를 마나 결정 관리자 옆에 붙이고, 수치 에셋(없으면 만듦)을 연결한다.
+    private static void SetupUpgradeManager()
+    {
+        const string assetPath = "Assets/Data/Upgrades/UpgradeTable.asset";
+        ManaCrystalManager mana = Object.FindFirstObjectByType<ManaCrystalManager>();
+        if (mana == null)
+        {
+            Debug.LogError("ManaCrystalManager를 찾지 못해 UpgradeManager를 붙이지 못했습니다.");
+            return;
+        }
+
+        UpgradeTable table = AssetDatabase.LoadAssetAtPath<UpgradeTable>(assetPath);
+        if (table == null)
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Data/Upgrades"))
+                AssetDatabase.CreateFolder("Assets/Data", "Upgrades");
+            table = ScriptableObject.CreateInstance<UpgradeTable>();
+            AssetDatabase.CreateAsset(table, assetPath);
+            AssetDatabase.SaveAssets();
+        }
+
+        UpgradeManager manager = mana.GetComponent<UpgradeManager>();
+        if (manager == null)
+            manager = Undo.AddComponent<UpgradeManager>(mana.gameObject);
+        SerializedObject so = new SerializedObject(manager);
+        so.FindProperty("table").objectReferenceValue = table;
+        so.ApplyModifiedProperties();
     }
 
     // 클리어·게임 오버 화면 (F-10). 화면 전체를 어둡게 가리고(뒤 버튼·필드는 눌리지 않음) 가운데에 결과 창.
