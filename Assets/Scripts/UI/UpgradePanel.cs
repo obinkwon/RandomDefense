@@ -165,7 +165,7 @@ public class UpgradePanel : MonoBehaviour
             if (level != shownLevels[i])
             {
                 shownLevels[i] = level;
-                levelTexts[i].text = $"Lv {level} <color=#7DFF8A>+{level * upgrades.DamageStep:0.##}%</color>";
+                levelTexts[i].text = $"Lv {level}\n<color=#7DFF8A>+{level * upgrades.DamageStep:0.##}%</color>";
             }
 
             if (cost != shownCosts[i] || poor != shownPoor[i])

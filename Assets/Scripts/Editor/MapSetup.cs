@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 // MapLayout(글자 배열)으로 열린 씬에 Tilemap 맵, 직업 배치 칸(S), 적 순환 경로(R부터)를 깐다.
-// 맵 가운데가 원점, 1칸 = 1유닛. 카메라는 세로 화면 기준으로 가운데 5칸 폭에 맞춘다 (CameraFit).
+// 맵 가운데가 원점, 1칸 = 1유닛. 카메라는 세로 화면 기준으로 가운데 6칸(길 고리) 폭에 맞춘다 (CameraFit).
 public static class MapSetup
 {
     private const string TileDir = "Assets/Data/Maps/Tiles/";
@@ -241,11 +241,14 @@ public static class MapSetup
         return tile;
     }
 
-    // 세로형 미리보기(combine-preview-portrait.html): 화면 폭 = 가운데 5칸, 화면 위쪽 끝 = 맵 맨 위에서 60/90칸 아래,
-    // 화면 높이는 975/90칸 이상. 실제 크기는 화면 비율에 맞춰 CameraFit이 정한다.
-    private const float VisibleWidth = 5f;
-    private const float ScreenCells = 975f / 90f;
-    private const float TopInset = 60f / 90f;
+    // 세로형 미리보기(combine-preview-portrait.html, 450×975): 맵을 맵 가운데(화면 y 480) 기준 0.83배로 줄여 한 칸 74.7px,
+    // 화면 폭 = 길 고리 6칸(448px). 미리보기 맵 맨 위(줄이기 전 y -60)는 줄인 뒤 화면 y 480 - 540 × 0.83 = 31.8에 온다.
+    // 화면 높이는 975/74.7칸 이상. 실제 크기는 화면 비율에 맞춰 CameraFit이 정한다.
+    private const float MapScale = 0.83f;
+    private const float CellPx = 90f * MapScale;
+    private const float VisibleWidth = 450f / CellPx;
+    private const float ScreenCells = 975f / CellPx;
+    private const float TopInset = (480f - 540f * MapScale) / CellPx; // 화면 위쪽 끝에서 맵 맨 위까지 (칸)
 
     private static void FitCamera(int height)
     {
@@ -259,7 +262,7 @@ public static class MapSetup
         Undo.RecordObject(cam.gameObject, "맵 배치");
         cam.gameObject.tag = "MainCamera";
         cam.orthographic = true;
-        float top = height / 2f - TopInset;
+        float top = height / 2f + TopInset;
         cam.orthographicSize = ScreenCells / 2f;
         cam.transform.position = new Vector3(0f, top - ScreenCells / 2f, -10f);
 

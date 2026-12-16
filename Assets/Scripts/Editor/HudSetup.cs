@@ -13,6 +13,8 @@ public static class HudSetup
 {
     private const string PrefabDir = "Assets/Prefabs/UI/";
     private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
+    // 기준 화면(미리보기 450×975)에서 아래쪽 UI 자리 높이: 길 아래 끝 704 + 4 = 708 → (975 - 708) × 1.6
+    private const float BottomAreaHeight = 427f;
 
     [MenuItem("RandomDefense/HUD 배치")]
     private static void Build()
@@ -81,18 +83,18 @@ public static class HudSetup
         Button pause = Place("Button_Pause", topMenu, new Vector2(1, 1), new Vector2(0, -220), 100);
         topMenu.gameObject.SetActive(false);
 
-        // 아래쪽 UI 자리: 길 맨 아래 끝부터 화면(안전 영역) 아래 끝까지. 기준 화면에서는 높이 230,
-        // 세로로 더 긴 화면에서는 길 아래 남는 높이만큼 커진다 (BottomUiArea). 카운터 줄은 위쪽 끝, 버튼 줄은 아래쪽 끝에 붙인다.
+        // 아래쪽 UI 자리: 길 맨 아래 끝 4px(→ 6.4) 밑부터 화면(안전 영역) 아래 끝까지 (BottomUiArea가 매 프레임 맞춘다).
+        // 기준 화면에서는 길 아래 끝이 미리보기 y 704 → 높이 (975 - 708) × 1.6 = 427. 카운터 줄은 위쪽 끝, 버튼 줄은 아래쪽 끝에 붙인다.
         RectTransform bottomArea = NewRect("BottomArea", hud);
         bottomArea.anchorMin = new Vector2(0, 0);
         bottomArea.anchorMax = new Vector2(1, 0);
         bottomArea.pivot = new Vector2(0.5f, 0);
         bottomArea.offsetMin = Vector2.zero;
-        bottomArea.offsetMax = new Vector2(0, 230); // 기준 화면 높이. 실행하면 BottomUiArea가 맞춘다
-        bottomArea.gameObject.AddComponent<BottomUiArea>();
+        bottomArea.offsetMax = new Vector2(0, BottomAreaHeight); // 기준 화면 높이. 실행하면 BottomUiArea가 맞춘다
+        BottomUiArea bottomUi = bottomArea.gameObject.AddComponent<BottomUiArea>();
 
-        // 아래쪽 한 줄 (미리보기 bottom 81): 왼쪽 끝 조합표 버튼 62, 오른쪽 끝 마나 결정·적 수 150×48 (간격 6).
-        // 아래쪽 UI 자리 위쪽 끝에 붙인다 (기준 화면에서 아래 130~230).
+        // 아래쪽 한 줄 (미리보기 높이 62): 왼쪽 끝 조합표·강화 버튼 62, 오른쪽 끝 마나 결정·적 수 150×48 (간격 6).
+        // 아래쪽 UI 자리 위쪽 끝(길 아래 끝 바로 밑)에 붙인다.
         RectTransform lowerRow = NewRect("LowerRow", bottomArea);
         lowerRow.anchorMin = new Vector2(0, 1);
         lowerRow.anchorMax = new Vector2(1, 1);
@@ -141,7 +143,7 @@ public static class HudSetup
         Button cancel = TextButton("Button_Cancel", "취소", actionBar, 160);
         actionBar.gameObject.SetActive(false);
 
-        // 등급별 강화 창: 아래쪽 UI 자리를 꽉 채운다 (카운터 줄·버튼 줄 위에 그린다).
+        // 등급별 강화 창: 아래쪽 카운터 줄 4px(→ 6.4) 밑부터 화면 아래 6px(→ 10) 위까지 (버튼 줄 위에 그린다).
         UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, upgradeRect);
         SetupUpgradeManager();
 
@@ -156,7 +158,7 @@ public static class HudSetup
 
         BuildBossHpBar(hud);
 
-        // 직업 정보: 위쪽 한 줄을 덮는다. < 버튼보다 나중에 만들어 위에 그린다 (보스 연출보다는 아래).
+        // 직업 정보: 위쪽 카운터 줄 바로 아래. < 버튼보다 나중에 만들어 위에 그린다 (보스 연출보다는 아래).
         SerializedObject so = new SerializedObject(gameUI);
         BuildJobInfo(hud, so);
 
@@ -170,7 +172,14 @@ public static class HudSetup
         bossSo.ApplyModifiedProperties();
 
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
-        RecipeTablePanel tablePanel = BuildRecipeTable(hud);
+        RecipeTablePanel tablePanel = BuildRecipeTable(hud, out RectTransform tableDim);
+        // 조합표와 뒤 어둡게 덮는 층은 아래쪽 카운터 줄 4px(→ 6.4) 위까지
+        SerializedObject bottomSo = new SerializedObject(bottomUi);
+        SerializedProperty above = bottomSo.FindProperty("above");
+        above.arraySize = 2;
+        above.GetArrayElementAtIndex(0).objectReferenceValue = tableDim;
+        above.GetArrayElementAtIndex(1).objectReferenceValue = tablePanel.transform;
+        bottomSo.ApplyModifiedProperties();
 
         // 일시정지 팻말: 조합표 위, 설정 창 아래
         Button pausePanel = BuildPause(hud);
@@ -186,7 +195,6 @@ public static class HudSetup
         so.FindProperty("stageText").objectReferenceValue = stage;
         so.FindProperty("timeText").objectReferenceValue = time;
         so.FindProperty("enemyText").objectReferenceValue = enemy;
-        so.FindProperty("counterGroup").objectReferenceValue = counterGroup.gameObject;
         so.FindProperty("menuToggle").objectReferenceValue = toggleButton;
         so.FindProperty("menuChevron").objectReferenceValue = chevron;
         so.FindProperty("closeSprite").objectReferenceValue = LoadSprite("btn_close");
@@ -237,14 +245,15 @@ public static class HudSetup
         Debug.Log("HUD 배치 완료. 설정 버튼은 아직 기능이 연결되지 않았습니다. Ctrl+S로 저장하세요.");
     }
 
-    // 조합표 창 (세로형 미리보기 434×800, 1.6배). 위쪽 한 줄 아래부터 아래 버튼 줄 위까지 어둡게 가리고, 그 위에 창을 띄운다.
+    // 조합표 창 (세로형 미리보기 폭 434, 1.6배). 위쪽 한 줄 아래부터 아래 카운터 줄 위 4px까지 어둡게 가리고, 그 위에 창을 띄운다.
+    // 창 아래 끝도 같은 곳. 아래 끝은 BottomUiArea가 길 위치에 맞춰 옮긴다 (여기 값은 기준 화면).
     // 머리줄 아래 가로 등급 탭, 그 아래 1열 카드 목록. 탭·카드는 RecipeTablePanel이 열 때 만든다.
-    private static RecipeTablePanel BuildRecipeTable(RectTransform hud)
+    private static RecipeTablePanel BuildRecipeTable(RectTransform hud, out RectTransform dim)
     {
-        RectTransform dim = NewRect("CombineTableDim", hud);
+        dim = NewRect("CombineTableDim", hud);
         dim.anchorMin = Vector2.zero;
         dim.anchorMax = Vector2.one;
-        dim.offsetMin = new Vector2(0, 128);
+        dim.offsetMin = new Vector2(0, BottomAreaHeight + 6.4f);
         dim.offsetMax = new Vector2(0, -122);
         dim.gameObject.AddComponent<Image>().color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.55f);
         Button overlay = dim.gameObject.AddComponent<Button>();
@@ -252,10 +261,10 @@ public static class HudSetup
         dim.gameObject.SetActive(false);
 
         RectTransform panel = NewRect("CombineTablePanel", hud);
-        panel.anchorMin = new Vector2(0, 1);
-        panel.anchorMax = new Vector2(1, 1);
+        panel.anchorMin = Vector2.zero;
+        panel.anchorMax = Vector2.one;
         panel.pivot = new Vector2(0.5f, 1);
-        panel.offsetMin = new Vector2(13, -134 - 1280);
+        panel.offsetMin = new Vector2(13, BottomAreaHeight + 6.4f);
         panel.offsetMax = new Vector2(-13, -134);
         Tiled(panel, "frame_panel", 3.2f);
 
@@ -379,7 +388,7 @@ public static class HudSetup
         panel.anchorMin = Vector2.zero;
         panel.anchorMax = Vector2.one;
         panel.offsetMin = new Vector2(13, 10);
-        panel.offsetMax = new Vector2(-13, -2);
+        panel.offsetMax = new Vector2(-13, -100 - 6.4f); // 카운터 줄 높이 100 + 간격
         Tiled(panel, "frame_panel", 19f / 13f * 1.6f);
 
         RectTransform header = NewRect("Header", panel);
@@ -469,8 +478,9 @@ public static class HudSetup
             tag.GetComponent<Image>().raycastTarget = false;
             tags[i] = tag.GetComponent<JobTag>();
 
-            levels[i] = CellText(content, "Level", font, 30);
-            levels[i].text = "Lv 0";
+            levels[i] = CellText(content, "Level", font, 56); // 두 줄: Lv / +% (UpgradePanel)
+            levels[i].lineSpacing = -10;
+            levels[i].text = "Lv 0\n<color=#7DFF8A>+0%</color>";
 
             RectTransform costRow = NewRect("Cost", content);
             HorizontalLayoutGroup costLayout = costRow.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -653,7 +663,8 @@ public static class HudSetup
         return image;
     }
 
-    // 직업 정보 (세로형 미리보기: 위쪽 434×176, 1.6배). 위쪽 한 줄(카운터·< 버튼)을 덮고, 떠 있는 동안 그 둘은 숨는다 (GameUI).
+    // 직업 정보 (세로형 미리보기: 화면 폭 450 × 176, 1.6배). 위쪽 카운터 줄 바로 아래(위에서 115), 카운터·< 버튼은 그대로 보인다.
+    // 보스 체력바가 떠 있으면 GameUI가 그 아래(173)로 내린다.
     // 왼쪽 대기 그림·이름, 가운데 등급·역할·공격 타입 / 피해량·공격 속도·사거리 / 특수공격, 오른쪽 가운데 판매 가격.
     private static void BuildJobInfo(RectTransform hud, SerializedObject so)
     {
@@ -661,8 +672,8 @@ public static class HudSetup
         panel.anchorMin = new Vector2(0, 1);
         panel.anchorMax = new Vector2(1, 1);
         panel.pivot = new Vector2(0.5f, 1);
-        panel.offsetMin = new Vector2(13, -6 - 282);
-        panel.offsetMax = new Vector2(-13, -6);
+        panel.offsetMin = new Vector2(0, -115 - 282);
+        panel.offsetMax = new Vector2(0, -115);
         Tiled(panel, "counter_panel", 3.2f);
 
         // 안쪽 칸은 테두리 안쪽(위 14 · 아래 12) 사이 가운데에 왼쪽 묶음과 가운데 묶음(높이 126 → 202)을 둔다.
@@ -700,11 +711,23 @@ public static class HudSetup
         JobTag roleTag = FixedTag(tagLine, 147);
         JobTag attackTypeTag = FixedTag(tagLine, 80);
 
-        // 수치: 칸 폭 고정 101 · 117 · 74 (→ 162 · 187 · 118). 이름표(#6b5640, 12 → 19) + 10 + 숫자(15 → 24).
+        // 수치: 세 칸 같은 폭 (오른쪽 끝까지). 이름표(#6b5640, 12 → 19) + 10 + 숫자(15 → 24).
         // 늘거나 준 값(+ 초록, - 빨강, 12 → 19)은 숫자 바로 아래에 겹쳐 쓴다.
-        StatCell damage = BuildStatCell(panel, "Damage", "피해량", 195, 162);
-        StatCell speed = BuildStatCell(panel, "Speed", "공격속도", 195 + 162, 187);
-        StatCell range = BuildStatCell(panel, "Range", "사거리", 195 + 162 + 187, 118);
+        // 세 칸은 x 195부터 창 오른쪽 안쪽(-32)까지 같은 폭으로 나눈다.
+        RectTransform stats = NewRect("Stats", panel);
+        stats.anchorMin = new Vector2(0, 0.5f);
+        stats.anchorMax = new Vector2(1, 0.5f);
+        stats.pivot = new Vector2(0.5f, 0.5f);
+        stats.offsetMin = new Vector2(195, 13 - 19);
+        stats.offsetMax = new Vector2(-32, 13 + 19);
+        HorizontalLayoutGroup statRow = stats.gameObject.AddComponent<HorizontalLayoutGroup>();
+        statRow.childControlWidth = true;
+        statRow.childControlHeight = true;
+        statRow.childForceExpandWidth = true;
+        statRow.childForceExpandHeight = true;
+        StatCell damage = BuildStatCell(stats, "Damage", "피해량");
+        StatCell speed = BuildStatCell(stats, "Speed", "공격속도");
+        StatCell range = BuildStatCell(stats, "Range", "사거리");
 
         // 특수공격 칸: 왼쪽 정렬 네모(40 → 64)에 스킬 아이콘(32 → 51), 아이콘이 없으면 이름 첫 글자(20 → 32).
         // 누르면 창 아래에 자세한 설명. 특수공격이 없으면 그 자리는 비워 둔다.
@@ -793,9 +816,12 @@ public static class HudSetup
     }
 
     // 수치 칸 하나: 이름표(#6b5640, 높이 22 → 35, 글자 12 → 19) + 10 + 숫자(15 → 24). 늘거나 준 값은 숫자 바로 아래(위끝에서 1 → 2 띄움).
-    private static StatCell BuildStatCell(RectTransform panel, string name, string label, float x, float width)
+    private static StatCell BuildStatCell(RectTransform stats, string name, string label)
     {
-        RectTransform cell = InfoLine(panel, name, x, 13, width, 38);
+        RectTransform cell = NewRect(name, stats);
+        LayoutElement equal = cell.gameObject.AddComponent<LayoutElement>(); // 글자 길이와 상관없이 같은 폭
+        equal.minWidth = equal.preferredWidth = 0;
+        equal.flexibleWidth = 1;
         HorizontalLayoutGroup row = cell.gameObject.AddComponent<HorizontalLayoutGroup>();
         row.childAlignment = TextAnchor.MiddleLeft;
         row.spacing = 10;

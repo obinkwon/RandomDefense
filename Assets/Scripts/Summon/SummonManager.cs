@@ -274,6 +274,19 @@ public class SummonManager : MonoBehaviour
         return root;
     }
 
+    // 배치 칸 맨 위 줄의 위 끝 월드 y (칸 가운데에서 반 칸 위). 없으면 NaN. 직업 정보 창이 이 아래로 넘지 않게 쓴다 (GameUI).
+    public float SlotTopY
+    {
+        get
+        {
+            float y = float.NegativeInfinity;
+            foreach (Transform s in slots)
+                if (s != null)
+                    y = Mathf.Max(y, s.position.y);
+            return float.IsNegativeInfinity(y) ? float.NaN : y + 0.5f;
+        }
+    }
+
     // 칸 간격이 1이라 반 칸 안에 있으면 그 칸으로 본다. 없으면 -1.
     public int SlotAt(Vector2 world)
     {

@@ -12,33 +12,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0781e7db2c804bbca0b723636d62e046, type: 3}
   m_Name: DefaultMap
   m_EditorClassIdentifier: Assembly-CSharp::MapLayout
-  rows: 'BBB.BBB
+  rows: 'BBB..BBB
 
-    ..BBTB.
+    ..BBTBB.
 
-    .R====B
+    .R=====B
 
-    T=ooo=T
+    T=oooo=T
 
-    B=ooo=T
+    B=oooo=T
 
-    B=ooo=T
+    B=oooo=T
 
-    .=ooo=B
+    .=oooo=B
 
-    B=ooo=B
+    B=oooo=B
 
-    T=ooo=.
+    T======B
 
-    T=====B
+    TBBTB.BT
 
-    TBBTB.T
+    B.TTBBTB
 
-    B.TTBBT
+    BBTB.TTB
 
-    BBTB.TT
+    .TTBBTBT
 
-    .TTBBTB'
+    B.BTTB.B'
   grass:
   - {fileID: 21300000, guid: 1a03add6c0354a6bb297de5bad1d2e2f, type: 3}
   pathVertical: {fileID: 21300000, guid: ff7a53b5233e43e88c03116ed7f82513, type: 3}

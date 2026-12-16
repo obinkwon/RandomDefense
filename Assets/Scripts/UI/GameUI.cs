@@ -21,8 +21,6 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text enemyText;
 
     [Header("Job Info (직업을 고르면 위쪽 한 줄 자리에)")]
-    [Tooltip("위쪽 카운터 3개 묶음. 직업 정보가 뜨면 숨긴다.")]
-    [SerializeField] private GameObject counterGroup;
     [SerializeField] private GameObject infoPanel;
     [SerializeField] private Image infoPortrait;
     [SerializeField] private TMP_Text infoName;
@@ -245,13 +243,34 @@ public class GameUI : MonoBehaviour
             toastText.gameObject.SetActive(false);
     }
 
-    // 직업 정보 (F-23). 떠 있는 동안 위쪽 카운터와 < 버튼(펼친 메뉴 포함)을 가린다.
+    // 직업 정보 창 아래로 배치 칸 바로 위 길이 InfoRoadPeek칸만큼 보이게 하는 배율 (위 끝 기준으로 통째로 줄인다). 넘지 않으면 1.
+    private const float InfoRoadPeek = 0.4f; // 칸 (1 = 길 한 줄 전부)
+
+    private static float InfoFitScale(RectTransform info, float top)
+    {
+        Camera cam = Camera.main;
+        RectTransform parent = info.parent as RectTransform;
+        Canvas canvas = info.GetComponentInParent<Canvas>();
+        float slotTop = SummonManager.Instance.SlotTopY;
+        if (cam == null || parent == null || canvas == null || float.IsNaN(slotTop))
+            return 1f;
+
+        Canvas root = canvas.rootCanvas;
+        Camera uiCam = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+        Vector3 screen = cam.WorldToScreenPoint(new Vector3(0f, slotTop + InfoRoadPeek, 0f));
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, uiCam, out Vector2 local))
+            return 1f;
+
+        float room = parent.rect.yMax + top - local.y; // 창 위 끝부터 보이는 길 위 끝까지
+        return Mathf.Clamp(room / info.rect.height, 0.1f, 1f);
+    }
+
+    // 직업 정보 (F-23). 위쪽 카운터 바로 아래(미리보기 y 72 → 115), 보스 체력바가 떠 있으면 그 아래(108 → 173).
+    // 카운터와 < 버튼은 그대로 보이고, 펼친 메뉴만 접는다 (창이 메뉴 자리를 덮으므로).
     private void UpdateInfo(JobUnit unit)
     {
         bool show = unit != null;
         infoPanel.SetActive(show);
-        counterGroup.SetActive(!show);
-        menuToggle.gameObject.SetActive(!show);
         if (show && topMenu.activeSelf)
             SetMenuOpen(false);
         if (!show)
@@ -259,6 +278,12 @@ public class GameUI : MonoBehaviour
             skillUnit = null;
             return;
         }
+
+        RectTransform infoRect = (RectTransform)infoPanel.transform;
+        bool bossBar = BossHpBar.Instance != null && BossHpBar.Instance.Showing;
+        float infoTop = bossBar ? -173f : -115f;
+        infoRect.anchoredPosition = new Vector2(infoRect.anchoredPosition.x, infoTop);
+        infoRect.localScale = Vector3.one * InfoFitScale(infoRect, infoTop);
 
         JobData job = unit.JobData;
         // 모든 직업 같은 배율: 그림 1px = 1.725 (미리보기 256 그림을 138px × 1.6, 게임 그림은 128 기준)

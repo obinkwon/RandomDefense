@@ -25,6 +25,9 @@ public class BossHpBar : MonoBehaviour
     private float trailing;   // 주황 칸 비율
     private float lastHit;
 
+    // 바가 화면에 떠 있는지 (직업 정보 창이 그 아래로 내려간다, GameUI)
+    public bool Showing => bar.activeSelf;
+
     private void Awake()
     {
         Instance = this;
