@@ -551,8 +551,14 @@ public static class HudSetup
         so.FindProperty("skillPopupValue").objectReferenceValue = popup.value;
         so.FindProperty("infoBuffButton").objectReferenceValue = buffButton;
         so.FindProperty("buffPopup").objectReferenceValue = buffPopup.root;
-        so.FindProperty("buffPopupNames").objectReferenceValue = buffPopup.names;
-        so.FindProperty("buffPopupValues").objectReferenceValue = buffPopup.values;
+        SerializedProperty buffNames = so.FindProperty("buffPopupNames");
+        SerializedProperty buffValues = so.FindProperty("buffPopupValues");
+        buffNames.arraySize = buffValues.arraySize = buffPopup.names.Length;
+        for (int i = 0; i < buffPopup.names.Length; i++)
+        {
+            buffNames.GetArrayElementAtIndex(i).objectReferenceValue = buffPopup.names[i];
+            buffValues.GetArrayElementAtIndex(i).objectReferenceValue = buffPopup.values[i];
+        }
         so.FindProperty("infoPrice").objectReferenceValue = price;
         panel.gameObject.SetActive(false);
     }
@@ -657,26 +663,38 @@ public static class HudSetup
         return new SkillPopup { root = root.gameObject, icon = icon, name = name, description = description, value = value };
     }
 
-    // 받은 버프 자세히: 특수공격 자세히와 같은 창. 한 줄에 이름(17 → 27, 금색) 왼쪽 · 값(초록) 오른쪽, 받은 것 전부.
-    // 이름과 값은 글 두 개에 줄을 맞춰 쓴다 (GameUI).
-    private static (GameObject root, TMP_Text names, TMP_Text values) BuildBuffPopup(RectTransform panel)
+    // 받은 버프 자세히: 특수공격 자세히와 같은 창. 한 줄에 이름(17 → 27, 금색) 왼쪽 · 값(13 → 21, 초록) 오른쪽, 받은 것 전부.
+    // 줄마다 따로 칸: 값은 제 길이만큼, 이름은 남은 폭을 쓴다. 글자 크기가 달라도 줄이 어긋나거나 겹치지 않는다 (GameUI).
+    private const int BuffPopupRows = 4;
+    private static (GameObject root, TMP_Text[] names, TMP_Text[] values) BuildBuffPopup(RectTransform panel)
     {
         RectTransform root = PopupFrame(panel, "BuffPopup");
-        RectTransform rows = NewRect("Rows", root);
-        HorizontalLayoutGroup row = rows.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.spacing = 16;
-        row.childControlWidth = true;
-        row.childControlHeight = true;
-        row.childForceExpandWidth = true;
-        row.childForceExpandHeight = false;
+        var names = new TMP_Text[BuffPopupRows];
+        var values = new TMP_Text[BuffPopupRows];
+        for (int i = 0; i < BuffPopupRows; i++)
+        {
+            RectTransform rowRect = NewRect("Row" + i, root);
+            HorizontalLayoutGroup row = rowRect.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 16;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
 
-        TMP_Text names = InfoText(rows, 27);
-        names.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
-        names.lineSpacing = 10;
-        TMP_Text values = InfoText(rows, 27);
-        values.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
-        values.alignment = TextAlignmentOptions.Right;
-        values.lineSpacing = 10;
+            TMP_Text name = InfoText(rowRect, 27);
+            name.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+            name.textWrappingMode = TextWrappingModes.Normal;   // 이름이 길면 값 칸을 덮지 않고 줄바꿈
+            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            TMP_Text value = InfoText(rowRect, 21);
+            value.color = new Color32(0x7d, 0xff, 0x8a, 0xff);
+            value.alignment = TextAlignmentOptions.Right;
+            value.gameObject.AddComponent<LayoutElement>().minWidth = 170;   // "공격속도 +100%"가 들어가는 폭
+
+            names[i] = name;
+            values[i] = value;
+            rowRect.gameObject.SetActive(false);
+        }
 
         root.gameObject.SetActive(false);
         return (root.gameObject, names, values);

@@ -71,6 +71,12 @@ public class Enemy : MonoBehaviour
     private bool raged;
     private SpriteRenderer dust;
 
+    // 철벽 (오크 대장). 미리보기: 이펙트 아래 가운데가 발밑에서 20px 아래, 한 장 0.12초. 철벽 중에는 이펙트 없이 몸 색만 쇠 회색.
+    private static readonly Color GuardTint = new Color(0.7f, 0.72f, 0.78f);
+    private const float GuardStartDrop = 20f / 109f;
+    private const float GuardFramesPerSecond = 1f / 0.12f;
+    private bool guarded;
+
     // 분열 (슬라임 킹). 미리보기: 한 장 0.12초, 이펙트 아래 가운데가 보스 발밑에서 앞으로 24px, 4번째 장(웅덩이)에서 작은 슬라임이 나옴.
     private const float SplitFrameTime = 0.12f;
     private const float SplitAhead = 24f / 109f;
@@ -101,6 +107,7 @@ public class Enemy : MonoBehaviour
         corrodeRate = corrodeTimer = 0f;
         breakAt = corrodeAt = 0f;
         raged = false;
+        guarded = false;
         dust = null;
         splitsDone = 0;
         splitEffects.Clear();
@@ -298,6 +305,9 @@ public class Enemy : MonoBehaviour
         if (damage <= 0f || !IsAlive)
             return;
 
+        if (guarded)
+            damage *= 1f - enemyData.guardDamageReduction / 100f;
+
         currentHp -= damage;
         UpdateHpBar();
 
@@ -309,7 +319,25 @@ public class Enemy : MonoBehaviour
 
         if (enemyData.rageAtHalfHp && !raged && currentHp <= maxHp * 0.5f)
             Rage();
+        if (enemyData.guardAtHalfHp && !guarded && currentHp <= maxHp * 0.5f)
+            Guard();
         CheckSplit();
+    }
+
+    // 철벽: 철벽 시작 이펙트 한 번(몸 뒤) → 몸이 쇠 회색, 이후 받는 피해 감소. 이동 속도는 그대로.
+    private void Guard()
+    {
+        guarded = true;
+        spriteRenderer.color = GuardTint;
+        UpdateSlowLook();
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+
+        GameObject burst = EffectLibrary.Play(lib.orcChiefGuardStart, transform.position - new Vector3(0f, GuardStartDrop, 0f), -1, GuardFramesPerSecond);
+        if (burst != null)
+            burst.transform.SetParent(transform, true);
     }
 
     // 체력이 splitEveryHpPercent만큼 줄 때마다 한 번씩 분열. 한 번에 크게 맞아 여러 칸을 넘으면 그만큼 분열한다.
@@ -419,11 +447,11 @@ public class Enemy : MonoBehaviour
         UpdateSlowLook();
     }
 
-    // 느려진 동안 몸을 하늘색으로 보인다. 분노한 보스는 느려져도 분노 색(붉은색) 그대로 둔다.
+    // 느려진 동안 몸을 하늘색으로 보인다. 분노·철벽 중인 보스는 느려져도 그 색(붉은색·쇠 회색) 그대로 둔다.
     private void UpdateSlowLook()
     {
         EffectLibrary lib = EffectLibrary.Instance;
-        bool show = IsSlowed && !raged && lib != null && lib.enemySlow != null;
+        bool show = IsSlowed && !raged && !guarded && lib != null && lib.enemySlow != null;
         spriteRenderer.sharedMaterial = show ? lib.enemySlow : baseMaterial;
     }
 

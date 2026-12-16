@@ -19,4 +19,13 @@ MonoBehaviour:
   defense: 20
   magicResist: 10
   crystalReward: 60
-  gimmick: "\uccb4\ub825\uc774 \uc904 \ub54c\ub9c8\ub2e4 \uc624\ud06c \ubd80\ud558 \uc18c\ud658"
+  hopMovement: 0
+  idleSprite: {fileID: 21300000, guid: ba07953ca0914f5ba64175a54f0b557b, type: 3}
+  moveFrames:
+  - {fileID: 21300000, guid: f6efbf05f0e846208d33c1bd1dd5ac0a, type: 3}
+  - {fileID: 21300000, guid: 51baf43bc8884a4ba5dd877bb23ae00c, type: 3}
+  - {fileID: 21300000, guid: 5ad4f78a1c5d4fa68e1fce7bdabd5505, type: 3}
+  - {fileID: 21300000, guid: 1454a0b85efe46e1ae572d69e4bf9971, type: 3}
+  gimmick: "\uccb4\ub825 \uc808\ubc18 \uc544\ub798\uc5d0\uc11c \ubc1b\ub294 \ud53c\ud574 10% \uac10\uc18c (\ucca0\ubcbd)"
+  guardAtHalfHp: 1
+  guardDamageReduction: 10

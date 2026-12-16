@@ -52,8 +52,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Button infoBuffButton;
     [SerializeField] private GameObject buffPopup;
     [Tooltip("받은 버프 목록: 이름(왼쪽)과 값(오른쪽)을 줄 맞춰 두 글에")]
-    [SerializeField] private TMP_Text buffPopupNames;
-    [SerializeField] private TMP_Text buffPopupValues;
+    [SerializeField] private TMP_Text[] buffPopupNames;   // 줄마다 이름 · 값 (줄 칸 = 부모)
+    [SerializeField] private TMP_Text[] buffPopupValues;
     [SerializeField] private TMP_Text infoPrice;
 
     [Header("Top Menu (오른쪽 위)")]
@@ -324,8 +324,15 @@ public class GameUI : MonoBehaviour
                     names.Add("집중 경호 (경호원)");
                     values.Add($"공격속도 +{guard:0.##}%");
                 }
-                buffPopupNames.text = string.Join("\n", names);
-                buffPopupValues.text = string.Join("\n", values);
+                for (int i = 0; i < buffPopupNames.Length; i++)
+                {
+                    bool used = i < names.Count;
+                    buffPopupNames[i].transform.parent.gameObject.SetActive(used);
+                    if (!used)
+                        continue;
+                    buffPopupNames[i].text = names[i];
+                    buffPopupValues[i].text = values[i];
+                }
             }
         }
         infoPrice.text = job.sellPrice.ToString();

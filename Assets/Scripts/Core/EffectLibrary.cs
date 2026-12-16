@@ -45,6 +45,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] goblinChiefRageStart;
     [Tooltip("goblin_chief_dust: 분노 뒤 돌진하는 동안 발 뒤에서 반복 (64×64, 발밑 기준, 몸 뒤)")]
     public Sprite[] goblinChiefDust;
+    [Tooltip("orc_chief_guard_start: 체력 절반이 되는 순간 한 번. 땅 갈라짐 → 기운 솟음 → 쇠 방패 → 쇳조각 (128 그림을 1.5배, 발밑에서 20px 아래 기준, 몸 뒤, 한 장 0.12초)")]
+    public Sprite[] orcChiefGuardStart;
 
     [Header("Job Skill")]
     [Tooltip("farmer_harvest: 스테이지가 바뀔 때 농부 머리 위. 싹 → 떡잎 → 잎 → 꽃 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]

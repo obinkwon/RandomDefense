@@ -21,7 +21,7 @@ body{margin:0}
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 이펙트</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">보스 이펙트</h1>
-<p style="margin: 0; font-size: 14px; color: #4b5563">보스 기믹 이펙트. 4프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 크기는 보스 그림에 맞춤 (슬라임 킹 96×96, 고블린 족장 128·흙먼지 64). 움직임은 boss-effect-motion.html에서 봄</p>
+<p style="margin: 0; font-size: 14px; color: #4b5563">보스 기믹 이펙트. 4프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 크기는 보스 그림에 맞춤 (슬라임 킹 96×96, 고블린 족장 128·흙먼지 64, 오크 대장 128). 움직임은 boss-effect-motion.html에서 봄</p>
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
@@ -46,6 +46,23 @@ body{margin:0}
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_goblin_chief_dust_1~4.png</p>
 </div>
 <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_1.png?v=2" alt="고블린 족장 흙먼지 · goblin_chief_dust 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_2.png?v=2" alt="고블린 족장 흙먼지 · goblin_chief_dust 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_3.png?v=2" alt="고블린 족장 흙먼지 · goblin_chief_dust 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_goblin_chief_dust_4.png?v=2" alt="고블린 족장 흙먼지 · goblin_chief_dust 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">오크 대장 철벽 시작 · orc_chief_guard_start</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">체력이 절반이 되는 순간 (피해량 감소 버프 시작). 땅 갈라짐 → 기운 솟음 → 쇠 방패 소용돌이 → 쇳조각 고리. 그림은 128×128, 게임에서 1.5배(192×192)로 키워 씀. 보스 몸 뒤에 그림. 1·2장 가운데 빈 곳은 보스 몸이 가림. 시안 · PixelLab</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_orc_chief_guard_start_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_start_1.png?v=1" alt="오크 대장 철벽 시작 · orc_chief_guard_start 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_start_2.png?v=1" alt="오크 대장 철벽 시작 · orc_chief_guard_start 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_start_3.png?v=1" alt="오크 대장 철벽 시작 · orc_chief_guard_start 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_start_4.png?v=1" alt="오크 대장 철벽 시작 · orc_chief_guard_start 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">오크 대장 철벽 중 몸 색</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">피해량 감소 버프가 걸린 동안은 이펙트 그림 없이 몸 색만 쇠 회색으로 바꿈. 게임에서 그림 색에 (0.7, 0.72, 0.78)을 곱함 (고블린 족장 분노의 붉은 몸과 같은 방식). 이동 모션과 어긋나지 않음</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">그림 파일 없음 · 색 곱하기</p>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tint-iron" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.7 0 0 0 0  0 0.72 0 0 0  0 0 0.78 0 0  0 0 0 1 0"/></filter></svg>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/units/enemy_orc_chief_idle_game.png" alt="오크 대장 평소 몸 색" class="fx-img"><span class="fx-n">평소</span></div><div class="fx-cell"><img src="assets/units/enemy_orc_chief_idle_game.png" alt="오크 대장 철벽 중 몸 색 (쇠 회색)" class="fx-img" style="filter: url(#tint-iron)"><span class="fx-n">철벽 중</span></div></div>
 </div>
 </div>
 </div>

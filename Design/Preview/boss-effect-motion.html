@@ -51,6 +51,10 @@ p{margin:0;line-height:1.6}
 </div>
 
 <div class="grid grass" id="grid"></div>
+<!-- 보스 몸 색 바꾸기 (게임의 SpriteRenderer.color 곱하기와 같음) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="tint-iron" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.7 0 0 0 0  0 0.72 0 0 0  0 0 0.78 0 0  0 0 0 1 0"/></filter>
+</svg>
 </main>
 
 <script>
@@ -61,6 +65,7 @@ p{margin:0;line-height:1.6}
   // run: 보스를 이동 모션으로 보여 줌 (assets/units/<run>1~4.png, 384×384 원본을 1/2로 = 게임 크기, 한 장 0.1초)
   // dx·dy: 보스 발밑 가운데를 0으로 본 이펙트 아래 가운데 위치 (게임 px, 오른쪽·위가 +), scale: 보이는 배율
   // behind: 보스 몸 뒤에 그림 (몸을 가리면 안 되는 이펙트)
+  // tint·tintFrom: tintFrom 번째(0부터) 장부터 쉬는 동안까지 보스 몸에 tint 필터 (버프·분노 중 몸 색)
   var EFFECTS = [
     { id: "slime_king_split", name: "슬라임 킹 분열", time: 0.12, ver: 2,
       boss: "enemy_slime_king_idle_game.png", bw: 96, bh: 96, ew: 96, eh: 96, dx: 24, dy: 0, scale: 2,
@@ -88,6 +93,15 @@ p{margin:0;line-height:1.6}
       ["커짐", "먼지가 커지며 올라감"],
       ["흩어짐", "먼지가 작은 덩이로 나뉨"],
       ["옅어짐", "작은 덩이가 사라짐"]
+    ] },
+    { id: "orc_chief_guard_start", name: "오크 대장 철벽 시작", time: 0.12, ver: 1,
+      boss: "enemy_orc_chief_idle_game.png", bw: 128, bh: 148, ew: 192, eh: 192, dx: 0, dy: -20, scale: 1.6, behind: true, tintFrom: 3, tint: "url(#tint-iron)",
+      note: "체력이 절반이 되는 순간 한 번 (밸런스 시트 '보스 기믹': 피해량 감소 버프). 128 그림을 1.5배(192×192)로 키워 보스 몸 뒤에 그림. 땅 갈라짐이 발밑에 오게 이펙트 아래 끝을 발밑보다 20px 아래에 둠. 버프가 걸린 동안은 이펙트 없이 몸 색만 쇠 회색으로 바꿈 (게임에서 색 곱하기 0.7·0.72·0.78, 고블린 족장 분노의 붉은 몸과 같은 방식). 여기서는 4번째 장부터 쉬는 동안 회색으로 보여 줌",
+      steps: [
+      ["쿵", "발밑 땅이 갈라지고 기운이 조금 튐"],
+      ["솟음", "회녹색 기운이 땅에서 솟구침"],
+      ["철벽", "쇠 방패와 기운이 소용돌이침"],
+      ["흩어짐", "쇳조각 고리로 흩어짐. 이때부터 몸이 쇠 회색으로 바뀜"]
     ] }
   ];
 
@@ -114,7 +128,7 @@ p{margin:0;line-height:1.6}
     var stage = make('div', 'stage', cell);
     var s = e.scale;
 
-    var runs = [];
+    var runs = [], boss = null;
     if (e.run) {
       // 이동 원본은 384×384에 몸이 x 64~320, y 44~340 (idle_game과 같은 자리). 1/2이 게임 크기
       for (var r = 1; r <= 4; r++) {
@@ -125,7 +139,7 @@ p{margin:0;line-height:1.6}
         runs.push(rb);
       }
     } else {
-      var boss = make('img', 'boss', stage);
+      boss = make('img', 'boss', stage);
       boss.alt = e.name + ' 보스';
       boss.src = 'assets/units/' + e.boss;
       place(boss, e.bw * s, e.bh * s, 0, GROUND);
@@ -133,7 +147,7 @@ p{margin:0;line-height:1.6}
 
     var times = e.steps.map(function (st) { return st[2] || e.time; });
     var total = times.reduce(function (a, b) { return a + b; }, 0);
-    var p = { e: e, times: times, total: total, t: 0, frame: -2, runs: runs, rt: 0, rf: 0 };
+    var p = { e: e, times: times, total: total, t: 0, frame: -2, runs: runs, boss: boss, rt: 0, rf: 0 };
 
     // 모든 장을 겹쳐 두고 한 장만 보여 줘서 깜빡이지 않게 한다.
     p.imgs = e.steps.map(function (st, i) {
@@ -192,6 +206,8 @@ p{margin:0;line-height:1.6}
       p.frame = frame;
       p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
       p.items.forEach(function (li, i) { li.classList.toggle('on', i === frame); });
+      // tintFrom: 이 장부터 쉬는 동안까지 보스 몸 색을 바꿔 보여 줌
+      if (p.e.tint && p.boss) p.boss.style.filter = (frame === -1 || frame >= p.e.tintFrom) ? p.e.tint : '';
     });
     requestAnimationFrame(tick);
   }

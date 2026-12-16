@@ -34,6 +34,11 @@ public class EnemyData : ScriptableObject
     public bool rageAtHalfHp;
     public float rageSpeedMultiplier = 2f;
 
+    [Tooltip("체력이 절반 아래로 내려가면 철벽: 철벽 시작 이펙트를 한 번 내고, 몸이 쇠 회색이 되고, 받는 피해를 guardDamageReduction%만큼 줄인다 (오크 대장)")]
+    public bool guardAtHalfHp;
+    [Tooltip("철벽 중 받는 피해 감소 % (10 = 10% 덜 받음). 밸런스 시트 '보스 기믹' 시트 오크 대장 줄의 값")]
+    public float guardDamageReduction = 10f;
+
     [Tooltip("체력이 이 %만큼 줄 때마다 분열: 분열 이펙트를 내고 웅덩이 자리에서 splitEnemy를 splitCount마리 소환한다. 0이면 안 함 (슬라임 킹). 밸런스 시트 '보스 기믹' 시트의 발동 체력(%)")]
     public float splitEveryHpPercent;
     [Tooltip("한 번 분열할 때 소환하는 수 (시트 '보스 기믹'의 소환 수)")]
