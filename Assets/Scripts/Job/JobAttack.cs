@@ -32,9 +32,10 @@ public class JobAttack : MonoBehaviour
     private const string SniperId = "sniper";
     private const string BeekeeperId = "beekeeper";
 
-    // 헤드샷 (저격수): 맞힐 때마다 triggerValue% 확률로 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
+    // 헤드샷 (저격수): triggerValue번째로 맞힌 공격마다 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
     private static readonly float[] HeadshotFrameTimes = { 0.1f, 0.1f, 0.1f, 0.2f };
+    private int headshotHits;
 
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
@@ -51,11 +52,12 @@ public class JobAttack : MonoBehaviour
     private static readonly float[] FaultFrameTimes = { 0.1f, 0.1f, 0.15f, 0.15f };
     private int faultHits;
 
-    // 벌떼 (양봉가): 때릴 때마다 맞은 적 앞뒤 길 SwarmCells칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
-    // 공격마다 새 벌떼가 생기고 앞 벌떼와 겹쳐도 그대로 둔다 (겹친 곳의 적은 벌떼마다 피해). 그림은 단층처럼 길 한 칸 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 잇는다.
+    // 벌떼 (양봉가): 쿨타임(triggerValue초)이 끝난 뒤 처음 맞힌 공격에 맞은 적 앞뒤 길 SwarmCells칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
+    // 벌떼를 부르면 쿨타임이 다시 시작된다. 앞 벌떼와 겹쳐도 그대로 둔다 (겹친 곳의 적은 벌떼마다 피해). 그림은 단층처럼 길 한 칸 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 잇는다.
     // 날아다니는 벌이라 적 몸 위·체력바(30) 아래. 미리보기(combine-preview-portrait.html)처럼 조각마다 시작 장을 3장씩 어긋나게, 홀수 조각은 뒤집고,
     // 길을 따라 살짝 흔들고, 처음 0.2초 나타나고 마지막 0.4초 사라진다. 겹친 벌떼가 한 덩어리로 보이지 않게 벌떼마다 시작 장과 흔들림을 무작위로 어긋낸다.
     private const int SwarmCells = 1;
+    private float swarmCooldown;
     private const int SwarmOrder = 20;
     private const float SwarmFadeIn = 0.2f;
     private const float SwarmFadeOut = 0.4f;
@@ -97,7 +99,6 @@ public class JobAttack : MonoBehaviour
 
     // 이 직업 등급의 강화 % (히든은 0). Planning/05_등급_강화_명세서.md
     public float UpgradeDamagePercent => unit != null && unit.JobData != null ? UpgradeManager.DamagePercent(unit.JobData.grade) : 0f;
-    public float UpgradeSpeedPercent => unit != null && unit.JobData != null ? UpgradeManager.SpeedPercent(unit.JobData.grade) : 0f;
 
     // 받은 집중 경호(공격속도 %). 둘레 안 다른 경호원 값의 합, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
     public float GuardBonusPercent => AuraBonus(BodyguardId);
@@ -123,7 +124,7 @@ public class JobAttack : MonoBehaviour
     }
 
     // 받은 집중 경호와 등급 강화로 늘어난 공격속도 배율 (%를 더한 뒤 한 번 곱함).
-    public float AttackSpeedMultiplier => 1f + (GuardBonusPercent + UpgradeSpeedPercent) / 100f;
+    public float AttackSpeedMultiplier => 1f + GuardBonusPercent / 100f;
 
     // 정보 창 특수공격 칸을 누르면 뜨는 자세한 설명과 값 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false.
     public bool TryGetSkillLine(out string description, out string value)
@@ -173,12 +174,12 @@ public class JobAttack : MonoBehaviour
                 value = $"범위 {job.specialRange:0.##}칸 · 피해량 +{job.effectValue:0.##}%";
                 return true;
             case SniperId:
-                description = $"공격할 때 {job.triggerValue:0.##}% 확률로 {job.specialMultiplier:0.##}배 피해를 줘요.";
-                value = $"{job.triggerValue:0.##}% · 피해 {job.specialMultiplier:0.##}배";
+                description = $"{job.triggerValue:0.##}번째 공격마다 {job.specialMultiplier:0.##}배 피해를 줘요.";
+                value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배";
                 return true;
             case BeekeeperId:
-                description = $"공격할 때마다 맞은 적 앞뒤 길 {SwarmCells}칸에 벌떼가 {job.effectDuration:0.##}초 동안 머물러, 그 위의 적에게 1초마다 피해의 {job.effectValue:0.##}%를 줘요. 공격마다 새 벌떼가 생겨 겹치면 피해도 겹쳐요.";
-                value = $"1초마다 피해 {job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                description = $"{job.triggerValue:0.##}초마다 다음 공격에 맞은 적 앞뒤 길 {SwarmCells}칸에 벌떼가 {job.effectDuration:0.##}초 동안 머물러, 그 위의 적에게 1초마다 피해의 {job.effectValue:0.##}%를 줘요. 벌떼가 겹치면 피해도 겹쳐요.";
+                value = $"쿨타임 {job.triggerValue:0.##}초 · 1초마다 피해 {job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             default:
                 return false;
@@ -328,6 +329,7 @@ public class JobAttack : MonoBehaviour
         UpdateGuardPulse(job);
         UpdateMeal(job);
         UpdateSwarms();
+        swarmCooldown -= Time.deltaTime;
         attackTimer -= Time.deltaTime;
 
         if (hitPending)
@@ -376,16 +378,22 @@ public class JobAttack : MonoBehaviour
             return;
 
         bool fault = job.id == GeologistId && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
-        bool headshot = job.id == SniperId && Random.value * 100f < job.triggerValue;
+        bool headshot = job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;
         float multiplier = fault || headshot ? DamageMultiplier * job.specialMultiplier : DamageMultiplier;
         Damage damage = DamageCalculator.Calculate(job, multiplier);
 
         // 벌떼 자리는 때리기 전에 잡는다 (이번 타격에 처치되면 적이 풀로 돌아가므로).
-        if (job.id == BeekeeperId)
+        if (job.id == BeekeeperId && swarmCooldown <= 0f)
+        {
+            swarmCooldown = job.triggerValue;
             StartSwarm(job, target, damage);
+        }
 
         if (headshot)
+        {
+            headshotHits = 0;
             HitHeadshot(job, target, damage);
+        }
         else if (fault)
         {
             faultHits = 0;

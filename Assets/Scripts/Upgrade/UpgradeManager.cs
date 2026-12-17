@@ -34,7 +34,6 @@ public class UpgradeManager : MonoBehaviour
 
     public int MaxLevel => table != null ? table.maxLevel : 10;
     public float DamageStep => table != null ? table.damagePercentPerLevel : 10f;
-    public float SpeedStep => table != null ? table.speedPercentPerLevel : 10f;
 
     public int Level(JobGrade grade) => CanUpgrade(grade) ? levels[(int)grade] : 0;
 
@@ -53,7 +52,6 @@ public class UpgradeManager : MonoBehaviour
 
     // 그 등급 직업이 받는 강화 % (강화 매니저가 없거나 히든이면 0)
     public static float DamagePercent(JobGrade grade) => Instance != null ? Instance.Level(grade) * Instance.DamageStep : 0f;
-    public static float SpeedPercent(JobGrade grade) => Instance != null ? Instance.Level(grade) * Instance.SpeedStep : 0f;
 
     public Result TryUpgrade(JobGrade grade)
     {

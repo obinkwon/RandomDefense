@@ -12,7 +12,5 @@ public class UpgradeTable : ScriptableObject
     public int[] baseCosts = { 10, 15, 20, 25 };
     [Tooltip("1단계마다 늘어나는 피해량 %")]
     public float damagePercentPerLevel = 10f;
-    [Tooltip("1단계마다 늘어나는 공격속도 %")]
-    public float speedPercentPerLevel = 10f;
     public int maxLevel = 10;
 }

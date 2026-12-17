@@ -14,5 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeTable
   baseCosts: 0a0000000f0000001400000019000000
   damagePercentPerLevel: 10
-  speedPercentPerLevel: 10
   maxLevel: 10

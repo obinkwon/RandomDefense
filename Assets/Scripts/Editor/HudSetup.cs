@@ -118,8 +118,11 @@ public static class HudSetup
         upgradeImage.preserveAspect = true;
         Button upgradeButton = upgradeRect.gameObject.AddComponent<Button>();
         upgradeButton.targetGraphic = upgradeImage;
-        TMP_Text enemy = Counter("Counter_Monster", lowerRow, 0, LowerCounter);
-        TMP_Text crystal = Counter("Counter_Crystal", lowerRow, -250, LowerCounter);
+        // 기준 폭 720에서 줄 폭 694 = 버튼 2개(210) + 10 + 결정 240 + 10 + 몬스터. 간격을 모두 10으로 맞추려고 몬스터만 224로 줄인다.
+        CounterStyle monsterCounter = LowerCounter;
+        monsterCounter.size.x = 224;
+        TMP_Text enemy = Counter("Counter_Monster", lowerRow, 0, monsterCounter);
+        TMP_Text crystal = Counter("Counter_Crystal", lowerRow, -(monsterCounter.size.x + 10), LowerCounter);
 
         // 버튼 줄 (미리보기 bottom 6, 높이 69, 버튼 100, 간격 6). 직업을 골랐을 때만 켠다 (GameUI). 아래쪽 UI 자리 아래쪽 끝.
         RectTransform actionBar = NewRect("ActionBar", bottomArea);
@@ -380,7 +383,7 @@ public static class HudSetup
     }
 
     // 등급별 강화 창 (세로형 미리보기: 아래쪽 UI 자리 left 8 · right 8 · bottom 6 · 높이 137, 1.6배).
-    // 테두리 frame_panel(미리보기 19px). 안쪽 여백 위 14 · 양옆 22 · 아래 21. 머리줄 51(제목 29 · 설명 18 · 닫기 54), 그 아래 6 띄워 칸 4개(간격 10).
+    // 테두리 frame_panel(미리보기 19px). 안쪽 여백 위 14 · 양옆 22 · 아래 21. 머리줄 51(제목 29 · 닫기 54), 그 아래 6 띄워 칸 4개(간격 10).
     // 칸: 돌 테두리(button_frame) 안에 등급 이름표 · Lv와 +% · 마나 결정 아이콘과 비용. 값은 UpgradePanel이 채운다.
     private static UpgradePanel BuildUpgradePanel(RectTransform bottomArea, RectTransform openButton)
     {
@@ -409,17 +412,6 @@ public static class HudSetup
         title.fontStyle = FontStyles.Bold;
         title.alignment = TextAlignmentOptions.MidlineLeft;
         title.textWrappingMode = TextWrappingModes.NoWrap;
-
-        RectTransform subRect = NewRect("Subtitle", header);
-        subRect.anchorMin = Vector2.zero;
-        subRect.anchorMax = Vector2.one;
-        subRect.offsetMin = new Vector2(176, 0);
-        subRect.offsetMax = new Vector2(-64, 0);
-        TMP_Text sub = Label(subRect, "단계마다 피해량·공격속도 +10%", 18);
-        sub.color = new Color32(0xc9, 0xb0, 0x8a, 0xff);
-        sub.alignment = TextAlignmentOptions.MidlineLeft;
-        sub.textWrappingMode = TextWrappingModes.NoWrap;
-        sub.raycastTarget = false;
 
         Button close = Place("Button_Close", header, new Vector2(1, 0.5f), Vector2.zero, 54);
 

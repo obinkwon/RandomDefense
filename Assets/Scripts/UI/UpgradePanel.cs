@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 등급별 강화 창 (세로형 미리보기 combine-preview-portrait.html). 아래쪽 UI 자리(BottomArea)를 꽉 채운다.
-// 머리줄(제목 · 설명 · 닫기) 아래 일반·고급·희귀·영웅 네모칸 4개. 칸을 누르면 그 등급이 1단계 강화된다.
+// 머리줄(제목 · 닫기) 아래 일반·고급·희귀·영웅 네모칸 4개. 칸을 누르면 그 등급이 1단계 강화된다.
 // 닫기 버튼이나 창 밖(필드 포함)을 누르면 닫힌다. 필드를 누른 것은 평소처럼 동작한다.
 public class UpgradePanel : MonoBehaviour
 {
@@ -81,19 +81,8 @@ public class UpgradePanel : MonoBehaviour
         if (upgrades == null)
             return;
 
-        switch (upgrades.TryUpgrade(grade))
-        {
-            case UpgradeManager.Result.Done:
-                Flash(System.Array.IndexOf(UpgradeManager.Grades, grade));
-                GameUI.Toast($"{JobTag.GradeName(grade)} 강화 Lv {upgrades.Level(grade)} (피해량·공격속도 +{upgrades.Level(grade) * upgrades.DamageStep:0.##}%)");
-                break;
-            case UpgradeManager.Result.Max:
-                GameUI.Toast("이미 최고 단계예요");
-                break;
-            default:
-                GameUI.Toast("마나 결정이 부족해요");
-                break;
-        }
+        if (upgrades.TryUpgrade(grade) == UpgradeManager.Result.Done)
+            Flash(System.Array.IndexOf(UpgradeManager.Grades, grade));
         Refresh();
     }
 
@@ -165,7 +154,7 @@ public class UpgradePanel : MonoBehaviour
             if (level != shownLevels[i])
             {
                 shownLevels[i] = level;
-                levelTexts[i].text = $"Lv {level}\n<color=#7DFF8A>+{level * upgrades.DamageStep:0.##}%</color>";
+                levelTexts[i].text = $"Lv {level}\n<color=#7DFF8A>피해량 +{level * upgrades.DamageStep:0.##}%</color>";
             }
 
             if (cost != shownCosts[i] || poor != shownPoor[i])
