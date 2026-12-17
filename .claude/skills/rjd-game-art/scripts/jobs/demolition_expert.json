@@ -1,0 +1,11 @@
+{
+  "job": "demolition_expert",
+  "weapon": "dynamite_lit",
+  "hands": "대기 두 손(dynamite, 쥐는 곳 묶음 가운데), 공격1~2 앞손(화면 오른쪽 팔)으로 듦, 공격3 손을 펴고 묶음은 손 앞 위로 날아감(손과 떨어짐), 공격4 빈손",
+  "note": "2026-12-17. 무기: PixelLab create_image_pixen 24x24 한 장 → weapons/dynamite_lit.png, 불꽃 픽셀을 지워 dynamite.png. tool.ps1 PNG 무기(2배, 바깥 2px 더). 옷: 기본 몸 (48,56) 176x184 pixen(d1, 챙 앞) → 살색 표 바꿔 그을린 피부(idle.png). 대기: idle에 dynamite 0 (134,186) 안내 그림 → pixen 두 손(h4) → dynamite 0 (136,188) front + img skin (100,168,32,22)·(144,166,30,24) → 머리 y60~147 idle로 되돌림(idle2). 1차(챙 뒤로, 뒷손으로 머리 위로 던지기)는 사용자 요청으로 바꿈. 챙 앞으로: d1에서 region (60,60,136,56)·(60,116,28,20)·(164,116,26,14) 되돌림 → b0 대기, b4 공격4, e0 빈손. 공격: e0 (40,32) 184x200 pixen 빈손 3장(r1~r3). r1은 앞손이 몸 뒤로 숨어 버리고 공격1은 e0 그대로(앞 주먹 160,188). r3의 동작선 점은 지움. 머리 (60,60,136,88)는 b0으로 되돌림(u2, u3). 손은 img skin으로 무기 위에 올림: n1 (150,176,20,22). 공격2는 손이 무기 뒤로 가게 skin 안 함(사용자 요청). 공격3 묶음은 손에서 떨어진 자리. PixelLab 1차 10회(버린 것 2) + 2차 3회(버린 것 1).",
+  "frames": [
+    { "name": "attack1", "src": "u0.png", "out": "n1.png", "angle": 90, "grip": [160, 188], "mode": "front" },
+    { "name": "attack2", "src": "u2.png", "out": "n2b.png", "angle": 60, "grip": [188, 158], "mode": "front" },
+    { "name": "attack3", "src": "u3.png", "out": "n3.png", "angle": 30, "grip": [214, 132], "mode": "front" }
+  ]
+}

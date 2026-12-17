@@ -85,16 +85,32 @@ function RenderCells($file,$ang,$gx,$gy){
       switch($rot){ 0 {$ox=$rx;$oy=$ry} 90 {$ox=-$ry;$oy=$rx} 180 {$ox=-$rx;$oy=-$ry} 270 {$ox=$ry;$oy=-$rx} }
       $fill["$($gx+$ox),$($gy+$oy)"]=@($ch,(-$ry)) } } } }
   return $fill }
+# ---- PNG 무기: weapons\<이름>.png (PixelLab 작은 그림, 1px 칸) + <이름>.grip ('grip x y scale s', 원본 픽셀 좌표) ----
+#  각도 0 = 원본 그대로 세움, 시계 방향. 칸 단위로 최근접 회전 후 s배, 바깥에 검은 2px 더 두름 (바깥선 4px)
+function RenderPng($name,$ang,$gx,$gy){
+  $src=Load (Join-Path $Here "weapons\$name.png"); $hd=@(Get-Content (Join-Path $Here "weapons\$name.grip"))[0].Split(' ')
+  $WX=[double]$hd[1]; $WY=[double]$hd[2]; $S=[int]$hd[4]
+  $a=[double]$ang*[math]::PI/180; $sa=[math]::Sin($a); $ca=[math]::Cos($a); $fill=@{}; $R=[int]([math]::Max($src.Width,$src.Height)*$S*1.5)
+  for($PY=$gy-$R;$PY -le $gy+$R;$PY++){ for($PX=$gx-$R;$PX -le $gx+$R;$PX++){
+    $dx=($PX-$gx+0.5)/$S; $dy=($PY-$gy+0.5)/$S; $sx=[math]::Floor($dx*$ca+$dy*$sa+$WX); $sy=[math]::Floor(-$dx*$sa+$dy*$ca+$WY)
+    if($sx -lt 0 -or $sy -lt 0 -or $sx -ge $src.Width -or $sy -ge $src.Height){continue}
+    $c=$src.GetPixel($sx,$sy); if($c.A -lt 128){continue}
+    $fill["$PX,$PY"]=@([System.Drawing.Color]::FromArgb(255,$c.R,$c.G,$c.B),($WY-$sy)) } }
+  $out=@{}
+  foreach($key in @($fill.Keys)){ $xy=$key.Split(','); $PX=[int]$xy[0]; $PY=[int]$xy[1]
+    for($j=-2;$j -le 2;$j++){ for($i=-2;$i -le 2;$i++){ if([math]::Abs($i)+[math]::Abs($j) -gt 3){continue}; $nk="$($PX+$i),$($PY+$j)"; if(-not $fill.ContainsKey($nk) -and -not $out.ContainsKey($nk)){ $out[$nk]=@('B',$fill[$key][1]) } } } }
+  foreach($k in $out.Keys){ $fill[$k]=$out[$k] }; return $fill }
 function Outline($fill){ $out=@{}
   foreach($key in @($fill.Keys)){ $xy=$key.Split(','); $PX=[int]$xy[0]; $PY=[int]$xy[1]
     for($j=-3;$j -le 3;$j++){ for($i=-3;$i -le 3;$i++){ $nk="$($PX+$i),$($PY+$j)"; if(-not $fill.ContainsKey($nk) -and -not $out.ContainsKey($nk)){ $out[$nk]=@('B',$fill[$key][1]) } } } }
   foreach($k in $out.Keys){ $fill[$k]=$out[$k] }; return $fill }
 function Put($src,$out,$weapon,$ang,$gx,$gy,$mode,$skinsrc,$rad,$tail,$frontv){
   $f=Load $src
-  if($weapon -eq 'pickaxe'){ $fill=RenderPick ([double]$ang) $gx $gy $tail } elseif($weapon -eq 'rifle'){ $fill=RenderRifle ([double]$ang) $gx $gy $tail } elseif($weapon -eq 'hammer'){ $fill=RenderHammer ([double]$ang) $gx $gy $tail } else { $fill=RenderCells (Join-Path $Here "weapons\$weapon.txt") $ang $gx $gy }
+  if($weapon -eq 'pickaxe'){ $fill=RenderPick ([double]$ang) $gx $gy $tail } elseif($weapon -eq 'rifle'){ $fill=RenderRifle ([double]$ang) $gx $gy $tail } elseif($weapon -eq 'hammer'){ $fill=RenderHammer ([double]$ang) $gx $gy $tail } elseif(Test-Path (Join-Path $Here "weapons\$weapon.png")){ $fill=RenderPng $weapon $ang $gx $gy } else { $fill=RenderCells (Join-Path $Here "weapons\$weapon.txt") $ang $gx $gy }
   foreach($key in $fill.Keys){ $xy=$key.Split(','); $PX=[int]$xy[0]; $PY=[int]$xy[1]; if($PX -lt 0 -or $PY -lt 0 -or $PX -ge 256 -or $PY -ge 256){continue}
     $v=$fill[$key][1]; $fr=($mode -eq 'front') -or ($mode -eq 'mixed' -and $v -lt $frontv)
-    if($fr -or $f.GetPixel($PX,$PY).A -eq 0){ $f.SetPixel($PX,$PY,$Pal[$fill[$key][0]]) } }
+    $col=$fill[$key][0]; if($col -is [string]){ $col=$Pal[$col] }
+    if($fr -or $f.GetPixel($PX,$PY).A -eq 0){ $f.SetPixel($PX,$PY,$col) } }
   if($skinsrc){ $sk=Load $skinsrc
     for($PY=$gy-$rad;$PY -le $gy+$rad;$PY++){ for($PX=$gx-$rad;$PX -le $gx+$rad;$PX++){ if($PX -lt 0 -or $PY -lt 0 -or $PX -ge 256 -or $PY -ge 256){continue}
       $c=$sk.GetPixel($PX,$PY); if(IsSkin $c){ $f.SetPixel($PX,$PY,$c) } } } }

@@ -47,7 +47,7 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
 - 직업은 **기본 몸 템플릿에 옷을 입히고 자세만 바꾸는 방식**으로 만든다. 처음부터 새로 그리는 생성 도구(`create_image_*`)는 쓰지 않는다. 기본 몸 업로드는 3일 뒤 사라지므로 새 작업 때 다시 올린다.
   1. 옷 입히기 (대기): 기본 몸을 `edit_image_pixen`으로 고쳐 시트의 머리카락·모자·의상·무기만 입힌다. 프롬프트에 "Keep face shape, eyes, head size, body size and feet pixel-identical"을 넣는다.
   2. 자세 바꾸기: 팔만 바꾼 **빈 주먹** 그림을 만든다 (프롬프트에 "Keep outfit, face, head size, body size and feet pixel-identical, change only the arms. Hands are empty, no tool"). 뒷팔·머리는 대기 픽셀로 되돌린다.
-  3. 무기 붙이기: **무기는 PixelLab에 맡기지 않는다** (장마다 모양·손이 달라짐). `scripts/tool.ps1`로 직접 그린 무기를 각도만 바꿔 주먹에 붙인다 (아래 '도구 스크립트').
+  3. 무기 붙이기: **무기는 PixelLab에 맡기지 않는다** (장마다 모양·손이 달라짐). `scripts/tool.ps1`로 직접 그린 무기를 각도만 바꿔 주먹에 붙인다 (아래 '도구 스크립트'). 사용자가 PixelLab 무기를 원하면 PixelLab으로 작은 무기 **한 장**만 만들고(`create_image_pixen` 24×24 등) `weapons/<이름>.png`로 두어 똑같이 각도만 바꿔 붙인다 (폭파 전문가 다이너마이트).
   - 두 손 자세는 pixen이 잘 못 그린다. 두 번 실패하면 더 돌리지 말고, 곡괭이를 원하는 자리에 먼저 놓은 안내 그림을 넣거나, 예전 그림을 옆에 붙인 한 장(edit_image, 약 15회, 먼저 물어봄)으로 **두 손 팔 한 장만** 얻어 여러 장면에 재사용한다.
 - `edit_image_pixen`에 256 그림 전체를 넣으면 캐릭터를 10~12px 크게 다시 그린다. 그래서 **캐릭터 둘레만 잘라서** 넣고(무기 움직일 자리는 남김, 예: 176×208), 결과를 같은 자리에 다시 붙인다.
   - 옷 입히기는 머리를 빼고 목 아래만 잘라 고친 뒤, 기본 몸 머리에 붙이고 머리색만 직접 바꾼다.
@@ -58,6 +58,7 @@ description: "랜덤직업디펜스(RandomDefense)의 직업·적 스프라이�
   - 테두리: 바깥 4px(256 그림). 2px로 얇으면 바깥에 검은 2px를 더 두른다 (`img.ps1 thick`, 공격 4장도 같이).
   - 머리 크기·얼굴형·키가 다르면 버리고 다시 만든다.
 - 공격 4장도 장마다 얼굴·눈·머리 크기가 대기와 같은지 본다.
+- 손가락은 그리지 않는다. 쥐고 있다·들고 있다·놓았다만 알아보면 되고, 손 모양 때문에 다시 생성하지 않는다 (`STYLE_GUIDE` §1).
 - 이펙트(공통·보스·직업)는 `STYLE_GUIDE` §5를 따르고, 거기 있는 **PixelLab 설명 문장**을 매번 프롬프트에 붙인다. 보스 이펙트 색은 보스 몸 색.
 - 프롬프트에는 `DESIGN_GUIDE` §5 금지 규칙을 붙인다 (글자·숫자·로고, 픽셀아트가 아닌 그림체, 의미에 맞지 않는 색, 군사 소품, 이모지).
 
@@ -67,9 +68,9 @@ PowerShell 도구로 실행한다 (`& "<경로>\img.ps1" ...`). 경로는 절대
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), gray(회색 장갑·옷 픽셀만 되돌리기), zoom(확대 확인 그림), rot90(90° 돌리기), thick(얇은 바깥 테두리에 검은 2px 더 두르기), outline(두께와 상관없이 바깥 전체에 검은 px 더 두르기, 보스 테두리 6px 맞출 때. 적 바깥선은 일반 4px·보스 6px, `STYLE_GUIDE` §2), map(글자 지도로 픽셀 확인) |
+| `img.ps1` | info, blank, crop, paste, region(사각형 되돌리기), solid(불투명만 되돌리기), diff, flip, fist(주먹 복사), gray(회색 장갑·옷 픽셀만 되돌리기), skin(살색 손만 되돌리고 둘레 2px 검은 선, 무기 위로 손 올리기. 24px 이하 살색 조각은 무시), zoom(확대 확인 그림), rot90(90° 돌리기), thick(얇은 바깥 테두리에 검은 2px 더 두르기), outline(두께와 상관없이 바깥 전체에 검은 px 더 두르기, 보스 테두리 6px 맞출 때. 적 바깥선은 일반 4px·보스 6px, `STYLE_GUIDE` §2), map(글자 지도로 픽셀 확인) |
 | `tool.ps1` | 무기 그리기. `put`(한 장), `build jobs\<직업>.json <작업폴더>`(설정대로 여러 장), `preview`(각도별 모양 확인) |
-| `weapons/*.txt` | 3px 칸 무기 그림 (`pitchfork` 삼지창 대기용·`pitchfork_atk` 공격용(쥐는 곳만 다름), `sickle` 낫, `hoe` 호미, 양봉가 `beehive`·`beehive_open`·`hive_lid`·`glove`·`bee`). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)·지질 망치(`hammer`)·저격총(`rifle`, 0° = 총구 오른쪽 수평, 쥐는 곳 = 뒷손 손잡이)은 모양 계산이라 각도 자유 |
+| `weapons/*.txt` | 3px 칸 무기 그림 (`pitchfork` 삼지창 대기용·`pitchfork_atk` 공격용(쥐는 곳만 다름), `sickle` 낫, `hoe` 호미, 양봉가 `beehive`·`beehive_open`·`hive_lid`·`glove`·`bee`). 첫 줄 `grip x y`. 곡괭이(`pickaxe`)·지질 망치(`hammer`)·저격총(`rifle`, 0° = 총구 오른쪽 수평, 쥐는 곳 = 뒷손 손잡이)은 모양 계산이라 각도 자유. `weapons/<이름>.png` + `<이름>.grip`(`grip x y scale s`, 원본 픽셀 좌표)은 PixelLab 작은 무기 그림: 칸 단위 최근접 회전 후 s배, 바깥 검은 2px 더 (`dynamite`·`dynamite_lit`), 각도 자유 |
 | `jobs/*.json` | 직업별 무기·장면별 각도·쥐는 곳·모드 기록 (`miner`, `farmer`, `geologist`, `sniper`, `beekeeper`). 새 직업도 여기에 적고 `build`로 만든다 |
 | `togame.ps1` | 적은 `togame.ps1 <적id> -enemy` (`enemy_<id>_idle·move1~4` → `Assets/Art/Sprites/Enemy/<id>_*.png`, .meta 없으면 새 GUID로 만들고 출력 → `Assets/Data/Enemies/<이름>.asset`의 `idleSprite`·`moveFrames`에 넣음). `togame.ps1 <직업>`: 미리보기 256 그림 5장을 게임용으로 절반 크기(최근접)로 줄이고 몸 가운데(x=128) 기준으로 잘라 `Assets/Art/Sprites/Units/<직업>_*.png`에 저장, .meta 기준점 y = 4/높이. **게임에 넣을 때 256 그림을 그대로 복사하지 말고 이것을 쓴다** (그대로 넣으면 두 배로 커짐) |
 | `finish.ps1` | `finish.ps1 <직업> <작업폴더> idle=a.png attack1=b.png ... -sheet <out>`: assets 저장, `_left` 반전, 얼굴, 반투명·발바닥 229 검사, 확인 시트 한 장 |

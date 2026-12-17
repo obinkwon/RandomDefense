@@ -7,7 +7,8 @@
 #  region dst src out x y w h          같은 자리 사각형을 src 픽셀로 되돌림 (머리·뒷팔 복원)
 #  solid  dst src out x y w h          사각형 안에서 src가 불투명한 픽셀만 되돌림 (도구가 머리 뒤로 가게)
 #  gray   dst src out x y w h          사각형 안에서 src의 회색 픽셀(장갑 등)과 그 둘레 3px 검은 선만 되돌림 (도구 위로 손 올리기)
-#  zoom   src out x y w h k            사각형을 k배 확대한 확인용 그림 (투명은 연두 바탕)
+#  skin   dst src out x y w h          사각형 안에서 src의 살색 픽셀만 되돌리고, 그 둘레 2px의 (투명·검정 아닌) 픽셀을 검게 (무기 위로 손 올리기)
+#  zoom   src out x y w h k           사각형을 k배 확대한 확인용 그림 (투명은 연두 바탕)
 #  diff   a b                        다른 픽셀 수와 범위
 #  flip   src out                      좌우 반전 (_left)
 #  mirror src out x y w h            사각형 안만 좌우 반전 (다리 바꾸기)
@@ -48,6 +49,14 @@ switch($cmd){
    for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ $c=$sb.GetPixel($i,$j); if($c.A -gt 0 -and $c.R -gt 60 -and [math]::Abs($c.R-$c.G) -lt 14 -and [math]::Abs($c.G-$c.B) -lt 16){ $d.SetPixel($i,$j,$c); $g["$i,$j"]=1 } }}
    for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ $c=$sb.GetPixel($i,$j); if($c.A -gt 0 -and $c.R -lt 40 -and $c.G -lt 40 -and $c.B -lt 40){ $near=$false
      for($b=-3;$b -le 3;$b++){for($a=-3;$a -le 3;$a++){ if($g.ContainsKey("$($i+$a),$($j+$b)")){$near=$true} }}; if($near){ $d.SetPixel($i,$j,$c) } } }}
+   Save $d $rest[2] }
+ 'skin' { $d=Load $rest[0]; $sb=Load $rest[1]; $x=[int]$rest[3];$y=[int]$rest[4];$w=[int]$rest[5];$h=[int]$rest[6]; $g=@{}; $blk=[System.Drawing.Color]::FromArgb(255,1,0,0)
+   $cand=@{}; for($j=$y;$j -lt $y+$h;$j++){for($i=$x;$i -lt $x+$w;$i++){ if(IsSkin ($sb.GetPixel($i,$j))){ $cand["$i,$j"]=1 } }}
+   $seen=@{}; foreach($st in @($cand.Keys)){ if($seen.ContainsKey($st)){continue}; $comp=New-Object System.Collections.ArrayList; $q=New-Object System.Collections.Queue; $q.Enqueue($st); $seen[$st]=1
+     while($q.Count -gt 0){ $cur=$q.Dequeue(); [void]$comp.Add($cur); $xy=$cur.Split(','); foreach($nb in @("$([int]$xy[0]+1),$($xy[1])","$([int]$xy[0]-1),$($xy[1])","$($xy[0]),$([int]$xy[1]+1)","$($xy[0]),$([int]$xy[1]-1)")){ if($cand.ContainsKey($nb) -and -not $seen.ContainsKey($nb)){ $seen[$nb]=1; $q.Enqueue($nb) } } }
+     if($comp.Count -ge 24){ foreach($p in $comp){ $xy=$p.Split(','); $d.SetPixel([int]$xy[0],[int]$xy[1],$sb.GetPixel([int]$xy[0],[int]$xy[1])); $g[$p]=1 } } }
+   foreach($key in @($g.Keys)){ $xy=$key.Split(','); $px=[int]$xy[0]; $py=[int]$xy[1]
+     for($b=-2;$b -le 2;$b++){for($a=-2;$a -le 2;$a++){ if([math]::Abs($a)+[math]::Abs($b) -gt 3 -or $g.ContainsKey("$($px+$a),$($py+$b)")){continue}; $c=$d.GetPixel($px+$a,$py+$b); if($c.A -gt 0 -and -not (IsBlack $c) -and -not (IsSkin $c)){ $d.SetPixel($px+$a,$py+$b,$blk) } }} }
    Save $d $rest[2] }
  'zoom' { $sb=Load $rest[0]; $x=[int]$rest[2];$y=[int]$rest[3];$w=[int]$rest[4];$h=[int]$rest[5];$k=[int]$rest[6]
    $o=New-Object System.Drawing.Bitmap ($w*$k),($h*$k); for($j=0;$j -lt $h*$k;$j++){for($i=0;$i -lt $w*$k;$i++){ $c=$sb.GetPixel($x+[math]::Floor($i/$k),$y+[math]::Floor($j/$k)); if($c.A -eq 0){$c=[System.Drawing.Color]::FromArgb(255,200,230,200)}; $o.SetPixel($i,$j,$c) }}
