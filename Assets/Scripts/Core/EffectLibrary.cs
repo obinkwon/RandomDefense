@@ -75,6 +75,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] demolitionExpertDynamite;
     [Tooltip("demolition_expert_dynamite_v: 다이너마이트의 세로 길 한 칸 조각 (가로를 90° 돌림)")]
     public Sprite[] demolitionExpertDynamiteVertical;
+    [Tooltip("killer_target: 타겟 지정, 보스가 킬러 사거리 안에 있는 동안 보스 머리 위. 빨간 X 표식 → 빛살 켜짐 → 가장 밝음 → 빛살 꺼짐 (32×32, 아래 가운데 기준, 한 장 0.12초 반복)")]
+    public Sprite[] killerTarget;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

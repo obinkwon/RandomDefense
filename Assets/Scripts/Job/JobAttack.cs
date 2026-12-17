@@ -39,6 +39,19 @@ public class JobAttack : MonoBehaviour
     private static readonly float[] HeadshotFrameTimes = { 0.1f, 0.1f, 0.1f, 0.2f };
     private int headshotHits;
 
+    // 타겟 지정 표식 (킬러): 보스가 킬러 사거리 안에 있는 동안 보스 머리 위(헤드샷과 같은 자리)에 빨간 X 4장 반복, 한 장 0.12초. 때릴 때와 상관없다.
+    // 킬러가 여럿이어도 보스마다 하나. 사거리를 벗어나면 거두고, 보스가 죽으면 적을 풀에 돌려놓을 때 붙은 이펙트와 같이 거둬진다.
+    private const float TargetMarkFramesPerSecond = 1f / 0.12f;
+    private struct TargetMark
+    {
+        public PooledEffect fx;
+        public int useId; // 이펙트는 돌려 쓰므로 아직 이 표식인지 확인한다
+        public int spawnId;
+    }
+    private static readonly System.Collections.Generic.Dictionary<Enemy, TargetMark> TargetMarks = new System.Collections.Generic.Dictionary<Enemy, TargetMark>();
+    private static readonly System.Collections.Generic.List<Enemy> TargetMarkDrops = new System.Collections.Generic.List<Enemy>();
+    private static int targetMarkFrame = -1;
+
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
 
@@ -214,6 +227,8 @@ public class JobAttack : MonoBehaviour
     {
         All.Remove(this);
         EndSwarms();
+        if (unit.JobData != null && unit.JobData.id == KillerId)
+            UpdateTargetMarks(true); // 마지막 킬러가 빠져도 표식이 남지 않게
         StageManager.StageStarted -= OnStageStarted;
     }
 
@@ -336,6 +351,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         Face(targeting.CurrentTarget);
+        UpdateTargetMarks(false);
         UpdateGuardPulse(job);
         UpdateMeal(job);
         UpdateSwarms();
@@ -416,6 +432,56 @@ public class JobAttack : MonoBehaviour
             HitArea(job, target.transform.position, job.areaRadius, damage);
         else
             Strike(job, target, damage);
+    }
+
+    // 프레임마다 한 번만 (직업 아무나의 Update에서). force면 이번 프레임에 이미 했어도 다시 한다.
+    private static void UpdateTargetMarks(bool force)
+    {
+        if (!force && targetMarkFrame == Time.frameCount)
+            return;
+        targetMarkFrame = Time.frameCount;
+
+        TargetMarkDrops.Clear();
+        foreach (System.Collections.Generic.KeyValuePair<Enemy, TargetMark> pair in TargetMarks)
+        {
+            Enemy enemy = pair.Key;
+            TargetMark mark = pair.Value;
+            bool ours = mark.fx != null && mark.fx.UseId == mark.useId;
+            if (ours && enemy != null && enemy.IsAlive && enemy.SpawnId == mark.spawnId && InKillerRange(enemy))
+                continue;
+            if (ours)
+                mark.fx.Release();
+            TargetMarkDrops.Add(enemy);
+        }
+        foreach (Enemy enemy in TargetMarkDrops)
+            TargetMarks.Remove(enemy);
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null || lib.killerTarget == null || lib.killerTarget.Length == 0)
+            return;
+
+        foreach (Enemy enemy in Enemy.Alive)
+        {
+            if (enemy == null || !enemy.IsAlive || enemy.Data == null || !enemy.Data.isBoss || TargetMarks.ContainsKey(enemy) || !InKillerRange(enemy))
+                continue;
+
+            GameObject go = EffectLibrary.Loop(lib.killerTarget, enemy.transform.position + new Vector3(0f, enemy.HeadEffectHeight, 0f), 50);
+            PooledEffect fx = go.GetComponent<PooledEffect>();
+            fx.Animator.FramesPerSecond = TargetMarkFramesPerSecond;
+            go.transform.SetParent(enemy.transform, true);
+            TargetMarks[enemy] = new TargetMark { fx = fx, useId = fx.UseId, spawnId = enemy.SpawnId };
+        }
+    }
+
+    private static bool InKillerRange(Enemy enemy)
+    {
+        foreach (JobAttack attack in All)
+        {
+            JobData job = attack.unit.JobData;
+            if (job != null && job.id == KillerId && attack.targeting.InRange(enemy))
+                return true;
+        }
+        return false;
     }
 
     private static void HitHeadshot(JobData job, Enemy target, Damage damage)

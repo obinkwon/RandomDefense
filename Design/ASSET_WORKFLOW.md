@@ -19,7 +19,7 @@
 | 직업·적 | [직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu) '이미지' 시트의 그 행 (얼굴·의상·무기·공격 방식/이동 방식). 행이나 칸이 비어 있으면 만들기 전에 먼저 알린다 |
 | 아이콘 | [STYLE_GUIDE §3](STYLE_GUIDE.md#3-아이콘) |
 | 패널·표시 | [STYLE_GUIDE §4](STYLE_GUIDE.md#4-ui-패널과-표시) |
-| 이펙트 (공통·보스·직업) | [STYLE_GUIDE §5](STYLE_GUIDE.md#5-공통-이펙트) |
+| 이펙트 (공통·보스·직업) | 밸런스 시트 '이펙트' 시트의 그 행 (발동 시점·표시 위치·연출 설명·크기·프레임 수·재생 방식(1회/지속)·주 색·메모)과 [STYLE_GUIDE §5](STYLE_GUIDE.md#5-공통-이펙트). 컨셉을 정하기 전에 연출 설명과 재생 방식을 먼저 맞춘다. 행이 비었거나, 칸끼리 어긋나거나(예: 연출은 "지속"인데 재생 방식은 "1회"), 받은 컨셉이 시트와 다르면 만들기 전에 먼저 묻는다 |
 | 맵 타일 | [STYLE_GUIDE §6](STYLE_GUIDE.md#6-맵-타일) |
 
 ### 바탕(참고) 이미지
@@ -97,7 +97,7 @@
 | UI | `Design/Preview/assets/ui/` | `common-ui.html` |
 | 공통 이펙트 | `Design/Preview/assets/effects/fx_<이름>.png` | `effect-frames.html`, `effect-motion.html` |
 | 보스 이펙트 | `Design/Preview/assets/effects/fx_<보스>_<이름>.png` | `boss-effect-frames.html`, `boss-effect-motion.html` |
-| 직업 특수공격 이펙트 | `Design/Preview/assets/effects/fx_<직업>_<이름>.png`, 아이콘 `ui/icon_skill_<이름>.png` | 그 직업 보드 `unit-<id>.html`에 카드 추가(좌우 반전 제외 `data-noflip`), `job-skill-motion.html`, 정보 창은 `combine-preview-portrait.html`(오른쪽 아래 네모 칸에 스킬 아이콘, 누르면 자세한 설명), 아이콘은 `common-ui.html`. 적에게 붙는 효과(디버프)는 처음 걸릴 때 적 몸에 4장만 (적 위에 따로 아이콘 표시 없음, 다시 맞으면 시간만 새로). 버프 직업이 주는 효과는 정보 창 오른쪽 아래에 걸쳐 붙는 칸으로 보인다 |
+| 직업 특수공격 이펙트 | `Design/Preview/assets/effects/fx_<직업>_<이름>.png`, 아이콘 `ui/icon_skill_<이름>.png` | 이펙트와 스킬 아이콘은 같은 작업에서 한 세트로 만든다 (이펙트가 없는 특수공격도 아이콘은 만듦). 그 직업 보드 `unit-<id>.html`에 카드 추가(좌우 반전 제외 `data-noflip`), `job-skill-motion.html`, 정보 창은 `combine-preview-portrait.html`(`PJOB`에 직업 줄과 `sk` 아이콘·이름·설명, 오른쪽 아래 네모 칸에 스킬 아이콘, 누르면 자세한 설명), 아이콘은 `common-ui.html`. 적에게 붙는 효과(디버프)는 처음 걸릴 때 적 몸에 4장만 (적 위에 따로 아이콘 표시 없음, 다시 맞으면 시간만 새로). 버프 직업이 주는 효과는 정보 창 오른쪽 아래에 걸쳐 붙는 칸으로 보인다 |
 | 맵 | `Design/Preview/assets/maps/map_<이름>.png` | `map-tiles.html` (3×3 이음새) |
 
 - 새 UI 그림은 `common-ui.html`, 새 이펙트 그림은 `effect-frames.html`에도 카드를 추가한다.

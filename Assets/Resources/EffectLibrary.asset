@@ -145,4 +145,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: bc4eb23a2a99441cab025919ef84371a, type: 3}
   - {fileID: 21300000, guid: b8b4ff0117c749a9bc5e286f4394d0df, type: 3}
   - {fileID: 21300000, guid: 700dd2000b09412881d828e33b26aadb, type: 3}
+  killerTarget:
+  - {fileID: 21300000, guid: 645099446f204220b5929bc5cdcbdd5b, type: 3}
+  - {fileID: 21300000, guid: c8e3300212c5498491a460cfb5efedc1, type: 3}
+  - {fileID: 21300000, guid: ad95d3039a44420da0e2075fcb7a2725, type: 3}
+  - {fileID: 21300000, guid: 791db71b42224c4b8d807f0453cd359c, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}
