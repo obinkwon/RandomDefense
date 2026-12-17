@@ -1,4 +1,4 @@
-﻿# Design/Preview
+# Design/Preview
 
 게임 아트 시안과 움직이는 미리보기를 HTML/CSS로 모은 폴더다. 이 폴더가 시안의 기준이다. 규칙 문서는 [Design/](../README.md)에 있다.
 
@@ -51,7 +51,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-geologist.html` | 지질학자 · 기본과 공격 모션 (좌·우), 2026-12-11 시안 | 왼쪽 방향 체크박스 |
 | `unit-jeweler.html` | 보석상 · 기본과 공격 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
 | `unit-chef.html` | 요리사 · 기본과 공격 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
-| `unit-sniper.html` | 저격수 · 기본과 공격 모션 (좌·우), 2026-12-16 시안 | 왼쪽 방향 체크박스 |
+| `unit-sniper.html` | 저격수 · 기본과 공격 모션 (좌·우), 2026-12-16 시안, 12-17 후드·투시경으로 고침 | 왼쪽 방향 체크박스 |
 | `unit-beekeeper.html` | 양봉가 · 기본과 공격 모션 (좌·우), 2026-12-16 시안 | 왼쪽 방향 체크박스 |
 | `unit-demolition-expert.html` | 폭파 전문가 · 기본과 공격 모션 (좌·우), 2026-12-17 시안. 특수공격 다이너마이트 폭발 `fx_demolition_expert_dynamite_1~4`·세로 `_v_1~4`(가로를 90° 돌림), 스킬 아이콘 `icon_skill_dynamite` | 왼쪽 방향 체크박스 |
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
