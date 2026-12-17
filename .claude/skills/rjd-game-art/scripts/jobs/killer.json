@@ -1,0 +1,13 @@
+{
+  "job": "killer",
+  "weapon": "umbrella",
+  "hands": "대기 앞손으로 손잡이를 짚음(우산 끝은 땅), 공격 앞손 한 손 펜싱 찌르기. 뒷손은 빈손",
+  "note": "2026-12-17. 무기: weapons/umbrella_src.txt 글자 그림 → umbrella.png (1px 칸, 갈색 J 손잡이·검정 천·짙은 회색 끝), grip 7.5 6 scale 2, 0° = 손잡이 위·끝 아래, 270° = 끝이 오른쪽 수평. 옷: 기본 몸 (48,56) 176x184 pixen(d1, 머리·사각 선글라스·마스크·코트까지 한 번에) → 발이 3px 오른쪽이라 (45,56)에 붙임(idle0). 대기: idle0에 umbrella 0 (182,193) behind 안내 그림 → (45,56) 크롭 pixen 앞팔(h1) → 머리 (60,60,136,92) idle0으로 되돌림 → pixen 우산 (168,176,34,56) 지우고 umbrella 0 (185,186) behind(idle4). 공격: idle0에 umbrella를 놓은 안내 그림 4장을 (72,56) 176x184로 잘라 pixen 앞팔(r1~r4, 공격3은 앞발 내딛기, 2px 올라가 (72,58)에 붙임) → 주먹 오른쪽 옛 우산 지우고(clear) umbrella behind로 다시 그림 (장갑이 검정이라 skin 대신 behind 모드로 주먹이 손잡이 위에 오게). 공격2 아래 남은 옛 갈고리 (194,171,8,8) 지움. pixen 6회, 버린 것 0.",
+  "clear": { "attack1": [172, 168, 84, 34], "attack2": [200, 140, 56, 40], "attack3": [195, 140, 61, 40], "attack4": [174, 188, 82, 48] },
+  "frames": [
+    { "name": "attack1", "src": "q1.png", "out": "u1.png", "angle": 270, "grip": [163, 187], "mode": "behind" },
+    { "name": "attack2", "src": "q2.png", "out": "u2.png", "angle": 270, "grip": [190, 163], "mode": "behind" },
+    { "name": "attack3", "src": "q3.png", "out": "u3.png", "angle": 270, "grip": [186, 162], "mode": "behind" },
+    { "name": "attack4", "src": "q4.png", "out": "u4.png", "angle": 300, "grip": [166, 194], "mode": "behind" }
+  ]
+}
