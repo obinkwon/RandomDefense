@@ -281,10 +281,10 @@ class Component extends DCLogic {
     const pMiner = pId === 'miner', pSci = pId === 'scientist';
     // 받은 버프(up)·디버프(down) 보기용 예시. 칸에서는 ▲·▼ 하나씩으로 묶어 보여 줌
     const BF_CHEF = { k: 'chef', up: true, color: '#ffd23f', name: '든든한 한 끼 (요리사)', val: '피해량 +30%' };
-    const BF_NUTRI = { k: 'nutri', up: true, color: '#ff6b5a', name: '균형 식단 (영양사)', val: '피해량 +20%' };
+    const BF_SEED = { k: 'seed', up: true, color: '#7ac74f', name: '성장 촉진제 (종자 연구원)', val: '피해량 +50%' };
     const BF_GUARD = { k: 'guard', up: true, color: '#f8c838', name: '집중 경호 (경호원)', val: '공격속도 +40%' };
     const DF_IRONWALL = { k: 'ironwall', up: false, color: '#b3b8c7', name: '철벽 (오크 대장)', val: '보스 피해량 -10%' }; // 철벽 중인 오크 대장이 있으면 모든 아군에게 (실제로는 그 보스가 받는 피해만 줄어듦)
-    const pBf = pSci ? [BF_CHEF, DF_IRONWALL] : pId === 'farmer' ? [BF_NUTRI, BF_CHEF, BF_GUARD] : [];
+    const pBf = pSci ? [BF_CHEF, DF_IRONWALL] : pId === 'farmer' ? [BF_SEED, BF_CHEF, BF_GUARD] : [];
       // 수치 아래 줄: 받은 버프(농부 풍작 포함)를 모두 더한 값 하나(+ 초록), 받은 디버프를 모두 더한 값 하나(- 빨강). 피해량·사거리 정수, 공격속도 소수 둘째 자리, 0이면 안 씀
       const pDelta = (stat, base, flat, dp = 0) => { const r = v => Number(v.toFixed(dp)); let up = flat, down = 0; pBf.forEach(b => { const m = b.val.match(/^(?:보스 )?(\S+) ([+-]\d+)%$/); if (!m || m[1] !== stat) return; const v = base * Number(m[2]) / 100; if (v > 0) up += v; else down -= v; }); const out = []; if (r(up)) out.push({ txt: '+' + r(up), color: '#7dff8a' }); if (r(down)) out.push({ txt: '-' + r(down), color: '#ff8a8a' }); return out; };
     // 버프는 ▲ 한 칸, 디버프는 ▼ 한 칸으로 묶음 (받은 게 없는 쪽은 칸이 없음)
@@ -574,11 +574,11 @@ const GRADE = {
   hero: { label: '영웅', color: '#8b4fd0' },
   hidden: { label: '히든', color: '#6b6b78' }
 };
-const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '광부', scientist: '과학자', businessman: '사업가', bodyguard: '경호원', entomologist: '곤충학자', geologist: '지질학자', jeweler: '보석상', chef: '요리사', sniper: '저격수', beekeeper: '양봉가', demolition_expert: '폭파 전문가', killer: '킬러', nutritionist: '영양사', gem_cutter: '보석 세공사', gambler: '도박사' };
+const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '광부', scientist: '과학자', businessman: '사업가', bodyguard: '경호원', entomologist: '곤충학자', geologist: '지질학자', jeweler: '보석상', chef: '요리사', sniper: '저격수', beekeeper: '양봉가', demolition_expert: '폭파 전문가', killer: '킬러', seed_researcher: '종자 연구원', gem_cutter: '보석 세공사', gambler: '도박사' };
 // 조합표 얼굴: 게임 idle 그림 위쪽 가운데 48×48(머리)을 잘라 둔 그림. 없으면 이름 첫 글자.
 const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1, scientist: 1, businessman: 1, geologist: 1, jeweler: 1, chef: 1, sniper: 1, beekeeper: 1, demolition_expert: 1 };
 const faceBg = (id) => FACE[id] ? ' url(assets/units/unit_' + id + '_face.png?v=1) center / 100% 100% no-repeat' : '';
-const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', scientist: '#8a8f86', businessman: '#8a8f86', bodyguard: '#3f9a3a', entomologist: '#3f9a3a', geologist: '#3f9a3a', jeweler: '#3f9a3a', chef: '#3f9a3a', sniper: '#3f9a3a', beekeeper: '#3a6fd0', demolition_expert: '#3a6fd0', killer: '#3a6fd0', nutritionist: '#3a6fd0', gem_cutter: '#3a6fd0', gambler: '#6b6b78' };
+const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', scientist: '#8a8f86', businessman: '#8a8f86', bodyguard: '#3f9a3a', entomologist: '#3f9a3a', geologist: '#3f9a3a', jeweler: '#3f9a3a', chef: '#3f9a3a', sniper: '#3f9a3a', beekeeper: '#3a6fd0', demolition_expert: '#3a6fd0', killer: '#3a6fd0', seed_researcher: '#3a6fd0', gem_cutter: '#3a6fd0', gambler: '#6b6b78' };
 // 조합법은 밸런스 시트 '조합표' 시트와 같다 (2026-12-15). 영웅 조합은 아직 없다. 히든(도박사)은 찾기 전 모습으로 ???를 보여 준다.
 const RECIPES = [
   { grade: 'adv', result: 'bodyguard', mats: ['swordsman', 'swordsman', 'businessman'] },
@@ -590,7 +590,7 @@ const RECIPES = [
   { grade: 'rare', result: 'beekeeper', mats: ['entomologist', 'chef', 'farmer'] },
   { grade: 'rare', result: 'demolition_expert', mats: ['geologist', 'miner', 'miner', 'scientist'] },
   { grade: 'rare', result: 'killer', mats: ['bodyguard', 'sniper', 'businessman'] },
-  { grade: 'rare', result: 'nutritionist', mats: ['chef', 'scientist', 'scientist', 'farmer'] },
+  { grade: 'rare', result: 'seed_researcher', mats: ['chef', 'scientist', 'scientist', 'farmer'] },
   { grade: 'rare', result: 'gem_cutter', mats: ['jeweler', 'geologist', 'miner'] },
   { grade: 'hidden', result: null, mats: [null, null, null, null] }
 ];

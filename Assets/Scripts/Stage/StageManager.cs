@@ -120,7 +120,7 @@ public class StageManager : MonoBehaviour
         return stage % 10 == 0;
     }
 
-    // 시트 공식: ROUND(50 × 1.1^(스테이지-1) × 보스면 20), 보통 난이도 기준.
+    // 시트 공식: ROUND(50 × 1.1^(스테이지-1) × 보스면 20), 쉬움 난이도(체력 배율 1) 기준.
     public static float HpFor(int stage, bool boss)
     {
         return Mathf.Round(50f * Mathf.Pow(1.1f, stage - 1) * (boss ? 20f : 1f));
