@@ -32,6 +32,7 @@ public class JobAttack : MonoBehaviour
     private const string SniperId = "sniper";
     private const string BeekeeperId = "beekeeper";
     private const string DemolitionExpertId = "demolition_expert";
+    private const string KillerId = "killer";
 
     // 헤드샷 (저격수): triggerValue번째로 맞힌 공격마다 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
@@ -54,11 +55,10 @@ public class JobAttack : MonoBehaviour
     // 다이너마이트 (폭파 전문가)도 같은 방식: triggerValue번째 공격마다 맞은 적 앞뒤 길 specialRange칸씩 폭발, 피해량 specialMultiplier배. 그림만 다르다.
     private int faultHits;
 
-    // 벌떼 (양봉가): 쿨타임(triggerValue초)이 끝난 뒤 처음 맞힌 공격에 맞은 적 앞뒤 길 SwarmCells칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
+    // 벌떼 (양봉가): 쿨타임(triggerValue초)이 끝난 뒤 처음 맞힌 공격에 맞은 적 앞뒤 길 specialRange칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
     // 벌떼를 부르면 쿨타임이 다시 시작된다. 앞 벌떼와 겹쳐도 그대로 둔다 (겹친 곳의 적은 벌떼마다 피해). 그림은 단층처럼 길 한 칸 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 잇는다.
     // 날아다니는 벌이라 적 몸 위·체력바(30) 아래. 미리보기(combine-preview-portrait.html)처럼 조각마다 시작 장을 3장씩 어긋나게, 홀수 조각은 뒤집고,
     // 길을 따라 살짝 흔들고, 처음 0.2초 나타나고 마지막 0.4초 사라진다. 겹친 벌떼가 한 덩어리로 보이지 않게 벌떼마다 시작 장과 흔들림을 무작위로 어긋낸다.
-    private const int SwarmCells = 1;
     private float swarmCooldown;
     private const int SwarmOrder = 20;
     private const float SwarmFadeIn = 0.2f;
@@ -68,10 +68,10 @@ public class JobAttack : MonoBehaviour
 
     private class Swarm
     {
-        public readonly PooledEffect[] pieces = new PooledEffect[SwarmCells * 2];
-        public readonly int[] useIds = new int[SwarmCells * 2];
-        public readonly Vector3[] centers = new Vector3[SwarmCells * 2];
-        public readonly Vector3[] directions = new Vector3[SwarmCells * 2];
+        public PooledEffect[] pieces;
+        public int[] useIds;
+        public Vector3[] centers;
+        public Vector3[] directions;
         public float start;
         public float lap;
         public float age;
@@ -183,8 +183,12 @@ public class JobAttack : MonoBehaviour
                 description = $"{job.triggerValue:0.##}번째 공격마다 {job.specialMultiplier:0.##}배 피해를 줘요.";
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배";
                 return true;
+            case KillerId:
+                description = $"보스에게 주는 피해가 {job.specialMultiplier:0.##}배가 돼요.";
+                value = $"보스 피해 {job.specialMultiplier:0.##}배";
+                return true;
             case BeekeeperId:
-                description = $"{job.triggerValue:0.##}초마다 다음 공격에 맞은 적 앞뒤 길 {SwarmCells}칸에 벌떼가 {job.effectDuration:0.##}초 동안 머물러, 그 위의 적에게 1초마다 피해의 {job.effectValue:0.##}%를 줘요. 벌떼가 겹치면 피해도 겹쳐요.";
+                description = $"{job.triggerValue:0.##}초마다 다음 공격에 맞은 적 앞뒤 길 {job.specialRange:0.##}칸에 벌떼가 {job.effectDuration:0.##}초 동안 머물러, 그 위의 적에게 1초마다 피해의 {job.effectValue:0.##}%를 줘요. 벌떼가 겹치면 피해도 겹쳐요.";
                 value = $"쿨타임 {job.triggerValue:0.##}초 · 1초마다 피해 {job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             default:
@@ -386,6 +390,9 @@ public class JobAttack : MonoBehaviour
         bool fault = (job.id == GeologistId || job.id == DemolitionExpertId) && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
         bool headshot = job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;
         float multiplier = fault || headshot ? DamageMultiplier * job.specialMultiplier : DamageMultiplier;
+        // 타겟 지정 (킬러): 보스에게 주는 피해 specialMultiplier배.
+        if (job.id == KillerId && target.Data.isBoss)
+            multiplier *= job.specialMultiplier;
         Damage damage = DamageCalculator.Calculate(job, multiplier);
 
         // 벌떼 자리는 때리기 전에 잡는다 (이번 타격에 처치되면 적이 풀로 돌아가므로).
@@ -460,10 +467,16 @@ public class JobAttack : MonoBehaviour
             return;
 
         float scale = job.effectValue / 100f;
+        // 단층처럼: 앞뒤 specialRange칸 → 길 조각 specialRange*2개 (1.5칸이면 3조각).
+        int cells = Mathf.Max(1, Mathf.RoundToInt(job.specialRange * 2f));
         Swarm swarm = new Swarm
         {
+            pieces = new PooledEffect[cells],
+            useIds = new int[cells],
+            centers = new Vector3[cells],
+            directions = new Vector3[cells],
             damage = new Damage { physical = damage.physical * scale, magic = damage.magic * scale },
-            start = Mathf.Round(target.PathDistance) - SwarmCells,
+            start = Mathf.Round(target.PathDistance - job.specialRange),
             lap = target.PathLength,
             life = job.effectDuration,
             phase = Random.value * Mathf.PI * 2f,
@@ -516,7 +529,7 @@ public class JobAttack : MonoBehaviour
                 for (int i = Enemy.Alive.Count - 1; i >= 0; i--)
                 {
                     Enemy enemy = Enemy.Alive[i];
-                    if (Mathf.Repeat(enemy.PathDistance - swarm.start, swarm.lap) <= SwarmCells * 2)
+                    if (Mathf.Repeat(enemy.PathDistance - swarm.start, swarm.lap) <= swarm.pieces.Length)
                         enemy.TakeDamage(swarm.damage);
                 }
             }

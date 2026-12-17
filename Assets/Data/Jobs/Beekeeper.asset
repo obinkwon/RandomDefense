@@ -36,10 +36,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 495d4fbf62fc4b70ab9865509ae24a1f, type: 3}
   - {fileID: 21300000, guid: 9113522919974948bad8ac956fb89ea5, type: 3}
   skillName: "\ubc8c\ub5bc"
-  skillDescription: "\ub9de\uc740 \ubc94\uc704\uc5d0 \ubc8c\ub5bc, 3\ucd08\uac04 \ucd08\ub2f9 \ud53c\ud574\ub7c9\uc758 30% \uc9c0\uc18d \ud53c\ud574"
+  skillDescription: "3\ucd08\ub9c8\ub2e4 \ub9de\uc740\uc801 \uc55e\ub4a4 \uae38 1.5\uce78\uc5d0 \ubc8c\ub5bc, 3\ucd08\uac04 \ucd08\ub2f9 \ud53c\ud574\ub7c9\uc758 30% \uc9c0\uc18d \ud53c\ud574"
   skillIcon: {fileID: 21300000, guid: 5a83aad90abe4a7ab8d76602a3a4a271, type: 3}
-  trigger: 0
-  triggerValue: 0
+  trigger: 2
+  triggerValue: 3
   specialMultiplier: 0
   specialRange: 1.5
   effectValue: 30

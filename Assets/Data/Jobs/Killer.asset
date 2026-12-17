@@ -18,7 +18,7 @@ MonoBehaviour:
   role: 0
   attackDamage: 50
   spellPower: 0
-  attackRange: 3
+  attackRange: 2
   attackSpeed: 0.6
   targetRule: 4
   areaRadius: 0
@@ -28,7 +28,14 @@ MonoBehaviour:
   critDamage: 1.5
   armorPenetration: 0
   magicPenetration: 0
-  skillName: "\ud45c\uc801 \ucc98\ub9ac"
+  idleSprite: {fileID: 21300000, guid: 97fa8a5da7b0407a98650fc179a73a23, type: 3}
+  faceBottom: 45
+  attackFrames:
+  - {fileID: 21300000, guid: 9fbe747db06248a7b4c92ed30a91f9a3, type: 3}
+  - {fileID: 21300000, guid: 64975a64b9c54d21b57781d2b66edfef, type: 3}
+  - {fileID: 21300000, guid: 95fd33540866401692abb8309e2f0786, type: 3}
+  - {fileID: 21300000, guid: 861a920bbaea4f749e48bf0797569777, type: 3}
+  skillName: "\ud0c0\uac9f \uc9c0\uc815"
   skillDescription: "\ubcf4\uc2a4\uc5d0\uac8c \uc8fc\ub294 \ud53c\ud574 2\ubc30"
   trigger: 0
   triggerValue: 0
