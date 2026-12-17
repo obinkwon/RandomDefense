@@ -16,6 +16,11 @@
 #  fist   src dst out fx fy tx ty r    src의 (fx,fy) 둘레 주먹(살색+테두리)을 dst의 (tx,ty)에 붙임
 #  thick  src out [ymax]               얇은(2~3px) 바깥 테두리에만 검은 2px를 바깥에 더 두름 (4px 이상인 곳은 그대로, ymax 아래 줄은 안 늘림. 기본 229 = 발바닥)
 #  outline src out [px] [ymax]         두께와 상관없이 바깥 전체에 검은 px(기본 2)를 더 두름 (모서리는 둥글게, ymax 아래 줄은 안 늘림. 기본 = 그림 맨 아래 줄)
+#  edge   src out [r]                  투명에서 r칸(기본 2) 안쪽 바깥 줄을 모두 검정(#010000)으로 (이펙트 외곽선을 본색 어두운 색 대신 검정으로)
+#  colors src [all]                    색 개수 (all이면 색별 픽셀 수도)
+#  swap   src out FROM TO               한 색(AARRGGBB 16진수)을 다른 색으로 모두 바꿈 (색 줄이기 뒤 검정을 FF010000으로 맞출 때)
+#  pal    src out C1,C2,...            모든 픽셀을 고른 색(AARRGGBB, 쉼표로) 중 가장 가까운 색으로 (자동 색 줄이기가 작은 색을 지울 때 직접 고름)
+#  parts  src [out maxpx]              떨어진 조각 목록(픽셀 수·범위). out을 주면 maxpx 이하 조각을 지워 저장 (이펙트 조각 8개 이하 맞추기)
 #  map    src x0 y0 x1 y1             글자 지도 (B 검정, s 살색, w 나무, m 쇠, o 기타, . 투명) 로 픽셀 확인
 param([string]$cmd, [Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)
 Add-Type -AssemblyName System.Drawing
@@ -99,5 +104,30 @@ switch($cmd){
    for($y=$y0;$y -le $y1;$y++){ $l="$y "; for($x=$x0;$x -le $x1;$x++){ $c=$b.GetPixel($x,$y); $k='.'
      if($c.A -gt 0){ if(IsBlack $c){$k='B'} elseif(IsSkin $c){$k='s'} elseif($c.R -lt 150 -and $c.G -lt 90 -and $c.B -lt 40){$k='w'} elseif([math]::Abs($c.R-$c.G) -lt 12 -and [math]::Abs($c.G-$c.B) -lt 14){$k='m'} else {$k='o'} }
      $l+=$k }; $l } }
- default { "명령: info blank crop paste region solid diff flip mirror fist map" }
+ 'edge' { $b=Load $rest[0]; $W=$b.Width; $H=$b.Height; $r= if($rest.Count -gt 2){[int]$rest[2]}else{2}; $blk=[System.Drawing.Color]::FromArgb(255,1,0,0); $n=0
+   $d=New-Object 'int[]' ($W*$H); for($i=0;$i -lt $W*$H;$i++){ $d[$i]= if($b.GetPixel($i%$W,[math]::Floor($i/$W)).A -gt 0){999}else{0} }
+   for($k=1;$k -le $r;$k++){ for($y=0;$y -lt $H;$y++){for($x=0;$x -lt $W;$x++){ if($d[$y*$W+$x] -ne 999){continue}
+     foreach($o in @(@(1,0),@(-1,0),@(0,1),@(0,-1))){ $sx=$x+$o[0];$sy=$y+$o[1]; if($sx -lt 0 -or $sy -lt 0 -or $sx -ge $W -or $sy -ge $H -or $d[$sy*$W+$sx] -eq $k-1){$d[$y*$W+$x]=-$k;break} } }}
+     for($i=0;$i -lt $W*$H;$i++){ if($d[$i] -eq -$k){$d[$i]=$k; $x=$i%$W;$y=[math]::Floor($i/$W); if($b.GetPixel($x,$y).ToArgb() -ne $blk.ToArgb()){$b.SetPixel($x,$y,$blk);$n++}} } }
+   Save $b $rest[1]; "blackened $n" }
+ 'swap' { $b=Load $rest[0]; $f=[Convert]::ToInt32($rest[2],16); $to=[System.Drawing.Color]::FromArgb([Convert]::ToInt32($rest[3],16)); $n=0
+   for($y=0;$y -lt $b.Height;$y++){for($x=0;$x -lt $b.Width;$x++){ if($b.GetPixel($x,$y).ToArgb() -eq $f){$b.SetPixel($x,$y,$to);$n++} }}
+   Save $b $rest[1]; "swapped $n" }
+ 'parts' { $b=Load $rest[0]; $W=$b.Width; $H=$b.Height; $lab=New-Object 'int[]' ($W*$H); $id=0; $list=@()
+   for($s0=0;$s0 -lt $W*$H;$s0++){ if($lab[$s0] -ne 0 -or $b.GetPixel($s0%$W,[math]::Floor($s0/$W)).A -eq 0){continue}; $id++; $q=New-Object System.Collections.Generic.Queue[int]; $q.Enqueue($s0); $lab[$s0]=$id; $px=@()
+     while($q.Count){ $i=$q.Dequeue(); $px+=$i; $x=$i%$W;$y=[math]::Floor($i/$W); foreach($o in @(@(1,0),@(-1,0),@(0,1),@(0,-1))){ $sx=$x+$o[0];$sy=$y+$o[1]; if($sx -lt 0 -or $sy -lt 0 -or $sx -ge $W -or $sy -ge $H){continue}; $j=$sy*$W+$sx; if($lab[$j] -eq 0 -and $b.GetPixel($sx,$sy).A -gt 0){$lab[$j]=$id;$q.Enqueue($j)} } }
+     $list+=,@($id,$px) }
+   $mx= if($rest.Count -gt 2){[int]$rest[2]}else{-1}; $del=0
+   foreach($c in $list){ $xs=$c[1]|%{$_%$W}; $ys=$c[1]|%{[math]::Floor($_/$W)}; $m1=($xs|measure -Min -Max); $m2=($ys|measure -Min -Max)
+     "part $($c[0]) px $($c[1].Count) x$($m1.Minimum)-$($m1.Maximum) y$($m2.Minimum)-$($m2.Maximum)"
+     if($c[1].Count -le $mx){ foreach($i in $c[1]){ $b.SetPixel($i%$W,[math]::Floor($i/$W),[System.Drawing.Color]::Transparent) }; $del++ } }
+   if($rest.Count -gt 1){ Save $b $rest[1]; "deleted $del (px <= $mx)" } }
+ 'pal' { $b=Load $rest[0]; $pals=$rest[2].Split(',') | % { [System.Drawing.Color]::FromArgb([Convert]::ToInt32($_,16)) }; $n=0
+   for($y=0;$y -lt $b.Height;$y++){for($x=0;$x -lt $b.Width;$x++){ $c=$b.GetPixel($x,$y); if($c.A -eq 0){continue}; $best=$null;$bd=1e9
+     foreach($p in $pals){ $dd=[math]::Pow($c.R-$p.R,2)*0.3+[math]::Pow($c.G-$p.G,2)*0.59+[math]::Pow($c.B-$p.B,2)*0.11; if($dd -lt $bd){$bd=$dd;$best=$p} }
+     if($best.ToArgb() -ne $c.ToArgb()){$b.SetPixel($x,$y,$best);$n++} }}
+   Save $b $rest[1]; "mapped $n" }
+ 'colors' { $b=Load $rest[0]; $h=@{}; for($y=0;$y -lt $b.Height;$y++){for($x=0;$x -lt $b.Width;$x++){$c=$b.GetPixel($x,$y); if($c.A -gt 0){$h[$c.ToArgb()]=1+$h[$c.ToArgb()]}}}
+   "colors $($h.Count)"; if($rest.Count -gt 1){ $h.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { '{0:X8} {1}' -f $_.Key,$_.Value } } }
+ default { "명령: info blank crop paste region solid diff flip mirror fist map edge swap colors" }
 }

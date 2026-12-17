@@ -71,6 +71,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] beekeeperSwarm;
     [Tooltip("beekeeper_swarm_v: 벌떼의 세로 길 한 칸 조각 (가로를 90° 돌림)")]
     public Sprite[] beekeeperSwarmVertical;
+    [Tooltip("demolition_expert_dynamite: 5번째 공격마다 맞은 적 앞뒤 길에서 폭발. 불씨 → 커짐 → 대폭발 → 흩어짐. 가로 길 한 칸 조각 (128×128, 가운데 기준, 몸 뒤, 0.1·0.1·0.15·0.15초)")]
+    public Sprite[] demolitionExpertDynamite;
+    [Tooltip("demolition_expert_dynamite_v: 다이너마이트의 세로 길 한 칸 조각 (가로를 90° 돌림)")]
+    public Sprite[] demolitionExpertDynamiteVertical;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

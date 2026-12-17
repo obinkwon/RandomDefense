@@ -120,6 +120,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 2d9fbd412a70464994c5b14c585c0cb6, type: 3}
   - {fileID: 21300000, guid: 0cc60c5208154223880287a7bca3d787, type: 3}
   - {fileID: 21300000, guid: 34667666f1b74b52a274c2707d068f56, type: 3}
+  demolitionExpertDynamite:
+  - {fileID: 21300000, guid: 53d07ad1cd96418785a4bd01ea325903, type: 3}
+  - {fileID: 21300000, guid: fad89c1207c849c384489057741d501c, type: 3}
+  - {fileID: 21300000, guid: a22a5c9c378a414ea2fd6eaef134668e, type: 3}
+  - {fileID: 21300000, guid: 1f0d9056daa04bababc5e909e67b989e, type: 3}
+  demolitionExpertDynamiteVertical:
+  - {fileID: 21300000, guid: 30d8d460c8e544deb5681697eed9ecb5, type: 3}
+  - {fileID: 21300000, guid: 7553c964a383439f90ae89bd582b92a9, type: 3}
+  - {fileID: 21300000, guid: 7beddd916a4a4a5a9fb1d0a8e2e99f00, type: 3}
+  - {fileID: 21300000, guid: c0d2eb0eb27d4c2ead8ce226b6e7beac, type: 3}
   jewelerAppraise:
   - {fileID: 21300000, guid: f33a114f75714d84be1a00d120c26988, type: 3}
   - {fileID: 21300000, guid: bb7e0a5ae1a04d369b266fa8759fcf4e, type: 3}

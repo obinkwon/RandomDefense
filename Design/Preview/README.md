@@ -53,7 +53,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-chef.html` | 요리사 · 기본과 공격 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
 | `unit-sniper.html` | 저격수 · 기본과 공격 모션 (좌·우), 2026-12-16 시안 | 왼쪽 방향 체크박스 |
 | `unit-beekeeper.html` | 양봉가 · 기본과 공격 모션 (좌·우), 2026-12-16 시안 | 왼쪽 방향 체크박스 |
-| `unit-demolition-expert.html` | 폭파 전문가 · 기본과 공격 모션 (좌·우), 2026-12-17 시안 | 왼쪽 방향 체크박스 |
+| `unit-demolition-expert.html` | 폭파 전문가 · 기본과 공격 모션 (좌·우), 2026-12-17 시안. 특수공격 다이너마이트 폭발 `fx_demolition_expert_dynamite_1~4`·세로 `_v_1~4`(가로를 90° 돌림), 스킬 아이콘 `icon_skill_dynamite` | 왼쪽 방향 체크박스 |
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `job-skill-motion.html` | 직업 특수공격 모션 (특수공격 이펙트를 직업 그림과 겹쳐 장별 설명과 시간으로 재생, 적에게 붙는 특수공격은 맞는 적과 체력바, 쌓이는 효과 숫자, 직업 숨기기·배경 바꾸기) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |
@@ -65,7 +65,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `enemy-orc.html` | 오크 · 기본과 이동 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
 | `enemy-orc-chief.html` | 오크 대장 (보스) · 기본과 이동 모션 (좌·우), 2026-12-15 시안 | 왼쪽 방향 체크박스 |
 | `dc-lite.js` | 움직이는 미리보기용 작은 런타임 | |
-| `assets/` | 보드에 쓰인 이미지 246장 (이름 규칙은 아래) | |
+| `assets/` | 보드에 쓰인 이미지 406장 (이름 규칙은 아래) | |
 
 ### 이미지 파일 이름
 

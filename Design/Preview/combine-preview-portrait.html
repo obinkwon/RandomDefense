@@ -212,10 +212,13 @@ class Component extends DCLogic {
   pathFxShow(job, et) {
     if (et < 0) { this.setState({ msg: '길에 적이 없어요. 먼저 "몬스터 나오기"를 누르세요' }); return; }
     clearInterval(this.pfT);
-    const ri = et % RING.length, t0 = Date.now(), fault = job === 'geologist';
+    // 단층·다이너마이트는 한 번 재생 (0.1·0.1·0.15·0.15초), 벌떼는 반복
+    const ri = et % RING.length, t0 = Date.now(), fault = job !== 'beekeeper';
     const frameAt = (ms) => fault ? (ms < 100 ? 0 : ms < 200 ? 1 : ms < 350 ? 2 : ms < 500 ? 3 : -1) : (ms < 3000 ? Math.floor(ms / 100) % 4 : -1);
-    this.setState({ panel: job, pf: { job, ri, f: 0, ms: 0 }, msg: fault
-      ? '특수공격 단층: 맞은 적 앞뒤로 길이 2칸씩 갈라짐. 칸 가운데에서 다음 칸 가운데까지 조각 4개를 길 따라 이어 놓고 모서리에서는 가로·세로 조각으로 꺾임. 적 몸 뒤에 그림. 그 위 적에게 1.5배 피해'
+    this.setState({ panel: job, pf: { job, ri, f: 0, ms: 0 }, msg: job === 'demolition_expert'
+      ? '특수공격 다이너마이트: 5번째 공격에 맞은 적 앞뒤로 길 2칸씩 폭발. 칸 가운데에서 다음 칸 가운데까지 조각 4개를 길 따라 이어 놓고(옆 조각과 겹침) 모서리에서는 가로·세로 조각으로 꺾임. 불씨 → 커짐 → 대폭발 → 흩어짐 한 번. 적 몸 뒤에 그림. 그 위 적에게 2배 피해'
+      : fault
+      ? '특수공격 단층:맞은 적 앞뒤로 길이 2칸씩 갈라짐. 칸 가운데에서 다음 칸 가운데까지 조각 4개를 길 따라 이어 놓고 모서리에서는 가로·세로 조각으로 꺾임. 적 몸 뒤에 그림. 그 위 적에게 1.5배 피해'
       : '특수공격 벌떼: 쿨타임 3초가 끝난 뒤 처음 맞힌 공격에 맞은 적 앞뒤 1칸 길에 벌떼가 3초 동안 맴돎 (조각 2개, 0.1초씩 4장 반복). 조각마다 장 순서를 엇갈리고 하나 건너 하나 뒤집으며, 벌떼 그림이 적 가는 쪽으로 초당 1칸 흘러감. 조각마다 양 끝이 투명해지며 옆 조각과 칸 가운데에서 겹쳐 이어지고(이음새 없음), 벌떼 양 끝도 투명해지며 사라지고, 3초 끝에도 0.4초 동안 투명해지며 사라짐. 모서리에서는 가로·세로 조각으로 꺾임. 적 몸 위, 체력바 아래에 그림. 그 위 적에게 1초마다 피해량의 30%' });
     // 벌떼는 흘러가는 위치 때문에 0.05초마다 다시 그림
     this.pfT = setInterval(() => { const ms = Date.now() - t0, f = frameAt(ms); if (f < 0) { clearInterval(this.pfT); this.setState({ pf: null }); } else if (!fault || !this.state.pf || f !== this.state.pf.f) this.setState({ pf: { job, ri, f, ms } }); }, fault ? 25 : 50);
@@ -270,7 +273,7 @@ class Component extends DCLogic {
       chef: { name: '요리사', grade: 1, role: 4, atk: 0, sp: 15, spd: 0.8, rng: 2, price: 6, cx: 128, sk: { icon: 'icon_skill_meal.png', name: '든든한 한 끼', desc: '둘레 2칸 안에 있는 직업들의 피해량이 30% 올라요.', val: '범위 2칸 · 피해량 +30%' } },
       sniper: { name: '저격수', grade: 1, role: 0, atk: 30, sp: 0, spd: 2, rng: 4, price: 6, cx: 128, sk: { icon: 'icon_skill_headshot.png', name: '헤드샷', desc: '3번째 공격마다 2배 피해를 줘요.', val: '3번째마다 피해 2배' } },
       beekeeper: { name: '양봉가', grade: 2, role: 2, atk: 0, sp: 40, spd: 0.8, rng: 2.5, price: 12, cx: 128, sk: { icon: 'icon_skill_swarm.png', name: '벌떼', desc: '3초마다 다음 공격에 맞은 적 앞뒤 길에 벌떼가 3초 동안 맴돌며, 그 위의 적에게 1초마다 피해량의 30% 피해를 줘요. 벌떼가 겹치면 피해도 겹쳐요.', val: '쿨타임 3초 · 1초마다 피해 30% · 3초' } },
-      demolition_expert: { name: '폭파 전문가', grade: 2, role: 2, atk: 45, sp: 0, spd: 0.5, rng: 3, price: 12, cx: 128 },
+      demolition_expert: { name: '폭파 전문가', grade: 2, role: 2, atk: 45, sp: 0, spd: 0.5, rng: 3, price: 12, cx: 128, sk: { icon: 'icon_skill_dynamite.png', name: '다이너마이트', desc: '5번째 공격마다 맞은 적 앞뒤로 길 2칸씩 폭발해 그 위의 적에게 2배 피해를 줘요.', val: '5번째마다 피해 2배 · 길 앞뒤 2칸' } },
     };
     const GRADE_TAG = [{ label: '일반', bg: '#8a8f86' }, { label: '고급', bg: '#3f9a3a' }, { label: '희귀', bg: '#3a6fd0' }];
     const ROLE_TAG = { 0: { label: '단일 딜러', bg: '#b5483a' }, 2: { label: '광역 딜러', bg: '#c77a22' }, 3: { label: '군중 제어', bg: '#2a9a9a' }, 4: { label: '서포터', bg: '#c65a94' } };
@@ -292,7 +295,7 @@ class Component extends DCLogic {
     // 길 위 특수공격 조각: s.pf = { job, ri(맞은 적 칸), f(0~3 프레임) }. 단층은 앞뒤 2칸, 벌떼는 앞뒤 1칸. 칸마다 닿는 조각(최대 2개)을 칸 안 위치(%)로
     const PF = {};
     if (s.pf) {
-      const n = s.pf.job === 'geologist' ? 2 : 1, base = s.pf.job === 'geologist' ? 'fx_geologist_fault' : 'fx_beekeeper_swarm';
+      const n = s.pf.job === 'beekeeper' ? 1 : 2, base = { geologist: 'fx_geologist_fault', beekeeper: 'fx_beekeeper_swarm', demolition_expert: 'fx_demolition_expert_dynamite' }[s.pf.job];
       for (let i = s.pf.ri - n; i < s.pf.ri + n; i++) {
         const a = RING[((i % RING.length) + RING.length) % RING.length], b = RING[(((i + 1) % RING.length) + RING.length) % RING.length];
         const dr = b[0] - a[0], dc = b[1] - a[1];
@@ -552,7 +555,7 @@ tblH: Math.round(+((mapTop + rowH * ROWS / 2) + ((mapTop + (BOT + 1) * rowH) - (
         if (pId === 'farmer') return this.renderVals().skillShow();
         if (pId === 'miner' || pId === 'scientist' || pId === 'entomologist') return this.debuffShow(pId, et, s, blocked);
         if (blocked) return;
-        if (pId === 'geologist' || pId === 'beekeeper') return this.pathFxShow(pId, et);
+        if (pId === 'geologist' || pId === 'beekeeper' || pId === 'demolition_expert') return this.pathFxShow(pId, et);
         this.setState({ msg: '특수공격 ' + pSk.name + ': 이 화면에는 연출이 없어요. 움직임은 job-skill-motion.html에서 봐요' });
       },
       waveShow: () => { if (blocked) return; this.clearDebuffs(); this.setState({ waveAt: t, db: null, msg: '몬스터 나오기: 길 첫 칸에서 적 7마리가 3칸 간격으로 차례로 나와 길을 돎' }); },

@@ -31,6 +31,7 @@ public class JobAttack : MonoBehaviour
     private const string ChefId = "chef";
     private const string SniperId = "sniper";
     private const string BeekeeperId = "beekeeper";
+    private const string DemolitionExpertId = "demolition_expert";
 
     // 헤드샷 (저격수): triggerValue번째로 맞힌 공격마다 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
@@ -50,6 +51,7 @@ public class JobAttack : MonoBehaviour
     // 단층 (지질학자): triggerValue번째로 맞힌 공격마다 맞은 적 앞뒤로 길이 specialRange칸씩 갈라지고, 그 길 위의 적이 피해량 specialMultiplier배를 받는다.
     // 그림은 길 한 칸짜리 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 이어 놓는다. 그래서 모서리에서도 길을 따라 꺾인다.
     private static readonly float[] FaultFrameTimes = { 0.1f, 0.1f, 0.15f, 0.15f };
+    // 다이너마이트 (폭파 전문가)도 같은 방식: triggerValue번째 공격마다 맞은 적 앞뒤 길 specialRange칸씩 폭발, 피해량 specialMultiplier배. 그림만 다르다.
     private int faultHits;
 
     // 벌떼 (양봉가): 쿨타임(triggerValue초)이 끝난 뒤 처음 맞힌 공격에 맞은 적 앞뒤 길 SwarmCells칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
@@ -163,6 +165,10 @@ public class JobAttack : MonoBehaviour
                 return true;
             case GeologistId:
                 description = $"{job.triggerValue:0.##}번째 공격마다 맞은 적 앞뒤로 길이 {job.specialRange:0.##}칸씩 갈라져 그 위의 적에게 {job.specialMultiplier:0.##}배 피해를 줘요.";
+                value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
+                return true;
+            case DemolitionExpertId:
+                description = $"{job.triggerValue:0.##}번째 공격마다 맞은 적 앞뒤로 길 {job.specialRange:0.##}칸씩 폭발해 그 위의 적에게 {job.specialMultiplier:0.##}배 피해를 줘요.";
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
                 return true;
             case BodyguardId:
@@ -349,7 +355,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 저격수 헤드샷 · 양봉가 벌떼만 구현. 나머지 직업은 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 저격수 헤드샷 · 양봉가 벌떼 · 폭파 전문가 다이너마이트만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
@@ -377,7 +383,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || (!sameSwing && !targeting.InRange(target)))
             return;
 
-        bool fault = job.id == GeologistId && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
+        bool fault = (job.id == GeologistId || job.id == DemolitionExpertId) && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
         bool headshot = job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;
         float multiplier = fault || headshot ? DamageMultiplier * job.specialMultiplier : DamageMultiplier;
         Damage damage = DamageCalculator.Calculate(job, multiplier);
@@ -425,12 +431,16 @@ public class JobAttack : MonoBehaviour
         float lap = target.PathLength;
 
         EffectLibrary lib = EffectLibrary.Instance;
+        bool dynamite = job.id == DemolitionExpertId;
         for (int i = 0; lib != null && i < cells; i++)
         {
             Vector3 from = target.PointOnPath(start + i);
             Vector3 to = target.PointOnPath(start + i + 1);
             bool vertical = Mathf.Abs(to.y - from.y) > Mathf.Abs(to.x - from.x);
-            EffectLibrary.Play(vertical ? lib.geologistFaultVertical : lib.geologistFault, (from + to) * 0.5f, -1, FaultFrameTimes);
+            Sprite[] frames = dynamite
+                ? (vertical ? lib.demolitionExpertDynamiteVertical : lib.demolitionExpertDynamite)
+                : (vertical ? lib.geologistFaultVertical : lib.geologistFault);
+            EffectLibrary.Play(frames, (from + to) * 0.5f, -1, FaultFrameTimes);
         }
 
         // 처치되면 Alive에서 빠지므로 뒤에서부터 돈다.
