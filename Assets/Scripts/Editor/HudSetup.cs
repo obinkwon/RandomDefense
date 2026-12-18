@@ -383,7 +383,7 @@ public static class HudSetup
     }
 
     // 등급별 강화 창 (세로형 미리보기: 아래쪽 UI 자리 left 8 · right 8 · bottom 6 · 높이 137, 1.6배).
-    // 테두리 frame_panel(미리보기 19px). 안쪽 여백 위 14 · 양옆 22 · 아래 21. 머리줄 51(제목 29 · 닫기 54), 그 아래 6 띄워 칸 4개(간격 10).
+    // 테두리 frame_panel(미리보기 19px). 안쪽 여백 위 26 · 양옆 28 · 아래 21 (닫기 버튼과 테두리 사이를 조합표처럼 띄움). 머리줄 54(제목 29 · 닫기 54), 그 아래 8 띄워 칸 4개(간격 10).
     // 칸: 돌 테두리(button_frame) 안에 등급 이름표 · Lv와 +% · 마나 결정 아이콘과 비용. 값은 UpgradePanel이 채운다.
     private static UpgradePanel BuildUpgradePanel(RectTransform bottomArea, RectTransform openButton)
     {
@@ -398,8 +398,8 @@ public static class HudSetup
         header.anchorMin = new Vector2(0, 1);
         header.anchorMax = new Vector2(1, 1);
         header.pivot = new Vector2(0.5f, 1);
-        header.offsetMin = new Vector2(22, -14 - 51);
-        header.offsetMax = new Vector2(-22, -14);
+        header.offsetMin = new Vector2(28, -26 - 54);
+        header.offsetMax = new Vector2(-28, -26);
 
         RectTransform titleRect = NewRect("Title", header);
         titleRect.anchorMin = Vector2.zero;
@@ -418,8 +418,8 @@ public static class HudSetup
         RectTransform cellRow = NewRect("Cells", panel);
         cellRow.anchorMin = Vector2.zero;
         cellRow.anchorMax = Vector2.one;
-        cellRow.offsetMin = new Vector2(22, 21);
-        cellRow.offsetMax = new Vector2(-22, -14 - 51 - 6);
+        cellRow.offsetMin = new Vector2(28, 21);
+        cellRow.offsetMax = new Vector2(-28, -26 - 54 - 8);
         HorizontalLayoutGroup rowLayout = cellRow.gameObject.AddComponent<HorizontalLayoutGroup>();
         rowLayout.spacing = 10;
         rowLayout.childControlWidth = true;
@@ -655,7 +655,7 @@ public static class HudSetup
         return image;
     }
 
-    // 직업 정보 (세로형 미리보기: 화면 폭 450 × 176, 1.6배). 위쪽 카운터 줄 바로 아래(위에서 115), 카운터·< 버튼은 그대로 보인다.
+    // 직업 정보 (세로형 미리보기: 폭 434(좌우 여백 8) × 176, 1.6배). 위쪽 카운터 줄 바로 아래(위에서 115), 카운터·< 버튼은 그대로 보인다.
     // 보스 체력바가 떠 있으면 GameUI가 그 아래(173)로 내린다.
     // 왼쪽 대기 그림·이름, 가운데 등급·역할·공격 타입 / 피해량·공격 속도·사거리 / 특수공격, 오른쪽 가운데 판매 가격.
     private static void BuildJobInfo(RectTransform hud, SerializedObject so)
@@ -664,8 +664,8 @@ public static class HudSetup
         panel.anchorMin = new Vector2(0, 1);
         panel.anchorMax = new Vector2(1, 1);
         panel.pivot = new Vector2(0.5f, 1);
-        panel.offsetMin = new Vector2(0, -115 - 282);
-        panel.offsetMax = new Vector2(0, -115);
+        panel.offsetMin = new Vector2(13, -115 - 282); // 좌우 여백은 위 카운터 줄과 같게. 실행하면 GameUI가 맞춘다
+        panel.offsetMax = new Vector2(-13, -115);
         Tiled(panel, "counter_panel", 3.2f);
 
         // 안쪽 칸은 테두리 안쪽(위 14 · 아래 12) 사이 가운데에 왼쪽 묶음과 가운데 묶음(높이 126 → 202)을 둔다.

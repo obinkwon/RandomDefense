@@ -245,6 +245,7 @@ public class GameUI : MonoBehaviour
 
     // 직업 정보 창 아래로 배치 칸 바로 위 길이 InfoRoadPeek칸만큼 보이게 하는 배율 (위 끝 기준으로 통째로 줄인다). 넘지 않으면 1.
     private const float InfoRoadPeek = 0.4f; // 칸 (1 = 길 한 줄 전부)
+    private const float InfoSideMargin = 13f; // 위 카운터 줄·< 버튼의 화면 좌우 여백과 같다
 
     private static float InfoFitScale(RectTransform info, float top)
     {
@@ -282,8 +283,12 @@ public class GameUI : MonoBehaviour
         RectTransform infoRect = (RectTransform)infoPanel.transform;
         bool bossBar = BossHpBar.Instance != null && BossHpBar.Instance.Showing;
         float infoTop = bossBar ? -173f : -115f;
-        infoRect.anchoredPosition = new Vector2(infoRect.anchoredPosition.x, infoTop);
-        infoRect.localScale = Vector3.one * InfoFitScale(infoRect, infoTop);
+        infoRect.anchoredPosition = new Vector2(0f, infoTop);
+        float infoScale = InfoFitScale(infoRect, infoTop);
+        infoRect.localScale = Vector3.one * infoScale;
+        // 통째로 줄여도 보이는 폭은 위 카운터 줄과 같게 (좌우 여백 InfoSideMargin). 줄인 만큼 폭을 늘려 둔다.
+        float hudWidth = ((RectTransform)infoRect.parent).rect.width;
+        infoRect.sizeDelta = new Vector2((hudWidth - InfoSideMargin * 2f) / infoScale - hudWidth, infoRect.sizeDelta.y);
 
         JobData job = unit.JobData;
         // 모든 직업 같은 배율: 그림 1px = 1.725 (미리보기 256 그림을 138px × 1.6, 게임 그림은 128 기준)
