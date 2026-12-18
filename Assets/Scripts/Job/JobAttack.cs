@@ -141,11 +141,11 @@ public class JobAttack : MonoBehaviour
     // 받은 집중 경호와 등급 강화로 늘어난 공격속도 배율 (%를 더한 뒤 한 번 곱함).
     public float AttackSpeedMultiplier => 1f + GuardBonusPercent / 100f;
 
-    // 정보 창 특수공격 칸을 누르면 뜨는 자세한 설명과 값 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false.
-    public bool TryGetSkillLine(out string description, out string value)
+    // 정보 창 특수공격 자세히의 값 줄 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false. 설명은 JobData.skillDescription (밸런스 시트 '특수공격 설명' 그대로).
+    public bool TryGetSkillValue(out string value)
     {
         JobData job = unit != null ? unit.JobData : null;
-        description = value = null;
+        value = null;
 
         if (job == null)
             return false;
@@ -153,55 +153,42 @@ public class JobAttack : MonoBehaviour
         switch (job.id)
         {
             case FarmerId:
-                description = $"스테이지가 바뀔 때마다 이 농부의 피해가 {job.effectValue:0.##}%씩 늘어나요.";
                 value = $"지금 +{harvestPercent:0.##}%";
                 return true;
             case MinerId:
-                description = $"공격할 때마다 맞은 적이 받는 물리 피해가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 늘어나요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
                 value = $"물리 피해 +{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             case ScientistId:
-                description = $"공격할 때마다 맞은 적이 받는 마법 피해가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 늘어나요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
                 value = $"마법 피해 +{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             case EntomologistId:
-                description = $"공격할 때마다 맞은 적의 이동속도가 {job.effectDuration:0.##}초 동안 {job.effectValue:0.##}% 느려져요. 걸려 있는 동안 다시 맞으면 {job.effectDuration:0.##}초만 새로 시작해요.";
                 value = $"적 이동속도 -{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             case BusinessmanId:
-                description = $"스테이지가 끝날 때마다 마나 결정을 {job.effectValue:0.##}개 더 받아요.";
                 value = $"스테이지마다 마나 결정 +{job.effectValue:0.##}";
                 return true;
             case JewelerId:
-                description = $"둘레 {job.specialRange:0.##}칸 안에서 적이 처치되면 {job.triggerValue:0.##}% 확률로 마나 결정을 {job.effectValue:0.##}개 더 받아요.";
                 value = $"처치 시 {job.triggerValue:0.##}% · 마나 결정 +{job.effectValue:0.##}";
                 return true;
             case GeologistId:
-                description = $"{job.triggerValue:0.##}번째 공격마다 맞은 적 앞뒤로 길이 {job.specialRange:0.##}칸씩 갈라져 그 위의 적에게 {job.specialMultiplier:0.##}배 피해를 줘요.";
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
                 return true;
             case DemolitionExpertId:
-                description = $"{job.triggerValue:0.##}번째 공격마다 맞은 적 앞뒤로 길 {job.specialRange:0.##}칸씩 폭발해 그 위의 적에게 {job.specialMultiplier:0.##}배 피해를 줘요.";
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
                 return true;
             case BodyguardId:
-                description = $"둘레 {job.specialRange:0.##}칸 안 아군의 공격속도가 {job.effectValue:0.##}% 빨라져요. 계속 유지돼요.";
                 value = $"주변 공격속도 +{job.effectValue:0.##}% · 영구";
                 return true;
             case ChefId:
-                description = $"둘레 {job.specialRange:0.##}칸 안에 있는 직업들의 피해량이 {job.effectValue:0.##}% 올라요.";
                 value = $"범위 {job.specialRange:0.##}칸 · 피해량 +{job.effectValue:0.##}%";
                 return true;
             case SniperId:
-                description = $"{job.triggerValue:0.##}번째 공격마다 {job.specialMultiplier:0.##}배 피해를 줘요.";
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배";
                 return true;
             case KillerId:
-                description = $"보스에게 주는 피해가 {job.specialMultiplier:0.##}배가 돼요.";
                 value = $"보스 피해 {job.specialMultiplier:0.##}배";
                 return true;
             case BeekeeperId:
-                description = $"{job.triggerValue:0.##}초마다 다음 공격에 맞은 적 앞뒤 길 {job.specialRange:0.##}칸에 벌떼가 {job.effectDuration:0.##}초 동안 머물러, 그 위의 적에게 1초마다 피해의 {job.effectValue:0.##}%를 줘요. 벌떼가 겹치면 피해도 겹쳐요.";
                 value = $"쿨타임 {job.triggerValue:0.##}초 · 1초마다 피해 {job.effectValue:0.##}% · {job.effectDuration:0.##}초";
                 return true;
             default:

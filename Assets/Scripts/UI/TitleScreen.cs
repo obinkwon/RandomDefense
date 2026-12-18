@@ -8,6 +8,7 @@ using UnityEngine.UI;
 
 // 홈 화면: 검은 화면에서 밝아지며(스플래시 대신) 타이틀이 나온다.
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 나오고, 난이도를 고르면 InGame 씬을 연다 (F-02).
+// 아직 미완성인 난이도(DifficultyData.isReady 꺼짐)는 버튼이 흐리고, 누르면 안내 글자만 뜬다.
 // 앱을 처음 켜면 타이틀 전에 오프닝 스토리 4컷을 먼저 보여 준다 (Planning/04_스토리.md, 미리보기 story-preview.html).
 // 오른쪽 위 설정 버튼 → 설정 창의 "스토리 다시 보기"로 언제든 다시 볼 수 있다.
 // 화면 구성은 Editor/TitleSetup.cs가 만든다 (메뉴 RandomDefense/타이틀 씬 만들기).
@@ -22,6 +23,8 @@ public class TitleScreen : MonoBehaviour
     [Tooltip("난이도 버튼. difficulties와 같은 순서.")]
     [SerializeField] private Button[] difficultyButtons;
     [SerializeField] private DifficultyData[] difficulties;
+    [Tooltip("미완성 난이도를 눌렀을 때 잠깐 뜨는 안내 글자")]
+    [SerializeField] private TMP_Text toastText;
     [Tooltip("맨 위를 덮는 검은 판. 처음에 1에서 0으로 사라진다.")]
     [SerializeField] private CanvasGroup fade;
     [SerializeField] private string gameScene = "InGame";
@@ -58,6 +61,10 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private Button settingsOverlay;
     [SerializeField] private Button replayStoryButton;
 
+    private const float LockedAlpha = 0.5f;
+    private const float ToastTime = 2f;
+
+    private Coroutine toastRoutine;
     private Coroutine storyRoutine;
     private bool storyTapped;
     private bool storyEnding;
@@ -78,8 +85,19 @@ public class TitleScreen : MonoBehaviour
         for (int i = 0; i < difficultyButtons.Length && i < difficulties.Length; i++)
         {
             DifficultyData data = difficulties[i];
-            difficultyButtons[i].onClick.AddListener(() => StartGame(data));
+            if (data.isReady)
+            {
+                difficultyButtons[i].onClick.AddListener(() => StartGame(data));
+                continue;
+            }
+
+            // interactable을 끄면 눌러도 안내를 띄울 수 없어서, 흐리게만 하고 클릭은 받는다.
+            difficultyButtons[i].gameObject.AddComponent<CanvasGroup>().alpha = LockedAlpha;
+            difficultyButtons[i].onClick.AddListener(() => ShowToast($"{data.displayName} 난이도는 아직 미완성입니다"));
         }
+
+        if (toastText != null)
+            toastText.gameObject.SetActive(false);
 
         bool showStory = storyPanel != null && storyCuts != null && storyCuts.Length > 0
             && PlayerPrefs.GetInt(StorySeenKey, 0) == 0;
@@ -194,6 +212,25 @@ public class TitleScreen : MonoBehaviour
     {
         startButton.gameObject.SetActive(false);
         difficultyGroup.SetActive(true);
+    }
+
+    private void ShowToast(string message)
+    {
+        if (toastText == null || fade.blocksRaycasts)
+            return;
+
+        if (toastRoutine != null)
+            StopCoroutine(toastRoutine);
+        toastRoutine = StartCoroutine(PlayToast(message));
+    }
+
+    private IEnumerator PlayToast(string message)
+    {
+        toastText.text = message;
+        toastText.gameObject.SetActive(true);
+        yield return new WaitForSecondsRealtime(ToastTime);
+        toastText.gameObject.SetActive(false);
+        toastRoutine = null;
     }
 
     private void StartGame(DifficultyData data)

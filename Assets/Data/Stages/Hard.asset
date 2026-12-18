@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DifficultyData
   displayName: "어려움"
   maxStage: 50
+  isReady: 0
   hpMultiplier: 2
   speedMultiplier: 1

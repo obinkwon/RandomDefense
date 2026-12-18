@@ -336,7 +336,7 @@ public class GameUI : MonoBehaviour
                     debuffPopup.SetActive(false);
             }
 
-            // 미리보기처럼 특수공격이 있는 직업이면 칸을 보인다. 설명·값은 동작하는 특수공격이면 JobAttack, 아니면 데이터의 설명만.
+            // 미리보기처럼 특수공격이 있는 직업이면 칸을 보인다. 설명은 데이터(밸런스 시트 문구), 값은 동작하는 특수공격만 JobAttack에서.
             bool hasSkill = !string.IsNullOrEmpty(job.skillName);
             infoSkillButton.gameObject.SetActive(hasSkill);
             if (!hasSkill)
@@ -349,13 +349,13 @@ public class GameUI : MonoBehaviour
                 infoSkillLetter.text = hasIcon ? "" : job.skillName.Substring(0, 1);
                 if (skillPopup.activeSelf)
                 {
-                    string description = null, value = null;
-                    if (!hasAttack || !attack.TryGetSkillLine(out description, out value))
-                        description = job.skillDescription;
+                    string value = null;
+                    if (hasAttack)
+                        attack.TryGetSkillValue(out value);
                     skillPopupIcon.sprite = job.skillIcon;
                     skillPopupIcon.gameObject.SetActive(hasIcon);
                     skillPopupName.text = job.skillName;
-                    skillPopupDesc.text = description;
+                    skillPopupDesc.text = job.skillDescription;
                     skillPopupValue.text = value;
                     skillPopupValue.gameObject.SetActive(!string.IsNullOrEmpty(value));
                 }

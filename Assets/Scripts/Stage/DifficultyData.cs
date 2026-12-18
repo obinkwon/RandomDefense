@@ -11,6 +11,8 @@ public class DifficultyData : ScriptableObject
 
     public string displayName;
     public int maxStage = 40;
+    [Tooltip("적까지 다 만들어져 고를 수 있는 난이도. 끄면 홈 화면에서 버튼이 흐려지고, 누르면 미완성 안내만 뜬다.")]
+    public bool isReady = true;
 
     [Header("Enemy Multipliers")]
     public float hpMultiplier = 1f;

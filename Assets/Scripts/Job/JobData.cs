@@ -79,6 +79,7 @@ public class JobData : ScriptableObject
 
     [Header("Special Attack")]
     public string skillName;
+    [Tooltip("밸런스 시트 '직업 스탯'의 '특수공격 설명' 열 문구를 그대로 넣는다. 게임에 이 글이 그대로 보인다")]
     [TextArea] public string skillDescription;
     [Tooltip("정보 창 특수공격 칸에 넣는 아이콘 (32×32, UI/icon_skill_<이름>)")]
     public Sprite skillIcon;

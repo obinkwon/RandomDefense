@@ -29,7 +29,7 @@ MonoBehaviour:
   armorPenetration: 0
   magicPenetration: 0
   skillName: "\uc62c\uc778"
-  skillDescription: "\uacf5\uaca9\ub9c8\ub2e4 \ud53c\ud574 0~3\ubc30 \ub79c\ub364, \ucc98\uce58 \uc2dc 50% \ud655\ub960\ub85c \ub9c8\ub098 \uacb0\uc815 +2"
+  skillDescription: "\ud53c\ud574\ub7c9\uc758 0~3\ubc30 \ub79c\ub364 \ud53c\ud574, \ucc98\uce58 \uc2dc 50% \ud655\ub960\ub85c \ub9c8\ub098 \uacb0\uc815 2\uac1c \uc99d\uac00"
   trigger: 0
   triggerValue: 0
   specialMultiplier: 0
