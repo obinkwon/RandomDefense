@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // 조합표 창 (세로형 미리보기 combine-preview-portrait.html). 위쪽 가로 등급 탭, 그 아래 1열 조합 카드.
 // 카드: 결과 얼굴 < 재료 + 재료. 재료 얼굴을 누르면 그 직업이 들어가는 조합만 보여준다.
-// 아직 못 찾은 히든 조합은 결과·재료를 ???로 가린다. 탭·카드는 열 때마다 코드로 만든다.
+// 히든 조합은 결과만 보여 준다. 재료 수도 드러나지 않게 물음표 하나만 두고, 재료로 거르기에도 나오지 않는다. 탭·카드는 열 때마다 코드로 만든다.
 public class RecipeTablePanel : MonoBehaviour
 {
     [SerializeField] private RectTransform tabs;
@@ -113,10 +113,10 @@ public class RecipeTablePanel : MonoBehaviour
         float width = ((RectTransform)list.transform.parent).rect.width;
         list.cellSize = new Vector2((width - list.spacing.x * (columns - 1)) / columns, list.cellSize.y);
 
-        // 거르기 중이면 등급과 상관없이, 이미 찾은 조합 중 그 재료가 들어가는 것만.
+        // 거르기 중이면 등급과 상관없이, 히든을 뺀 조합 중 그 재료가 들어가는 것만.
         IEnumerable<CombinationTable.Recipe> recipes = SummonManager.Instance.Combinations.recipes;
         recipes = filter != null
-            ? recipes.Where(r => CombinationTable.IsFound(r.result) && r.materials.Any(m => m.id == filter.id))
+            ? recipes.Where(r => r.result.grade != JobGrade.Hidden && r.materials.Any(m => m.id == filter.id))
             : recipes.Where(r => r.result.grade == tab);
 
         int count = 0;
@@ -164,7 +164,7 @@ public class RecipeTablePanel : MonoBehaviour
 
     private void BuildCard(CombinationTable.Recipe recipe)
     {
-        bool found = CombinationTable.IsFound(recipe.result);
+        bool hidden = recipe.result.grade == JobGrade.Hidden;
 
         RectTransform card = NewRect("Card", list.transform);
         Frame(card, cardFrame, 1.6f);
@@ -173,7 +173,7 @@ public class RecipeTablePanel : MonoBehaviour
         Stretch(row, 29, 14, 6, 14);
         HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         // 재료가 많아도(4개 이상) 카드 테두리 안에 들어오게 간격을 줄인다. 양옆 여백 29.
-        int n = recipe.materials.Length;
+        int n = hidden ? 1 : recipe.materials.Length;
         float content = (70 + 16) + 42 + n * (64 + 16) + (n - 1) * 29;
         layout.spacing = Mathf.Min(10f, (list.cellSize.x - 29 * 2 - content) / (n * 2));
         layout.childAlignment = TextAnchor.MiddleLeft;
@@ -182,30 +182,23 @@ public class RecipeTablePanel : MonoBehaviour
         layout.childForceExpandWidth = false;
         layout.childForceExpandHeight = false;
 
-        Face(row, found ? recipe.result : null, 70, null);
+        Face(row, recipe.result, 70, null);
         Symbol(row, lessThan, 42);
 
-        for (int i = 0; i < recipe.materials.Length; i++)
+        for (int i = 0; i < n; i++)
         {
             if (i > 0)
                 Symbol(row, plus, 29);
 
-            JobData material = recipe.materials[i];
-            Face(row, found ? material : null, 64, found ? () => SetFilter(material) : (UnityEngine.Events.UnityAction)null);
+            JobData material = hidden ? null : recipe.materials[i];
+            Face(row, material, 64, hidden ? (UnityEngine.Events.UnityAction)null : () => SetFilter(material));
         }
     }
 
-    // 직업 얼굴: 등급 색 네모 + 기본(idle) 그림의 얼굴 부분(턱 밑에서 위로 48px), 아래에 이름. 그림이 없으면 이름 첫 글자. job이 null이면 ??? 칸.
-    private const float FacePixels = 48f;
-
-    private void Face(RectTransform parent, JobData job, float size, UnityEngine.Events.UnityAction onClick)
+    // 얼굴 네모만 (이름 없음). 유닛 옆 조합 버튼(UnitActions)도 쓴다.
+    public static RectTransform FaceBox(RectTransform parent, JobData job, float size, TMP_FontAsset font, Sprite question)
     {
-        RectTransform rt = NewRect("Face", parent);
-        rt.sizeDelta = new Vector2(size + 16, size + 34);
-
-        RectTransform box = NewRect("Box", rt);
-        box.anchorMin = box.anchorMax = new Vector2(0.5f, 1);
-        box.pivot = new Vector2(0.5f, 1);
+        RectTransform box = NewRect("Box", parent);
         box.sizeDelta = new Vector2(size, size);
         box.gameObject.AddComponent<Image>().color = Border;
 
@@ -233,7 +226,7 @@ public class RecipeTablePanel : MonoBehaviour
         }
         else if (job != null)
         {
-            Text(inner, job.jobName.Substring(0, 1), size * 0.42f).color = Color.white;
+            Text(inner, job.jobName.Substring(0, 1), size * 0.42f, font).color = Color.white;
         }
         else
         {
@@ -243,6 +236,21 @@ public class RecipeTablePanel : MonoBehaviour
             qi.sprite = question;
             qi.preserveAspect = true;
         }
+
+        return box;
+    }
+
+    // 직업 얼굴: 등급 색 네모 + 기본(idle) 그림의 얼굴 부분(턱 밑에서 위로 48px), 아래에 이름. 그림이 없으면 이름 첫 글자. job이 null이면 ??? 칸.
+    private const float FacePixels = 48f;
+
+    private void Face(RectTransform parent, JobData job, float size, UnityEngine.Events.UnityAction onClick)
+    {
+        RectTransform rt = NewRect("Face", parent);
+        rt.sizeDelta = new Vector2(size + 16, size + 34);
+
+        RectTransform box = FaceBox(rt, job, size, font, question);
+        box.anchorMin = box.anchorMax = new Vector2(0.5f, 1);
+        box.pivot = new Vector2(0.5f, 1);
 
         RectTransform name = NewRect("Name", rt);
         name.anchorMin = new Vector2(0, 0);
@@ -256,7 +264,7 @@ public class RecipeTablePanel : MonoBehaviour
         if (onClick != null)
         {
             Button button = rt.gameObject.AddComponent<Button>();
-            button.targetGraphic = fill;
+            button.targetGraphic = box.GetComponent<Image>();
             button.onClick.AddListener(onClick);
         }
     }
@@ -284,6 +292,11 @@ public class RecipeTablePanel : MonoBehaviour
     }
 
     private TMP_Text Text(RectTransform parent, string value, float size)
+    {
+        return Text(parent, value, size, font);
+    }
+
+    public static TMP_Text Text(RectTransform parent, string value, float size, TMP_FontAsset font)
     {
         RectTransform rt = NewRect("Text", parent);
         Stretch(rt, 0, 0, 0, 0);

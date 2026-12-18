@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MapLayout
   rows: 'BBB..BBB
 
-    ..BBTBB.
+    ........
 
     .R=====B
 
@@ -61,4 +61,4 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: f47461021377469b95093d360268c726, type: 3}
   - symbol: B
     sprite: {fileID: 21300000, guid: b813d3b6ce9c48efa0c840371ceb3dab, type: 3}
-  tower: {fileID: 21300000, guid: deb071f20bdd4dd5bf2b5dd31fc3197c, type: 3}
+  tower: {fileID: 21300000, guid: 9af8908149b94e96896af33fb32fa9d9, type: 3}

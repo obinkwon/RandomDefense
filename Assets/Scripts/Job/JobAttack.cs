@@ -337,13 +337,21 @@ public class JobAttack : MonoBehaviour
         if (job == null)
             return;
 
-        Face(targeting.CurrentTarget);
+        if (!unit.Held)
+            Face(targeting.CurrentTarget);
         UpdateTargetMarks(false);
         UpdateGuardPulse(job);
         UpdateMeal(job);
         UpdateSwarms();
         swarmCooldown -= Time.deltaTime;
         attackTimer -= Time.deltaTime;
+
+        // 꾹 눌러 옮기는 동안은 대기. 휘두르던 공격은 취소하고, 놓으면 다시 공격한다.
+        if (unit.Held)
+        {
+            hitPending = false;
+            return;
+        }
 
         if (hitPending)
         {

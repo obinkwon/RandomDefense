@@ -45,7 +45,7 @@ public class MapLayout : ScriptableObject
     public Decor[] decor;
 
     [Header("Objects")]
-    [Tooltip("R 칸 위에 얹는 무너진 탑. 기준점은 왼쪽 아래, 문이 R 칸에 오게 맵 배치가 놓는다 (150×200px 기준)")]
+    [Tooltip("R 칸 위에 얹는 거대한 무너진 탑 (tower_colossal). 맵 배치가 문이 R 칸에 오게 놓는다")]
     public Sprite tower;
 
     // 줄 끝 공백·빈 줄을 정리한 글자 배열. [0]이 맨 위 줄.

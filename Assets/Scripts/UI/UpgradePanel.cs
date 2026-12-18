@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 등급별 강화 창 (세로형 미리보기 combine-preview-portrait.html). 아래쪽 UI 자리(BottomArea)를 꽉 채운다.
+// 등급별 강화 창 (세로형 미리보기 combine-preview-portrait.html). 길 바로 밑부터 맨 아래 버튼 줄 위까지 채운다.
 // 머리줄(제목 · 닫기) 아래 일반·고급·희귀·영웅 네모칸 4개. 칸을 누르면 그 등급이 1단계 강화된다.
 // 닫기 버튼이나 창 밖(필드 포함)을 누르면 닫힌다. 필드를 누른 것은 평소처럼 동작한다.
 public class UpgradePanel : MonoBehaviour
@@ -50,7 +50,7 @@ public class UpgradePanel : MonoBehaviour
             Open();
     }
 
-    // 열면 직업 선택과 조합·판매·이동 모드를 푼다. 게임은 멈추지 않는다.
+    // 열면 직업 선택을 푼다. 게임은 멈추지 않는다.
     public void Open()
     {
         if (SummonManager.Instance != null)

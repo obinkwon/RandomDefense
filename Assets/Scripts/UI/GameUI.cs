@@ -5,20 +5,28 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // 인게임 HUD (세로형). 기준: Design/Preview/combine-preview-portrait.html
-//   위쪽 한 줄: 라이프·스테이지·시간 카운터 + 오른쪽 끝 < 버튼 (누르면 아래로 일시정지·배속·설정).
-//   아래쪽: 조합표 버튼(왼쪽 끝)과 마나 결정·적 수 카운터(오른쪽), 그 아래 버튼 줄.
-//   버튼 줄은 직업을 고르면 조합·판매·이동(하나 골랐을 때만)·취소로 바뀌고, 고른 게 없으면 비어 있다.
-//   직업을 고르면 위쪽 한 줄 자리에 마지막에 고른 직업 정보가 뜨고, 위 카운터와 < 버튼은 숨는다.
+//   위쪽 두 줄: 시간 바(흐른 만큼 참), 몬스터 바. 웨이브와 라이프(결계석)는 맵에 있다 (FieldStatus).
+//   직업을 고르면 위쪽 바 자리에 직업 정보, 직업 옆에 판매·조합 버튼 (UnitActions).
+//   맨 아래: 마나 결정, 그 밑에 조합표·강화·미션·배속·설정 버튼 줄.
 public class GameUI : MonoBehaviour
 {
     private static GameUI instance;
 
     [Header("Counters")]
     [SerializeField] private TMP_Text crystalText;
-    [SerializeField] private TMP_Text lifeText;
-    [SerializeField] private TMP_Text stageText;
+    [Tooltip("마나 결정 카운터. 강화 창을 열면 그 위로 올라간다")]
+    [SerializeField] private RectTransform crystalCounter;
+
+    [Header("Top Bars (직업 정보를 띄우면 숨김)")]
+    [SerializeField] private GameObject topBars;
     [SerializeField] private TMP_Text timeText;
+    [SerializeField] private Image timeFill;
     [SerializeField] private TMP_Text enemyText;
+    [SerializeField] private Image enemyFill;
+    [SerializeField] private Sprite timeFillSprite;
+    [SerializeField] private Sprite enemyFillSprite;
+    [Tooltip("빨간 바: 보스 스테이지 시간, 몬스터 80마리부터")]
+    [SerializeField] private Sprite dangerFillSprite;
 
     [Header("Job Info (직업을 고르면 위쪽 한 줄 자리에)")]
     [SerializeField] private GameObject infoPanel;
@@ -59,26 +67,9 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text[] debuffPopupValues;
     [SerializeField] private TMP_Text infoPrice;
 
-    [Header("Top Menu (오른쪽 위)")]
-    [Tooltip("< 버튼. 누르면 일시정지·배속·설정이 아래로 펼쳐진다.")]
-    [SerializeField] private Button menuToggle;
-    [SerializeField] private RectTransform menuChevron;
-    [SerializeField] private GameObject topMenu;
-    [Tooltip("펼쳤을 때 토글 버튼 그림 (X). 배속 > 아이콘과 헷갈리지 않게.")]
-    [SerializeField] private Sprite closeSprite;
-    private Sprite menuSprite;
-
     [Header("Buttons")]
-    [SerializeField] private Button pauseButton;
     [SerializeField] private Button fastButton;
     [SerializeField] private Button tableButton;
-
-    [Header("Action Bar (직업을 골랐을 때 아래 버튼 줄)")]
-    [SerializeField] private GameObject actionBar;
-    [SerializeField] private Button combineButton;
-    [SerializeField] private Button sellButton;
-    [SerializeField] private Button moveButton;
-    [SerializeField] private Button cancelButton;
 
     [Header("Panels")]
     [SerializeField] private RecipeTablePanel tablePanel;
@@ -86,29 +77,20 @@ public class GameUI : MonoBehaviour
     [SerializeField] private UpgradePanel upgradePanel;
     [Tooltip("조합표 버튼 오른쪽 강화 버튼")]
     [SerializeField] private Button upgradeButton;
-    [SerializeField] private SettingsPanel settingsPanel;
-    [Tooltip("일시정지 팻말: 화면 전체를 덮는 어두운 막. 누르면 이어서 진행한다.")]
-    [SerializeField] private Button pausePanel;
     [Tooltip("잠깐 떴다 사라지는 안내 글자")]
     [SerializeField] private TMP_Text toastText;
 
-    [Header("Pause Icon")]
-    [SerializeField] private Sprite pauseSprite;
-    [SerializeField] private Sprite playSprite;
+    [Tooltip("히든 직업 발견! 띠")]
+    [SerializeField] private CanvasGroup hiddenBanner;
 
     [Header("Speed Icon")]
     [SerializeField] private Sprite fastSprite;
     [SerializeField] private Sprite normalSprite;
 
-    private TMP_Text combineLabel;
-    private TMP_Text sellLabel;
-    private Outline moveOutline;
-    private CanvasGroup combineGroup;
-    private Button[] actionButtons;
-    // 위쪽·아래쪽 카운터에 마지막으로 쓴 값. 바뀔 때만 글자를 새로 만든다 (매 프레임 문자열 생성 방지).
-    private int shownCrystals = -1, shownLife = -1, shownStage = -1, shownMaxStage = -1, shownTime = -1;
-    private int shownEnemies = -1, shownEnemyLimit = -1, shownCombineCount = -1, shownSell = -1;
+    // 마지막으로 쓴 값. 바뀔 때만 글자를 새로 만든다 (매 프레임 문자열 생성 방지).
+    private int shownCrystals = -1, shownTime = -1, shownEnemies = -1, shownEnemyLimit = -1;
     private float toastUntil;
+    private Coroutine bannerRoutine;
     private const float PortraitScale = 138f * 1.6f / 128f;
     private JobUnit skillUnit; // 특수공격 자세히를 연 직업. 바뀌면 닫는다.
 
@@ -123,12 +105,6 @@ public class GameUI : MonoBehaviour
 
     private void Start()
     {
-        menuSprite = menuToggle.image.sprite;
-        menuToggle.onClick.AddListener(() => SetMenuOpen(!topMenu.activeSelf));
-        SetMenuOpen(false);
-        pauseButton.onClick.AddListener(TogglePause);
-        if (pausePanel != null)
-            pausePanel.onClick.AddListener(() => GameManager.Instance.ResumeGame());
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
         // 조합표와 강화 창은 하나만 연다.
         tableButton.onClick.AddListener(() =>
@@ -150,17 +126,6 @@ public class GameUI : MonoBehaviour
         if (infoDebuffButton != null)
             infoDebuffButton.onClick.AddListener(() => TogglePopup(debuffPopup));
 
-        combineButton.onClick.AddListener(OnCombine);
-        sellButton.onClick.AddListener(() => SummonManager.Instance.SellSelected());
-        moveButton.onClick.AddListener(() => SummonManager.Instance.SetMoving(!SummonManager.Instance.Moving));
-        cancelButton.onClick.AddListener(() => SummonManager.Instance.ClearSelection());
-        combineLabel = combineButton.GetComponentInChildren<TMP_Text>();
-        sellLabel = sellButton.GetComponentInChildren<TMP_Text>();
-        combineGroup = combineButton.GetComponent<CanvasGroup>();
-        actionButtons = new[] { combineButton, sellButton, moveButton, cancelButton };
-        moveOutline = moveButton.gameObject.AddComponent<Outline>();
-        moveOutline.effectColor = new Color(0.184f, 0.49f, 0.878f); // #2f7de0
-        moveOutline.effectDistance = new Vector2(4f, -4f);
         toastText.gameObject.SetActive(false);
     }
 
@@ -176,25 +141,14 @@ public class GameUI : MonoBehaviour
             crystalText.text = crystals.ToString();
         }
 
-        if (game.Life != shownLife)
-        {
-            shownLife = game.Life;
-            lifeText.text = shownLife.ToString();
-        }
-
-        if (stage.CurrentStage != shownStage || stage.MaxStage != shownMaxStage)
-        {
-            shownStage = stage.CurrentStage;
-            shownMaxStage = stage.MaxStage;
-            stageText.text = $"{shownStage}/{shownMaxStage}";
-        }
-
-        int time = (int)Mathf.Max(0f, stage.RemainingTime);
+        int time = Mathf.CeilToInt(Mathf.Max(0f, stage.RemainingTime));
         if (time != shownTime)
         {
             shownTime = time;
             timeText.text = $"{time / 60}:{time % 60:00}";
         }
+        bool bossStage = stage.CurrentStage > 0 && StageManager.IsBossStage(stage.CurrentStage);
+        SetGauge(timeFill, stage.Progress, bossStage ? dangerFillSprite : timeFillSprite, bossStage && time <= 10);
 
         int enemies = stage.CountTowardLimit();
         if (enemies != shownEnemies || stage.EnemyLimit != shownEnemyLimit)
@@ -204,91 +158,62 @@ public class GameUI : MonoBehaviour
             enemyText.text = $"{enemies}/{shownEnemyLimit}";
         }
 
-        pauseButton.image.sprite = game.CurrentState == GameState.Paused ? playSprite : pauseSprite;
-        // 설정 창도 게임을 멈추지만 그때는 설정 창만 보인다.
-        if (pausePanel != null)
-            pausePanel.gameObject.SetActive(game.CurrentState == GameState.Paused && !settingsPanel.IsOpen);
+        bool crowded = enemies >= stage.EnemyLimit * 0.8f;
+        SetGauge(enemyFill, (float)enemies / stage.EnemyLimit, crowded ? dangerFillSprite : enemyFillSprite, crowded);
+
         // 버튼은 누르면 바뀔 상태를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
         fastButton.image.sprite = game.IsFast ? normalSprite : fastSprite;
 
-        SummonManager summon = SummonManager.Instance;
-        UpdateInfo(summon.LastSelected);
+        UpdateInfo(SummonManager.Instance.Selected);
 
-        // 아래 버튼 줄: 고른 직업이 있을 때만. 조합은 2개 이상일 때 또렷, 이동은 하나만 골랐을 때만.
-        int count = summon.SelectedCount;
-        bool tableOpen = tablePanel.IsOpen;
-        actionBar.SetActive(count > 0);
-        if (count > 0)
-        {
-            if (count != shownCombineCount)
-            {
-                shownCombineCount = count;
-                combineLabel.text = count >= 2 ? $"조합 {count}" : "조합";
-            }
-            combineGroup.alpha = count >= 2 ? 1f : 0.6f;
-            if (summon.SellTotal != shownSell)
-            {
-                shownSell = summon.SellTotal;
-                sellLabel.text = $"판매 +{shownSell}";
-            }
-            moveButton.gameObject.SetActive(count == 1);
-            moveOutline.enabled = summon.Moving;
-            foreach (Button button in actionButtons)
-                button.interactable = !tableOpen;
-        }
+        Color open = new Color(1f, 0.85f, 0.4f);
+        bool upgradeOpen = upgradePanel.IsOpen;
+        tableButton.image.color = tablePanel.IsOpen ? open : Color.white;
+        upgradeButton.image.color = upgradeOpen ? open : Color.white;
 
-        tableButton.image.color = tableOpen ? new Color(1f, 0.85f, 0.4f) : Color.white;
+        // 마나 결정: 버튼 줄 바로 위. 강화 창이 열려 있으면 창 위 10 (미리보기 6px)
+        crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, upgradeOpen ? 1f : 0f);
+        crystalCounter.anchoredPosition = new Vector2(0f, upgradeOpen ? 10f : CrystalBottom);
 
         if (toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
             toastText.gameObject.SetActive(false);
     }
 
-    // 직업 정보 창 아래로 배치 칸 바로 위 길이 InfoRoadPeek칸만큼 보이게 하는 배율 (위 끝 기준으로 통째로 줄인다). 넘지 않으면 1.
-    private const float InfoRoadPeek = 0.4f; // 칸 (1 = 길 한 줄 전부)
-    private const float InfoSideMargin = 13f; // 위 카운터 줄·< 버튼의 화면 좌우 여백과 같다
+    private const float CrystalBottom = 150f; // 미리보기 bottom 94
+    private const float InfoTop = 10f;          // 정보 창 위 끝 (미리보기 6px)
+    private const float InfoScale = 0.83f;      // 맵과 같은 배율
+    private const float InfoSideMargin = 13f;
+    private const float BossBarTop = 122f;      // 보스 체력바 위 끝. 정보 창이 떠 있으면 그 아래 3
 
-    private static float InfoFitScale(RectTransform info, float top)
+    // 위쪽 바 하나. 위험하면 0.5초마다 깜빡인다 (배속·일시정지와 상관없이).
+    private static void SetGauge(Image fill, float ratio, Sprite sprite, bool warn)
     {
-        Camera cam = Camera.main;
-        RectTransform parent = info.parent as RectTransform;
-        Canvas canvas = info.GetComponentInParent<Canvas>();
-        float slotTop = SummonManager.Instance.SlotTopY;
-        if (cam == null || parent == null || canvas == null || float.IsNaN(slotTop))
-            return 1f;
-
-        Canvas root = canvas.rootCanvas;
-        Camera uiCam = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
-        Vector3 screen = cam.WorldToScreenPoint(new Vector3(0f, slotTop + InfoRoadPeek, 0f));
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, uiCam, out Vector2 local))
-            return 1f;
-
-        float room = parent.rect.yMax + top - local.y; // 창 위 끝부터 보이는 길 위 끝까지
-        return Mathf.Clamp(room / info.rect.height, 0.1f, 1f);
+        fill.fillAmount = Mathf.Clamp01(ratio);
+        if (fill.sprite != sprite)
+            fill.sprite = sprite;
+        fill.color = warn && Time.unscaledTime % 0.5f < 0.25f ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
     }
 
-    // 직업 정보 (F-23). 위쪽 카운터 바로 아래(미리보기 y 72 → 115), 보스 체력바가 떠 있으면 그 아래(108 → 173).
-    // 카운터와 < 버튼은 그대로 보이고, 펼친 메뉴만 접는다 (창이 메뉴 자리를 덮으므로).
+    // 직업 정보 (F-23). 화면 맨 위, 시간·몬스터 바를 대신한다. 보스 체력바는 정보 창 아래로 내리고, 자세히 창이 열리면 숨긴다.
     private void UpdateInfo(JobUnit unit)
     {
         bool show = unit != null;
         infoPanel.SetActive(show);
-        if (show && topMenu.activeSelf)
-            SetMenuOpen(false);
+        topBars.SetActive(!show);
         if (!show)
         {
             skillUnit = null;
+            if (BossHpBar.Instance != null)
+                BossHpBar.Instance.Place(BossBarTop, false);
             return;
         }
 
         RectTransform infoRect = (RectTransform)infoPanel.transform;
-        bool bossBar = BossHpBar.Instance != null && BossHpBar.Instance.Showing;
-        float infoTop = bossBar ? -173f : -115f;
-        infoRect.anchoredPosition = new Vector2(0f, infoTop);
-        float infoScale = InfoFitScale(infoRect, infoTop);
-        infoRect.localScale = Vector3.one * infoScale;
-        // 통째로 줄여도 보이는 폭은 위 카운터 줄과 같게 (좌우 여백 InfoSideMargin). 줄인 만큼 폭을 늘려 둔다.
+        infoRect.anchoredPosition = new Vector2(0f, -InfoTop);
+        infoRect.localScale = Vector3.one * InfoScale;
+        // 통째로 줄여도 보이는 폭은 화면 좌우 여백 InfoSideMargin에 맞게. 줄인 만큼 폭을 늘려 둔다.
         float hudWidth = ((RectTransform)infoRect.parent).rect.width;
-        infoRect.sizeDelta = new Vector2((hudWidth - InfoSideMargin * 2f) / infoScale - hudWidth, infoRect.sizeDelta.y);
+        infoRect.sizeDelta = new Vector2((hudWidth - InfoSideMargin * 2f) / InfoScale - hudWidth, infoRect.sizeDelta.y);
 
         JobData job = unit.JobData;
         // 모든 직업 같은 배율: 그림 1px = 1.725 (미리보기 256 그림을 138px × 1.6, 게임 그림은 128 기준)
@@ -383,6 +308,12 @@ public class GameUI : MonoBehaviour
             ShowList(infoDebuffButton, debuffPopup, debuffPopupNames, debuffPopupValues);
         }
         infoPrice.text = job.sellPrice.ToString();
+
+        if (BossHpBar.Instance != null)
+        {
+            bool popup = skillPopup.activeSelf || buffPopup.activeSelf || debuffPopup.activeSelf;
+            BossHpBar.Instance.Place(InfoTop + infoRect.rect.height * InfoScale + 3f, popup);
+        }
     }
 
     // 받은 버프·디버프 목록 줄 (이름, 값). 매 프레임 다시 쓰는 임시 목록.
@@ -448,14 +379,6 @@ public class GameUI : MonoBehaviour
         return (min + max) * 0.5f * sprite.pixelsPerUnit;
     }
 
-    // 펼치면 < 대신 X 버튼이 된다.
-    private void SetMenuOpen(bool open)
-    {
-        topMenu.SetActive(open);
-        menuToggle.image.sprite = open ? closeSprite : menuSprite;
-        menuChevron.gameObject.SetActive(!open);
-    }
-
     // 잠깐 떴다 사라지는 안내 글자 (화면 가운데)
     public static void Toast(string message)
     {
@@ -467,20 +390,28 @@ public class GameUI : MonoBehaviour
         instance.toastUntil = Time.unscaledTime + 2f;
     }
 
-    private void OnCombine()
+    // 히든 직업을 만들었을 때 화면 위쪽에 2초쯤 뜨는 띠
+    public static void ShowHiddenBanner()
     {
-        SummonManager summon = SummonManager.Instance;
-        if (summon.SelectedCount < 2)
-            Toast("조합할 유닛을 2개 이상 고르세요");
-        else if (!summon.CombineSelected())
-            Toast("이 재료로 만들 수 있는 조합이 없어요");
+        if (instance == null || instance.hiddenBanner == null)
+            return;
+
+        if (instance.bannerRoutine != null)
+            instance.StopCoroutine(instance.bannerRoutine);
+        instance.bannerRoutine = instance.StartCoroutine(instance.RunBanner());
     }
 
-    private void TogglePause()
+    // 미리보기 cphb: 0.8초 뒤 0.16초 동안 나타나고, 1.76초부터 0.24초 동안 사라진다.
+    private System.Collections.IEnumerator RunBanner()
     {
-        if (GameManager.Instance.CurrentState == GameState.Paused)
-            GameManager.Instance.ResumeGame();
-        else
-            GameManager.Instance.PauseGame();
+        hiddenBanner.gameObject.SetActive(true);
+        for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
+        {
+            hiddenBanner.alpha = Mathf.Min(Mathf.Clamp01((t - 0.8f) / 0.16f), Mathf.Clamp01((2f - t) / 0.24f));
+            yield return null;
+        }
+
+        hiddenBanner.gameObject.SetActive(false);
+        bannerRoutine = null;
     }
 }

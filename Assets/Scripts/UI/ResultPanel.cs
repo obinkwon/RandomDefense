@@ -45,7 +45,7 @@ public class ResultPanel : MonoBehaviour
     {
         shown = true;
 
-        // 고른 직업이 있으면 풀어 둔다 (가린 뒤에도 아래 버튼 줄이 남지 않게).
+        // 고른 직업이 있으면 풀어 둔다 (가린 뒤에도 유닛 옆 버튼이 남지 않게).
         if (SummonManager.Instance != null)
             SummonManager.Instance.ClearSelection();
 
@@ -58,7 +58,7 @@ public class ResultPanel : MonoBehaviour
                 : "방어 결계가 무너져 방어선이 뚫렸다";
 
         StageManager stage = StageManager.Instance;
-        stageText.text = stage != null ? $"도달 스테이지  {stage.CurrentStage} / {stage.MaxStage}" : "";
+        stageText.text = stage != null ? $"도달 웨이브  {stage.CurrentStage} / {stage.MaxStage}" : "";
 
         window.SetActive(true);
     }

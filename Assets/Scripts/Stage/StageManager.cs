@@ -23,9 +23,9 @@ public class StageManager : MonoBehaviour
     [Tooltip("보스 없는 스테이지 시간(초)")]
     [SerializeField] private float normalStageDuration = 30f;
     [SerializeField] private int enemyLimit = 100;
-    // 이름을 바꿔 씬에 남은 옛 값(10초)을 쓰지 않게 했다.
-    [Tooltip("적이 한계 수 이상일 때 라이프가 1 줄어드는 간격(초)")]
-    [SerializeField] private float lifeLossSeconds = 5f;
+    // 이름을 바꿔 씬에 남은 옛 값(5초)을 쓰지 않게 했다.
+    [Tooltip("적이 한계 수 이상일 때 결계석(라이프)이 하나씩 깨지는 간격(초)")]
+    [SerializeField] private float stoneLossSeconds = 1f;
 
     private int currentStage;
     private float stageTimer;
@@ -37,6 +37,8 @@ public class StageManager : MonoBehaviour
     // ponytail: 오크 대장(30) 다음 스테이지(31~)부터 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
     public int MaxStage => difficulty.maxStage;
     public float RemainingTime => stageTimer;
+    // 지금 스테이지 시간이 흐른 만큼 (0~1). 위쪽 시간 바
+    public float Progress => currentStage == 0 ? 0f : Mathf.Clamp01(1f - stageTimer / DurationOf(currentStage));
     public int EnemyLimit => enemyLimit;
     public bool IsLastStage => currentStage >= MaxStage;
 
@@ -95,7 +97,7 @@ public class StageManager : MonoBehaviour
     private void StartNextStage()
     {
         currentStage++;
-        stageTimer = IsBossStage(currentStage) ? stageDuration : normalStageDuration;
+        stageTimer = DurationOf(currentStage);
 
         int band = Mathf.Min((currentStage - 1) / 10, normalEnemies.Length - 1);
         float hpMul = difficulty.hpMultiplier;
@@ -107,6 +109,11 @@ public class StageManager : MonoBehaviour
             enemySpawner.Spawn(bosses[band], 1, HpFor(currentStage, true) * hpMul, speedMul);
 
         StageStarted?.Invoke(currentStage);
+    }
+
+    private float DurationOf(int stage)
+    {
+        return IsBossStage(stage) ? stageDuration : normalStageDuration;
     }
 
     // 1~40스테이지 30마리, 41스테이지부터 50마리 (F-07).
@@ -147,9 +154,9 @@ public class StageManager : MonoBehaviour
 
         lifeLossTimer += Time.deltaTime;
 
-        if (lifeLossTimer >= lifeLossSeconds)
+        if (lifeLossTimer >= stoneLossSeconds)
         {
-            lifeLossTimer -= lifeLossSeconds;
+            lifeLossTimer -= stoneLossSeconds;
             GameManager.Instance.LoseLife();
         }
     }

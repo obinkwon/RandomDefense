@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -140,16 +141,16 @@ public static class MapSetup
 
         List<Vector2Int> loop = MapLayout.TraceLoop(lines);
 
-        // 무너진 탑 (세로형 미리보기와 같게, 1칸 = 90px): 탑 그림(150×200px)은 왼쪽이 R 칸 왼쪽에서 50px 밖,
-        // 아래가 R 칸 위에서 69px 아래라서 탑 문이 R 칸에 온다.
-        if (layout.tower != null && loop.Count > 0)
+        // 길 위쪽 (세로형 미리보기와 같게, 1칸 = 90px). 왼쪽 끝과, R 줄 위 끝에서 잰 아래 끝으로 놓는다 (그림 기준점과 상관없음).
+        if (loop.Count > 0)
         {
-            GameObject tower = new GameObject("Tower", typeof(SpriteRenderer));
-            tower.transform.SetParent(map.transform, false);
-            tower.transform.localPosition = new Vector3(loop[0].x - 50f / 90f, height - loop[0].y - 69f / 90f, 0f);
-            SpriteRenderer sr = tower.GetComponent<SpriteRenderer>();
-            sr.sprite = layout.tower;
-            sr.sortingOrder = -50; // 바닥 위, 적·유닛 아래
+            float roadTop = height - loop[0].y; // R 줄 위 끝 (맵 안 좌표)
+
+            // 큰 탑: 왼쪽은 R 칸 왼쪽에서 39px 밖, 아래는 R 줄 위 끝에서 17.9px 아래. 바닥 위, 적·유닛 아래.
+            if (layout.tower != null)
+                PlaceSprite("Tower", map.transform, layout.tower, loop[0].x - 39f / 90f, roadTop - 17.9f / 90f, -50);
+
+            BuildFieldStatus(map.transform, width, roadTop);
         }
 
         // 균열: R 칸 가운데에서 0.35칸 위. 탑 위, 적 아래.
@@ -182,6 +183,73 @@ public static class MapSetup
 
         EditorSceneManager.MarkSceneDirty(summon.gameObject.scene);
         Debug.Log($"맵 배치 완료: {width}×{height}칸, 배치 칸 {slots.Count}개, 경로 지점 {waypoints.Count}개. Ctrl+S로 저장하세요.");
+    }
+
+    private const string ObjectDir = "Assets/Art/Sprites/Maps/Objects/";
+    private const int StoneCount = 5; // GameManager의 시작 라이프와 같다
+
+    // 웨이브 깃발과 결계석 5개: 아래 끝을 R 줄 위 끝에 맞춘다. x는 미리보기 맵(폭 540, 가운데 270) px.
+    private static void BuildFieldStatus(Transform map, int width, float roadTop)
+    {
+        float X(float px) => width / 2f + (px - 270f) / 90f;
+        Sprite Load(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(ObjectDir + name + ".png");
+
+        GameObject root = new GameObject("FieldStatus", typeof(FieldStatus));
+        root.transform.SetParent(map, false);
+
+        // 깃발 84.4×95.6, 글자는 왼쪽에서 39.4px가 가운데: WAVE(14px) 위, 3/40(20px) 아래
+        const float flagLeft = 168f, flagHeight = 95.6f;
+        PlaceSprite("WaveFlag", root.transform, Load("wave_flag"), X(flagLeft), roadTop, -50);
+        FlagText(root.transform, "WaveLabel", "WAVE", 14f, new Vector3(X(flagLeft + 39.4f), roadTop + (flagHeight - 25f) / 90f, 0f));
+        TMP_Text wave = FlagText(root.transform, "WaveNumber", "1/40", 20f, new Vector3(X(flagLeft + 39.4f), roadTop + (flagHeight - 43f) / 90f, 0f));
+
+        // 결계석 50.6px씩, x 251부터 271px 안에 고르게
+        Sprite ok = Load("ward_stone_ok");
+        SerializedObject so = new SerializedObject(root.GetComponent<FieldStatus>());
+        SerializedProperty stones = so.FindProperty("stones");
+        stones.arraySize = StoneCount;
+        for (int i = 0; i < StoneCount; i++)
+            stones.GetArrayElementAtIndex(i).objectReferenceValue =
+                PlaceSprite($"WardStone_{i + 1}", root.transform, ok, X(251f + i * (271f - 50.6f) / (StoneCount - 1)), roadTop, -50);
+        so.FindProperty("stoneOk").objectReferenceValue = ok;
+        so.FindProperty("stoneCrack").objectReferenceValue = Load("ward_stone_crack");
+        so.FindProperty("stoneGone").objectReferenceValue = Load("ward_stone_gone");
+        so.FindProperty("waveText").objectReferenceValue = wave;
+        so.ApplyModifiedProperties();
+    }
+
+    // 그림의 왼쪽 아래 끝을 (left, bottom)에 둔다.
+    private static SpriteRenderer PlaceSprite(string name, Transform parent, Sprite sprite, float left, float bottom, int order)
+    {
+        SpriteRenderer sr = new GameObject(name, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+        sr.transform.SetParent(parent, false);
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        if (sprite == null)
+            Debug.LogError($"{name} 그림이 없습니다 ({ObjectDir}).");
+        else
+            sr.transform.localPosition = new Vector3(left - sprite.bounds.min.x, bottom - sprite.bounds.min.y, 0f);
+        return sr;
+    }
+
+    // 깃발 글자. px는 미리보기 글자 크기 (1칸 = 90px, TMP 월드 글자 크기 10 = 1칸).
+    private static TMP_Text FlagText(Transform parent, string name, string value, float px, Vector3 position)
+    {
+        TextMeshPro text = new GameObject(name, typeof(TextMeshPro)).GetComponent<TextMeshPro>();
+        text.transform.SetParent(parent, false);
+        text.transform.localPosition = position;
+        text.rectTransform.sizeDelta = new Vector2(0.9f, 0.3f);
+        text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/NotoSansKR-Regular SDF.asset");
+        text.text = value;
+        text.fontSize = px / 9f;
+        text.fontStyle = FontStyles.Bold;
+        text.color = new Color32(0xff, 0xf3, 0xd6, 0xff);
+        text.outlineWidth = 0.25f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.sortingOrder = -49;
+        return text;
     }
 
     private static MapLayout FindLayout()

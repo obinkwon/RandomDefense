@@ -6,7 +6,9 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [SerializeField] private GameState currentState = GameState.Ready;
-    [SerializeField] private int startLife = 10;
+    // 이름을 바꿔 씬에 남은 옛 값(10)을 쓰지 않게 했다.
+    [Tooltip("시작 라이프 = 길 위 결계석 수")]
+    [SerializeField] private int wardStones = 5;
 
     [Header("Speed (천천히 / 빨리)")]
     [SerializeField] private float slowSpeed = 1f;
@@ -17,6 +19,7 @@ public class GameManager : MonoBehaviour
 
     public GameState CurrentState => currentState;
     public int Life => life;
+    public int MaxLife => wardStones;
     public bool IsFast => isFast;
     public bool LostToBoss { get; private set; }
 
@@ -34,7 +37,7 @@ public class GameManager : MonoBehaviour
 
     public void StartGame()
     {
-        life = startLife;
+        life = wardStones;
         currentState = GameState.Playing;
         ApplyTimeScale();
     }

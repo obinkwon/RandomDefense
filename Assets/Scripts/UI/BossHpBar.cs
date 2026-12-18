@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 보스 체력바 (세로형 미리보기 .cp-bhp): 위쪽 카운터 줄 아래에 긴 바 하나, 이름 없음.
+// 보스 체력바 (세로형 미리보기 .cp-bhp): 시간·몬스터 바 아래에 긴 바 하나, 이름 없음.
 // 보스가 나오면 등장 연출(BossIntro)이 끝난 뒤 보이고, 보스를 잡으면 사라진다.
 // 빨간 칸(fill)은 맞으면 바로 줄고, 뒤의 주황 칸(delay)은 0.3초 뒤에 0.4초 동안 따라 줄어든다.
 // 보스가 곡괭이 깨기(광부)·부식(과학자)에 걸린 동안은 바탕을 테두리만 주황·산성 연두인 그림으로 바꾼다 (Enemy.Border).
@@ -25,8 +25,15 @@ public class BossHpBar : MonoBehaviour
     private float trailing;   // 주황 칸 비율
     private float lastHit;
 
-    // 바가 화면에 떠 있는지 (직업 정보 창이 그 아래로 내려간다, GameUI)
-    public bool Showing => bar.activeSelf;
+    private bool covered; // 직업 정보의 자세히 창이 열려 있으면 숨긴다
+
+    // 바 위 끝(화면 위에서)과 숨김 여부. 직업 정보 창에 맞춰 GameUI가 정한다.
+    public void Place(float top, bool hide)
+    {
+        RectTransform rect = (RectTransform)transform;
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -top);
+        covered = hide;
+    }
 
     private void Awake()
     {
@@ -49,8 +56,9 @@ public class BossHpBar : MonoBehaviour
     {
         bool alive = boss != null && boss.IsAlive && boss.SpawnId == bossId;
         bool intro = BossIntro.Instance != null && BossIntro.Instance.IsPlaying;
-        if (bar.activeSelf != (alive && !intro))
-            bar.SetActive(alive && !intro);
+        bool show = alive && !intro && !covered;
+        if (bar.activeSelf != show)
+            bar.SetActive(show);
         if (!alive)
         {
             boss = null;

@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 열린 씬의 Canvas에 세로형 HUD를 깐다. 기준: Design/Preview/combine-preview-portrait.html (450×975)을 1.6배 → 720×1560.
-//   위쪽 한 줄: 라이프·스테이지·시간 카운터, 오른쪽 끝 < 버튼(누르면 아래로 설정·배속·일시정지). 직업을 고르면 이 자리에 직업 정보.
-//   아래쪽: 조합표 버튼(왼쪽 끝)과 마나 결정·적 수 카운터(오른쪽 끝) 한 줄, 그 아래 버튼 줄(직업을 골랐을 때 조합·판매·이동·취소).
-//   아래쪽 두 줄은 아래쪽 UI 자리(BottomArea, 길 아래 끝 ~ 화면 아래 끝) 안에 둔다. 세로로 긴 화면에서 남는 높이는 이 자리로 간다.
+//   위쪽 두 줄: 시간 바, 몬스터 바. 직업을 고르면 이 자리에 직업 정보. 웨이브와 결계석(라이프)은 맵에 있다 (맵 배치, FieldStatus).
+//   고른 직업 옆: 위에 판매, 아래에 조합 버튼 (UnitActions).
+//   맨 아래: 마나 결정, 그 밑에 조합표·강화·미션·배속·설정 버튼 줄. 강화 창은 길 아래 끝과 버튼 줄 사이(BottomArea)를 채운다.
 // 미리보기 px × 1.6 = 게임 px. 맵 한 칸(미리보기 90px) = 144px.
 public static class HudSetup
 {
@@ -15,6 +15,8 @@ public static class HudSetup
     private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
     // 기준 화면(미리보기 450×975)에서 아래쪽 UI 자리 높이: 길 아래 끝 704 + 4 = 708 → (975 - 708) × 1.6
     private const float BottomAreaHeight = 427f;
+    // 맨 아래 버튼 줄(이름 포함) 위 끝. 마나 결정·강화 창·조합표의 아래 끝 (미리보기 bottom 94)
+    private const float RowTop = 150f;
 
     [MenuItem("RandomDefense/HUD 배치")]
     private static void Build()
@@ -51,103 +53,48 @@ public static class HudSetup
         // 노치·펀치홀·홈 바를 피해 안전 영역 안에 둔다. 밖은 필드 잔디가 보인다 (CameraFit · 맵 배치).
         hud.gameObject.AddComponent<SafeArea>();
 
-        // 위쪽 한 줄 (미리보기 top 6, 왼쪽 8부터 < 버튼 앞까지 366px, 칸 119×62).
-        RectTransform counterGroup = NewRect("Counters", hud);
-        counterGroup.sizeDelta = new Vector2(586, 100);
-        Anchor(counterGroup, new Vector2(0, 1), new Vector2(13, -10));
-        TMP_Text life = Counter("Counter_Barrier", counterGroup, 0, TopCounter);
-        TMP_Text stage = Counter("Counter_Stage", counterGroup, 198, TopCounter);
-        TMP_Text time = Counter("Counter_Time", counterGroup, 396, TopCounter);
-
-        // 오른쪽 위: 처음엔 < 버튼 하나. 누르면 그 아래로 설정·배속·일시정지(TopMenu)가 펼쳐진다 (간격 6 × 1.6).
-        RectTransform menuToggle = NewRect("Button_MenuToggle", hud);
-        menuToggle.sizeDelta = new Vector2(100, 100);
-        Anchor(menuToggle, new Vector2(1, 1), new Vector2(-13, -10));
-        Image toggleImage = menuToggle.gameObject.AddComponent<Image>();
-        toggleImage.sprite = LoadSprite("btn_empty");
-        toggleImage.preserveAspect = true;
-        Button toggleButton = menuToggle.gameObject.AddComponent<Button>();
-        toggleButton.targetGraphic = toggleImage;
-        RectTransform chevron = NewRect("Chevron", menuToggle);
-        chevron.sizeDelta = new Vector2(52, 52); // btn_* 안의 아이콘(96/184)과 같은 비율
-        Image chevronImage = chevron.gameObject.AddComponent<Image>();
-        chevronImage.sprite = LoadSprite("symbol_lt");
-        chevronImage.preserveAspect = true;
-        chevronImage.raycastTarget = false;
-
-        RectTransform topMenu = NewRect("TopMenu", hud);
-        topMenu.sizeDelta = new Vector2(100, 320);
-        Anchor(topMenu, new Vector2(1, 1), new Vector2(-13, -120));
-        Button settings = Place("Button_Settings", topMenu, new Vector2(1, 1), Vector2.zero, 100);
-        Button fast = Place("Button_Fast", topMenu, new Vector2(1, 1), new Vector2(0, -110), 100);
-        Button pause = Place("Button_Pause", topMenu, new Vector2(1, 1), new Vector2(0, -220), 100);
-        topMenu.gameObject.SetActive(false);
+        // 위쪽 두 줄 (미리보기 top 6, 좌우 8 → 10, 13): 시간 바와 몬스터 바. 직업 정보를 띄우면 숨긴다 (GameUI).
+        RectTransform topBars = NewRect("TopBars", hud);
+        topBars.anchorMin = new Vector2(0, 1);
+        topBars.anchorMax = new Vector2(1, 1);
+        topBars.pivot = new Vector2(0.5f, 1);
+        topBars.offsetMin = new Vector2(13, -10 - 102);
+        topBars.offsetMax = new Vector2(-13, -10);
+        (Image timeFill, TMP_Text time) = BuildGauge(topBars, "TimeBar", "icon_time", "gauge_fill_time", 0);
+        (Image enemyFill, TMP_Text enemy) = BuildGauge(topBars, "MonsterBar", "icon_monster", "gauge_fill_monster", -59);
 
         // 아래쪽 UI 자리: 길 맨 아래 끝 4px(→ 6.4) 밑부터 화면(안전 영역) 아래 끝까지 (BottomUiArea가 매 프레임 맞춘다).
-        // 기준 화면에서는 길 아래 끝이 미리보기 y 704 → 높이 (975 - 708) × 1.6 = 427. 카운터 줄은 위쪽 끝, 버튼 줄은 아래쪽 끝에 붙인다.
         RectTransform bottomArea = NewRect("BottomArea", hud);
         bottomArea.anchorMin = new Vector2(0, 0);
         bottomArea.anchorMax = new Vector2(1, 0);
         bottomArea.pivot = new Vector2(0.5f, 0);
         bottomArea.offsetMin = Vector2.zero;
         bottomArea.offsetMax = new Vector2(0, BottomAreaHeight); // 기준 화면 높이. 실행하면 BottomUiArea가 맞춘다
-        BottomUiArea bottomUi = bottomArea.gameObject.AddComponent<BottomUiArea>();
+        bottomArea.gameObject.AddComponent<BottomUiArea>();
 
-        // 아래쪽 한 줄 (미리보기 높이 62): 왼쪽 끝 조합표·강화 버튼 62, 오른쪽 끝 마나 결정·적 수 150×48 (간격 6).
-        // 아래쪽 UI 자리 위쪽 끝(길 아래 끝 바로 밑)에 붙인다.
-        RectTransform lowerRow = NewRect("LowerRow", bottomArea);
-        lowerRow.anchorMin = new Vector2(0, 1);
-        lowerRow.anchorMax = new Vector2(1, 1);
-        lowerRow.pivot = new Vector2(0.5f, 1);
-        lowerRow.offsetMin = new Vector2(13, -100);
-        lowerRow.offsetMax = new Vector2(-13, 0);
-        RectTransform tableRect = NewRect("Button_CombineTable", lowerRow);
-        tableRect.sizeDelta = new Vector2(100, 100);
-        Anchor(tableRect, new Vector2(0, 0.5f), Vector2.zero);
-        Image tableImage = tableRect.gameObject.AddComponent<Image>();
-        tableImage.sprite = LoadSprite("btn_combo_table");
-        tableImage.preserveAspect = true;
-        Button table = tableRect.gameObject.AddComponent<Button>();
-        table.targetGraphic = tableImage;
-        // 강화 버튼: 조합표 버튼 바로 오른쪽, 같은 크기 (간격 6 × 1.6)
-        RectTransform upgradeRect = NewRect("Button_Upgrade", lowerRow);
-        upgradeRect.sizeDelta = new Vector2(100, 100);
-        Anchor(upgradeRect, new Vector2(0, 0.5f), new Vector2(110, 0));
-        Image upgradeImage = upgradeRect.gameObject.AddComponent<Image>();
-        upgradeImage.sprite = LoadSprite("btn_upgrade");
-        upgradeImage.preserveAspect = true;
-        Button upgradeButton = upgradeRect.gameObject.AddComponent<Button>();
-        upgradeButton.targetGraphic = upgradeImage;
-        // 기준 폭 720에서 줄 폭 694 = 버튼 2개(210) + 10 + 결정 240 + 10 + 몬스터. 간격을 모두 10으로 맞추려고 몬스터만 224로 줄인다.
-        CounterStyle monsterCounter = LowerCounter;
-        monsterCounter.size.x = 224;
-        TMP_Text enemy = Counter("Counter_Monster", lowerRow, 0, monsterCounter);
-        TMP_Text crystal = Counter("Counter_Crystal", lowerRow, -(monsterCounter.size.x + 10), LowerCounter);
+        // 맨 아래 버튼 줄 (미리보기 bottom 26, 62×62, 간격 12): 조합표·강화·미션·배속·설정, 버튼 밑에 이름.
+        RectTransform buttonRow = NewRect("ButtonRow", bottomArea);
+        buttonRow.sizeDelta = new Vector2(5 * 100 + 4 * 19, 100);
+        Anchor(buttonRow, new Vector2(0.5f, 0), new Vector2(0, 42));
+        Button table = RowButton(buttonRow, 0, "Button_CombineTable", "btn_combo_table", "조합표");
+        Button upgradeButton = RowButton(buttonRow, 1, "Button_Upgrade", "btn_upgrade", "강화");
+        Button mission = RowButton(buttonRow, 2, "Button_Mission", "btn_mission", "미션");
+        Button fast = RowButton(buttonRow, 3, "Button_Fast", "btn_fast", "배속");
+        Button settings = RowButton(buttonRow, 4, "Button_Settings", "btn_settings", "설정");
+        // 미션은 아직 없는 기능: 어둡게, 안 눌리게
+        ColorBlock off = mission.colors;
+        off.disabledColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+        mission.colors = off;
+        mission.interactable = false;
+        mission.GetComponentInChildren<TMP_Text>().color = new Color32(0xa8, 0x9c, 0x8c, 0xff);
 
-        // 버튼 줄 (미리보기 bottom 6, 높이 69, 버튼 100, 간격 6). 직업을 골랐을 때만 켠다 (GameUI). 아래쪽 UI 자리 아래쪽 끝.
-        RectTransform actionBar = NewRect("ActionBar", bottomArea);
-        actionBar.anchorMin = new Vector2(0f, 0f);
-        actionBar.anchorMax = new Vector2(1f, 0f);
-        actionBar.pivot = new Vector2(0.5f, 0f);
-        actionBar.offsetMin = new Vector2(13f, 10f);
-        actionBar.offsetMax = new Vector2(-13f, 120f);
-        HorizontalLayoutGroup rowLayout = actionBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-        rowLayout.childAlignment = TextAnchor.MiddleCenter;
-        rowLayout.spacing = 10f;
-        rowLayout.childControlWidth = true;
-        rowLayout.childControlHeight = true;
-        rowLayout.childForceExpandWidth = false;
-        rowLayout.childForceExpandHeight = false;
+        // 마나 결정: 버튼 줄 위 가운데 (아래에서 94 → 150). 강화 창을 열면 그 위로 올라간다 (GameUI).
+        TMP_Text crystal = Counter("Counter_Crystal", bottomArea, 0, CrystalCounter);
+        RectTransform crystalRect = (RectTransform)crystal.transform.parent;
+        Anchor(crystalRect, new Vector2(0.5f, 0), new Vector2(0, RowTop));
 
-        Button combine = TextButton("Button_Combine", "조합", actionBar, 160);
-        combine.gameObject.AddComponent<CanvasGroup>(); // 2개 미만이면 흐리게 (GameUI)
-        Button sell = TextButton("Button_Sell", "판매", actionBar, 160);
-        Button move = TextButton("Button_Move", "이동", actionBar, 160);
-        Button cancel = TextButton("Button_Cancel", "취소", actionBar, 160);
-        actionBar.gameObject.SetActive(false);
-
-        // 등급별 강화 창: 아래쪽 카운터 줄 4px(→ 6.4) 밑부터 화면 아래 6px(→ 10) 위까지 (버튼 줄 위에 그린다).
-        UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, upgradeRect);
+        // 등급별 강화 창: 길 바로 밑부터 버튼 줄 위까지.
+        UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, (RectTransform)upgradeButton.transform);
         SetupUpgradeManager();
 
         // 안내 글자: 화면 정가운데
@@ -159,9 +106,12 @@ public static class HudSetup
         toastText.outlineWidth = 0.2f;
         toastText.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
 
+        // 고른 직업 옆 버튼: 정보 창·조합표보다 먼저 만들어 그 아래에 그린다.
+        UnitActions unitActions = BuildUnitActions(hud);
+
         BuildBossHpBar(hud);
 
-        // 직업 정보: 위쪽 카운터 줄 바로 아래. < 버튼보다 나중에 만들어 위에 그린다 (보스 연출보다는 아래).
+        // 직업 정보: 화면 맨 위. 시간·몬스터 바 자리를 대신한다 (보스 연출보다는 아래).
         SerializedObject so = new SerializedObject(gameUI);
         BuildJobInfo(hud, so);
 
@@ -175,52 +125,39 @@ public static class HudSetup
         bossSo.ApplyModifiedProperties();
 
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
-        RecipeTablePanel tablePanel = BuildRecipeTable(hud, out RectTransform tableDim);
-        // 조합표와 뒤 어둡게 덮는 층은 아래쪽 카운터 줄 4px(→ 6.4) 위까지
-        SerializedObject bottomSo = new SerializedObject(bottomUi);
-        SerializedProperty above = bottomSo.FindProperty("above");
-        above.arraySize = 2;
-        above.GetArrayElementAtIndex(0).objectReferenceValue = tableDim;
-        above.GetArrayElementAtIndex(1).objectReferenceValue = tablePanel.transform;
-        bottomSo.ApplyModifiedProperties();
+        RecipeTablePanel tablePanel = BuildRecipeTable(hud);
+        SerializedObject actionsSo = new SerializedObject(unitActions);
+        actionsSo.FindProperty("tablePanel").objectReferenceValue = tablePanel;
+        actionsSo.ApplyModifiedProperties();
 
-        // 일시정지 팻말: 조합표 위, 설정 창 아래
-        Button pausePanel = BuildPause(hud);
+        CanvasGroup hiddenBanner = BuildHiddenBanner(hud);
 
         // 설정 창: 조합표 위, 결과 화면 아래
-        SettingsPanel settingsPanel = BuildSettings(hud, settings);
+        BuildSettings(hud, settings);
 
         // 클리어·게임 오버 화면: 조합표보다도 위에 그린다.
         BuildResult(hud);
 
         so.FindProperty("crystalText").objectReferenceValue = crystal;
-        so.FindProperty("lifeText").objectReferenceValue = life;
-        so.FindProperty("stageText").objectReferenceValue = stage;
+        so.FindProperty("crystalCounter").objectReferenceValue = crystalRect;
+        so.FindProperty("topBars").objectReferenceValue = topBars.gameObject;
         so.FindProperty("timeText").objectReferenceValue = time;
+        so.FindProperty("timeFill").objectReferenceValue = timeFill;
         so.FindProperty("enemyText").objectReferenceValue = enemy;
-        so.FindProperty("menuToggle").objectReferenceValue = toggleButton;
-        so.FindProperty("menuChevron").objectReferenceValue = chevron;
-        so.FindProperty("closeSprite").objectReferenceValue = LoadSprite("btn_close");
-        so.FindProperty("topMenu").objectReferenceValue = topMenu.gameObject; // 칸 타입이 GameObject라 RectTransform을 넣으면 비어 버린다
-        so.FindProperty("pauseButton").objectReferenceValue = pause;
+        so.FindProperty("enemyFill").objectReferenceValue = enemyFill;
+        so.FindProperty("timeFillSprite").objectReferenceValue = LoadSprite("gauge_fill_time");
+        so.FindProperty("enemyFillSprite").objectReferenceValue = LoadSprite("gauge_fill_monster");
+        so.FindProperty("dangerFillSprite").objectReferenceValue = LoadSprite("gauge_fill_danger");
+        so.FindProperty("hiddenBanner").objectReferenceValue = hiddenBanner;
         so.FindProperty("fastButton").objectReferenceValue = fast;
         so.FindProperty("tableButton").objectReferenceValue = table;
-        so.FindProperty("actionBar").objectReferenceValue = actionBar.gameObject;
-        so.FindProperty("combineButton").objectReferenceValue = combine;
-        so.FindProperty("sellButton").objectReferenceValue = sell;
-        so.FindProperty("moveButton").objectReferenceValue = move;
-        so.FindProperty("cancelButton").objectReferenceValue = cancel;
         so.FindProperty("toastText").objectReferenceValue = toastText;
         so.FindProperty("tablePanel").objectReferenceValue = tablePanel;
         so.FindProperty("upgradePanel").objectReferenceValue = upgradePanel;
         so.FindProperty("upgradeButton").objectReferenceValue = upgradeButton;
         SerializedObject tableSo = new SerializedObject(tablePanel);
-        tableSo.FindProperty("openButton").objectReferenceValue = tableRect;
+        tableSo.FindProperty("openButton").objectReferenceValue = table.transform;
         tableSo.ApplyModifiedProperties();
-        so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
-        so.FindProperty("pausePanel").objectReferenceValue = pausePanel;
-        so.FindProperty("pauseSprite").objectReferenceValue = LoadSprite("btn_pause");
-        so.FindProperty("playSprite").objectReferenceValue = LoadSprite("btn_play");
         so.FindProperty("fastSprite").objectReferenceValue = LoadSprite("btn_fast");
         so.FindProperty("normalSprite").objectReferenceValue = LoadSprite("btn_normal_speed");
         so.ApplyModifiedProperties();
@@ -245,19 +182,18 @@ public static class HudSetup
         }
 
         EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
-        Debug.Log("HUD 배치 완료. 설정 버튼은 아직 기능이 연결되지 않았습니다. Ctrl+S로 저장하세요.");
+        Debug.Log("HUD 배치 완료. Ctrl+S로 저장하세요.");
     }
 
-    // 조합표 창 (세로형 미리보기 폭 434, 1.6배). 위쪽 한 줄 아래부터 아래 카운터 줄 위 4px까지 어둡게 가리고, 그 위에 창을 띄운다.
-    // 창 아래 끝도 같은 곳. 아래 끝은 BottomUiArea가 길 위치에 맞춰 옮긴다 (여기 값은 기준 화면).
+    // 조합표 창 (세로형 미리보기 폭 434, 1.6배). 위쪽 바 아래부터 맨 아래 버튼 줄 위까지 어둡게 가리고, 그 위에 창을 띄운다.
     // 머리줄 아래 가로 등급 탭, 그 아래 1열 카드 목록. 탭·카드는 RecipeTablePanel이 열 때 만든다.
-    private static RecipeTablePanel BuildRecipeTable(RectTransform hud, out RectTransform dim)
+    private static RecipeTablePanel BuildRecipeTable(RectTransform hud)
     {
-        dim = NewRect("CombineTableDim", hud);
+        RectTransform dim = NewRect("CombineTableDim", hud);
         dim.anchorMin = Vector2.zero;
         dim.anchorMax = Vector2.one;
-        dim.offsetMin = new Vector2(0, BottomAreaHeight + 6.4f);
-        dim.offsetMax = new Vector2(0, -122);
+        dim.offsetMin = new Vector2(0, RowTop);
+        dim.offsetMax = new Vector2(0, -112);
         dim.gameObject.AddComponent<Image>().color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.55f);
         Button overlay = dim.gameObject.AddComponent<Button>();
         overlay.transition = Selectable.Transition.None;
@@ -267,8 +203,8 @@ public static class HudSetup
         panel.anchorMin = Vector2.zero;
         panel.anchorMax = Vector2.one;
         panel.pivot = new Vector2(0.5f, 1);
-        panel.offsetMin = new Vector2(13, BottomAreaHeight + 6.4f);
-        panel.offsetMax = new Vector2(-13, -134);
+        panel.offsetMin = new Vector2(13, RowTop);
+        panel.offsetMax = new Vector2(-13, -118);
         Tiled(panel, "frame_panel", 3.2f);
 
         // 머리줄: 제목, 재료 거르기 칩, 닫기 (안쪽 여백 위 35, 양옆 38, 높이 77)
@@ -382,7 +318,7 @@ public static class HudSetup
         return table;
     }
 
-    // 등급별 강화 창 (세로형 미리보기: 아래쪽 UI 자리 left 8 · right 8 · bottom 6 · 높이 137, 1.6배).
+    // 등급별 강화 창 (세로형 미리보기: 길 바로 밑 ~ bottom 94, 좌우 8, 1.6배).
     // 테두리 frame_panel(미리보기 19px). 안쪽 여백 위 26 · 양옆 28 · 아래 21 (닫기 버튼과 테두리 사이를 조합표처럼 띄움). 머리줄 54(제목 29 · 닫기 54), 그 아래 8 띄워 칸 4개(간격 10).
     // 칸: 돌 테두리(button_frame) 안에 등급 이름표 · Lv와 +% · 마나 결정 아이콘과 비용. 값은 UpgradePanel이 채운다.
     private static UpgradePanel BuildUpgradePanel(RectTransform bottomArea, RectTransform openButton)
@@ -390,8 +326,8 @@ public static class HudSetup
         RectTransform panel = NewRect("UpgradePanel", bottomArea);
         panel.anchorMin = Vector2.zero;
         panel.anchorMax = Vector2.one;
-        panel.offsetMin = new Vector2(13, 10);
-        panel.offsetMax = new Vector2(-13, -100 - 6.4f); // 카운터 줄 높이 100 + 간격
+        panel.offsetMin = new Vector2(13, RowTop);
+        panel.offsetMax = new Vector2(-13, 0);
         Tiled(panel, "frame_panel", 19f / 13f * 1.6f);
 
         RectTransform header = NewRect("Header", panel);
@@ -611,15 +547,18 @@ public static class HudSetup
         window.gameObject.SetActive(false);
     }
 
-    // 보스 체력바 (세로형 미리보기 .cp-bhp × 1.6): 왼쪽 위 8, 위에서 76, 366×21 → 13, 122, 586×34.
+    // 보스 체력바 (세로형 미리보기 .cp-bhp × 1.6): 좌우 8, 위에서 76, 434×21 → 13, 122, 694×34. 직업 정보가 뜨면 GameUI가 그 아래로 내린다.
     // 바탕 boss_hp_back(16×7, 9분할 2px)을 그림 한 칸 = 4.8로 깔고, 안쪽(1칸 띄움)에 주황 지연 칸 위 빨간 칸을 가로 채우기로 얹는다.
     // 직업 정보 창보다 먼저 만들어 그 아래에 그린다.
     private static void BuildBossHpBar(RectTransform hud)
     {
         const float pixel = 4.8f;
         RectTransform root = NewRect("BossHpBar", hud);
-        root.sizeDelta = new Vector2(586, 34);
-        Anchor(root, new Vector2(0, 1), new Vector2(13, -122));
+        root.anchorMin = new Vector2(0, 1);
+        root.anchorMax = new Vector2(1, 1);
+        root.pivot = new Vector2(0.5f, 1);
+        root.offsetMin = new Vector2(13, -122 - 34);
+        root.offsetMax = new Vector2(-13, -122);
 
         RectTransform bar = NewRect("Bar", root);
         Stretch(bar);
@@ -640,6 +579,170 @@ public static class HudSetup
         bar.gameObject.SetActive(false);
     }
 
+    // 위쪽 바 한 줄 (미리보기 .hd-row × 1.6): 왼쪽 둥근 아이콘 59, 바는 46부터 오른쪽 끝까지 높이 43.
+    // 바탕 gauge_back(16×9, 9분할 2px)을 그림 한 칸 = 4.8로 깔고, 1칸 안쪽에서 왼쪽부터 채운다.
+    private static (Image fill, TMP_Text text) BuildGauge(RectTransform parent, string name, string icon, string fillSprite, float y)
+    {
+        const float pixel = 4.8f;
+        RectTransform row = NewRect(name, parent);
+        row.anchorMin = new Vector2(0, 1);
+        row.anchorMax = new Vector2(1, 1);
+        row.pivot = new Vector2(0.5f, 1);
+        row.offsetMin = new Vector2(0, y - 43);
+        row.offsetMax = new Vector2(0, y);
+
+        RectTransform bar = NewRect("Bar", row);
+        Stretch(bar);
+        bar.offsetMin = new Vector2(46, 0);
+        Image back = bar.gameObject.AddComponent<Image>();
+        back.sprite = LoadSprite("gauge_back");
+        back.type = Image.Type.Sliced;
+        back.pixelsPerUnitMultiplier = 1f / pixel;
+        back.raycastTarget = false;
+        Image fill = BarFill(bar, "Fill", fillSprite, pixel);
+
+        RectTransform textRect = NewRect("Value", bar);
+        Stretch(textRect);
+        textRect.offsetMin = new Vector2(10, 0);
+        TMP_Text text = Label(textRect, "", 26);
+        Outlined(text, new Color32(0xff, 0xf3, 0xd6, 0xff));
+
+        RectTransform ring = NewRect("Icon", row);
+        ring.sizeDelta = new Vector2(59, 59);
+        Anchor(ring, new Vector2(0, 1), new Vector2(0, 8));
+        Image ringImage = ring.gameObject.AddComponent<Image>();
+        ringImage.sprite = LoadSprite("btn_empty");
+        ringImage.raycastTarget = false;
+        Centered(ring, "Image", 42).sprite = LoadSprite(icon);
+        return (fill, text);
+    }
+
+    // 맨 아래 버튼 줄의 둥근 버튼 하나와 그 밑 이름
+    private static Button RowButton(RectTransform row, int index, string name, string sprite, string label)
+    {
+        RectTransform rt = NewRect(name, row);
+        rt.sizeDelta = new Vector2(100, 100);
+        Anchor(rt, new Vector2(0, 0.5f), new Vector2(index * 119, 0));
+        Image image = rt.gameObject.AddComponent<Image>();
+        image.sprite = LoadSprite(sprite);
+        image.preserveAspect = true;
+        Button button = rt.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+
+        RectTransform nameRect = NewRect("Name", rt);
+        nameRect.anchorMin = nameRect.anchorMax = new Vector2(0.5f, 0);
+        nameRect.pivot = new Vector2(0.5f, 1);
+        nameRect.sizeDelta = new Vector2(119, 30);
+        nameRect.anchoredPosition = new Vector2(0, -2);
+        Outlined(Label(nameRect, label, 22), new Color32(0xff, 0xf4, 0xdc, 0xff));
+        return button;
+    }
+
+    private static void Outlined(TMP_Text text, Color32 color)
+    {
+        text.color = color;
+        text.fontStyle = FontStyles.Bold;
+        text.outlineWidth = 0.2f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.raycastTarget = false;
+    }
+
+    // 고른 직업 옆 판매·조합 버튼과 꾹 누르기 원. 자리는 UnitActions가 매 프레임 맞춘다.
+    private static UnitActions BuildUnitActions(RectTransform hud)
+    {
+        RectTransform root = NewRect("UnitActions", hud);
+        Stretch(root);
+
+        // 꾹 누르기 원
+        Image ring = Centered(root, "HoldRing", 140);
+        ring.sprite = LoadSprite("hold_ring_back");
+        ring.raycastTarget = false;
+        RectTransform fillRect = NewRect("Fill", ring.transform);
+        Stretch(fillRect);
+        Image fill = fillRect.gameObject.AddComponent<Image>();
+        fill.sprite = LoadSprite("hold_ring_fill");
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Radial360;
+        fill.fillOrigin = (int)Image.Origin360.Top;
+        fill.fillClockwise = true;
+        fill.raycastTarget = false;
+        ring.gameObject.SetActive(false);
+
+        // 판매 버튼 112×48 → 179×77: 판매 + 마나 결정 아이콘 + 가격
+        RectTransform sell = NewRect("Button_Sell", root);
+        sell.sizeDelta = new Vector2(179, 77);
+        sell.pivot = new Vector2(0.5f, 1);
+        Image sellFrame = Tiled(sell, "button_frame", 19f / 13f * 1.6f);
+        Button sellButton = sell.gameObject.AddComponent<Button>();
+        sellButton.targetGraphic = sellFrame;
+        RectTransform content = NewRect("Content", sell);
+        Stretch(content);
+        HorizontalLayoutGroup layout = content.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.spacing = 6;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+        Outlined(Label(content, "판매", 26), new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        RectTransform iconRect = NewRect("Icon", content);
+        Size(iconRect, 35, 35);
+        Image icon = iconRect.gameObject.AddComponent<Image>();
+        icon.sprite = LoadSprite("icon_crystal");
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        TMP_Text price = Label(content, "0", 26);
+        Outlined(price, new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        sell.gameObject.SetActive(false);
+
+        RectTransform combine = NewRect("CombineButtons", root);
+        combine.pivot = new Vector2(0.5f, 1);
+        combine.gameObject.SetActive(false);
+
+        UnitActions actions = root.gameObject.AddComponent<UnitActions>();
+        SerializedObject so = new SerializedObject(actions);
+        so.FindProperty("sellButton").objectReferenceValue = sellButton;
+        so.FindProperty("sellPrice").objectReferenceValue = price;
+        so.FindProperty("combineRoot").objectReferenceValue = combine;
+        so.FindProperty("holdRing").objectReferenceValue = ring.rectTransform;
+        so.FindProperty("holdFill").objectReferenceValue = fill;
+        so.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        so.FindProperty("cardFrame").objectReferenceValue = LoadSprite("frame_panel");
+        so.ApplyModifiedProperties();
+        return actions;
+    }
+
+    // "히든 직업 발견!" 띠: 화면 위에서 16%. 켜고 끄는 것은 GameUI.
+    private static CanvasGroup BuildHiddenBanner(RectTransform hud)
+    {
+        RectTransform root = NewRect("HiddenBanner", hud);
+        root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.84f);
+        root.pivot = new Vector2(0.5f, 1);
+        root.sizeDelta = new Vector2(480, 100);
+        Image back = root.gameObject.AddComponent<Image>();
+        back.color = new Color(20 / 255f, 14 / 255f, 24 / 255f, 0.88f);
+        back.raycastTarget = false;
+        foreach (float edge in new[] { 0f, 1f })
+        {
+            RectTransform line = NewRect("Line", root);
+            line.anchorMin = new Vector2(0, edge);
+            line.anchorMax = new Vector2(1, edge);
+            line.pivot = new Vector2(0.5f, edge);
+            line.sizeDelta = new Vector2(0, 5);
+            Image lineImage = line.gameObject.AddComponent<Image>();
+            lineImage.color = new Color32(0x9f, 0xd8, 0xff, 0xff);
+            lineImage.raycastTarget = false;
+        }
+        RectTransform textRect = NewRect("Text", root);
+        Stretch(textRect);
+        Outlined(Label(textRect, "히든 직업 발견!", 45), new Color32(0xe6, 0xd4, 0xff, 0xff));
+        CanvasGroup group = root.gameObject.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        root.gameObject.SetActive(false);
+        return group;
+    }
+
     private static Image BarFill(RectTransform bar, string name, string sprite, float inset)
     {
         RectTransform rt = NewRect(name, bar);
@@ -655,8 +758,7 @@ public static class HudSetup
         return image;
     }
 
-    // 직업 정보 (세로형 미리보기: 폭 434(좌우 여백 8) × 176, 1.6배). 위쪽 카운터 줄 바로 아래(위에서 115), 카운터·< 버튼은 그대로 보인다.
-    // 보스 체력바가 떠 있으면 GameUI가 그 아래(173)로 내린다.
+    // 직업 정보 (세로형 미리보기: 폭 434(좌우 여백 8) × 176, 1.6배). 화면 맨 위(위에서 10), 시간·몬스터 바 자리. GameUI가 0.83배로 줄인다.
     // 왼쪽 대기 그림·이름, 가운데 등급·역할·공격 타입 / 피해량·공격 속도·사거리 / 특수공격, 오른쪽 가운데 판매 가격.
     private static void BuildJobInfo(RectTransform hud, SerializedObject so)
     {
@@ -664,8 +766,8 @@ public static class HudSetup
         panel.anchorMin = new Vector2(0, 1);
         panel.anchorMax = new Vector2(1, 1);
         panel.pivot = new Vector2(0.5f, 1);
-        panel.offsetMin = new Vector2(13, -115 - 282); // 좌우 여백은 위 카운터 줄과 같게. 실행하면 GameUI가 맞춘다
-        panel.offsetMax = new Vector2(-13, -115);
+        panel.offsetMin = new Vector2(13, -10 - 282); // 실행하면 GameUI가 맞춘다
+        panel.offsetMax = new Vector2(-13, -10);
         Tiled(panel, "counter_panel", 3.2f);
 
         // 안쪽 칸은 테두리 안쪽(위 14 · 아래 12) 사이 가운데에 왼쪽 묶음과 가운데 묶음(높이 126 → 202)을 둔다.
@@ -1045,42 +1147,8 @@ public static class HudSetup
         return text;
     }
 
-    // 일시정지 팻말. 설정 창처럼 화면 전체를 어둡게 가리고 가운데에 현판. 어디를 눌러도 이어서 진행한다 (GameUI).
-    private static Button BuildPause(RectTransform hud)
-    {
-        RectTransform root = NewRect("Pause", hud);
-        Stretch(root);
-        root.gameObject.AddComponent<SafeAreaBleed>(); // 어둡게 가리기는 안전 영역 밖까지
-        Image dim = root.gameObject.AddComponent<Image>();
-        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
-        Button overlay = root.gameObject.AddComponent<Button>();
-        overlay.targetGraphic = dim;
-        overlay.transition = Selectable.Transition.None;
-
-        RectTransform sign = NewRect("Sign", root);
-        sign.sizeDelta = new Vector2(672, 230.4f); // 세로 화면 폭에 맞춰 미리보기 420px × 1.6
-        // 양 끝 보석은 그대로, 가운데만 늘린다 (세로 36칸 × 6.4)
-        Image signImage = sign.gameObject.AddComponent<Image>();
-        signImage.sprite = LoadSprite("boss_name_banner");
-        signImage.type = Image.Type.Sliced;
-        signImage.pixelsPerUnitMultiplier = 1f / 6.4f;
-        TMP_Text title = Label(sign, "일시정지", 64);
-        title.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
-        title.fontStyle = FontStyles.Bold;
-        title.outlineWidth = 0.2f;
-        title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
-
-        RectTransform hint = NewRect("Hint", root);
-        hint.sizeDelta = new Vector2(680, 60);
-        hint.anchoredPosition = new Vector2(0, -160);
-        Label(hint, "화면을 누르면 이어서 진행해요", 32).color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
-
-        root.gameObject.SetActive(false);
-        return overlay;
-    }
-
     // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 가운데 "메인 화면으로" 버튼.
-    // Settings는 켜 두고 안의 Window만 켜고 끈다. 여는 버튼은 오른쪽 위 메뉴의 Button_Settings.
+    // Settings는 켜 두고 안의 Window만 켜고 끈다. 여는 버튼은 맨 아래 버튼 줄의 Button_Settings.
     private static SettingsPanel BuildSettings(RectTransform hud, Button openButton)
     {
         RectTransform root = NewRect("Settings", hud);
@@ -1149,27 +1217,22 @@ public static class HudSetup
         return image;
     }
 
-    // 카운터 모양 (미리보기 값 × 1.6). right면 부모 오른쪽 가운데 기준, 아니면 왼쪽 위 기준으로 x만큼 띄운다.
+    // 카운터 모양 (미리보기 값 × 1.6). 왼쪽 위 기준으로 x만큼 띄운다.
     private struct CounterStyle
     {
         public Vector2 size;
         public float pad, icon, gap, font, pixel;
-        public bool right;
     }
 
-    // 위 카운터: 119×62, 왼쪽 여백 16, 아이콘 30, 간격 6, 글자 18
-    private static readonly CounterStyle TopCounter = new CounterStyle
-        { size = new Vector2(190, 100), pad = 26, icon = 48, gap = 10, font = 29, pixel = 3.2f };
-
-    // 아래 카운터: 150×48, 왼쪽 여백 18, 아이콘 30, 간격 6, 글자 18. 높이가 낮아 테두리를 2.56배로 얇게 한다 (미리보기 24px).
-    private static readonly CounterStyle LowerCounter = new CounterStyle
-        { size = new Vector2(240, 77), pad = 29, icon = 48, gap = 10, font = 29, pixel = 2.56f, right = true };
+    // 마나 결정: 150×48, 왼쪽 여백 18, 아이콘 30, 간격 6, 글자 18. 높이가 낮아 테두리를 2.56배로 얇게 한다 (미리보기 24px).
+    private static readonly CounterStyle CrystalCounter = new CounterStyle
+        { size = new Vector2(240, 77), pad = 29, icon = 48, gap = 10, font = 29, pixel = 2.56f };
 
     private static TMP_Text Counter(string prefab, RectTransform parent, float x, CounterStyle style)
     {
         RectTransform rt = Instantiate(prefab, parent);
         rt.sizeDelta = style.size;
-        Anchor(rt, style.right ? new Vector2(1, 0.5f) : new Vector2(0, 1), new Vector2(x, 0));
+        Anchor(rt, new Vector2(0, 1), new Vector2(x, 0));
         rt.GetComponent<Image>().pixelsPerUnitMultiplier = 1f / style.pixel;
 
         RectTransform icon = (RectTransform)rt.Find("Icon");

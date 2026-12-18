@@ -24,7 +24,17 @@ public class JobUnit : MonoBehaviour
         Animator.SetSprite(job.RestSprite != null ? job.RestSprite : placeholderSprite);
     }
 
-    // 다른 칸으로 옮긴다 (선택 모드에서 이동·자리 바꿈).
+    // 꾹 눌러 끄는 동안 true. 공격하지 않고 원래 칸에 흐린 대기 그림으로 남는다 (JobAttack이 본다).
+    public bool Held { get; private set; }
+
+    public void SetHeld(bool held)
+    {
+        Held = held;
+        Animator.SetSprite(held ? Portrait : jobData.RestSprite != null ? jobData.RestSprite : placeholderSprite);
+        GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, held ? 0.35f : 1f);
+    }
+
+    // 다른 칸으로 옮긴다 (꾹 눌러 이동·자리 바꿈).
     public void MoveTo(int slotIndex, Vector3 position)
     {
         SlotIndex = slotIndex;
