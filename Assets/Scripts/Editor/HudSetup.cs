@@ -520,25 +520,34 @@ public static class HudSetup
         panel.sizeDelta = new Vector2(672, 528); // 미리보기 420×330
         Tiled(panel, "frame_panel", 3.2f);
 
-        TMP_Text title = ResultLine(panel, "Title", -70, 110, 72);
+        TMP_Text title = ResultLine(panel, "Title", -54, 100, 72);
         title.fontStyle = FontStyles.Bold;
         title.outlineWidth = 0.2f;
         title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
-        TMP_Text message = ResultLine(panel, "Message", -192, 60, 29);
-        TMP_Text stage = ResultLine(panel, "Stage", -280, 50, 32);
-        stage.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+        TMP_Text difficulty = ResultLine(panel, "Difficulty", -158, 46, 32);
+        difficulty.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+        TMP_Text message = ResultLine(panel, "Message", -212, 50, 29);
 
-        // 아래 버튼 두 개 (미리보기 각 165×56, 간격 20): 왼쪽 메인 화면, 오른쪽 다시 하기
-        Button home = TextButton("Button_Home", "메인 화면", panel, 264, 90, 29);
-        Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(-148, 64));
-        Button retry = TextButton("Button_Retry", "다시 하기", panel, 264, 90, 29);
-        Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(148, 64));
+        // 웨이브 진척도 바 (실패했을 때만): 위쪽 시간 바와 같은 모양, 폭 480
+        RectTransform wave = NewRect("Wave", panel);
+        wave.sizeDelta = new Vector2(480, 43);
+        Anchor(wave, new Vector2(0.5f, 1), new Vector2(0, -288));
+        (Image waveFill, TMP_Text stage) = BuildGauge(wave, "WaveBar", "icon_stage", "gauge_fill_time", 0);
+
+        // 아래 버튼 두 개 (미리보기 각 165×56, 간격 20): 왼쪽 다시하기, 오른쪽 홈 화면으로
+        Button retry = TextButton("Button_Retry", "다시하기", panel, 264, 90, 29);
+        Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(-148, 64));
+        Button home = TextButton("Button_Home", "홈 화면으로", panel, 264, 90, 29);
+        Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(148, 64));
 
         ResultPanel result = root.gameObject.AddComponent<ResultPanel>();
         SerializedObject so = new SerializedObject(result);
         so.FindProperty("window").objectReferenceValue = window.gameObject;
         so.FindProperty("titleText").objectReferenceValue = title;
         so.FindProperty("messageText").objectReferenceValue = message;
+        so.FindProperty("difficultyText").objectReferenceValue = difficulty;
+        so.FindProperty("waveBar").objectReferenceValue = wave.gameObject;
+        so.FindProperty("waveFill").objectReferenceValue = waveFill;
         so.FindProperty("stageText").objectReferenceValue = stage;
         so.FindProperty("retryButton").objectReferenceValue = retry;
         so.FindProperty("homeButton").objectReferenceValue = home;
@@ -547,8 +556,10 @@ public static class HudSetup
         window.gameObject.SetActive(false);
     }
 
-    // 보스 체력바 (세로형 미리보기 .cp-bhp × 1.6): 좌우 8, 위에서 76, 434×21 → 13, 122, 694×34. 직업 정보가 뜨면 GameUI가 그 아래로 내린다.
+    // 보스 체력바 (세로형 미리보기 .cp-bhp × 1.6): 좌우 13, 위에서 122, 694×90. 직업 정보가 뜨면 GameUI가 그 아래로 내린다.
+    // 왼쪽 83 둥근 틀(btn_empty) 안 지름 61 원에 보스 대기 그림. 바는 64부터 오른쪽 끝까지, 위에서 10, 높이 34.
     // 바탕 boss_hp_back(16×7, 9분할 2px)을 그림 한 칸 = 4.8로 깔고, 안쪽(1칸 띄움)에 주황 지연 칸 위 빨간 칸을 가로 채우기로 얹는다.
+    // 바 밑 (90, 46)에 특수공격 아이콘 42 둥근 버튼, 누르면 (64, 96)에 이름·설명 창 480 폭. 같은 자리 가운데에 시간 경고 글.
     // 직업 정보 창보다 먼저 만들어 그 아래에 그린다.
     private static void BuildBossHpBar(RectTransform hud)
     {
@@ -557,11 +568,18 @@ public static class HudSetup
         root.anchorMin = new Vector2(0, 1);
         root.anchorMax = new Vector2(1, 1);
         root.pivot = new Vector2(0.5f, 1);
-        root.offsetMin = new Vector2(13, -122 - 34);
+        root.offsetMin = new Vector2(13, -122 - 90);
         root.offsetMax = new Vector2(-13, -122);
 
-        RectTransform bar = NewRect("Bar", root);
-        Stretch(bar);
+        RectTransform group = NewRect("Group", root);
+        Stretch(group);
+
+        RectTransform bar = NewRect("Bar", group);
+        bar.anchorMin = new Vector2(0, 1);
+        bar.anchorMax = new Vector2(1, 1);
+        bar.pivot = new Vector2(0.5f, 1);
+        bar.offsetMin = new Vector2(64, -10 - 34);
+        bar.offsetMax = new Vector2(0, -10);
         Image back = bar.gameObject.AddComponent<Image>();
         back.sprite = LoadSprite("boss_hp_back");
         back.type = Image.Type.Sliced;
@@ -571,12 +589,61 @@ public static class HudSetup
         Image delay = BarFill(bar, "Delay", "boss_hp_delay", pixel);
         Image fill = BarFill(bar, "Fill", "boss_hp_fill", pixel);
 
+        // 얼굴: 틀과 같은 원 그림을 마스크로 써서 둥글게 자르고, 대기 그림을 조금 내려 머리가 보이게 한다.
+        RectTransform frame = NewRect("Portrait", group);
+        frame.sizeDelta = new Vector2(83, 83);
+        Anchor(frame, new Vector2(0, 1), Vector2.zero);
+        Image frameImage = frame.gameObject.AddComponent<Image>();
+        frameImage.sprite = LoadSprite("btn_empty");
+        frameImage.raycastTarget = false;
+        Image maskImage = Centered(frame, "Mask", 61);
+        maskImage.sprite = LoadSprite("btn_empty");
+        maskImage.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+        Image portrait = Centered((RectTransform)maskImage.transform, "Image", 70);
+        portrait.rectTransform.anchoredPosition = new Vector2(0, -6);
+
+        RectTransform skill = NewRect("Gimmick", group);
+        skill.sizeDelta = new Vector2(42, 42);
+        Anchor(skill, new Vector2(0, 1), new Vector2(90, -46));
+        Image skillImage = skill.gameObject.AddComponent<Image>();
+        skillImage.sprite = LoadSprite("btn_empty");
+        Button skillButton = skill.gameObject.AddComponent<Button>();
+        skillButton.targetGraphic = skillImage;
+        Image skillIcon = Centered(skill, "Icon", 29);
+
+        RectTransform warnRect = NewRect("Warning", group);
+        warnRect.anchorMin = new Vector2(0, 1);
+        warnRect.anchorMax = new Vector2(1, 1);
+        warnRect.pivot = new Vector2(0.5f, 1);
+        warnRect.offsetMin = new Vector2(0, -96 - 40);
+        warnRect.offsetMax = new Vector2(0, -96);
+        Outlined(Label(warnRect, "보스를 잡지 못하면 패배합니다!", 28), new Color32(0xff, 0x5a, 0x4a, 0xff));
+
+        RectTransform tip = PopupFrame(group, "GimmickTip");
+        tip.anchorMin = tip.anchorMax = tip.pivot = new Vector2(0, 1);
+        tip.anchoredPosition = new Vector2(64, -96);
+        tip.gameObject.AddComponent<Button>().targetGraphic = tip.GetComponent<Image>();
+        TMP_Text tipName = InfoText(tip, 26);
+        tipName.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        TMP_Text tipText = InfoText(tip, 24);
+        tipText.textWrappingMode = TextWrappingModes.Normal;
+        tipText.lineSpacing = 10;
+
         SerializedObject so = new SerializedObject(root.gameObject.AddComponent<BossHpBar>());
+        so.FindProperty("group").objectReferenceValue = group.gameObject;
         so.FindProperty("bar").objectReferenceValue = bar.gameObject;
         so.FindProperty("fill").objectReferenceValue = fill;
         so.FindProperty("delay").objectReferenceValue = delay;
+        so.FindProperty("portrait").objectReferenceValue = portrait;
+        so.FindProperty("gimmickButton").objectReferenceValue = skillButton;
+        so.FindProperty("gimmickIcon").objectReferenceValue = skillIcon;
+        so.FindProperty("gimmickTip").objectReferenceValue = tip.gameObject;
+        so.FindProperty("gimmickName").objectReferenceValue = tipName;
+        so.FindProperty("gimmickText").objectReferenceValue = tipText;
+        so.FindProperty("warning").objectReferenceValue = warnRect.gameObject;
         so.ApplyModifiedProperties();
-        bar.gameObject.SetActive(false);
+        tip.gameObject.SetActive(false);
+        group.gameObject.SetActive(false);
     }
 
     // 위쪽 바 한 줄 (미리보기 .hd-row × 1.6): 왼쪽 둥근 아이콘 59, 바는 46부터 오른쪽 끝까지 높이 43.

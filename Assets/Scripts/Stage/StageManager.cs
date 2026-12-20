@@ -36,6 +36,7 @@ public class StageManager : MonoBehaviour
     // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
     // ponytail: 오크 대장(30) 다음 스테이지(31~)부터 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
     public int MaxStage => difficulty.maxStage;
+    public string DifficultyName => difficulty.displayName;
     public float RemainingTime => stageTimer;
     // 지금 스테이지 시간이 흐른 만큼 (0~1). 위쪽 시간 바
     public float Progress => currentStage == 0 ? 0f : Mathf.Clamp01(1f - stageTimer / DurationOf(currentStage));

@@ -29,7 +29,12 @@ public class EnemyData : ScriptableObject
     public Sprite[] moveFrames;
 
     [Header("Boss")]
+    [Tooltip("보스 체력바 밑 특수공격 설명 창의 설명 글")]
     [TextArea] public string gimmick;
+    [Tooltip("보스 체력바 밑 특수공격 이름 (분열, 분노, 철벽)")]
+    public string gimmickName;
+    [Tooltip("보스 체력바 밑 특수공격 아이콘 icon_boss_* (32×32). 없으면 아이콘을 띄우지 않는다")]
+    public Sprite gimmickIcon;
     [Tooltip("체력이 절반 아래로 내려가면 분노: 분노 시작 이펙트를 한 번 내고, 몸이 붉어지고, 이동 속도에 rageSpeedMultiplier를 곱하고, 발 뒤에 흙먼지를 반복한다 (고블린 족장)")]
     public bool rageAtHalfHp;
     public float rageSpeedMultiplier = 2f;

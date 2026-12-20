@@ -4,13 +4,17 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 클리어·게임 오버 화면 (F-10). 게임이 끝나면 화면을 어둡게 가리고 결과 창을 띄운다.
-// 문구는 Planning/04_스토리.md 기준. 버튼은 "메인 화면"(Title 씬)과 "다시 하기"(같은 난이도로 씬 다시 불러오기).
+// 문구는 Planning/04_스토리.md 기준. 난이도는 늘, 웨이브 진척도 바는 실패했을 때만 보인다.
+// 버튼은 "다시하기"(같은 난이도로 씬 다시 불러오기)와 "홈 화면으로"(Title 씬).
 // 이 오브젝트는 켜 둔 채 두고, 안의 window만 켜고 끈다. 창은 HudSetup이 깐다.
 public class ResultPanel : MonoBehaviour
 {
     [SerializeField] private GameObject window;
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text messageText;
+    [SerializeField] private TMP_Text difficultyText;
+    [SerializeField] private GameObject waveBar;
+    [SerializeField] private Image waveFill;
     [SerializeField] private TMP_Text stageText;
     [SerializeField] private Button retryButton;
     [SerializeField] private Button homeButton;
@@ -58,7 +62,11 @@ public class ResultPanel : MonoBehaviour
                 : "방어 결계가 무너져 방어선이 뚫렸다";
 
         StageManager stage = StageManager.Instance;
-        stageText.text = stage != null ? $"도달 웨이브  {stage.CurrentStage} / {stage.MaxStage}" : "";
+        difficultyText.text = $"난이도  {stage.DifficultyName}";
+        waveBar.SetActive(!cleared);
+        stageText.text = $"도달 웨이브  {stage.CurrentStage} / {stage.MaxStage}";
+        // 바는 넘긴 웨이브만큼만 채운다 (마지막 웨이브에서 져도 가득 차지 않게).
+        waveFill.fillAmount = Mathf.Max(0, stage.CurrentStage - 1) / (float)stage.MaxStage;
 
         window.SetActive(true);
     }

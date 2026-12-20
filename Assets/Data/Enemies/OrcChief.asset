@@ -27,5 +27,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5ad4f78a1c5d4fa68e1fce7bdabd5505, type: 3}
   - {fileID: 21300000, guid: 1454a0b85efe46e1ae572d69e4bf9971, type: 3}
   gimmick: "\uccb4\ub825 \uc808\ubc18 \uc544\ub798\uc5d0\uc11c \ubc1b\ub294 \ud53c\ud574 10% \uac10\uc18c (\ucca0\ubcbd)"
+  gimmickName: "\ucca0\ubcbd"
+  gimmickIcon: {fileID: 21300000, guid: 9788e26aa3ba43a69738b5a0dc4d3888, type: 3}
   guardAtHalfHp: 1
   guardDamageReduction: 10

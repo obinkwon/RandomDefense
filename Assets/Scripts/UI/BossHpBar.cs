@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,6 +6,8 @@ using UnityEngine.UI;
 // 보스가 나오면 등장 연출(BossIntro)이 끝난 뒤 보이고, 보스를 잡으면 사라진다.
 // 빨간 칸(fill)은 맞으면 바로 줄고, 뒤의 주황 칸(delay)은 0.3초 뒤에 0.4초 동안 따라 줄어든다.
 // 보스가 곡괭이 깨기(광부)·부식(과학자)에 걸린 동안은 바탕을 테두리만 주황·산성 연두인 그림으로 바꾼다 (Enemy.Border).
+// 바 왼쪽에 보스 얼굴(둥근 틀), 바 밑에 특수공격 아이콘. 아이콘을 누르면 이름·설명 창이 열리고 다시 누르거나 창을 누르면 닫힌다.
+// 보스가 살아 있는 채로 스테이지 시간이 warnSeconds 이하로 남으면 바 밑에 경고 글이 깜박인다.
 // 메뉴 RandomDefense > HUD 배치 가 만든다.
 public class BossHpBar : MonoBehaviour
 {
@@ -13,9 +16,18 @@ public class BossHpBar : MonoBehaviour
     private const float DelayWait = 0.3f;
     private const float DelayTime = 0.4f;
 
+    [SerializeField] private GameObject group; // 얼굴·바·아이콘·경고를 함께 켜고 끈다
     [SerializeField] private GameObject bar;
     [SerializeField] private Image fill;
     [SerializeField] private Image delay;
+    [SerializeField] private Image portrait;
+    [SerializeField] private Button gimmickButton;
+    [SerializeField] private Image gimmickIcon;
+    [SerializeField] private GameObject gimmickTip;
+    [SerializeField] private TMP_Text gimmickName;
+    [SerializeField] private TMP_Text gimmickText;
+    [SerializeField] private GameObject warning;
+    [SerializeField] private float warnSeconds = 20f;
 
     private Image back;
     private Sprite normalBack;
@@ -40,7 +52,15 @@ public class BossHpBar : MonoBehaviour
         Instance = this;
         back = bar.GetComponent<Image>();
         normalBack = back != null ? back.sprite : null;
-        bar.SetActive(false);
+        group.SetActive(false);
+        gimmickTip.SetActive(false);
+        gimmickButton.onClick.AddListener(ToggleTip);
+        gimmickTip.GetComponent<Button>().onClick.AddListener(ToggleTip);
+    }
+
+    private void ToggleTip()
+    {
+        gimmickTip.SetActive(!gimmickTip.activeSelf);
     }
 
     // 새 보스를 따라간다. 가득 찬 바부터 시작.
@@ -49,6 +69,14 @@ public class BossHpBar : MonoBehaviour
         boss = enemy;
         bossId = enemy.SpawnId;
         shown = trailing = 1f;
+
+        EnemyData data = enemy.Data;
+        portrait.sprite = data.idleSprite;
+        gimmickIcon.sprite = data.gimmickIcon;
+        gimmickButton.gameObject.SetActive(data.gimmickIcon != null);
+        gimmickName.text = data.gimmickName;
+        gimmickText.text = data.gimmick;
+        gimmickTip.SetActive(false);
         Apply();
     }
 
@@ -57,13 +85,19 @@ public class BossHpBar : MonoBehaviour
         bool alive = boss != null && boss.IsAlive && boss.SpawnId == bossId;
         bool intro = BossIntro.Instance != null && BossIntro.Instance.IsPlaying;
         bool show = alive && !intro && !covered;
-        if (bar.activeSelf != show)
-            bar.SetActive(show);
+        if (group.activeSelf != show)
+            group.SetActive(show);
         if (!alive)
         {
             boss = null;
             return;
         }
+
+        StageManager stage = StageManager.Instance;
+        bool warn = stage != null && stage.RemainingTime > 0f && stage.RemainingTime <= warnSeconds;
+        bool blinkOn = warn && Time.time % 0.5f < 0.35f;
+        if (warning.activeSelf != blinkOn)
+            warning.SetActive(blinkOn);
 
         float ratio = Mathf.Clamp01(boss.CurrentHp / boss.MaxHp);
         if (ratio < shown)
