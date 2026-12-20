@@ -230,7 +230,7 @@ public class GameUI : MonoBehaviour
         gradeTag.SetGrade(job.grade);
         roleTag.SetRole(job.role);
         // 실제 피해는 공격력과 주문력을 더한 값이다 (DamageCalculator).
-        // 늘어난 값(농부 풍작, 받은 든든한 한 끼, 받은 집중 경호, 등급 강화)은 더한 값 하나로 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
+        // 늘어난 값(농부 풍작, 받은 든든한 한 끼, 받은 성장 촉진제, 받은 집중 경호, 등급 강화)은 더한 값 하나로 숫자 아래 초록 글씨. 피해량·사거리는 정수, 공격속도는 소수 둘째 자리, 0이면 안 씀.
         float baseDamage = job.attackDamage + job.spellPower;
         bool hasAttack = unit.TryGetComponent(out JobAttack attack);
         float bonus = hasAttack ? baseDamage * (attack.DamageMultiplier - 1f) : 0f;
@@ -287,11 +287,14 @@ public class GameUI : MonoBehaviour
             }
         }
 
-        // 받은 버프▲ 칸: 경호원 집중 경호와 요리사 든든한 한 끼. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
+        // 받은 버프▲ 칸: 경호원 집중 경호, 요리사 든든한 한 끼, 종자 연구원 성장 촉진제. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
         if (infoBuffButton != null)
         {
             float meal = hasAttack ? attack.MealBonusPercent : 0f;
+            float growth = hasAttack ? attack.GrowthBonusPercent : 0f;
             rows.Clear();
+            if (growth > 0f)
+                rows.Add(("성장 촉진제 (종자 연구원)", $"피해량 +{growth:0.##}%"));
             if (meal > 0f)
                 rows.Add(("든든한 한 끼 (요리사)", $"피해량 +{meal:0.##}%"));
             if (guard > 0f)

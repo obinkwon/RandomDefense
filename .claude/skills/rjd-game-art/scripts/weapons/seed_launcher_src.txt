@@ -1,0 +1,16 @@
+# 종자 연구원 종자 발사기. 0도 = 총구 오른쪽 수평, 쥐는 곳 = 나무 손잡이
+....BBBBBB..........
+...BwwwwwwB.........
+...BwyowyoB.........
+...ByoyyoyB......BB.
+...BoyyoyyB.....BlB.
+.BBBBBBBBBBBBBBBlGB.
+BllllllllllllyllGGB.
+BGGGGGGGGGGGGyGGGGB.
+BGGGGGGGGGGGGyGGGgB.
+BggggggggggggogggGB.
+.BBBBLLDBBBBBBBBggB.
+....BLLDB......BBgB.
+....BLLDB........BB.
+....BLLDB...........
+....BBBBB...........

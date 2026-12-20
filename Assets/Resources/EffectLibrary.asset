@@ -140,6 +140,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 616fd74a463a4b3ca6705a2ea84b548a, type: 3}
   - {fileID: 21300000, guid: 790afe25471241678b4792abd3922f72, type: 3}
   - {fileID: 21300000, guid: b5b5d9308fb14d3ca9e62e3fd9b87897, type: 3}
+  seedResearcherGrowth:
+  - {fileID: 21300000, guid: c87d6763e0fc4a98bc13aadeb8bb2678, type: 3}
+  - {fileID: 21300000, guid: 55f0c53dc1024dec9add2fdef47abef2, type: 3}
+  - {fileID: 21300000, guid: 765b355cf33246dc8705ff369ced3fc2, type: 3}
+  - {fileID: 21300000, guid: 13ee88ef0fa548efa12084a00948ad19, type: 3}
   sniperHeadshot:
   - {fileID: 21300000, guid: 0bd6df07c3fd403c985fd0098efb6257, type: 3}
   - {fileID: 21300000, guid: bc4eb23a2a99441cab025919ef84371a, type: 3}

@@ -61,6 +61,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] jewelerAppraise;
     [Tooltip("chef_meal: 든든한 한 끼, 요리사가 놓이자마자 한 번, 그 뒤 10초마다 머리 위. 김 한 줄기 → 국그릇 → 김 세 줄기 → 흩어짐 (32×32, 아래 가운데 기준, 0.12·0.12·0.12·0.3초)")]
     public Sprite[] chefMeal;
+    [Tooltip("seed_researcher_growth: 성장 촉진제, 종자 연구원이 놓이자마자 한 번, 그 뒤 10초마다 머리 위. 꼬투리 → 갈라짐 → 씨앗이 흩어짐 → 사라짐 (32×32, 아래 가운데 기준, 0.12·0.12·0.12·0.3초)")]
+    public Sprite[] seedResearcherGrowth;
     [Tooltip("sniper_headshot: 헤드샷이 터질 때 맞은 적 체력바 바로 위. 작은 조준경 → 커짐 → 가장 큼 → 깨짐 (32×32, 아래 가운데 기준, 0.1·0.1·0.1·0.2초)")]
     public Sprite[] sniperHeadshot;
     [Tooltip("geologist_fault: 3번째 공격마다 맞은 적 앞뒤 길이 갈라짐. 금 → 벌어짐 → 바위 솟음 → 가라앉음. 가로 길 한 칸 조각 (128×128, 가운데 기준, 몸 뒤, 0.1·0.1·0.15·0.15초)")]

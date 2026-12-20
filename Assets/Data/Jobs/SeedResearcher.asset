@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98b3fe03c03edb34db08cd6da0357931, type: 3}
+  m_Name: SeedResearcher
+  m_EditorClassIdentifier: Assembly-CSharp::JobData
+  id: seed_researcher
+  jobName: "\uc885\uc790 \uc5f0\uad6c\uc6d0"
+  grade: 2
+  role: 4
+  attackDamage: 0
+  spellPower: 10
+  attackRange: 2.5
+  attackSpeed: 0.7
+  targetRule: 0
+  areaRadius: 0
+  targetCount: 1
+  sellPrice: 12
+  critChance: 0
+  critDamage: 1.5
+  armorPenetration: 0
+  magicPenetration: 0
+  idleSprite: {fileID: 21300000, guid: 8c145f4e2ac5408ab9a4712fc2ccd6d8, type: 3}
+  faceBottom: 45
+  attackFrames:
+  - {fileID: 21300000, guid: a212a66549164397a165f39df331ddc6, type: 3}
+  - {fileID: 21300000, guid: 23763f2de21e4d11b70ba03c979af382, type: 3}
+  - {fileID: 21300000, guid: d7f7815e94cb40979857a1731c8e524d, type: 3}
+  - {fileID: 21300000, guid: 0e0045a14dca40f3b60a62592827f2f9, type: 3}
+  skillName: "\uc131\uc7a5 \ucd09\uc9c4\uc81c"
+  skillDescription: "\uc8fc\ubcc0 \uc720\ub2db \ud53c\ud574\ub7c9 50% \uc99d\uac00"
+  skillIcon: {fileID: 21300000, guid: c2d2a56862154bf8954ec78e9d16475c, type: 3}
+  trigger: 0
+  triggerValue: 0
+  specialMultiplier: 0
+  specialRange: 2.5
+  effectValue: 50
+  effectDuration: 0

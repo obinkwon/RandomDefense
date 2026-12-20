@@ -1,0 +1,43 @@
+{
+  "job": "seed_researcher",
+  "weapon": "seed_launcher",
+  "hands": "대기·공격 모두 앞손 한 손. 뒷손은 빈손(대기는 씨앗 파우치 옆)",
+  "note": "2026-12-20. 옷: 기본 몸 (48,56) 176x184 pixen 한 번(d1), 볼만 기본 몸 픽셀로 되돌림(dress). 대기: dress에 발사기 front + skin, 뒷손은 pixen 결과를 버리고 소매 4px·주먹 8px 오른쪽으로 직접 옮김. 공격: dress에 발사기를 놓은 안내 그림을 (72,56) 176x184로 잘라 pixen으로 앞팔만 바꿈. 공격 3·4는 그 그림의 발사기를 그대로 씀. 공격 1·2는 공격 3의 팔에서 옛 발사기를 지우고(c_a1은 팔을 12px 줄임) 0°로 다시 그린 뒤 주먹을 위에 덮음. 머리·몸통·발은 모두 dress로 되돌림. 씨앗은 2px 칸으로 직접 그림. pixen 7회, 버린 것 4(대기 첫 장, 대기 뒷손, 공격 1, 공격 2).",
+  "frames": [
+    {
+      "name": "idle",
+      "src": "dress.png",
+      "out": "w_idle.png",
+      "angle": 45,
+      "grip": [
+        162,
+        192
+      ],
+      "mode": "front",
+      "skin": "dress.png",
+      "r": 10
+    },
+    {
+      "name": "attack1",
+      "src": "e_a1.png",
+      "out": "w_a1.png",
+      "angle": 0,
+      "grip": [
+        183,
+        156
+      ],
+      "mode": "front"
+    },
+    {
+      "name": "attack2",
+      "src": "e_a2.png",
+      "out": "w_a2.png",
+      "angle": 0,
+      "grip": [
+        195,
+        156
+      ],
+      "mode": "front"
+    }
+  ]
+}

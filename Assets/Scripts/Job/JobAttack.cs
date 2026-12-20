@@ -29,6 +29,7 @@ public class JobAttack : MonoBehaviour
     private const string GeologistId = "geologist";
     private const string JewelerId = "jeweler";
     private const string ChefId = "chef";
+    private const string SeedResearcherId = "seed_researcher";
     private const string SniperId = "sniper";
     private const string BeekeeperId = "beekeeper";
     private const string DemolitionExpertId = "demolition_expert";
@@ -105,12 +106,13 @@ public class JobAttack : MonoBehaviour
 
     // 든든한 한 끼 (요리사): 둘레 specialRange칸(네모) 안 다른 아군의 피해량 +effectValue%, 계속 유지.
     // 요리사가 여럿이면 둘레 안 요리사 수만큼 더한다. 공격과 상관없이 놓이자마자 한 번, 그 뒤 10초마다 머리 위에 국그릇 4장.
+    // 성장 촉진제 (종자 연구원)도 같은 방식이고 그림(씨앗 꼬투리)과 수치만 다르다. 든든한 한 끼와 겹치면 더한다.
     private const float MealInterval = 10f;
     private static readonly float[] MealFrameTimes = { 0.12f, 0.12f, 0.12f, 0.3f };
     private float mealTimer;
 
-    // 풍작 · 받은 든든한 한 끼 · 등급 강화로 늘어난 피해 배율 (모두 기본 피해의 %를 더한 뒤 한 번 곱함). 정보 창에도 보인다.
-    public float DamageMultiplier => 1f + (harvestPercent + MealBonusPercent + UpgradeDamagePercent) / 100f;
+    // 풍작 · 받은 든든한 한 끼 · 받은 성장 촉진제 · 등급 강화로 늘어난 피해 배율 (모두 기본 피해의 %를 더한 뒤 한 번 곱함). 정보 창에도 보인다.
+    public float DamageMultiplier => 1f + (harvestPercent + MealBonusPercent + GrowthBonusPercent + UpgradeDamagePercent) / 100f;
 
     // 이 직업 등급의 강화 % (히든은 0). Planning/05_등급_강화_명세서.md
     public float UpgradeDamagePercent => unit != null && unit.JobData != null ? UpgradeManager.DamagePercent(unit.JobData.grade) : 0f;
@@ -121,7 +123,10 @@ public class JobAttack : MonoBehaviour
     // 받은 든든한 한 끼(피해량 %). 둘레 안 다른 요리사 값의 합, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
     public float MealBonusPercent => AuraBonus(ChefId);
 
-    // 둘레 안에 있는 다른 아군 중 그 직업의 effectValue 합 (집중 경호, 든든한 한 끼).
+    // 받은 성장 촉진제(피해량 %). 둘레 안 다른 종자 연구원 값의 합, 없으면 0. 정보 창 받은 버프 칸에도 보인다.
+    public float GrowthBonusPercent => AuraBonus(SeedResearcherId);
+
+    // 둘레 안에 있는 다른 아군 중 그 직업의 effectValue 합 (집중 경호, 든든한 한 끼, 성장 촉진제).
     private float AuraBonus(string sourceId)
     {
         float total = 0f;
@@ -180,6 +185,7 @@ public class JobAttack : MonoBehaviour
                 value = $"주변 공격속도 +{job.effectValue:0.##}% · 영구";
                 return true;
             case ChefId:
+            case SeedResearcherId:
                 value = $"범위 {job.specialRange:0.##}칸 · 피해량 +{job.effectValue:0.##}%";
                 return true;
             case SniperId:
@@ -239,10 +245,10 @@ public class JobAttack : MonoBehaviour
             fx.transform.localScale = Vector3.one * (job.specialRange * 2f / GuardRingWidth);
     }
 
-    // 든든한 한 끼 국그릇: 놓이자마자 한 번, 그 뒤 10초마다 머리 위 (이자·감정과 같은 자리, 0.12·0.12·0.12·0.3초). 글씨·숫자는 띄우지 않음.
+    // 든든한 한 끼 국그릇 · 성장 촉진제 씨앗 꼬투리: 놓이자마자 한 번, 그 뒤 10초마다 머리 위 (이자·감정과 같은 자리, 0.12·0.12·0.12·0.3초). 글씨·숫자는 띄우지 않음.
     private void UpdateMeal(JobData job)
     {
-        if (job.id != ChefId || job.specialRange <= 0f)
+        if ((job.id != ChefId && job.id != SeedResearcherId) || job.specialRange <= 0f)
             return;
 
         mealTimer -= Time.deltaTime;
@@ -252,7 +258,7 @@ public class JobAttack : MonoBehaviour
         mealTimer = MealInterval;
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
-            EffectLibrary.Play(lib.chefMeal, transform.position + new Vector3(0f, HarvestRise, 0f), 50, MealFrameTimes);
+            EffectLibrary.Play(job.id == ChefId ? lib.chefMeal : lib.seedResearcherGrowth, transform.position + new Vector3(0f, HarvestRise, 0f), 50, MealFrameTimes);
     }
 
     // 다음 스테이지가 시작되는 순간 = 앞 스테이지가 끝난 순간. 풍작(농부)과 이자(사업가)가 여기서 나온다.
@@ -370,7 +376,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 저격수 헤드샷 · 양봉가 벌떼 · 폭파 전문가 다이너마이트만 구현. 나머지 직업은 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 종자 연구원 성장 촉진제 · 저격수 헤드샷 · 양봉가 벌떼 · 폭파 전문가 다이너마이트만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 

@@ -72,6 +72,17 @@ public static class HudSetup
         bottomArea.offsetMax = new Vector2(0, BottomAreaHeight); // 기준 화면 높이. 실행하면 BottomUiArea가 맞춘다
         bottomArea.gameObject.AddComponent<BottomUiArea>();
 
+        // 버튼 이름이 잔디에 묻히지 않게 버튼 줄 뒤를 아래로 갈수록 어둡게 (미리보기 높이 94).
+        RectTransform shade = NewRect("BottomShade", bottomArea);
+        shade.anchorMin = new Vector2(0, 0);
+        shade.anchorMax = new Vector2(1, 0);
+        shade.pivot = new Vector2(0.5f, 0);
+        shade.offsetMin = Vector2.zero;
+        shade.offsetMax = new Vector2(0, RowTop);
+        BottomShade shadeGraphic = shade.gameObject.AddComponent<BottomShade>();
+        shadeGraphic.color = new Color32(10, 8, 6, 217);
+        shadeGraphic.raycastTarget = false;
+
         // 맨 아래 버튼 줄 (미리보기 bottom 26, 62×62, 간격 12): 조합표·강화·미션·배속·설정, 버튼 밑에 이름.
         RectTransform buttonRow = NewRect("ButtonRow", bottomArea);
         buttonRow.sizeDelta = new Vector2(5 * 100 + 4 * 19, 100);

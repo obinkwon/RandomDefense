@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // 조합표 창 (세로형 미리보기 combine-preview-portrait.html). 위쪽 가로 등급 탭, 그 아래 1열 조합 카드.
 // 카드: 결과 얼굴 < 재료 + 재료. 재료 얼굴을 누르면 그 직업이 들어가는 조합만 보여준다.
-// 히든 조합은 결과만 보여 준다. 재료 수도 드러나지 않게 물음표 하나만 두고, 재료로 거르기에도 나오지 않는다. 탭·카드는 열 때마다 코드로 만든다.
+// 히든 조합은 결과만 보여 준다. 재료는 개수만큼 물음표로만 두고, 재료로 거르기에는 나오지 않는다. 탭·카드는 열 때마다 코드로 만든다.
 public class RecipeTablePanel : MonoBehaviour
 {
     [SerializeField] private RectTransform tabs;
@@ -173,7 +173,7 @@ public class RecipeTablePanel : MonoBehaviour
         Stretch(row, 29, 14, 6, 14);
         HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         // 재료가 많아도(4개 이상) 카드 테두리 안에 들어오게 간격을 줄인다. 양옆 여백 29.
-        int n = hidden ? 1 : recipe.materials.Length;
+        int n = recipe.materials.Length;
         float content = (70 + 16) + 42 + n * (64 + 16) + (n - 1) * 29;
         layout.spacing = Mathf.Min(10f, (list.cellSize.x - 29 * 2 - content) / (n * 2));
         layout.childAlignment = TextAnchor.MiddleLeft;
