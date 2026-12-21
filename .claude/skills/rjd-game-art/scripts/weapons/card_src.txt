@@ -1,0 +1,15 @@
+﻿# 마술사 카드 낱장 (10x14칸, 2배). 0도 = 세움, 쥐는 곳 = 아래쪽 가운데
+BBBBBBBBBB
+BwwwwwwwwB
+BwrdrdrdwB
+BwdrdrdrwB
+BwrdrdrdwB
+BwdrdrdrwB
+BwrdrdrdwB
+BwdrdrdrwB
+BwrdrdrdwB
+BwdrdrdrwB
+BwrdrdrdwB
+BwdrdrdrwB
+BwwwwwwwwB
+BBBBBBBBBB

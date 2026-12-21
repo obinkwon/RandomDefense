@@ -31,7 +31,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 직업 유닛 · 움직임</p>
 <h1>직업별 공격 모션</h1>
-<p class="muted">직업마다 어떻게 공격하는지 게임과 같은 순서와 시간으로 보여 줘요. 쉴 때는 공격 4 자세로 서 있어요.</p>
+<p class="muted">직업마다 어떻게 공격하는지 게임과 같은 순서와 시간으로 보여 줘요. 쉴 때는 공격 4 자세로 서 있어요(마술사만 기본 자세).</p>
 </header>
 
 <div class="controls">
@@ -142,6 +142,12 @@ p{margin:0;line-height:1.6}
       ["발사", "팔을 뻗고 총구에서 씨앗이 나감"],
       ["반동", "총구가 위로 들리고 씨앗이 더 날아감"],
       ["쉬는 자세", "발사기를 앞 아래 30°로 내림"]
+    ] },
+    { id: "magician", rest: "idle", name: "마술사", attack: "카드 앞으로 날리기", steps: [
+      ["준비", "앞손을 얼굴 옆으로 들어 카드를 뒤로 젖힘"],
+      ["휘두름", "팔을 어깨 높이로 휘둘러 카드가 앞 45°"],
+      ["던짐", "팔을 쭉 뻗고 카드를 손끝에서 놓기 직전"],
+      ["날아감", "팔은 뻗은 채 빈손, 카드가 앞으로 날아감"]
     ] }
   ];
   var DURATIONS = [0.08, 0.06, 0.14, 0.10];
@@ -201,9 +207,11 @@ p{margin:0;line-height:1.6}
     }
 
     players.forEach(function (p) {
-      var url = src(p.unit.id, frame, $('left').checked);
+      // rest: "idle" 직업은 공격 4가 날아가는 그림이라, 공격이 끝나면 기본 자세로 쉰다
+      var resting = t >= acc && p.unit.rest === "idle";
+      var url = resting ? "assets/units/unit_" + p.unit.id + "_idle" + ($("left").checked ? "_left" : "") + ".png" : src(p.unit.id, frame, $("left").checked);
       if (url !== p.shown) { p.img.src = url; p.shown = url; }
-      p.items.forEach(function (li, i) { li.classList.toggle("on", i === frame - 1); });
+      p.items.forEach(function (li, i) { li.classList.toggle("on", !resting && i === frame - 1); });
     });
     requestAnimationFrame(tick);
   }

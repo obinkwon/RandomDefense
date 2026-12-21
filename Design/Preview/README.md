@@ -56,6 +56,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `unit-demolition-expert.html` | 폭파 전문가 · 기본과 공격 모션 (좌·우), 2026-12-17 시안. 특수공격 다이너마이트 폭발 `fx_demolition_expert_dynamite_1~4`·세로 `_v_1~4`(가로를 90° 돌림), 스킬 아이콘 `icon_skill_dynamite` | 왼쪽 방향 체크박스 |
 | `unit-killer.html` | 킬러 · 기본과 공격 모션 (좌·우), 2026-12-17 시안. 검은 코트·사각 선글라스·마스크, 갈색 손잡이 검정 장우산을 앞손 한 손으로 펜싱처럼 찌름. 특수공격 타겟 지정 빨간 X 표식 `fx_killer_target_1~4` (32×32, 보스 머리 위, 반복), 스킬 아이콘 `icon_skill_target` | 왼쪽 방향 체크박스 |
 | `unit-seed-researcher.html` | 종자 연구원 · 기본과 공격 모션 (좌·우), 2026-12-20 시안. 흰 가운·녹색 앞치마·씨앗 파우치, 초록 종자 발사기를 앞손 한 손으로 쏨. 특수공격 성장 촉진제 `fx_seed_researcher_growth_1~4` (32×32, 머리 위, 1회), 스킬 아이콘 `icon_skill_growth` | 왼쪽 방향 체크박스 |
+| `unit-magician.html` | 마술사 · 기본과 공격 모션 (좌·우), 2026-12-21 시안. 빨간 띠 검은 실크햇·짧은 검은 머리, 검은 연미복·흰 셔츠·빨간 나비넥타이. 카드(`weapons/card`, 직접 그린 1px 칸 그림 2배)를 앞손 한 손으로 던짐, 공격 4는 카드가 손을 떠나 날아감, 대기는 가슴 앞에 카드 5장 부채(`weapons/card_fan`). 특수공격 링 연결 마술 `fx_magician_link_1~4`(몸 앞)·`fx_magician_link_back_1~4`(몸 뒤) (128×128, 속박 1.5초 동안 3장 유지), 스킬 아이콘 `icon_skill_link` | 왼쪽 방향 체크박스 |
 | `unit-motion.html` | 직업별 공격 모션 (직업마다 공격 방식과 장별 설명, 게임과 같은 순서와 시간으로 재생) | 움직임 |
 | `job-skill-motion.html` | 직업 특수공격 모션 (특수공격 이펙트를 직업 그림과 겹쳐 장별 설명과 시간으로 재생, 적에게 붙는 특수공격은 맞는 적과 체력바, 쌓이는 효과 숫자, 직업 숨기기·배경 바꾸기) | 움직임 |
 | `unit-base-body.html` | 기본 몸 템플릿 (좌·우) | 정적 |

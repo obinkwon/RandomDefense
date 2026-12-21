@@ -69,6 +69,7 @@ p{margin:0;line-height:1.6}
   // unit: 직업 그림 (assets/units/), icon: 정보 창 스킬 아이콘 (assets/ui/), time: 한 장 시간(초), ver: 그림을 바꾸면 올리는 번호
   // ew·eh: 이펙트 그림 크기(게임 px), dx·dy: 발밑 가운데 기준 이펙트 아래 가운데 위치 (게임 px), behind: 직업 몸 뒤에 그림
   // ground: 무대 아래에서 발밑까지 (화면 px, 없으면 40). 발밑 둘레로 퍼지는 큰 이펙트가 잘리지 않게 올릴 때
+  // back: 몸 뒤에 겹쳐 그릴 그림이 따로 있음 (fx_<id>_back_1.png부터, 앞 그림과 같은 자리·시간)
   // tint: 이펙트 그림 없이 색만 바꾸는 효과. "slow": 적 몸을 하늘색으로 (게임 EnemySlow.shader와 같은 계산), "corrode"·"break": 체력바 테두리를 산성 연두·주황으로
   // stack: 쌓이는 효과면 { per: 한 번에 늘어나는 %, max: 최대 % } — 한 번 나올 때마다 오른쪽 위 숫자가 늘어남
   var EFFECTS = [
@@ -121,6 +122,16 @@ p{margin:0;line-height:1.6}
       ["갈라짐", "꼬투리가 커지며 가운데가 갈라져 노란 씨앗이 보임"],
       ["흩어짐", "꼬투리가 활짝 벌어지고 씨앗 5알이 사방으로 튀어 나감 (가장 큰 장)"],
       ["사라짐", "꼬투리는 사라지고 작은 씨앗만 더 멀리 흩어지며 사라짐", 0.3]
+    ] },
+    { id: "magician_link", name: "마술사 · 링 연결 마술", unit: "enemy_goblin_idle.png", target: "고블린 (맞는 적)", icon: "icon_skill_link.png", time: 0.1, ver: 1, back: true,
+      ew: 128, eh: 128, dx: 0, dy: -20, hp: 80,
+      skill: "맞은 적 1.5초동안 속박 (중첩불가). 맞는 순간 링이 걸리고, 속박이 끝날 때 풀림",
+      note: "128×128 4장. 링 앞쪽(fx_magician_link_1~4)은 적 몸 앞, 뒤쪽(fx_magician_link_back_1~4)은 적 몸 뒤에 같은 자리로 겹쳐 그려 몸을 감싼 것처럼 보이게 함. 1·2장 0.1초씩, 3장은 속박이 끝날 때까지 그대로, 끝나면 4장 0.15초. 이 페이지에서는 1~3장을 합쳐 1.5초. 보스는 크게 키워 씀. 은색으로 경호원 집중 경호(금색 고리)와 구별",
+      steps: [
+      ["링 하나", "은색 링 하나가 적의 몸을 감쌈"],
+      ["링 셋", "위아래에서 링이 하나씩 더 나타나 다가옴"],
+      ["걸림", "링 3개가 서로 엇갈려 걸려 몸을 묶음. 속박 동안 유지 (가장 센 장)", 1.3],
+      ["풀림", "링이 끊어져 작은 조각만 흩어지며 사라짐", 0.15]
     ] },
     { id: "sniper_headshot", name: "저격수 · 헤드샷", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", icon: "icon_skill_headshot.png", time: 0.1, ver: 1,
       ew: 32, eh: 32, dx: 0, dy: -16.5, hp: 58,
@@ -275,6 +286,13 @@ p{margin:0;line-height:1.6}
       place(img, e.ew * S, e.eh * S, e.dx * S, GROUND - (e.eh - 114.5) * S + e.dy * S);
       return img;
     });
+    p.backs = (e.back ? e.steps : []).map(function (st, i) {
+      var img = make('img', 'fx behind', stage);
+      img.alt = e.name + ' ' + (i + 1) + '번째 그림 (몸 뒤)';
+      img.src = 'assets/effects/fx_' + e.id + '_back_' + (i + 1) + '.png?v=' + e.ver;
+      place(img, e.ew * S, e.eh * S, e.dx * S, GROUND - (e.eh - 114.5) * S + e.dy * S);
+      return img;
+    });
     // float: 그 장이 보이는 동안 위로 떠오르는 거리(게임 px). text: 이펙트 오른쪽에 같이 떠오르는 글씨
     var floats = e.float ? p.imgs.slice() : [];
     if (e.text) {
@@ -338,6 +356,7 @@ p{margin:0;line-height:1.6}
       }
       p.frame = frame;
       p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
+      p.backs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
       if (p.e.tint === 'slow') p.unit.style.filter = frame >= 0 ? 'url(#slow-tint)' : '';
       if ((p.e.tint === 'corrode' || p.e.tint === 'break') && p.hp) p.hp.style.borderColor = frame >= 0 ? (p.e.tint === 'break' ? '#F0902C' : '#8CD838') : '';
       if (p.hp) p.hp.classList.add('on');

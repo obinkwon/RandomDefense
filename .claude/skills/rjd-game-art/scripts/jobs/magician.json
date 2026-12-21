@@ -1,0 +1,13 @@
+{
+  "job": "magician",
+  "weapon": "card",
+  "hands": "대기·공격 모두 앞손 한 손. 뒷손은 내림",
+  "note": "2026-12-21. 기본 몸 전체 pixen 옷 입히기는 머리가 작아져 버림(1회). 목 아래 (48,148) 176x92 pixen으로 정장(b1), 머리 (48,12) 176x148 pixen으로 실크햇+검은 머리(h1, 얼굴 모양 그대로). 합침: y<156은 h1, 아래는 b1 (dress). 팔: dress를 (56,40) 176x200으로 잘라 pixen, 결과에서 x130~ y156~ 와 x174~ y120~156만 dress에 붙임. 들어 올린 팔(i0=a1_0)은 공격1에 씀(카드 330도). 대기는 가슴 앞 부채(a4_0), 얼굴 그림은 부채가 안 걸리게 카드 없는 a4_0에서 자름. 공격4는 공격3 빈손 팔(a3_0)에 카드를 앞으로 띄움(날아가는 카드). 공격1 pixen(팔 뒤로 당기기)은 앞으로 뻗어 버림. 카드는 weapons/card_src.txt(10x14칸, 2배), 부채는 card.png를 318,339,0,21,42도로 2px 칸 회전해 합친 card_fan.png(scale 1, 카드 사이 2px 선). pixen 8회, 버린 것 2(전체 옷 입히기, 공격1 팔).",
+  "frames": [
+    { "name": "idle", "src": "a4_0.png", "out": "a4_1.png", "weapon": "card_fan", "angle": 45, "grip": [150, 177], "mode": "front", "skin": "a4_0.png", "r": 10 },
+    { "name": "attack1", "src": "a1_0.png", "out": "a1_1.png", "angle": 330, "grip": [181, 124], "mode": "front", "skin": "a1_0.png", "r": 9 },
+    { "name": "attack2", "src": "a2_0.png", "out": "a2_1.png", "angle": 45, "grip": [190, 158], "mode": "front", "skin": "a2_0.png", "r": 9 },
+    { "name": "attack3", "src": "a3_0.png", "out": "a3_1.png", "angle": 90, "grip": [203, 159], "mode": "front" },
+    { "name": "attack4", "src": "a3_0.png", "out": "a4_fly.png", "angle": 90, "grip": [224, 159], "mode": "front" }
+  ]
+}
