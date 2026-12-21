@@ -430,7 +430,7 @@ public class SummonManager : MonoBehaviour
 
         if (ManaCrystalManager.Instance.CurrentCrystals < summonCost)
         {
-            GameUI.Toast("마나 결정이 부족합니다");
+            GameMessage.Info("마나 결정이 부족합니다");
             return false;
         }
 
@@ -620,7 +620,7 @@ public class SummonManager : MonoBehaviour
         EffectLibrary lib = EffectLibrary.Instance;
         EffectLibrary.Play(hidden ? lib.combineHidden : lib.combineResonance, slots[target].position + new Vector3(0f, 0.36f, 0f));
         if (hidden)
-            GameUI.ShowHiddenBanner();
+            GameMessage.Celebrate("히든 조합 성공!", recipe.result.jobName);
         return true;
     }
 

@@ -77,11 +77,6 @@ public class GameUI : MonoBehaviour
     [SerializeField] private UpgradePanel upgradePanel;
     [Tooltip("조합표 버튼 오른쪽 강화 버튼")]
     [SerializeField] private Button upgradeButton;
-    [Tooltip("잠깐 떴다 사라지는 안내 글자")]
-    [SerializeField] private TMP_Text toastText;
-
-    [Tooltip("히든 직업 발견! 띠")]
-    [SerializeField] private CanvasGroup hiddenBanner;
 
     [Header("Speed Icon")]
     [SerializeField] private Sprite fastSprite;
@@ -89,8 +84,7 @@ public class GameUI : MonoBehaviour
 
     // 마지막으로 쓴 값. 바뀔 때만 글자를 새로 만든다 (매 프레임 문자열 생성 방지).
     private int shownCrystals = -1, shownTime = -1, shownEnemies = -1, shownEnemyLimit = -1;
-    private float toastUntil;
-    private Coroutine bannerRoutine;
+    private bool crowdWarned; // 몬스터 경고를 이미 띄웠으면 true. 충분히 줄어야 다시 띄운다
     private const float PortraitScale = 138f * 1.6f / 128f;
     private JobUnit skillUnit; // 특수공격 자세히를 연 직업. 바뀌면 닫는다.
 
@@ -125,8 +119,6 @@ public class GameUI : MonoBehaviour
             infoBuffButton.onClick.AddListener(() => TogglePopup(buffPopup));
         if (infoDebuffButton != null)
             infoDebuffButton.onClick.AddListener(() => TogglePopup(debuffPopup));
-
-        toastText.gameObject.SetActive(false);
     }
 
     private void Update()
@@ -158,8 +150,17 @@ public class GameUI : MonoBehaviour
             enemyText.text = $"{enemies}/{shownEnemyLimit}";
         }
 
-        bool crowded = enemies >= stage.EnemyLimit * 0.8f;
+        bool crowded = enemies >= stage.EnemyLimit * CrowdRatio;
         SetGauge(enemyFill, (float)enemies / stage.EnemyLimit, crowded ? dangerFillSprite : enemyFillSprite, crowded);
+        if (crowded && !crowdWarned)
+        {
+            crowdWarned = true;
+            GameMessage.Warn($"몬스터가 {Mathf.RoundToInt(stage.EnemyLimit * CrowdRatio)}마리를 넘었습니다!");
+        }
+        else if (enemies < stage.EnemyLimit * CrowdRearmRatio)
+        {
+            crowdWarned = false;
+        }
 
         // 버튼은 누르면 바뀔 상태를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
         fastButton.image.sprite = game.IsFast ? normalSprite : fastSprite;
@@ -174,11 +175,10 @@ public class GameUI : MonoBehaviour
         // 마나 결정: 버튼 줄 바로 위. 강화 창이 열려 있으면 창 위 10 (미리보기 6px)
         crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, upgradeOpen ? 1f : 0f);
         crystalCounter.anchoredPosition = new Vector2(0f, upgradeOpen ? 10f : CrystalBottom);
-
-        if (toastText.gameObject.activeSelf && Time.unscaledTime > toastUntil)
-            toastText.gameObject.SetActive(false);
     }
 
+    private const float CrowdRatio = 0.8f;       // 몬스터가 한도의 이만큼이면 위험
+    private const float CrowdRearmRatio = 0.6f;  // 경고 뒤 이 밑으로 줄어야 다음에 또 경고한다 (80마리 앞뒤로 오갈 때 반복 방지)
     private const float CrystalBottom = 150f; // 미리보기 bottom 94
     private const float InfoTop = 10f;          // 정보 창 위 끝 (미리보기 6px)
     private const float InfoScale = 0.83f;      // 맵과 같은 배율
@@ -380,41 +380,5 @@ public class GameUI : MonoBehaviour
             max = Mathf.Max(max, v.x);
         }
         return (min + max) * 0.5f * sprite.pixelsPerUnit;
-    }
-
-    // 잠깐 떴다 사라지는 안내 글자 (화면 가운데)
-    public static void Toast(string message)
-    {
-        if (instance == null)
-            return;
-
-        instance.toastText.text = message;
-        instance.toastText.gameObject.SetActive(true);
-        instance.toastUntil = Time.unscaledTime + 2f;
-    }
-
-    // 히든 직업을 만들었을 때 화면 위쪽에 2초쯤 뜨는 띠
-    public static void ShowHiddenBanner()
-    {
-        if (instance == null || instance.hiddenBanner == null)
-            return;
-
-        if (instance.bannerRoutine != null)
-            instance.StopCoroutine(instance.bannerRoutine);
-        instance.bannerRoutine = instance.StartCoroutine(instance.RunBanner());
-    }
-
-    // 미리보기 cphb: 0.8초 뒤 0.16초 동안 나타나고, 1.76초부터 0.24초 동안 사라진다.
-    private System.Collections.IEnumerator RunBanner()
-    {
-        hiddenBanner.gameObject.SetActive(true);
-        for (float t = 0f; t < 2f; t += Time.unscaledDeltaTime)
-        {
-            hiddenBanner.alpha = Mathf.Min(Mathf.Clamp01((t - 0.8f) / 0.16f), Mathf.Clamp01((2f - t) / 0.24f));
-            yield return null;
-        }
-
-        hiddenBanner.gameObject.SetActive(false);
-        bannerRoutine = null;
     }
 }

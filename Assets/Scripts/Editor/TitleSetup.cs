@@ -82,17 +82,13 @@ public static class TitleSetup
         }
         difficultyGroup.gameObject.SetActive(false);
 
-        // 안내 글자: 난이도 버튼 바로 위 (미완성 난이도를 누르면 2초). 모양은 게임 중 토스트(HudSetup)와 같다.
-        TMP_Text toast = NewText("Toast", safe, 29, new Color32(0xf3, 0xe6, 0xd0, 0xff));
-        RectTransform toastRect = toast.rectTransform;
-        toastRect.anchorMin = toastRect.anchorMax = new Vector2(0.5f, 0f);
-        toastRect.pivot = new Vector2(0.5f, 0.5f);
-        toastRect.sizeDelta = new Vector2(680, 60);
-        toastRect.anchoredPosition = new Vector2(0, 250);
-        toast.fontStyle = FontStyles.Bold;
-        toast.outlineWidth = 0.2f;
-        toast.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
-        toast.gameObject.SetActive(false);
+        // 일반 메시지 (미완성 난이도를 누르면): 난이도 버튼(위 끝 206) 바로 위. 게임 중 메시지와 같은 GameMessage.
+        RectTransform message = NewRect("Message", safe);
+        Stretch(message);
+        SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
+        messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        messageSo.FindProperty("infoBottom").floatValue = 220f;
+        messageSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 설정 버튼: 안전 영역 오른쪽 위 (게임 중 메뉴 버튼과 같은 100 높이, 오른쪽 13·위 10 띄움)
         RectTransform settingsButton = Instantiate("Button_Settings", safe);
@@ -116,7 +112,6 @@ public static class TitleSetup
         so.FindProperty("difficultyGroup").objectReferenceValue = difficultyGroup.gameObject;
         SetArray(so.FindProperty("difficultyButtons"), difficultyButtons);
         SetArray(so.FindProperty("difficulties"), difficulties);
-        so.FindProperty("toastText").objectReferenceValue = toast;
         so.FindProperty("fade").objectReferenceValue = fade;
         so.FindProperty("storyPanel").objectReferenceValue = story.panel;
         so.FindProperty("storyCut").objectReferenceValue = story.cut;

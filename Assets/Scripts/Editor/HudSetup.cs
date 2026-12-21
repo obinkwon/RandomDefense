@@ -108,15 +108,6 @@ public static class HudSetup
         UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, (RectTransform)upgradeButton.transform);
         SetupUpgradeManager();
 
-        // 안내 글자: 화면 정가운데
-        RectTransform toast = NewRect("Toast", hud);
-        toast.sizeDelta = new Vector2(680, 60);
-        Anchor(toast, new Vector2(0.5f, 0.5f), Vector2.zero);
-        TMP_Text toastText = Label(toast, "", 29);
-        toastText.fontStyle = FontStyles.Bold;
-        toastText.outlineWidth = 0.2f;
-        toastText.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
-
         // 고른 직업 옆 버튼: 정보 창·조합표보다 먼저 만들어 그 아래에 그린다.
         UnitActions unitActions = BuildUnitActions(hud);
 
@@ -141,7 +132,13 @@ public static class HudSetup
         actionsSo.FindProperty("tablePanel").objectReferenceValue = tablePanel;
         actionsSo.ApplyModifiedProperties();
 
-        CanvasGroup hiddenBanner = BuildHiddenBanner(hud);
+        // 일반·경고·축하 메시지: 조합표 위, 설정 창·결과 화면 아래. 자식은 GameMessage가 실행할 때 만든다.
+        RectTransform message = NewRect("Message", hud);
+        Stretch(message);
+        SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
+        messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        messageSo.FindProperty("infoAbove").objectReferenceValue = crystalRect;
+        messageSo.ApplyModifiedProperties();
 
         // 설정 창: 조합표 위, 결과 화면 아래
         BuildSettings(hud, settings);
@@ -159,10 +156,8 @@ public static class HudSetup
         so.FindProperty("timeFillSprite").objectReferenceValue = LoadSprite("gauge_fill_time");
         so.FindProperty("enemyFillSprite").objectReferenceValue = LoadSprite("gauge_fill_monster");
         so.FindProperty("dangerFillSprite").objectReferenceValue = LoadSprite("gauge_fill_danger");
-        so.FindProperty("hiddenBanner").objectReferenceValue = hiddenBanner;
         so.FindProperty("fastButton").objectReferenceValue = fast;
         so.FindProperty("tableButton").objectReferenceValue = table;
-        so.FindProperty("toastText").objectReferenceValue = toastText;
         so.FindProperty("tablePanel").objectReferenceValue = tablePanel;
         so.FindProperty("upgradePanel").objectReferenceValue = upgradePanel;
         so.FindProperty("upgradeButton").objectReferenceValue = upgradeButton;
@@ -570,7 +565,7 @@ public static class HudSetup
     // 보스 체력바 (세로형 미리보기 .cp-bhp × 1.6): 좌우 13, 위에서 122, 694×90. 직업 정보가 뜨면 GameUI가 그 아래로 내린다.
     // 왼쪽 83 둥근 틀(btn_empty) 안 지름 61 원에 보스 대기 그림. 바는 64부터 오른쪽 끝까지, 위에서 10, 높이 34.
     // 바탕 boss_hp_back(16×7, 9분할 2px)을 그림 한 칸 = 4.8로 깔고, 안쪽(1칸 띄움)에 주황 지연 칸 위 빨간 칸을 가로 채우기로 얹는다.
-    // 바 밑 (90, 46)에 특수공격 아이콘 42 둥근 버튼, 누르면 (64, 96)에 이름·설명 창 480 폭. 같은 자리 가운데에 시간 경고 글.
+    // 바 밑 (90, 46)에 특수공격 아이콘 42 둥근 버튼, 누르면 (64, 96)에 이름·설명 창 480 폭.
     // 직업 정보 창보다 먼저 만들어 그 아래에 그린다.
     private static void BuildBossHpBar(RectTransform hud)
     {
@@ -622,14 +617,6 @@ public static class HudSetup
         skillButton.targetGraphic = skillImage;
         Image skillIcon = Centered(skill, "Icon", 29);
 
-        RectTransform warnRect = NewRect("Warning", group);
-        warnRect.anchorMin = new Vector2(0, 1);
-        warnRect.anchorMax = new Vector2(1, 1);
-        warnRect.pivot = new Vector2(0.5f, 1);
-        warnRect.offsetMin = new Vector2(0, -96 - 40);
-        warnRect.offsetMax = new Vector2(0, -96);
-        Outlined(Label(warnRect, "보스를 잡지 못하면 패배합니다!", 28), new Color32(0xff, 0x5a, 0x4a, 0xff));
-
         RectTransform tip = PopupFrame(group, "GimmickTip");
         tip.anchorMin = tip.anchorMax = tip.pivot = new Vector2(0, 1);
         tip.anchoredPosition = new Vector2(64, -96);
@@ -651,7 +638,6 @@ public static class HudSetup
         so.FindProperty("gimmickTip").objectReferenceValue = tip.gameObject;
         so.FindProperty("gimmickName").objectReferenceValue = tipName;
         so.FindProperty("gimmickText").objectReferenceValue = tipText;
-        so.FindProperty("warning").objectReferenceValue = warnRect.gameObject;
         so.ApplyModifiedProperties();
         tip.gameObject.SetActive(false);
         group.gameObject.SetActive(false);
@@ -789,36 +775,6 @@ public static class HudSetup
         so.FindProperty("cardFrame").objectReferenceValue = LoadSprite("frame_panel");
         so.ApplyModifiedProperties();
         return actions;
-    }
-
-    // "히든 직업 발견!" 띠: 화면 위에서 16%. 켜고 끄는 것은 GameUI.
-    private static CanvasGroup BuildHiddenBanner(RectTransform hud)
-    {
-        RectTransform root = NewRect("HiddenBanner", hud);
-        root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.84f);
-        root.pivot = new Vector2(0.5f, 1);
-        root.sizeDelta = new Vector2(480, 100);
-        Image back = root.gameObject.AddComponent<Image>();
-        back.color = new Color(20 / 255f, 14 / 255f, 24 / 255f, 0.88f);
-        back.raycastTarget = false;
-        foreach (float edge in new[] { 0f, 1f })
-        {
-            RectTransform line = NewRect("Line", root);
-            line.anchorMin = new Vector2(0, edge);
-            line.anchorMax = new Vector2(1, edge);
-            line.pivot = new Vector2(0.5f, edge);
-            line.sizeDelta = new Vector2(0, 5);
-            Image lineImage = line.gameObject.AddComponent<Image>();
-            lineImage.color = new Color32(0x9f, 0xd8, 0xff, 0xff);
-            lineImage.raycastTarget = false;
-        }
-        RectTransform textRect = NewRect("Text", root);
-        Stretch(textRect);
-        Outlined(Label(textRect, "히든 직업 발견!", 45), new Color32(0xe6, 0xd4, 0xff, 0xff));
-        CanvasGroup group = root.gameObject.AddComponent<CanvasGroup>();
-        group.blocksRaycasts = false;
-        root.gameObject.SetActive(false);
-        return group;
     }
 
     private static Image BarFill(RectTransform bar, string name, string sprite, float inset)
