@@ -79,6 +79,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] demolitionExpertDynamiteVertical;
     [Tooltip("killer_target: 타겟 지정, 보스가 킬러 사거리 안에 있는 동안 보스 머리 위. 빨간 X 표식 → 빛살 켜짐 → 가장 밝음 → 빛살 꺼짐 (32×32, 아래 가운데 기준, 한 장 0.12초 반복)")]
     public Sprite[] killerTarget;
+    [Tooltip("magician_link: 링 연결 마술, 속박된 적 몸을 감싸는 은색 링의 몸 앞쪽. 링 하나 → 셋 → 걸림(속박 동안 유지) → 풀림 (128×128, 가운데 기준, 0.1·0.1·유지·0.15초)")]
+    public Sprite[] magicianLink;
+    [Tooltip("magician_link_back: 링의 몸 뒤쪽. 앞쪽과 같은 자리·시간, 적 몸 뒤")]
+    public Sprite[] magicianLinkBack;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

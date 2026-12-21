@@ -155,4 +155,14 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c8e3300212c5498491a460cfb5efedc1, type: 3}
   - {fileID: 21300000, guid: ad95d3039a44420da0e2075fcb7a2725, type: 3}
   - {fileID: 21300000, guid: 791db71b42224c4b8d807f0453cd359c, type: 3}
+  magicianLink:
+  - {fileID: 21300000, guid: 5bd98087132a61b6e2befd59360bd5ed, type: 3}
+  - {fileID: 21300000, guid: 77df5ef70bd8372a05ee211b3f103190, type: 3}
+  - {fileID: 21300000, guid: 1b3436364d53b7e8df3ba6ad559f9962, type: 3}
+  - {fileID: 21300000, guid: cdd8e13091934ac694c054bf6645c493, type: 3}
+  magicianLinkBack:
+  - {fileID: 21300000, guid: 90fa0c68f51e910bd68844a2d8680ee1, type: 3}
+  - {fileID: 21300000, guid: d71dcbf51763ef3664c22dda5525f20b, type: 3}
+  - {fileID: 21300000, guid: 3821ffd545f7b09ff7f6180a404db735, type: 3}
+  - {fileID: 21300000, guid: 60a8ff01434e4f6b0eb50cd667e0e5cf, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

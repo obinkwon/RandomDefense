@@ -32,11 +32,11 @@ public class JobTargeting : MonoBehaviour
         // 공격 중인 적이 사거리 안에 살아 있으면 계속 그 적을 공격한다.
         if (currentTarget != null && currentTarget.IsAlive && InRange(currentTarget))
         {
-            // 곤충학자: 노리던 적이 느려졌으면 아직 안 느려진 적으로 옮긴다. 모두 느려져 있으면 그대로 때린다.
-            if (unit.JobData.targetRule == TargetRule.NotSlowed && currentTarget.IsSlowed && searchTimer <= 0f)
+            // 곤충학자·마술사: 노리던 적이 느려지거나 속박됐으면 아직 안 걸린 적으로 옮긴다. 모두 걸려 있으면 그대로 때린다.
+            if (unit.JobData.targetRule == TargetRule.NotSlowed && currentTarget.IsControlled && searchTimer <= 0f)
             {
                 Enemy next = FindTarget();
-                if (!next.IsSlowed)
+                if (!next.IsControlled)
                     currentTarget = next;
                 searchTimer = SearchInterval;
             }
@@ -82,7 +82,7 @@ public class JobTargeting : MonoBehaviour
             case TargetRule.LeastHp:
                 return a.CurrentHp < b.CurrentHp;
             case TargetRule.NotSlowed:
-                return !a.IsSlowed && b.IsSlowed;
+                return !a.IsControlled && b.IsControlled;
             case TargetRule.BossFirst:
                 if (a.Data.isBoss != b.Data.isBoss)
                     return a.Data.isBoss;

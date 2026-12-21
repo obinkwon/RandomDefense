@@ -23,6 +23,21 @@ public class Enemy : MonoBehaviour
     public float MaxHp => maxHp;
     public bool IsAlive => currentHp > 0f;
     public bool IsSlowed => slowTimer > 0f;
+    // 군중제어(둔화·속박)에 걸려 있음. 타깃 규칙 "군중제어 없는"이 본다.
+    public bool IsControlled => IsSlowed || IsBound;
+
+    // 속박 (마술사 링 연결 마술): 제자리에 멈추고 움직임 그림도 멈춘다. 속박 중에 다시 맞아도 시간이 늘지 않고, 풀린 뒤 맞으면 다시 걸린다. 둔화와 따로 센다.
+    // 링 그림은 앞쪽(몸 위·체력바 아래)과 뒤쪽(몸 뒤) 두 장을 같은 자리에 겹친다. 1·2장 0.1초씩 → 3장은 풀릴 때까지 → 4장 0.15초.
+    // 128 그림 가운데가 발밑에서 30.5px 위 (job-skill-motion.html). 일반 적 크기(72×83px)보다 큰 보스는 그 비율만큼 키운다.
+    private const float BindFrameTime = 0.1f;
+    private const float BindEndFramesPerSecond = 1f / 0.15f;
+    private const float BindRise = 30.5f / 109f;
+    private const int BindFrontOrder = 20;
+    private float bindTimer;
+    private float bindAge;
+    private PooledEffect bindFront;
+    private PooledEffect bindBack;
+    public bool IsBound => bindTimer > 0f;
 
     // 적은 풀에서 돌려 쓰므로 같은 오브젝트가 다른 적이 될 수 있다. 나올 때마다 새 번호를 받는다.
     private static int nextSpawnId;
@@ -117,6 +132,8 @@ public class Enemy : MonoBehaviour
         // 풀에서 다시 쓰는 적이면 지난번 상태를 지운다.
         slowRate = 1f;
         slowTimer = 0f;
+        bindTimer = bindAge = 0f;
+        bindFront = bindBack = null;
         breakRate = breakTimer = 0f;
         corrodeRate = corrodeTimer = 0f;
         breakAt = corrodeAt = 0f;
@@ -136,6 +153,7 @@ public class Enemy : MonoBehaviour
         Alive.Add(this);
 
         animator = TryGetComponent(out FrameAnimator a) ? a : gameObject.AddComponent<FrameAnimator>();
+        animator.enabled = true; // 속박된 채 처치된 적을 다시 쓸 때
         animator.SetSprite(data.idleSprite);
         animator.PlayLoop(data.moveFrames);
         // 보스는 머리 위 작은 바 대신 화면 위쪽 큰 바(BossHpBar)에 체력을 보인다.
@@ -256,6 +274,13 @@ public class Enemy : MonoBehaviour
                 corrodeRate = 0f;
                 UpdateBorderLook();
             }
+        }
+
+        if (IsBound)
+        {
+            UpdateBind();
+            if (IsBound)
+                return;
         }
 
         Vector3 target = waypoints[nextWaypoint].position;
@@ -446,6 +471,8 @@ public class Enemy : MonoBehaviour
             GameObject loop = EffectLibrary.Loop(lib.goblinChiefDust, transform.position, -1);
             loop.transform.SetParent(transform, true);
             dust = loop.GetComponent<SpriteRenderer>();
+            if (IsBound)
+                dust.color = Color.clear; // 속박 중 분노하면 풀릴 때 보인다
             UpdateDust();
         }
     }
@@ -525,6 +552,92 @@ public class Enemy : MonoBehaviour
             ApplySlow(1f - Mathf.Min(percent, 100f) / 100f, duration);
     }
 
+    // 속박. duration: 초. 걸려 있는 동안 다시 맞은 것은 무시한다 (혼자 남은 적이 계속 멈춰 있지 않게).
+    public void ApplyBind(float duration)
+    {
+        if (!IsAlive || IsBound || duration <= 0f)
+            return;
+
+        bindTimer = duration;
+        bindAge = 0f;
+        animator.enabled = false;
+        if (dust != null)
+            dust.color = Color.clear; // 멈춘 동안 달리는 흙먼지를 숨긴다
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+
+        bindFront = AttachBind(lib.magicianLink, BindFrontOrder);
+        bindBack = AttachBind(lib.magicianLinkBack, -1);
+        ShowBindFrame(lib);
+    }
+
+    private PooledEffect AttachBind(Sprite[] frames, int order)
+    {
+        if (frames == null || frames.Length < 4)
+            return null;
+
+        float scale = BindScale();
+        PooledEffect fx = PooledEffect.Get(transform.position + new Vector3(0f, BindRise * scale, 0f), order);
+        fx.transform.localScale = Vector3.one * scale;
+        fx.transform.SetParent(transform, true);
+        return fx;
+    }
+
+    private float BindScale()
+    {
+        if (enemyData.idleSprite == null)
+            return 1f;
+
+        Rect size = enemyData.idleSprite.rect;
+        return Mathf.Max(1f, size.width / 72f, size.height / 83f);
+    }
+
+    private void ShowBindFrame(EffectLibrary lib)
+    {
+        int frame = Mathf.Min((int)(bindAge / BindFrameTime), 2);
+        if (bindFront != null)
+            bindFront.Renderer.sprite = lib.magicianLink[frame];
+        if (bindBack != null)
+            bindBack.Renderer.sprite = lib.magicianLinkBack[frame];
+    }
+
+    private void UpdateBind()
+    {
+        bindTimer -= Time.deltaTime;
+        bindAge += Time.deltaTime;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (IsBound)
+        {
+            if (lib != null)
+                ShowBindFrame(lib);
+            return;
+        }
+
+        animator.enabled = true;
+        if (dust != null)
+            dust.color = Color.white;
+        if (lib != null)
+        {
+            EndBind(bindFront, lib.magicianLink);
+            EndBind(bindBack, lib.magicianLinkBack);
+        }
+        bindFront = bindBack = null;
+    }
+
+    // 풀림: 4번째 장을 0.15초 보이고 저절로 사라진다.
+    private static void EndBind(PooledEffect fx, Sprite[] frames)
+    {
+        if (fx == null)
+            return;
+
+        fx.Animator.FramesPerSecond = BindEndFramesPerSecond;
+        fx.Animator.PlayOnce(new[] { frames[3] }, null);
+        fx.ReleaseAfter(1f / BindEndFramesPerSecond);
+    }
+
     // 걸렸으면 true (죽었거나 값이 없으면 false). 다시 맞으면 시간만 처음부터 (값은 가장 큰 것, 쌓이지 않음).
     private bool ApplyDebuff(ref float rate, ref float timer, float percent, float duration)
     {
@@ -553,6 +666,8 @@ public class Enemy : MonoBehaviour
         // 몸에 붙은 이펙트(분노 흙먼지 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.
         EffectLibrary.ReleaseChildren(transform);
         dust = null;
+        bindTimer = 0f;
+        bindFront = bindBack = null;
         if (EnemySpawner.Instance != null)
             EnemySpawner.Instance.Release(this);
         else

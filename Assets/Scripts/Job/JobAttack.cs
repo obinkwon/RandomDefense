@@ -34,6 +34,7 @@ public class JobAttack : MonoBehaviour
     private const string BeekeeperId = "beekeeper";
     private const string DemolitionExpertId = "demolition_expert";
     private const string KillerId = "killer";
+    private const string MagicianId = "magician";
 
     // 헤드샷 (저격수): triggerValue번째로 맞힌 공격마다 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
@@ -168,6 +169,9 @@ public class JobAttack : MonoBehaviour
                 return true;
             case EntomologistId:
                 value = $"적 이동속도 -{job.effectValue:0.##}% · {job.effectDuration:0.##}초";
+                return true;
+            case MagicianId:
+                value = $"속박 {job.effectDuration:0.##}초";
                 return true;
             case BusinessmanId:
                 value = $"스테이지마다 마나 결정 +{job.effectValue:0.##}";
@@ -376,7 +380,7 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || !targeting.InRange(target))
             return;
 
-        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 종자 연구원 성장 촉진제 · 저격수 헤드샷 · 양봉가 벌떼 · 폭파 전문가 다이너마이트만 구현. 나머지 직업은 데이터만 있다.
+        // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 종자 연구원 성장 촉진제 · 저격수 헤드샷 · 양봉가 벌떼 · 폭파 전문가 다이너마이트 · 킬러 타겟 지정 · 마술사 링 연결 마술만 구현. 나머지 직업은 데이터만 있다.
         unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
@@ -641,6 +645,7 @@ public class JobAttack : MonoBehaviour
     }
 
     // 곡괭이 깨기 (광부) / 부식 (과학자): 때릴 때마다 맞은 적이 받는 물리 / 마법 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.
+    // 곤충 채집 (곤충학자): 맞은 적 이동속도 감소. 링 연결 마술 (마술사): 맞은 적을 effectDuration초 속박(제자리에 멈춤).
     private static void Strike(JobData job, Enemy enemy, Damage damage)
     {
         if (job.id == MinerId)
@@ -649,6 +654,8 @@ public class JobAttack : MonoBehaviour
             enemy.ApplyCorrode(job.effectValue, job.effectDuration);
         else if (job.id == EntomologistId)
             enemy.ApplyNet(job.effectValue, job.effectDuration);
+        else if (job.id == MagicianId)
+            enemy.ApplyBind(job.effectDuration);
 
         enemy.TakeDamage(damage);
     }
