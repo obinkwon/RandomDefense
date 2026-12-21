@@ -59,6 +59,18 @@ public static class MapSetup
         foreach (MapLayout.Decor d in layout.decor)
             decor[d.symbol] = d.sprite;
 
+        // 맨 위 줄들(덤불)과 길 아래 줄들(나무)이 한 가지 소품으로 다 채워져 있으면 칸마다 하나씩 대신 빈틈없이 겹쳐 심는다
+        int topRows = 0;
+        while (topRows < height && FillSprite(lines, 0, topRows + 1, width, decor) != null)
+            topRows++;
+        int roadLast = System.Array.FindLastIndex(lines, HasPath);
+        Sprite topFill = FillSprite(lines, 0, topRows, width, decor);
+        Sprite bottomFill = roadLast < 0 ? null : FillSprite(lines, roadLast + 1, height, width, decor);
+        if (topFill != null)
+            PlantRows(map.transform, "FillTop", topFill, width, height - topRows + 0.5f, height + GrassMargin + 0.5f, 0.4f, 0.5f, false);
+        if (bottomFill != null)
+            PlantRows(map.transform, "FillBottom", bottomFill, width, -GrassMargin - 1.5f, height - 1 - roadLast - 0.65f, 0.5625f, 0.625f, true);
+
         List<Transform> slots = new List<Transform>();
         Transform slotRoot = NewRoot("Slots");
 
@@ -83,7 +95,9 @@ public static class MapSetup
                     sprite = layout.grass[0]; // 풀밭 위 배치 칸 (세로형, 발판 없음)
                 else if (decor.TryGetValue(c.ToString(), out Sprite d))
                 {
-                    decorMap.SetTile(cell, TileFor(d));
+                    bool filled = (topFill != null && row < topRows) || (bottomFill != null && row > roadLast);
+                    if (!filled)
+                        decorMap.SetTile(cell, TileFor(d));
                     sprite = layout.grass[Mathf.Abs(col * 73856093 ^ row * 19349663) % layout.grass.Length];
                 }
                 else
@@ -135,7 +149,16 @@ public static class MapSetup
                     continue;
 
                 int hash = Mathf.Abs(col * 73856093 ^ row * 19349663);
-                tilemap.SetTile(new Vector3Int(col, height - 1 - row, 0), TileFor(layout.grass[hash % layout.grass.Length]));
+                Vector3Int cell = new Vector3Int(col, height - 1 - row, 0);
+                tilemap.SetTile(cell, TileFor(layout.grass[hash % layout.grass.Length]));
+
+                // 넓은 화면(폴더블·태블릿)에서만 보이는 양옆: 빈틈없이 채운 위아래 줄 사이에 소품을 듬성듬성 놓는다.
+                // 덤불 바로 아래 줄은 나무 윗부분이 덤불에 가려져서 낮은 덤불만 놓는다.
+                if (row >= topRows && row <= roadLast && layout.decor.Length > 0 && Hash9(col, row, 3) < 4)
+                {
+                    Sprite side = layout.decor[Hash9(col, row, 4) % layout.decor.Length].sprite;
+                    decorMap.SetTile(cell, TileFor(row == topRows && topFill != null ? topFill : side));
+                }
             }
         }
 
@@ -183,6 +206,72 @@ public static class MapSetup
 
         EditorSceneManager.MarkSceneDirty(summon.gameObject.scene);
         Debug.Log($"맵 배치 완료: {width}×{height}칸, 배치 칸 {slots.Count}개, 경로 지점 {waypoints.Count}개. Ctrl+S로 저장하세요.");
+    }
+
+    private static bool HasPath(string line)
+    {
+        foreach (char c in line)
+            if (MapLayout.IsPath(c))
+                return true;
+        return false;
+    }
+
+    // from~to-1 줄이 모두 같은 소품이면 그 그림, 아니면 null (칸마다 하나씩 놓는다).
+    private static Sprite FillSprite(string[] lines, int from, int to, int width, Dictionary<string, Sprite> decor)
+    {
+        if (from >= to)
+            return null;
+
+        char symbol = lines[from][0];
+        for (int row = from; row < to; row++)
+            if (lines[row] != new string(symbol, width))
+                return null;
+
+        return decor.TryGetValue(symbol.ToString(), out Sprite sprite) ? sprite : null;
+    }
+
+    // 그림이 한 칸보다 작아서 칸마다 하나로는 잔디가 비친다. 한 칸보다 촘촘하게, 줄마다 반 간격씩 엇갈려 겹쳐 심는다.
+    // bottom~top은 그림 기준점의 높이(맵 안 좌표). 길에 가까운 줄부터 센다: 길 아래면 fromTop, 길 위면 bottom부터.
+    // 아래 줄이 위 줄을 덮도록 줄마다 타일맵을 나누고 그리는 순서를 1씩 올린다 (배치 칸 표시 -80 아래까지 최대 19줄).
+    private static void PlantRows(Transform map, string name, Sprite sprite, int width, float bottom, float top, float stepY, float stepX, bool fromTop)
+    {
+        int count = Mathf.FloorToInt((top - bottom) / stepY) + 1;
+        GameObject root = new GameObject(name, typeof(Grid));
+        root.transform.SetParent(map, false);
+        root.GetComponent<Grid>().cellSize = new Vector3(stepX, 1f, 0f);
+        TileBase tile = TileFor(sprite);
+        int columns = Mathf.CeilToInt((width + GrassMargin * 2) / stepX) + 1;
+
+        for (int i = 0; i < count; i++) // 0 = 맨 위 줄
+        {
+            float y = fromTop ? top - i * stepY : bottom + (count - 1 - i) * stepY;
+            GameObject rowObj = new GameObject($"Row_{i + 1:00}", typeof(Tilemap), typeof(TilemapRenderer));
+            rowObj.transform.SetParent(root.transform, false);
+            rowObj.transform.localPosition = new Vector3(-GrassMargin + (i % 2) * stepX / 2f, y, 0f);
+            rowObj.GetComponent<TilemapRenderer>().sortingOrder = -99 + i;
+            Tilemap row = rowObj.GetComponent<Tilemap>();
+            row.tileAnchor = Vector3.zero;
+
+            for (int col = 0; col < columns; col++)
+            {
+                // 줄지어 보이지 않게 조금씩 흩뜨린다 (사방 최대 1/16칸, 실행할 때마다 같은 자리)
+                Vector3Int cell = new Vector3Int(col, 0, 0);
+                row.SetTile(cell, tile);
+                row.SetTransformMatrix(cell, Matrix4x4.Translate(new Vector3(Jitter(col, i, 1), Jitter(col, i, 2), 0f)));
+            }
+        }
+    }
+
+    private static float Jitter(int col, int row, int salt)
+    {
+        return (Hash9(col, row, salt) - 4) / 64f;
+    }
+
+    // 칸마다 정해진 0~8. 다시 실행해도 같은 값이다.
+    private static int Hash9(int col, int row, int salt)
+    {
+        int hash = (col * 73856093 ^ row * 19349663 ^ salt * 83492791) >> 4;
+        return (hash % 9 + 9) % 9;
     }
 
     private const string ObjectDir = "Assets/Art/Sprites/Maps/Objects/";

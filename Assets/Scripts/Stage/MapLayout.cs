@@ -8,6 +8,7 @@ using UnityEngine.Serialization;
 //   R  적 출발점(길로 취급, 여기서 시계 방향으로 돈다)
 //   #  발판     S  발판 + 직업 배치 칸     o  풀 + 직업 배치 칸 (발판 없음)
 //   그 밖의 글자는 decor 목록에서 찾는다 (T 나무, B 덤불).
+//   맨 위 줄들이나 길 아래쪽 줄이 모두 같은 소품이면 맵 배치가 화면 끝까지 빈틈없이 겹쳐 심는다.
 // 메뉴 RandomDefense > 맵 배치 가 이 데이터로 Tilemap, 배치 칸, 적 경로를 만든다.
 [CreateAssetMenu(fileName = "MapLayout", menuName = "Random Job Defense/Map Layout")]
 public class MapLayout : ScriptableObject
