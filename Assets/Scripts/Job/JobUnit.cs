@@ -31,7 +31,22 @@ public class JobUnit : MonoBehaviour
     {
         Held = held;
         Animator.SetSprite(held ? Portrait : jobData.RestSprite != null ? jobData.RestSprite : placeholderSprite);
-        GetComponent<SpriteRenderer>().color = new Color(1f, 1f, 1f, held ? 0.35f : 1f);
+        RefreshColor();
+    }
+
+    // 몸 위에 겹치는 이펙트(올인)가 잘 보이도록 그동안 몸만 절반 밝기로 어둡게 한다.
+    private bool dimmed;
+
+    public void SetDimmed(bool on)
+    {
+        dimmed = on;
+        RefreshColor();
+    }
+
+    private void RefreshColor()
+    {
+        float light = dimmed ? 0.5f : 1f;
+        GetComponent<SpriteRenderer>().color = new Color(light, light, light, Held ? 0.35f : 1f);
     }
 
     // 다른 칸으로 옮긴다 (꾹 눌러 이동·자리 바꿈).

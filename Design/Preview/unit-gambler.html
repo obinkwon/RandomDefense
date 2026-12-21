@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도박사 · 기본과 공격 모션</title>
+<style>html{background:#e9ebef}body{margin:0}.board{width:max-content;margin:0 auto}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+</style>
+</head>
+<body>
+<div class="board">
+<div style="width: 1400px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; gap: 28px; background: #f5f6f8; font-family: 'Noto Sans KR', sans-serif; color: #1f2328">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 히든 등급 · 단일 딜러</p>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700">도박사 · 기본과 공격 모션 (돈다발로 후려치기)</h1>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label style="align-self: flex-start; display: flex; align-items: center; gap: 6px; font-size: 14px; color: #374151; cursor: pointer"><input id="left" type="checkbox"> 왼쪽 방향 보기 (좌우 반전)</label>
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 2px solid #1d4ed8">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_gambler_idle.png?v=2" alt="도박사 기본 이미지" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">기본</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">주황색 올백 머리에 선글라스를 얹음. 짙은 청록 바탕에 빨강·노랑 꽃무늬 하와이안 셔츠(목 단추를 풂), 베이지 반바지, 샌들, 금 목걸이·금팔찌. 앞손으로 돈다발을 코밑에 대고 돈 냄새를 맡음</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_gambler_attack1.png?v=3" alt="도박사 공격 1프레임 준비" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 1 · 준비</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">앞손을 머리 옆으로 치켜들고 돈다발을 뒤로 30° 젖힘</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_gambler_attack2.png?v=3" alt="도박사 공격 2프레임 휘두름" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 2 · 휘두름</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">팔을 어깨 높이로 휘둘러 앞으로 내밂, 돈다발은 앞 45°</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_gambler_attack3.png?v=3" alt="도박사 공격 3프레임 후려침" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 3 · 후려침</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">팔을 쭉 뻗어 돈다발로 후려침, 끝이 살짝 아래로 (앞 100°)</p>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #d8dbe0">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: flex; align-items: center; justify-content: center"><img src="assets/units/unit_gambler_attack4.png?v=3" alt="도박사 공격 4프레임 복귀" style="width: 184px; height: 184px; object-fit: contain; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">공격 4 · 복귀</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">팔을 거둬 돈다발을 허리 앞에 가볍게 듦, 앞 45°. 필드에서는 이 자세로 쉼</p>
+</div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_gambler_allin_coin_1.png?v=1" alt="올인 동전 1프레임 모로 선 동전" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_coin_2.png?v=1" alt="올인 동전 2프레임 반쯤 돈 동전" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_coin_3.png?v=1" alt="올인 동전 3프레임 앞면과 빛살" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_coin_4.png?v=1" alt="올인 동전 4프레임 금 조각" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 올인 (1배 동전)</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">32×32 4장 (모로 선 동전 → 반쯤 돈 동전 → 앞면과 빛살 → 금 조각). 도박 버튼(마나 결정 10개)을 눌러 1배가 나왔을 때 몸 가운데에서 한 번. 글씨·숫자는 띄우지 않음. 움직임은 job-skill-motion.html</p>
+</div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_gambler_allin_cash_1.png?v=1" alt="올인 돈다발 1프레임 지폐 한 장" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_cash_2.png?v=1" alt="올인 돈다발 2프레임 돈다발" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_cash_3.png?v=1" alt="올인 돈다발 3프레임 지폐가 튀어 오름" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_cash_4.png?v=1" alt="올인 돈다발 4프레임 지폐 조각" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 올인 (2배 돈다발)</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">32×32 4장 (지폐 한 장 → 돈다발 → 지폐가 튀어 오름 → 지폐 조각). 도박 버튼(마나 결정 10개)을 눌러 2배가 나왔을 때 몸 가운데에서 한 번. 글씨·숫자는 띄우지 않음. 움직임은 job-skill-motion.html</p>
+</div>
+<div style="background: #fff7e0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #e6c98a">
+<div style="height: 200px; border-radius: 8px; background: #eef0f3; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px; align-content: center; justify-content: center"><img data-noflip src="assets/effects/fx_gambler_allin_bag_1.png?v=1" alt="올인 돈주머니 1프레임 작은 주머니" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_bag_2.png?v=1" alt="올인 돈주머니 2프레임 불룩한 주머니" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_bag_3.png?v=1" alt="올인 돈주머니 3프레임 동전이 솟구침" style="width: 64px; height: 64px; image-rendering: pixelated"><img data-noflip src="assets/effects/fx_gambler_allin_bag_4.png?v=1" alt="올인 돈주머니 4프레임 동전이 흩어짐" style="width: 64px; height: 64px; image-rendering: pixelated"></div>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">특수공격 · 올인 (3배 돈주머니)</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">32×32 4장 (작은 주머니 → 불룩한 주머니 → 동전이 솟구침 → 동전이 흩어짐). 도박 버튼(마나 결정 10개)을 눌러 3배가 나왔을 때 몸 가운데에서 한 번. 글씨·숫자는 띄우지 않음. 움직임은 job-skill-motion.html</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('left');
+  var imgs = [].slice.call(document.querySelectorAll('.board img:not([data-noflip])'));
+  // 왼쪽 그림을 미리 불러 둬서 바꿀 때 깜빡이지 않게 한다.
+  var sets = imgs.map(function (img) {
+    var right = img.getAttribute('src');
+    var left = right.replace('.png', '_left.png');
+    var pre = new Image();
+    pre.src = left;
+    return { img: img, right: right, left: left, pre: pre };
+  });
+  function apply() {
+    sets.forEach(function (s) { s.img.src = box.checked ? s.left : s.right; });
+  }
+  box.addEventListener('change', apply);
+  apply(); // 새로고침 뒤에도 체크 상태와 그림을 맞춘다
+})();
+</script>
+</body>
+</html>

@@ -35,6 +35,7 @@ public class JobAttack : MonoBehaviour
     private const string DemolitionExpertId = "demolition_expert";
     private const string KillerId = "killer";
     private const string MagicianId = "magician";
+    private const string GamblerId = "gambler";
 
     // 헤드샷 (저격수): triggerValue번째로 맞힌 공격마다 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
@@ -178,6 +179,9 @@ public class JobAttack : MonoBehaviour
                 return true;
             case JewelerId:
                 value = $"처치 시 {job.triggerValue:0.##}% · 마나 결정 +{job.effectValue:0.##}";
+                return true;
+            case GamblerId:
+                value = $"배팅 {GambleBet} · 0~3배";
                 return true;
             case GeologistId:
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
@@ -338,6 +342,96 @@ public class JobAttack : MonoBehaviour
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
             EffectLibrary.Play(lib.jewelerAppraise, transform.position + new Vector3(0f, HarvestRise, 0f), 50, AppraiseFrameTimes);
+    }
+
+    // 올인 (도박사): 공격과 상관없이, 도박사를 고르면 뜨는 도박 버튼(UnitActions)을 누를 때마다 한 번.
+    // 마나 결정 GambleBet개를 걸고 그 0~3배를 받는다. 확률은 밸런스 시트 '특수공격 설명' (0배 90%, 1배 9.5%, 2배 0.09%, 3배 0.01%).
+    // 시트 확률을 더하면 99.6%라 남는 0.4%는 0배로 친다.
+    public const int GambleBet = 10;
+    private const float GambleTriple = 0.0001f;
+    private const float GambleDouble = 0.0009f;
+    private const float GambleSame = 0.095f;
+
+    // 이펙트 가운데 = 몸 가운데: 이펙트 아래 끝이 발밑에서 22px 위 (머리 위는 판매 버튼에 가린다. job-skill-motion.html)
+    private const float GambleRise = 22f / 109f;
+    private PooledEffect gambleFx;
+    private int gambleFxUse;
+    private Coroutine gambleDim;
+
+    public bool CanGamble => unit.JobData != null && unit.JobData.id == GamblerId;
+
+    // roll(0~1)이 어느 배수인지. 낮을수록 큰 배수.
+    private static int GambleMultiplier(float roll)
+    {
+        if (roll < GambleTriple)
+            return 3;
+        if (roll < GambleTriple + GambleDouble)
+            return 2;
+        return roll < GambleTriple + GambleDouble + GambleSame ? 1 : 0;
+    }
+
+    public void Gamble()
+    {
+        ManaCrystalManager mana = ManaCrystalManager.Instance;
+        if (!CanGamble || mana == null || GameManager.Instance.CurrentState != GameState.Playing)
+            return;
+
+        if (mana.CurrentCrystals < GambleBet)
+        {
+            GameMessage.Info("마나 결정이 부족합니다");
+            return;
+        }
+
+        if (!mana.SpendCrystals(GambleBet))
+            return;
+
+        EndGambleEffect(); // 연달아 누르면 앞 그림은 거두고 새로
+        int multiplier = GambleMultiplier(Random.value);
+        if (multiplier == 0)
+        {
+            GameMessage.Info("도박 실패");
+            return;
+        }
+
+        int won = GambleBet * multiplier;
+        mana.AddCrystals(won);
+        GameMessage.Info($"도박 {multiplier}배! 마나 결정 +{won}");
+
+        // 배수마다 다른 그림. 0배는 그림 없음. 시간은 감정(보석상)과 같고, 나오는 동안 도박사는 어두워진다.
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+        Sprite[] frames = multiplier == 1 ? lib.gamblerAllinCoin : multiplier == 2 ? lib.gamblerAllinCash : lib.gamblerAllinBag;
+        GameObject fx = EffectLibrary.Play(frames, transform.position + new Vector3(0f, GambleRise, 0f), 50, AppraiseFrameTimes);
+        if (fx == null)
+            return;
+        gambleFx = fx.GetComponent<PooledEffect>();
+        gambleFxUse = gambleFx.UseId;
+        gambleDim = StartCoroutine(DimWhileGambleEffect());
+    }
+
+    private System.Collections.IEnumerator DimWhileGambleEffect()
+    {
+        unit.SetDimmed(true);
+        float total = 0f;
+        foreach (float t in AppraiseFrameTimes)
+            total += t;
+        yield return new WaitForSeconds(total);
+        unit.SetDimmed(false);
+        gambleDim = null;
+    }
+
+    private void EndGambleEffect()
+    {
+        // 이펙트는 돌려 쓰므로 아직 같은 재생일 때만 거둔다.
+        if (gambleFx != null && gambleFx.UseId == gambleFxUse)
+            gambleFx.Release();
+        gambleFx = null;
+        if (gambleDim == null)
+            return;
+        StopCoroutine(gambleDim);
+        gambleDim = null;
+        unit.SetDimmed(false);
     }
 
     private void Update()

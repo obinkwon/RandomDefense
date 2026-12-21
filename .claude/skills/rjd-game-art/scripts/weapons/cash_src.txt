@@ -1,0 +1,20 @@
+﻿# 도박사 돈다발 (12x19칸, 2배). 0도 = 세움, 쥐는 곳 = 아래쪽 가운데. 오른쪽 줄무늬 = 지폐가 겹친 옆면, 가운데 = 띠지
+BBBBBBBBBBBB
+BllllllllwgB
+BlGGGGGGGwgB
+BlGggggGGwgB
+BlGgllgGGwgB
+BlGgllgGGwgB
+BlGggggGGwgB
+BlGGGGGGGwgB
+BwwwwwwwwwyB
+BwwwwwwwwwyB
+ByyyyyyyyyoB
+BlGGGGGGGwgB
+BlGggggGGwgB
+BlGgllgGGwgB
+BlGgllgGGwgB
+BlGggggGGwgB
+BlGGGGGGGwgB
+BgggggggggwB
+BBBBBBBBBBBB

@@ -31,7 +31,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 직업 유닛 · 움직임</p>
 <h1>직업별 공격 모션</h1>
-<p class="muted">직업마다 어떻게 공격하는지 게임과 같은 순서와 시간으로 보여 줘요. 쉴 때는 공격 4 자세로 서 있어요(마술사만 기본 자세).</p>
+<p class="muted">직업마다 어떻게 공격하는지 게임과 같은 순서와 시간으로 보여 줘요. 쉴 때는 공격 4 자세로 서 있어요.</p>
 </header>
 
 <div class="controls">
@@ -45,7 +45,7 @@ p{margin:0;line-height:1.6}
 
 <script>
 (function () {
-  // 새 직업은 여기에 추가한다. 그림은 assets/units/unit_<id>_attack1~4.png, _left.png
+  // 새 직업은 여기에 추가한다. 그림은 assets/units/unit_<id>_attack1~4.png, _left.png. 그림을 바꾸면 ver를 올린다(옛 그림이 남지 않게)
   var UNITS = [
     { id: "swordsman", name: "검사", attack: "한손검 내려 베기", steps: [
       ["준비", "검 든 손을 머리 옆으로 치켜듦"],
@@ -117,45 +117,51 @@ p{margin:0;line-height:1.6}
       ["들어 올리기", "두 손으로 총을 들어 올리는 중 (앞 아래 15°)"],
       ["조준", "총을 수평으로 들어 적을 조준"],
       ["발사", "반동으로 총구가 위로 튄 순간"],
-      ["쉬는 자세", "총구를 앞 아래 30°로 내림"]
+      ["복귀", "총구를 앞 아래 30°로 내림"]
     ] },
     { id: "beekeeper", name: "양봉가", attack: "벌통을 열어 벌떼를 풀어놓음", steps: [
       ["준비", "벌통을 안은 채 몸을 숙임"],
       ["뚜껑 열기", "앞손으로 뚜껑을 들어 올림"],
       ["풀어놓기", "열린 벌통을 적 쪽으로 내밀어 벌이 날아감"],
-      ["쉬는 자세", "뚜껑 닫은 벌통을 가슴에 안음"]
+      ["복귀", "뚜껑 닫은 벌통을 가슴에 안음"]
     ] },
     { id: "demolition_expert", name: "폭파 전문가", attack: "다이너마이트에 불을 붙여 던짐", steps: [
       ["들고 있기", "불 붙은 묶음을 앞손으로 허리 옆에 듦"],
       ["앞으로 내밀기", "앞손을 뻗어 묶음을 들어 올림"],
       ["던지기", "손을 펴서 툭, 묶음이 앞으로 날아감"],
-      ["쉬는 자세", "던진 뒤 빈손으로 팔을 내림"]
+      ["복귀", "던진 뒤 빈손으로 팔을 내림"]
     ] },
     { id: "killer", name: "킬러", attack: "우산 끝으로 펜싱처럼 찌르기", steps: [
       ["준비", "앞손으로 우산을 허리 옆에 수평으로 당김"],
       ["내밀기", "앞손을 어깨 높이로 내밂"],
       ["찌르기", "앞발을 내디디며 팔을 쭉 뻗어 찌름"],
-      ["쉬는 자세", "우산을 앞 아래 30°로 내림"]
+      ["복귀", "우산을 앞 아래 30°로 내림"]
     ] },
     { id: "seed_researcher", name: "종자 연구원", attack: "종자 발사기로 씨앗 발사", steps: [
       ["겨누기", "팔을 당겨 발사기를 수평으로 겨눔"],
       ["발사", "팔을 뻗고 총구에서 씨앗이 나감"],
       ["반동", "총구가 위로 들리고 씨앗이 더 날아감"],
-      ["쉬는 자세", "발사기를 앞 아래 30°로 내림"]
+      ["복귀", "발사기를 앞 아래 30°로 내림"]
     ] },
-    { id: "magician", rest: "idle", name: "마술사", attack: "카드 앞으로 날리기", steps: [
-      ["준비", "앞손을 얼굴 옆으로 들어 카드를 뒤로 젖힘"],
+    { id: "magician", ver: 3, name: "마술사", attack: "카드 앞으로 날리기", steps: [
       ["휘두름", "팔을 어깨 높이로 휘둘러 카드가 앞 45°"],
       ["던짐", "팔을 쭉 뻗고 카드를 손끝에서 놓기 직전"],
-      ["날아감", "팔은 뻗은 채 빈손, 카드가 앞으로 날아감"]
+      ["날아감", "팔은 뻗은 채 빈손, 카드가 앞으로 날아감"],
+      ["복귀", "앞손을 얼굴 옆으로 들어 카드를 뒤로 젖힘"]
+    ] },
+    { id: "gambler", ver: 3, name: "도박사", attack: "돈다발로 후려치기", steps: [
+      ["준비", "앞손을 머리 옆으로 치켜들고 돈다발을 뒤로 젖힘"],
+      ["휘두름", "팔을 어깨 높이로 휘둘러 돈다발이 앞 45°"],
+      ["후려침", "팔을 쭉 뻗어 돈다발로 후려침"],
+      ["복귀", "돈다발을 허리 앞에 가볍게 듦"]
     ] }
   ];
   var DURATIONS = [0.08, 0.06, 0.14, 0.10];
 
   var $ = function (id) { return document.getElementById(id); };
 
-  function src(id, frame, left) {
-    return 'assets/units/unit_' + id + '_attack' + frame + (left ? '_left' : '') + '.png';
+  function src(u, pose, left) {
+    return "assets/units/unit_" + u.id + "_" + pose + (left ? "_left" : "") + ".png" + (u.ver ? "?v=" + u.ver : "");
   }
 
   // 그림을 미리 불러 둬서 첫 재생 때 깜빡이지 않게 한다.
@@ -163,7 +169,7 @@ p{margin:0;line-height:1.6}
   var players = UNITS.map(function (u) {
     for (var f = 1; f <= 4; f++) [false, true].forEach(function (left) {
       var im = new Image();
-      im.src = src(u.id, f, left);
+      im.src = src(u, "attack" + f, left);
       cache.push(im);
     });
     var cell = document.createElement('div');
@@ -207,11 +213,9 @@ p{margin:0;line-height:1.6}
     }
 
     players.forEach(function (p) {
-      // rest: "idle" 직업은 공격 4가 날아가는 그림이라, 공격이 끝나면 기본 자세로 쉰다
-      var resting = t >= acc && p.unit.rest === "idle";
-      var url = resting ? "assets/units/unit_" + p.unit.id + "_idle" + ($("left").checked ? "_left" : "") + ".png" : src(p.unit.id, frame, $("left").checked);
+      var url = src(p.unit, "attack" + frame, $("left").checked);
       if (url !== p.shown) { p.img.src = url; p.shown = url; }
-      p.items.forEach(function (li, i) { li.classList.toggle("on", !resting && i === frame - 1); });
+      p.items.forEach(function (li, i) { li.classList.toggle("on", i === frame - 1); });
     });
     requestAnimationFrame(tick);
   }

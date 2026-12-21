@@ -165,4 +165,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d71dcbf51763ef3664c22dda5525f20b, type: 3}
   - {fileID: 21300000, guid: 3821ffd545f7b09ff7f6180a404db735, type: 3}
   - {fileID: 21300000, guid: 60a8ff01434e4f6b0eb50cd667e0e5cf, type: 3}
+  gamblerAllinCoin:
+  - {fileID: 21300000, guid: cc3fe91231fa474281f7e3b4cb55ec8f, type: 3}
+  - {fileID: 21300000, guid: 29b10ac805aa41b2a1664b9b6c1ec181, type: 3}
+  - {fileID: 21300000, guid: 26c7cdebd3814d0183abd1e75f7d00d9, type: 3}
+  - {fileID: 21300000, guid: 70e6ff2b20d742fe85ae1b46fbdc6d3c, type: 3}
+  gamblerAllinCash:
+  - {fileID: 21300000, guid: 64d4fa1b82ab47b1bca934733a7433a2, type: 3}
+  - {fileID: 21300000, guid: b3bc82214ed247a088c11d0bdb438ee9, type: 3}
+  - {fileID: 21300000, guid: 646f028bd95542cd88227aa3e81fa66b, type: 3}
+  - {fileID: 21300000, guid: 4f7b08f135a64a338cbe495076d57afd, type: 3}
+  gamblerAllinBag:
+  - {fileID: 21300000, guid: fd6c52974a60408bb643d585b64b7b62, type: 3}
+  - {fileID: 21300000, guid: c69c239e2edf49358a58a3e8f613a5d6, type: 3}
+  - {fileID: 21300000, guid: ed291d3ab3834180b6d3485fad5a3c43, type: 3}
+  - {fileID: 21300000, guid: 6066b47af9fc4070ae96cc12b528b38d, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

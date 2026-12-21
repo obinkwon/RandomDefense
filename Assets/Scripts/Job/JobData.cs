@@ -74,7 +74,7 @@ public class JobData : ScriptableObject
     [Tooltip("공격 1~4. 필드에서는 4(쉬는 자세)-1-2-3-4 순서로 반복한다")]
     public Sprite[] attackFrames;
 
-    [Tooltip("켜면 쉬는 자세로 공격 4 대신 기본 이미지를 쓴다 (마술사: 공격 4는 카드가 날아가는 장면)")]
+    [Tooltip("켜면 쉬는 자세로 공격 4 대신 기본 이미지를 쓴다. 지금은 켠 직업이 없다")]
     public bool restWithIdle;
 
     // 공격하지 않을 때 필드에서 보이는 그림: 공격 마지막 장. 공격 그림이 없거나 restWithIdle이면 기본 이미지.

@@ -133,6 +133,36 @@ p{margin:0;line-height:1.6}
       ["걸림", "링 3개가 서로 엇갈려 걸려 몸을 묶음. 속박 동안 유지 (가장 센 장)", 1.3],
       ["풀림", "링이 끊어져 작은 조각만 흩어지며 사라짐", 0.15]
     ] },
+    { id: "gambler_allin_coin", name: "도박사 · 올인 (1배 동전)", unit: "unit_gambler_attack4.png", icon: "icon_skill_allin.png", time: 0.12, ver: 1, dim: true,
+      ew: 32, eh: 32, dx: 0, dy: -60.5,
+      skill: "도박 버튼으로 마나 결정 10개를 걸고 0~3배를 받음. 1배가 나온 순간 한 번 나옴",
+      note: "32×32 4장을 몸 가운데 제자리에서 바꿔 보여 줌 (머리 위는 판매 버튼에 가림). 나오는 동안 도박사는 밝기 50%로 어두워짐. 1배 동전, 2배 돈다발, 3배 돈주머니로 배수를 구별. 0배는 그림 없음. 글씨·숫자는 띄우지 않음",
+      steps: [
+      ["모로 선 동전", "모로 선 동전이 몸 가운데에서 튀어 오름"],
+      ["반쯤 돈 동전", "동전이 돌며 반쯤 보임"],
+      ["앞면과 빛살", "앞면이 보이며 짧은 빛살이 퍼짐 (가장 밝은 장)"],
+      ["금 조각", "작은 금 조각만 흩어지며 사라짐", 0.3]
+    ] },
+    { id: "gambler_allin_cash", name: "도박사 · 올인 (2배 돈다발)", unit: "unit_gambler_attack4.png", icon: "icon_skill_allin.png", time: 0.12, ver: 1, dim: true,
+      ew: 32, eh: 32, dx: 0, dy: -60.5,
+      skill: "도박 버튼으로 마나 결정 10개를 걸고 0~3배를 받음. 2배가 나온 순간 한 번 나옴",
+      note: "32×32 4장을 몸 가운데 제자리에서 바꿔 보여 줌 (머리 위는 판매 버튼에 가림). 나오는 동안 도박사는 밝기 50%로 어두워짐. 1배 동전, 2배 돈다발, 3배 돈주머니로 배수를 구별. 0배는 그림 없음. 글씨·숫자는 띄우지 않음",
+      steps: [
+      ["지폐 한 장", "몸 가운데에 지폐 한 장이 나타남"],
+      ["돈다발", "띠지로 묶은 돈다발이 됨"],
+      ["지폐가 튀어 오름", "지폐가 양옆 위로 튀어 오름 (가장 큰 장)"],
+      ["지폐 조각", "작은 지폐 조각만 흩어지며 사라짐", 0.3]
+    ] },
+    { id: "gambler_allin_bag", name: "도박사 · 올인 (3배 돈주머니)", unit: "unit_gambler_attack4.png", icon: "icon_skill_allin.png", time: 0.12, ver: 1, dim: true,
+      ew: 32, eh: 32, dx: 0, dy: -60.5,
+      skill: "도박 버튼으로 마나 결정 10개를 걸고 0~3배를 받음. 3배가 나온 순간 한 번 나옴",
+      note: "32×32 4장을 몸 가운데 제자리에서 바꿔 보여 줌 (머리 위는 판매 버튼에 가림). 나오는 동안 도박사는 밝기 50%로 어두워짐. 1배 동전, 2배 돈다발, 3배 돈주머니로 배수를 구별. 0배는 그림 없음. 글씨·숫자는 띄우지 않음",
+      steps: [
+      ["작은 주머니", "몸 가운데에 작은 돈주머니가 나타남"],
+      ["불룩한 주머니", "주머니가 불룩해지고 금화가 보임"],
+      ["동전이 솟구침", "금화 5개가 위로 솟구침 (가장 큰 장)"],
+      ["동전이 흩어짐", "작은 금화만 사방으로 흩어지며 사라짐", 0.3]
+    ] },
     { id: "sniper_headshot", name: "저격수 · 헤드샷", unit: "enemy_slime_idle.png", target: "슬라임 (맞는 적)", icon: "icon_skill_headshot.png", time: 0.1, ver: 1,
       ew: 32, eh: 32, dx: 0, dy: -16.5, hp: 58,
       skill: "3번째 공격마다 피해 2배. 그 공격이 맞는 순간 한 번 나옴",
@@ -358,6 +388,7 @@ p{margin:0;line-height:1.6}
       p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
       p.backs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });
       if (p.e.tint === 'slow') p.unit.style.filter = frame >= 0 ? 'url(#slow-tint)' : '';
+      if (p.e.dim) p.unit.style.filter = frame >= 0 ? "brightness(0.5)" : "";
       if ((p.e.tint === 'corrode' || p.e.tint === 'break') && p.hp) p.hp.style.borderColor = frame >= 0 ? (p.e.tint === 'break' ? '#F0902C' : '#8CD838') : '';
       if (p.hp) p.hp.classList.add('on');
       if (p.txt) p.txt.classList.toggle('on', p.e.float ? frame === 0 : frame >= 0);

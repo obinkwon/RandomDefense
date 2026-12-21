@@ -1,0 +1,13 @@
+{
+  "job": "gambler",
+  "weapon": "cash",
+  "hands": "대기·공격 모두 앞손 한 손. 뒷손은 내림(금팔찌는 뒷손만)",
+  "note": "2026-12-21. 머리: 기본 몸 (48,56) 176x104 pixen(주황 올백+선글라스, 얼굴 그대로). 그 머리를 붙인 h1을 (48,56) 176x184 pixen으로 옷 입힘(dress). 목 아래만 자른 옷은 셔츠가 끝까지 열리고 바깥선이 사라져 버림. 팔: dress를 (56,40) 176x200으로 잘라 pixen 빈 주먹(q_a1 들기, q_a3 뻗기, q_a4 덜 뻗기). 공격2·4 주먹은 공격3 주먹 28x28을 옮겨 붙임. 대기는 앞팔이 이미 굽은 공격4 그림을 넣어야 앞팔로 나옴(기본 자세에서 시키면 뒷팔을 올림), 앞팔에 생긴 팔찌와 남는 손은 지움. 돈다발은 weapons/cash_src.txt(12x19칸, 2배). 대기만 hand.ps1로 주먹을 돈다발 위에 덮음. 공격1~4는 돈다발이 맨 앞이고 주먹은 그 뒤에 가려짐(사용자 결정, hand.ps1 쓰지 않음). 공격1은 돈다발이 머리보다도 앞이고, 왼쪽에 남는 손 조각(x 166~169, y 110~131)은 검정으로. 마지막에 머리·몸·발을 dress 픽셀로 되돌림. 얼굴 그림은 돈다발이 안 걸리게 dress에서 자름. 마지막에 evenline.ps1로 바깥 테두리를 4px로 맞추고 앞쪽 샌들 바닥(y 226~227)을 검정으로. pixen 11회, 버린 것 4.",
+  "frames": [
+    { "name": "idle", "src": "f_i.png", "out": "ni.png", "angle": 80, "grip": [140, 156], "mode": "front" },
+    { "name": "attack1", "src": "q_a1.png", "out": "n1.png", "angle": 330, "grip": [182, 111], "mode": "front" },
+    { "name": "attack2", "src": "f_a2.png", "out": "n2.png", "angle": 45, "grip": [190, 162], "mode": "front" },
+    { "name": "attack3", "src": "q_a3.png", "out": "n3.png", "angle": 100, "grip": [198, 160], "mode": "front" },
+    { "name": "attack4", "src": "f_a4.png", "out": "n4.png", "angle": 45, "grip": [185, 168], "mode": "front" }
+  ]
+}

@@ -35,7 +35,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: af14c1f6b9e94f6f96ec6f822d867fb4, type: 3}
   - {fileID: 21300000, guid: b5271f6f45f84094b09797bdae2e99a3, type: 3}
   - {fileID: 21300000, guid: 3167d0354f3d40f6b9784dc448531a1d, type: 3}
-  restWithIdle: 1
+  restWithIdle: 0
   skillName: "\ub9c1 \uc5f0\uacb0 \ub9c8\uc220"
   skillDescription: "\ub9de\uc740 \uc801 1.5\ucd08\ub3d9\uc548 \uc18d\ubc15 (\uc911\ucca9\ubd88\uac00)"
   skillIcon: {fileID: 21300000, guid: d86113cc276357652154182766abef71, type: 3}

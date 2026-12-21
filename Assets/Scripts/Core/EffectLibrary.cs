@@ -83,6 +83,12 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] magicianLink;
     [Tooltip("magician_link_back: 링의 몸 뒤쪽. 앞쪽과 같은 자리·시간, 적 몸 뒤")]
     public Sprite[] magicianLinkBack;
+    [Tooltip("gambler_allin_coin: 올인(도박 버튼) 1배, 도박사 몸 가운데. 모로 선 동전 → 반쯤 돈 동전 → 앞면과 빛살 → 금 조각 (32×32, 아래 가운데 기준, 0.12·0.12·0.12·0.3초)")]
+    public Sprite[] gamblerAllinCoin;
+    [Tooltip("gambler_allin_cash: 올인 2배. 지폐 → 돈다발 → 지폐가 튀어 오름 → 지폐 조각 (자리·시간은 1배와 같음)")]
+    public Sprite[] gamblerAllinCash;
+    [Tooltip("gambler_allin_bag: 올인 3배. 작은 주머니 → 불룩한 주머니 → 금화가 솟구침 → 금화가 흩어짐 (자리·시간은 1배와 같음)")]
+    public Sprite[] gamblerAllinBag;
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 
