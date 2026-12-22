@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>적 피격 번쩍임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:1000px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 8px;font-size:28px}
+h2{margin:0;font-size:18px}
+p{margin:0;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.controls label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.controls input[type=range]{width:130px}
+.controls button{font:inherit;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);cursor:pointer}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.grid .box{align-items:center}
+.stage{position:relative;overflow:hidden;border-radius:8px;background:#fff center/109px 109px;image-rendering:pixelated}
+.grass .stage{background-image:url(assets/maps/map_grass_1.png)}
+.dark .stage{background:#30343b}
+.lane{width:100%;height:240px}
+.grid .stage{width:256px;height:270px;cursor:pointer}
+.unit{position:absolute;left:0;top:0;width:0;height:0}
+.unit img{position:absolute;image-rendering:pixelated;max-width:none}
+.hp{position:absolute;background:url(assets/ui/ui_hp_bar_back.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+.hp i{position:absolute;left:4.1667%;top:20%;height:60%;background:url(assets/ui/ui_hp_bar_fill.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="slow-tint" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.2294 0.2672 0.0270 0 0 0.2091 0.8533 0.0710 0 0 0.2640 0.8881 0.2397 0 0 0 0 0 1 0"></feColorMatrix></filter>
+<!-- 피격: 검은 외곽선(밝기 0)은 남기고 나머지 칸만 번쩍임 색을 섞는다.
+     게임 셰이더와 같은 계산: mask = saturate(밝기 * 40), rgb = lerp(rgb, 번쩍임 색, 세기 * mask) (Assets/Art/Shaders/EnemyHit.shader). 밝기는 EnemySlow와 같은 식, 리니어 색 기준 -->
+<filter id="hit-flash" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB">
+<feColorMatrix id="hitColor" in="SourceGraphic" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8.504 28.608 2.888 0 0" result="mask"></feColorMatrix>
+<feComposite in="mask" in2="SourceGraphic" operator="in" result="body"></feComposite>
+<feComponentTransfer in="body" result="flash"><feFuncA id="hitPower" type="linear" slope="0.85"></feFuncA></feComponentTransfer>
+<feMerge><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="flash"></feMergeNode></feMerge>
+</filter>
+</svg>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 적 유닛 · 움직임</p>
+<h1>적 피격 번쩍임</h1>
+<p class="muted">맞는 순간 검은 외곽선은 그대로 두고 몸만 잠깐 빨갛게 번쩍여요. 처음 값이 게임 값이에요 (빨강, 0.06초, 간격 0.2초, 세기 0.85). 모든 적과 보스가 같이 쓰고, 새 그림은 없어요. 느려진 적도 번쩍인 뒤 하늘색으로 돌아가요. 처치될 때는 번쩍이지 않고 처치 이펙트만 나와요.</p>
+</header>
+
+<div class="controls">
+  <label>번쩍임 시간 <input id="time" type="range" min="0.03" max="0.2" step="0.01" value="0.06"> <span id="timeText"></span>초</label>
+  <label>다시 번쩍이는 간격 <input id="gap" type="range" min="0" max="0.6" step="0.05" value="0.2"> <span id="gapText"></span>초</label>
+  <label>세기 <input id="power" type="range" min="0.3" max="1" step="0.05" value="0.85"> <span id="powerText"></span></label>
+  <label>1초에 맞는 횟수 <input id="rate" type="range" min="0" max="12" step="0.5" value="2"> <span id="rateText"></span>번</label>
+  <label>색 <select id="color"><option value="1 1 1">흰색</option><option value="1 0.133 0.090" selected>빨강</option><option value="1 0.638 0.117">노랑</option></select></label>
+  <label>배경 <select id="back"><option value="grass">잔디</option><option value="white">흰색</option><option value="dark">어두운 색</option></select></label>
+  <label><input id="slowed" type="checkbox"> 느려진 적으로 보기</label>
+  <label><input id="off" type="checkbox"> 번쩍임 끄고 비교</label>
+  <label><input id="slow" type="checkbox"> 느리게 보기 (0.25배)</label>
+  <button id="hitAll" type="button">모두 한 대 때리기</button>
+</div>
+
+<div id="boards" class="grass" style="display:flex;flex-direction:column;gap:16px">
+  <section class="box">
+    <h2>게임 크기로 여럿이 걸어갈 때</h2>
+    <p class="muted">1칸 = 109px 크기예요. '1초에 맞는 횟수'를 올리면 여러 직업이 한꺼번에 때릴 때 눈이 어지럽지 않은지 볼 수 있어요.</p>
+    <div class="stage lane" id="lane"></div>
+  </section>
+  <p class="muted">아래는 적마다 크게 본 모습이에요. 적을 누르면 한 대 맞아요. 횟수를 0으로 두면 누를 때만 맞아요.</p>
+  <div class="grid" id="grid"></div>
+</div>
+</main>
+
+<script>
+(function () {
+  // 새 적은 여기에 추가한다. 그림은 assets/units/enemy_<id>_move1~4.png
+  // size: 원본 그림 크기, top·foot: 그림 속 머리 끝·발밑 높이(px), game: 게임 크기 배율, hop: 도약·공중 장에서만 앞으로 감
+  var ENEMIES = [
+    { id: "slime", name: "슬라임", size: 256, top: 135, foot: 230, game: 0.55, hop: true },
+    { id: "goblin", name: "고블린", size: 256, top: 87, foot: 230, game: 0.55 },
+    { id: "orc", name: "오크", size: 256, top: 76, foot: 230, game: 0.55 },
+    { id: "skeleton", name: "스켈레톤", size: 256, top: 74, foot: 230, game: 0.55 },
+    { id: "slime_king", name: "슬라임 킹 (보스)", size: 384, top: 170, foot: 344, game: 0.51, boss: true, hop: true },
+    { id: "goblin_chief", name: "고블린 족장 (보스)", size: 384, top: 48, foot: 340, game: 0.51, boss: true },
+    { id: "orc_chief", name: "오크 대장 (보스)", size: 384, top: 65, foot: 340, game: 0.51, boss: true },
+    { id: "lich", name: "리치 (보스)", size: 384, top: 92, foot: 340, game: 0.51, boss: true }
+  ];
+  var FRAME = 0.1, DEATH = 0.4, REST = 0.6, HITS = 25; // HITS: 처치까지 맞는 횟수
+  var $ = function (id) { return document.getElementById(id); };
+  var units = [];
+
+  function make(tag, cls, parent) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    parent.appendChild(el);
+    return el;
+  }
+
+  function images(parent, count, src, size, left, top) {
+    var list = [];
+    for (var i = 1; i <= count; i++) {
+      var img = make('img', '', parent);
+      img.alt = '';
+      img.src = src + i + '.png';
+      img.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + left + 'px;top:' + top + 'px;visibility:hidden';
+      list.push(img);
+    }
+    return list;
+  }
+
+  function show(list, frame) {
+    list.forEach(function (img, i) { img.style.visibility = i === frame ? 'visible' : 'hidden'; });
+  }
+
+  // 발밑이 (0, 0)인 적 하나. scale: 원본 그림 대비 크기
+  function addUnit(e, stage, scale, x, y, walk) {
+    var root = make('div', 'unit', stage);
+    var cell = 109 * scale / e.game; // 게임 1칸에 해당하는 px
+    var body = make('div', '', root);
+    var u = { e: e, root: root, body: body, x: x, y: y, walk: walk, cell: cell, width: stage.clientWidth,
+      t: Math.random() * 0.4, hp: 1, flash: 0, cool: 0, wait: Math.random(), dead: -1, look: '' };
+    u.frames = images(body, 4, 'assets/units/enemy_' + e.id + '_move', e.size * scale, -e.size * scale / 2, -e.foot * scale);
+    var middle = (e.top - e.foot) * scale / 2, fx = cell * 128 / 109;
+    u.death = images(root, 4, 'assets/effects/fx_enemy_death_', fx, -fx / 2, middle - fx / 2);
+    // 보스는 게임에서 머리 위 체력바가 없다 (화면 위 큰 바)
+    if (!e.boss) {
+      var w = cell * 24 / 45, h = cell * 5 / 45;
+      u.bar = make('div', 'hp', root);
+      u.bar.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + (-w / 2) + 'px;top:' + ((e.top - e.foot) * scale - cell * 0.07 - h) + 'px';
+      u.fill = make('i', '', u.bar);
+    }
+    units.push(u);
+    return u;
+  }
+
+  // 게임의 Enemy.TakeDamage 자리
+  function hit(u) {
+    if (u.dead >= 0) return;
+    u.hp -= 1 / HITS;
+    if (u.hp <= 0.0001) { u.hp = 0; u.dead = 0; u.flash = 0; return; } // 처치: 번쩍이지 않음
+    if (u.cool > 0) return;
+    u.flash = Number($('time').value);
+    u.cool = Number($('gap').value);
+  }
+
+  function step(u, dt, rate) {
+    u.t = (u.t + dt) % (FRAME * 4);
+    u.flash = Math.max(0, u.flash - dt);
+    u.cool = Math.max(0, u.cool - dt);
+
+    if (u.dead >= 0) {
+      u.dead += dt;
+      if (u.dead >= DEATH + REST) { u.dead = -1; u.hp = 1; u.cool = 0; }
+    } else if (rate > 0) {
+      u.wait -= dt * rate;
+      while (u.wait <= 0) { hit(u); u.wait += 0.5 + Math.random(); } // 평균 1초에 rate번, 간격은 조금씩 다르게
+    }
+
+    var frame = Math.min(3, Math.floor(u.t / FRAME));
+    if (u.walk && u.dead < 0) {
+      var factor = u.e.hop ? (frame === 1 || frame === 2 ? 2 : 0) : 1;
+      u.x += dt * 60 * factor * ($('slowed').checked ? 0.5 : 1);
+      if (u.x > u.width + 110) u.x = -110;
+    }
+    u.root.style.transform = 'translate(' + Math.round(u.x) + 'px,' + Math.round(u.y) + 'px)';
+
+    show(u.frames, u.dead < 0 ? frame : -1);
+    show(u.death, u.dead >= 0 && u.dead < DEATH ? Math.floor(u.dead / 0.1) : -1);
+    if (u.bar) {
+      u.bar.style.visibility = u.dead < 0 ? 'visible' : 'hidden';
+      u.fill.style.width = 91.6667 * u.hp + '%';
+    }
+
+    // 우선순위: 피격 > 느려짐 > 기본
+    var look = u.flash > 0 && !$('off').checked ? 'url(#hit-flash)' : $('slowed').checked ? 'url(#slow-tint)' : '';
+    if (look !== u.look) { u.body.querySelectorAll('img').forEach(function (img) { img.style.filter = look; }); u.look = look; }
+  }
+
+  ENEMIES.forEach(function (e, i) {
+    addUnit(e, $('lane'), e.game, 60 + i * 135, e.boss ? 215 : 200, true);
+    var box = make('div', 'box', $('grid'));
+    make('h2', '', box).textContent = e.name;
+    var stage = make('div', 'stage', box);
+    var u = addUnit(e, stage, e.boss ? 0.68 : 1, 128, 245, false);
+    stage.addEventListener('click', function () { hit(u); });
+  });
+
+  function settings() {
+    $('timeText').textContent = Number($('time').value).toFixed(2);
+    $('gapText').textContent = Number($('gap').value).toFixed(2);
+    $('powerText').textContent = Number($('power').value).toFixed(2);
+    $('rateText').textContent = $('rate').value;
+    var c = $('color').value.split(' ');
+    $('hitColor').setAttribute('values', '0 0 0 0 ' + c[0] + ' 0 0 0 0 ' + c[1] + ' 0 0 0 0 ' + c[2] + ' 8.504 28.608 2.888 0 0');
+    $('hitPower').setAttribute('slope', $('power').value);
+    $('boards').className = $('back').value;
+  }
+  ['time', 'gap', 'power', 'rate', 'color', 'back'].forEach(function (id) { $(id).addEventListener('input', settings); });
+  $('hitAll').addEventListener('click', function () { units.forEach(hit); });
+  window.addEventListener('resize', function () { units.forEach(function (u) { if (u.walk) u.width = $('lane').clientWidth; }); });
+  settings();
+
+  var last = performance.now();
+  function tick(now) {
+    var dt = Math.min(0.1, (now - last) / 1000) * ($('slow').checked ? 0.25 : 1);
+    last = now;
+    var rate = Number($('rate').value);
+    units.forEach(function (u) { step(u, dt, rate); });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

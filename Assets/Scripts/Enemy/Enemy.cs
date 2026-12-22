@@ -39,6 +39,13 @@ public class Enemy : MonoBehaviour
     private PooledEffect bindBack;
     public bool IsBound => bindTimer > 0f;
 
+    // 피격 번쩍임 (적 공통): 체력이 닳을 때 몸을 잠깐 빨갛게 보인다. HitFlashGap초 안에 또 맞으면 번쩍이지 않는다.
+    // 처치될 때와 보호막이 다 막았을 때는 번쩍이지 않는다. 미리보기는 enemy-hit-motion.html.
+    private const float HitFlashTime = 0.06f;
+    private const float HitFlashGap = 0.2f; // 번쩍이기 시작한 때부터 센다
+    private float hitFlashTimer;
+    private float hitFlashWait;
+
     // 적은 풀에서 돌려 쓰므로 같은 오브젝트가 다른 적이 될 수 있다. 나올 때마다 새 번호를 받는다.
     private static int nextSpawnId;
     public int SpawnId { get; private set; }
@@ -139,6 +146,7 @@ public class Enemy : MonoBehaviour
         // 풀에서 다시 쓰는 적이면 지난번 상태를 지운다.
         slowRate = 1f;
         slowTimer = 0f;
+        hitFlashTimer = hitFlashWait = 0f;
         bindTimer = bindAge = 0f;
         bindFront = bindBack = null;
         breakRate = breakTimer = 0f;
@@ -257,13 +265,15 @@ public class Enemy : MonoBehaviour
         if (waypoints == null || waypoints.Length == 0)
             return;
 
+        UpdateHitFlash(); // 속박 중에도 시간은 간다
+
         if (slowTimer > 0f)
         {
             slowTimer -= Time.deltaTime;
             if (slowTimer <= 0f)
             {
                 slowRate = 1f;
-                UpdateSlowLook();
+                UpdateBodyLook();
             }
         }
 
@@ -386,6 +396,8 @@ public class Enemy : MonoBehaviour
             return;
         }
 
+        FlashHit();
+
         if (enemyData.rageAtHalfHp && !raged && currentHp <= maxHp * 0.5f)
             Rage();
         if (enemyData.guardAtHalfHp && !guarded && currentHp <= maxHp * 0.5f)
@@ -398,7 +410,7 @@ public class Enemy : MonoBehaviour
     {
         guarded = true;
         spriteRenderer.color = GuardTint;
-        UpdateSlowLook();
+        UpdateBodyLook();
 
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib == null)
@@ -523,7 +535,7 @@ public class Enemy : MonoBehaviour
         raged = true;
         moveSpeed *= enemyData.rageSpeedMultiplier;
         spriteRenderer.color = RageTint;
-        UpdateSlowLook();
+        UpdateBodyLook();
 
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib == null)
@@ -565,15 +577,46 @@ public class Enemy : MonoBehaviour
             slowTimer = duration;
 
         slowRate = rate;
-        UpdateSlowLook();
+        UpdateBodyLook();
     }
 
-    // 느려진 동안 몸을 하늘색으로 보인다. 분노·철벽 중인 보스는 느려져도 그 색(붉은색·쇠 회색) 그대로 둔다.
-    private void UpdateSlowLook()
+    private void FlashHit()
+    {
+        if (hitFlashWait > 0f)
+            return;
+
+        hitFlashTimer = HitFlashTime;
+        hitFlashWait = HitFlashGap;
+        UpdateBodyLook();
+    }
+
+    private void UpdateHitFlash()
+    {
+        if (hitFlashWait > 0f)
+            hitFlashWait -= Time.deltaTime;
+
+        if (hitFlashTimer <= 0f)
+            return;
+
+        hitFlashTimer -= Time.deltaTime;
+        if (hitFlashTimer <= 0f)
+            UpdateBodyLook();
+    }
+
+    // 몸 재질을 고른다: 피격(빨강) > 느려짐(하늘색) > 기본.
+    // 분노·철벽 중인 보스는 느려져도 그 색(붉은색·쇠 회색) 그대로 둔다.
+    private void UpdateBodyLook()
     {
         EffectLibrary lib = EffectLibrary.Instance;
-        bool show = IsSlowed && !raged && !guarded && lib != null && lib.enemySlow != null;
-        spriteRenderer.sharedMaterial = show ? lib.enemySlow : baseMaterial;
+        Material look = baseMaterial;
+        if (lib != null)
+        {
+            if (hitFlashTimer > 0f && lib.enemyHit != null)
+                look = lib.enemyHit;
+            else if (IsSlowed && !raged && !guarded && lib.enemySlow != null)
+                look = lib.enemySlow;
+        }
+        spriteRenderer.sharedMaterial = look;
     }
 
     // 곡괭이 깨기. percent: 받는 물리 피해 증가(20 = +20%), duration: 초. 걸려 있는 동안 다시 맞으면 시간만 처음부터 (%는 늘지 않음).
