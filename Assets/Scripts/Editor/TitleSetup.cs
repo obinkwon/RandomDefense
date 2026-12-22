@@ -9,7 +9,7 @@ using UnityEngine.UI;
 // 홈 화면(Title.unity)을 만든다. 다시 실행하면 덮어쓴다.
 // 세로형 (기준 720×1560 = Design/Preview/title-preview.html × 1.6).
 // 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 버튼.
-// 오른쪽 위 톱니(Button_Settings) → 설정 창(배경음·효과음, 스토리 다시 보기). 게임 중 설정 창(HudSetup)과 같은 모양.
+// 오른쪽 위 톱니(Button_Settings) → 설정 창(배경음·효과음, 이펙트, 스토리 다시 보기). 게임 중 설정 창(HudSetup)과 같은 모양.
 // 그 위를 첫 실행용 오프닝 스토리 화면(Art/Sprites/Story/story_1~4, 미리보기 story-preview.html × 1.6)이 덮는다.
 public static class TitleSetup
 {
@@ -139,7 +139,7 @@ public static class TitleSetup
         public Button replay;
     }
 
-    // 설정 창: 어두운 막 + frame_panel 640×560(미리보기 400×350), 제목 "설정", 오른쪽 위 닫기, 배경음·효과음 슬라이더, 아래 "스토리 다시 보기".
+    // 설정 창: 어두운 막 + frame_panel 640×656(미리보기 400×410), 제목 "설정", 오른쪽 위 닫기, 배경음·효과음 슬라이더, 이펙트 ON/OFF, 아래 "스토리 다시 보기".
     // 게임 중 설정 창(HudSetup.BuildSettings)과 같은 크기·자리. 처음엔 꺼 둔다.
     private static SettingsParts BuildSettings(RectTransform root)
     {
@@ -159,7 +159,7 @@ public static class TitleSetup
         panel.raycastTarget = true;
         RectTransform panelRect = panel.rectTransform;
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(640, 560);
+        panelRect.sizeDelta = new Vector2(640, 656);
         panel.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/UI/frame_panel.png");
         panel.type = Image.Type.Tiled;
         panel.pixelsPerUnitMultiplier = 1f / 3.2f;
@@ -181,7 +181,7 @@ public static class TitleSetup
         Anchor(close, new Vector2(1, 1), new Vector2(-40, -40));
         parts.close = close.GetComponent<Button>();
 
-        HudSetup.VolumeRows(panelRect);
+        HudSetup.SettingRows(panelRect);
 
         RectTransform replay = StoneButton("Button_ReplayStory", panelRect, new Vector2(360, 90), new Vector2(0, 80), "스토리 다시 보기");
         replay.pivot = new Vector2(0.5f, 0f); // 창 아래에서 버튼 아래 끝까지 80 (게임 중 "메인 화면으로"와 같은 자리)

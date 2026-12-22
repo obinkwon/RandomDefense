@@ -109,6 +109,7 @@ public class Enemy : MonoBehaviour
     private const float DustBehind = 52f / 109f;    // 흙먼지: 발 뒤(이동 반대쪽)로 52px
     private bool raged;
     private SpriteRenderer dust;
+    private SpriteRenderer intruderAura;
 
     // 철벽 (오크 대장). 미리보기: 이펙트 아래 가운데가 발밑에서 20px 아래, 한 장 0.12초. 철벽 중에는 몸이 쇠 회색, 몸 뒤에서 방패 오라가 반복된다.
     private static readonly Color GuardTint = new Color(0.7f, 0.72f, 0.78f);
@@ -176,6 +177,7 @@ public class Enemy : MonoBehaviour
         raged = false;
         guarded = false;
         dust = null;
+        intruderAura = null;
         shieldTimer = data.shieldInterval;
         shieldLeft = 0f;
         shieldHp = 0f;
@@ -219,6 +221,8 @@ public class Enemy : MonoBehaviour
         aura.GetComponent<FrameAnimator>().FramesPerSecond = IntruderAuraFramesPerSecond;
         aura.transform.SetParent(transform, false); // 몸 크기를 따라 커진다
         aura.transform.localPosition = new Vector3(0f, IntruderAuraRise, 0f);
+        intruderAura = aura.GetComponent<SpriteRenderer>();
+        intruderAura.enabled = EffectToggle.On;
     }
 
     // 체력바 (미리보기 .cp-hp): 바탕 24×5px 위에 빨간 칸 22×3px, 1칸 = 45px 크기. 머리 위 0.07칸.
@@ -304,6 +308,8 @@ public class Enemy : MonoBehaviour
             return;
 
         UpdateHitFlash(); // 속박 중에도 시간은 간다
+        if (intruderAura != null)
+            intruderAura.enabled = EffectToggle.On; // 도는 중에 설정을 바꿔도 바로 따른다
 
         if (slowTimer > 0f)
         {
@@ -630,7 +636,7 @@ public class Enemy : MonoBehaviour
 
     private void FlashHit()
     {
-        if (hitFlashWait > 0f)
+        if (hitFlashWait > 0f || !EffectToggle.On)
             return;
 
         hitFlashTimer = HitFlashTime;
@@ -812,7 +818,7 @@ public class Enemy : MonoBehaviour
     private void PlayDeath()
     {
         EffectLibrary lib = EffectLibrary.Instance;
-        if (lib == null)
+        if (lib == null || !EffectToggle.On)
             return;
 
         // 번쩍인 뒤에는 피격 빨강이 아니라 원래 몸 색(느려짐·분노·철벽 포함)으로 투명해진다.
@@ -892,6 +898,7 @@ public class Enemy : MonoBehaviour
         // 몸에 붙은 이펙트(분노 흙먼지 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.
         EffectLibrary.ReleaseChildren(transform);
         dust = null;
+        intruderAura = null;
         shieldHp = 0f;
         shield = null;
         bindTimer = 0f;

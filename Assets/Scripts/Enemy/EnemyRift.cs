@@ -71,9 +71,22 @@ public class EnemyRift : MonoBehaviour
             yield return new WaitForSeconds(open.Length * FrameTime);
         }
 
-        if (loop != null && loop.Length > 0)
-            animator.PlayLoop(loop);
-        running = null;
+        if (loop == null || loop.Length == 0)
+            yield break;
+
+        // 이펙트 OFF면 일렁이지 않고 다 열린 그림으로 멈춘다. 열린 동안 설정을 바꿔도 바로 따른다.
+        // Close가 이 코루틴을 멈춘다.
+        Sprite still = open != null && open.Length > 0 ? open[open.Length - 1] : loop[0];
+        while (true)
+        {
+            bool on = EffectToggle.On;
+            if (on)
+                animator.PlayLoop(loop);
+            else
+                animator.SetSprite(still);
+            while (on == EffectToggle.On)
+                yield return null;
+        }
     }
 
     private IEnumerator CloseRoutine()

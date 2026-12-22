@@ -448,7 +448,8 @@ public class SummonManager : MonoBehaviour
     private IEnumerator SummonAt(JobData job, int slot)
     {
         summoning.Add(slot);
-        EffectLibrary.Play(EffectLibrary.Instance.summonPortal, slots[slot].position + new Vector3(0f, 0.36f, 0f), -5, 1f / 0.15f);
+        if (EffectToggle.On)
+            EffectLibrary.Play(EffectLibrary.Instance.summonPortal, slots[slot].position + new Vector3(0f, 0.36f, 0f), -5, 1f / 0.15f);
 
         yield return new WaitForSeconds(0.3f);
         summoning.Remove(slot);
@@ -498,7 +499,8 @@ public class SummonManager : MonoBehaviour
     {
         ManaCrystalManager.Instance.AddCrystals(unit.JobData.sellPrice);
         // 시안: 판매 연기는 소환과 같은 높이(0.36칸 위)에서 피어오른다.
-        EffectLibrary.Play(EffectLibrary.Instance.sell, slots[unit.SlotIndex].position + new Vector3(0f, 0.36f, 0f));
+        if (EffectToggle.On)
+            EffectLibrary.Play(EffectLibrary.Instance.sell, slots[unit.SlotIndex].position + new Vector3(0f, 0.36f, 0f));
         Remove(unit);
     }
 
@@ -620,7 +622,8 @@ public class SummonManager : MonoBehaviour
         CombinationTable.MarkFound(recipe.result);
         bool hidden = recipe.result.grade == JobGrade.Hidden;
         EffectLibrary lib = EffectLibrary.Instance;
-        EffectLibrary.Play(hidden ? lib.combineHidden : lib.combineResonance, slots[target].position + new Vector3(0f, 0.36f, 0f));
+        if (EffectToggle.On)
+            EffectLibrary.Play(hidden ? lib.combineHidden : lib.combineResonance, slots[target].position + new Vector3(0f, 0.36f, 0f));
         if (hidden)
             GameMessage.Celebrate("히든 조합 성공!", recipe.result.jobName);
         return true;

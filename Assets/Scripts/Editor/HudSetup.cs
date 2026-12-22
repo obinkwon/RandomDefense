@@ -1405,7 +1405,7 @@ public static class HudSetup
         return text;
     }
 
-    // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 배경음·효과음 슬라이더, 아래 "메인 화면으로" 버튼.
+    // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 배경음·효과음 슬라이더, 이펙트 ON/OFF, 아래 "메인 화면으로" 버튼.
     // Settings는 켜 두고 안의 Window만 켜고 끈다. 여는 버튼은 맨 아래 버튼 줄의 Button_Settings.
     private static SettingsPanel BuildSettings(RectTransform hud, Button openButton)
     {
@@ -1425,7 +1425,7 @@ public static class HudSetup
         overlay.transition = Selectable.Transition.None;
 
         RectTransform panel = NewRect("Panel", window);
-        panel.sizeDelta = new Vector2(640, 560); // 미리보기 400×350
+        panel.sizeDelta = new Vector2(640, 656); // 미리보기 400×410
         Tiled(panel, "frame_panel", 3.2f);
 
         TMP_Text title = ResultLine(panel, "Title", -60, 90, 56);
@@ -1437,7 +1437,7 @@ public static class HudSetup
 
         Button close = Place("Button_Close", panel, new Vector2(1, 1), new Vector2(-40, -40), 77);
 
-        VolumeRows(panel);
+        SettingRows(panel);
 
         Button home = TextButton("Button_Home", "메인 화면으로", panel, 360, 90, 29);
         Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(0, 80));
@@ -1455,17 +1455,17 @@ public static class HudSetup
         return settings;
     }
 
-    // 설정 창의 배경음·효과음 줄. 홈 화면 설정 창(TitleSetup)도 같이 쓴다.
-    internal static void VolumeRows(RectTransform panel)
+    // 설정 창의 배경음·효과음·이펙트 줄. 홈 화면 설정 창(TitleSetup)도 같이 쓴다.
+    internal static void SettingRows(RectTransform panel)
     {
         VolumeRow(panel, "Volume_Bgm", "icon_bgm", "배경음", VolumeSlider.BgmKey, -185);
         VolumeRow(panel, "Volume_Sfx", "icon_sfx", "효과음", VolumeSlider.SfxKey, -280);
+        EffectRow(panel, -375);
     }
 
-    // 음량 한 줄 (520×64): 아이콘 64(누르면 끄기·켜기), 이름, 슬라이더 316. 그림 한 칸 = 3.2 (바 16×9, 손잡이 14×14). 손잡이 위에 숫자.
-    private static void VolumeRow(RectTransform panel, string name, string icon, string label, string key, float top)
+    // 줄 하나(520×64)의 왼쪽: 아이콘 64(누르면 끄기·켜기)와 이름
+    private static RectTransform SettingRow(RectTransform panel, string name, string icon, string label, float top, out Button iconButton)
     {
-        const float pixel = 3.2f, knobSize = 14 * pixel;
         RectTransform row = NewRect(name, panel);
         row.sizeDelta = new Vector2(520, 64);
         Anchor(row, new Vector2(0.5f, 1), new Vector2(0, top));
@@ -1473,10 +1473,67 @@ public static class HudSetup
         RectTransform iconRect = InfoLine(row, "Icon", 0, 0, 64, 64);
         Image iconImage = iconRect.gameObject.AddComponent<Image>();
         iconImage.sprite = LoadSprite(icon);
-        Button iconButton = iconRect.gameObject.AddComponent<Button>();
+        iconButton = iconRect.gameObject.AddComponent<Button>();
         iconButton.targetGraphic = iconImage;
         iconButton.navigation = new Navigation { mode = Navigation.Mode.None };
         InfoText(InfoLine(row, "Name", 80, 0, 110, 64), 32).text = label;
+        return row;
+    }
+
+    // 이펙트 ON/OFF 한 줄: 스위치 112(음량 막대와 같은 그림)와 그 오른쪽 글자. 글자까지 눌러도 바뀐다.
+    private static void EffectRow(RectTransform panel, float top)
+    {
+        const float pixel = 3.2f, knobSize = 14 * pixel;
+        RectTransform row = SettingRow(panel, "Effect", "icon_effect", "이펙트", top, out Button iconButton);
+
+        RectTransform rect = InfoLine(row, "Switch", 204, 0, 220, 64);
+        rect.gameObject.AddComponent<Image>().color = Color.clear;
+        Button switchButton = rect.gameObject.AddComponent<Button>();
+        switchButton.transition = Selectable.Transition.None;
+        switchButton.navigation = new Navigation { mode = Navigation.Mode.None };
+
+        RectTransform bar = InfoLine(rect, "Bar", 0, 0, 112, 9 * pixel);
+        Image back = bar.gameObject.AddComponent<Image>();
+        back.sprite = LoadSprite("gauge_back");
+        back.type = Image.Type.Sliced;
+        back.pixelsPerUnitMultiplier = 1f / pixel;
+        back.raycastTarget = false;
+
+        RectTransform fill = NewRect("Fill", bar);
+        Stretch(fill);
+        fill.offsetMin = new Vector2(pixel, pixel);
+        fill.offsetMax = new Vector2(-knobSize / 2, -pixel);
+        Image fillImage = fill.gameObject.AddComponent<Image>();
+        fillImage.sprite = LoadSprite("gauge_fill_volume");
+        fillImage.raycastTarget = false;
+
+        RectTransform knob = NewRect("Knob", bar);
+        knob.sizeDelta = new Vector2(knobSize, knobSize);
+        knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(1, 0.5f);
+        knob.anchoredPosition = Vector2.zero;
+        Image knobImage = knob.gameObject.AddComponent<Image>();
+        knobImage.sprite = LoadSprite("slider_knob");
+        knobImage.raycastTarget = false;
+
+        TMP_Text stateText = InfoText(InfoLine(rect, "State", 128, 0, 92, 64), 32);
+        stateText.raycastTarget = false;
+        stateText.text = "ON";
+
+        SerializedObject so = new SerializedObject(rect.gameObject.AddComponent<EffectToggle>());
+        so.FindProperty("iconButton").objectReferenceValue = iconButton;
+        so.FindProperty("switchButton").objectReferenceValue = switchButton;
+        so.FindProperty("icon").objectReferenceValue = iconButton.image;
+        so.FindProperty("fill").objectReferenceValue = fill.gameObject;
+        so.FindProperty("knob").objectReferenceValue = knob;
+        so.FindProperty("stateText").objectReferenceValue = stateText;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 음량 한 줄 (520×64): 아이콘 64(누르면 끄기·켜기), 이름, 슬라이더 316. 그림 한 칸 = 3.2 (바 16×9, 손잡이 14×14). 손잡이 위에 숫자.
+    private static void VolumeRow(RectTransform panel, string name, string icon, string label, string key, float top)
+    {
+        const float pixel = 3.2f, knobSize = 14 * pixel;
+        RectTransform row = SettingRow(panel, name, icon, label, top, out Button iconButton);
 
         // 줄 높이 전체를 누르고 끌 수 있게 투명한 판을 깐다
         RectTransform rect = InfoLine(row, "Slider", 204, 0, 316, 64);
@@ -1528,7 +1585,7 @@ public static class HudSetup
         so.FindProperty("key").stringValue = key;
         so.FindProperty("slider").objectReferenceValue = slider;
         so.FindProperty("iconButton").objectReferenceValue = iconButton;
-        so.FindProperty("icon").objectReferenceValue = iconImage;
+        so.FindProperty("icon").objectReferenceValue = iconButton.image;
         so.FindProperty("valueText").objectReferenceValue = valueText;
         so.ApplyModifiedPropertiesWithoutUndo();
     }

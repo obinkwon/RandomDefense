@@ -78,7 +78,7 @@ public class IntrusionManager : MonoBehaviour
     {
         Vector3 position = EnemySpawner.Instance.HalfwayPoint(out int nextWaypoint);
         EffectLibrary lib = EffectLibrary.Instance;
-        if (lib != null)
+        if (lib != null && EffectToggle.On)
             EffectLibrary.Play(lib.intrusionPortal, position + new Vector3(0f, PortalRise, 0f), PortalOrder, 1f / PortalFrameTime);
 
         yield return new WaitForSeconds(EnterDelay);
@@ -129,7 +129,7 @@ public class IntrusionManager : MonoBehaviour
         intruder = null;
 
         EffectLibrary lib = EffectLibrary.Instance;
-        if (lib != null && lib.intrusionPortal != null)
+        if (lib != null && lib.intrusionPortal != null && EffectToggle.On)
         {
             if (closeFrames == null)
             {
