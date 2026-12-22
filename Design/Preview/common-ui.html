@@ -13,15 +13,15 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 .msg-stage{position:relative;width:450px;height:270px;margin:0 auto;overflow:hidden;background:url(assets/maps/map_grass_1.png) 0 0/90px 90px;image-rendering:pixelated}
 .msg-still{height:120px;display:flex;align-items:center;justify-content:center}
 .msg-t{color:#f3e6d0;font-size:17px;font-weight:700;line-height:1;white-space:nowrap;text-shadow:-1px -1px #1d140d,1px -1px #1d140d,-1px 1px #1d140d,1px 1px #1d140d,0 1px #1d140d,0 -1px #1d140d,1px 0 #1d140d,-1px 0 #1d140d}
-.msg-tag{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 20px;background:rgba(29,20,13,.5);clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
-.msg-tag.msg-red{height:44px;background:rgba(110,16,16,.5)}
+.msg-tag{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 20px;background:rgba(29,20,13,.7);clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+.msg-tag.msg-red{height:44px;background:rgba(110,16,16,.7)}
 .msg-red .msg-t{font-size:19px}
 .msg-red .msg-num{font-size:25px;color:#ffd98a}
 .msg-edge{position:absolute;inset:0;box-shadow:inset 0 0 0 5px rgba(200,30,20,.22),inset 0 0 0 10px rgba(200,30,20,.16),inset 0 0 0 15px rgba(200,30,20,.12)}
 .msg-row{position:absolute;left:0;right:0;display:flex;justify-content:center}
 @keyframes msgInfo{0%{opacity:0;transform:translateY(6px)}5%,40%{opacity:1;transform:none}50%,100%{opacity:0;transform:none}}
 @keyframes msgWarn{0%,100%{opacity:1}50%{opacity:.5}}
-.msg-tag.msg-gold{height:50px;background:rgba(29,20,13,.6)}
+.msg-tag.msg-gold{height:50px;background:rgba(29,20,13,.7)}
 .msg-gold .msg-t{font-size:22px}
 .msg-gold .msg-title{color:#f2c230}
 @keyframes msgGold{0%{opacity:0;transform:scale(.8)}5%{opacity:1;transform:scale(1.08)}9%,57%{opacity:1;transform:none}67%,100%{opacity:0;transform:none}}
@@ -328,19 +328,19 @@ a{color:#1d4ed8}a:hover{color:#1e3a8a}
 <div class="msg-stage"><div class="msg-row msg-a" style="top: 60px"><div class="msg-tag"><span class="msg-t">마나 결정이 부족합니다</span></div></div></div>
 <div class="msg-stage msg-still"><div class="msg-tag"><span class="msg-t">마나 결정이 부족합니다</span></div></div>
 <h3 style="margin: 0; font-size: 16px; font-weight: 700">일반 메시지 (작은 꼬리표)</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">시안 · 그림 없음. 지금은 안 되는 일이나 알아둘 일. 짙은 갈색 #1D140D 50%, 네 귀퉁이는 4px 계단으로 깎은 도트 모양. 높이 36, 폭은 글자 길이에 맞춤. 글자 17 #F3E6D0. 화면 위쪽(경고 메시지와 같은 자리, 경고가 떠 있으면 그 아래)에서 6px 떠오르며 나타나 약 1초 뒤 흐려짐</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">시안 · 그림 없음. 지금은 안 되는 일이나 알아둘 일. 짙은 갈색 #1D140D 70%, 네 귀퉁이는 4px 계단으로 깎은 도트 모양. 높이 36, 폭은 글자 길이에 맞춤. 글자 17 #F3E6D0. 화면 위쪽(경고 메시지와 같은 자리, 경고가 떠 있으면 그 아래)에서 6px 떠오르며 나타나 약 1초 뒤 흐려짐</p>
 </div>
 <div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #d8dbe0">
 <div class="msg-stage"><div class="msg-b"><div class="msg-edge" style="height: 270px"></div><div class="msg-row" style="top: 60px"><div class="msg-tag msg-red"><span class="msg-t">보스를 잡지 못하면 패배합니다!</span><span class="msg-t msg-num">9.8</span></div></div></div></div>
 <div class="msg-stage msg-still"><div class="msg-crowd"><div class="msg-edge"></div><div class="msg-tag msg-red"><span class="msg-t">몬스터가 너무 많습니다!</span><span class="msg-t msg-num">83/100</span></div></div></div>
 <h3 style="margin: 0; font-size: 16px; font-weight: 700">경고 메시지 (붉은 꼬리표 + 화면 가장자리)</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">시안 · 그림 없음. 놔두면 지는 상황에만. 같은 꼬리표를 붉은색 #6E1010 50%, 높이 44로. 글자 19 #F3E6D0, 남은 시간은 글자 옆에 시간 색 #FFD98A 25로. 동시에 화면 가장자리 15px이 5px씩 세 단계로 옅게 붉어짐. 화면 위쪽에서 0.55초마다 진하기 50%까지 계속 깜박임. 보스는 20초 이하로 남은 동안(위 그림) 남은 시간이 줄어들고, 몬스터는 80마리 이상인 동안(아래 그림) 지금 마리 수가 바뀜. 같이 뜨면 몬스터가 위, 보스가 아래</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">시안 · 그림 없음. 놔두면 지는 상황에만. 같은 꼬리표를 붉은색 #6E1010 70%, 높이 44로. 글자 19 #F3E6D0, 남은 시간은 글자 옆에 시간 색 #FFD98A 25로. 동시에 화면 가장자리 15px이 5px씩 세 단계로 옅게 붉어짐. 화면 위쪽에서 0.55초마다 진하기 50%까지 계속 깜박임. 보스는 20초 이하로 남은 동안(위 그림) 남은 시간이 줄어들고, 몬스터는 80마리 이상인 동안(아래 그림) 지금 마리 수가 바뀜. 같이 뜨면 먼저 뜬 것이 위, 나중 것이 아래</p>
 </div>
 <div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; border: 1px solid #d8dbe0">
 <div class="msg-stage"><div class="msg-row" style="top: 110px"><div class="msg-tag msg-gold msg-c"><span class="msg-t msg-title">히든 조합 성공!</span><span class="msg-t">도박사</span></div></div></div>
 <div class="msg-stage msg-still"><div class="msg-tag msg-gold"><span class="msg-t msg-title">히든 조합 성공!</span><span class="msg-t">도박사</span></div></div>
 <h3 style="margin: 0; font-size: 16px; font-weight: 700">축하 메시지 (금색 글자)</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">시안 · 그림 없음. 히든 조합을 했을 때. 짙은 갈색 #1D140D 60%, 높이 50. 글자 22, 제목은 금색 #F2C230, 직업 이름은 #F3E6D0. 문구는 항상 "히든 조합 성공!" + 직업 이름. 조합 이펙트가 보이고 0.8초 뒤 화면 위쪽에서 살짝 커졌다 자리잡고 2초 동안 보임</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">시안 · 그림 없음. 히든 조합을 했을 때. 짙은 갈색 #1D140D 70%, 높이 50. 글자 22, 제목은 금색 #F2C230, 직업 이름은 #F3E6D0. 문구는 항상 "히든 조합 성공!" + 직업 이름. 조합 이펙트가 보이고 0.8초 뒤 화면 위쪽에서 살짝 커졌다 자리잡고 2초 동안 보임</p>
 </div>
 </div>
 </div>

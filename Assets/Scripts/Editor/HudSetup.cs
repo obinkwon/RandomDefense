@@ -464,10 +464,12 @@ public static class HudSetup
     }
 
     // 난입 창 (Planning/06_난입_명세서.md). 자리·테두리·머리줄은 강화 창과 같다.
-    // 문 5개(간격 8): 단계 · 붉은 차원문 위 몬스터 · 이름 · 체력 · 보상. 값은 IntrusionPanel이 채운다.
+    // 문 5개(간격 8) 중 4개가 한 화면에 보이고, 좌우로 밀어 나머지를 본다 (SwipeSnap). 문마다: 단계 · 붉은 차원문 위 몬스터 · 이름 · 체력 · 보상. 값은 IntrusionPanel이 채운다.
     private static IntrusionPanel BuildIntrusionPanel(RectTransform bottomArea, RectTransform openButton)
     {
         const int count = 5;
+        const int shown = 4; // 한 화면에 보이는 칸
+        const float gap = 8f;
         TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
 
         RectTransform panel = NewRect("IntrusionPanel", bottomArea);
@@ -498,17 +500,49 @@ public static class HudSetup
 
         Button close = Place("Button_Close", header, new Vector2(1, 0.5f), Vector2.zero, 54);
 
-        RectTransform cellRow = NewRect("Doors", panel);
+        // 미는 영역: 칸과 양옆 화살표 자리. 빈 곳이나 화살표에서 끌어도 밀리게 투명 이미지를 깐다.
+        const float arrowWidth = 51f; // 창 여백에 22 걸치고 칸 쪽으로 29. 칸과 겹치지 않는다
+        RectTransform swipe = NewRect("Swipe", panel);
+        swipe.anchorMin = Vector2.zero;
+        swipe.anchorMax = Vector2.one;
+        swipe.offsetMin = new Vector2(28 - 22, 21);
+        swipe.offsetMax = new Vector2(-28 + 22, -26 - 54 - 8);
+        swipe.gameObject.AddComponent<Image>().color = Color.clear;
+
+        // 칸이 보이는 영역
+        RectTransform viewport = NewRect("Viewport", swipe);
+        viewport.anchorMin = Vector2.zero;
+        viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(arrowWidth, 0);
+        viewport.offsetMax = new Vector2(-arrowWidth, 0);
+        viewport.gameObject.AddComponent<RectMask2D>();
+
+        // 칸 폭 = (보이는 폭 - 간격 3개) / 4. 화면 폭이 달라도 네 칸이 딱 맞게 줄 전체 폭을 비율로 잡는다.
+        RectTransform cellRow = NewRect("Doors", viewport);
         cellRow.anchorMin = Vector2.zero;
-        cellRow.anchorMax = Vector2.one;
-        cellRow.offsetMin = new Vector2(28, 21);
-        cellRow.offsetMax = new Vector2(-28, -26 - 54 - 8);
+        cellRow.anchorMax = new Vector2((float)count / shown, 1);
+        cellRow.pivot = new Vector2(0, 0.5f);
+        cellRow.sizeDelta = new Vector2(gap * count / shown - gap, 0);
+        cellRow.anchoredPosition = Vector2.zero;
         HorizontalLayoutGroup rowLayout = cellRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-        rowLayout.spacing = 8;
+        rowLayout.spacing = gap;
         rowLayout.childControlWidth = true;
         rowLayout.childControlHeight = true;
         rowLayout.childForceExpandWidth = true;
         rowLayout.childForceExpandHeight = true;
+
+        ScrollRect scroll = swipe.gameObject.AddComponent<ScrollRect>();
+        scroll.content = cellRow;
+        scroll.viewport = viewport;
+        scroll.vertical = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.inertia = false;        // 손을 떼면 SwipeSnap이 칸에 맞춘다
+        scroll.scrollSensitivity = 0;
+        SerializedObject snapSo = new SerializedObject(swipe.gameObject.AddComponent<SwipeSnap>());
+        snapSo.FindProperty("hiddenCells").intValue = count - shown;
+        snapSo.FindProperty("prevButton").objectReferenceValue = SwipeArrow(swipe, "Button_Prev", false, arrowWidth);
+        snapSo.FindProperty("nextButton").objectReferenceValue = SwipeArrow(swipe, "Button_Next", true, arrowWidth);
+        snapSo.ApplyModifiedProperties();
 
         Button[] cells = new Button[count];
         CanvasGroup[] groups = new CanvasGroup[count];
@@ -522,7 +556,7 @@ public static class HudSetup
         {
             RectTransform cell = NewRect("Door_" + (i + 1), cellRow);
             Image frame = Tiled(cell, "button_frame", 1.6f);
-            // 글자 길이와 상관없이 다섯 칸 폭을 똑같이 (세로 묶음은 Content에 따로 있다)
+            // 글자 길이와 상관없이 칸 폭을 똑같이 (세로 묶음은 Content에 따로 있다)
             LayoutElement cellSize = cell.gameObject.AddComponent<LayoutElement>();
             cellSize.minWidth = cellSize.preferredWidth = 0;
             cellSize.flexibleWidth = 1;
@@ -598,6 +632,28 @@ public static class HudSetup
 
         panel.gameObject.SetActive(false);
         return intrusion;
+    }
+
+    // 난입 창 양옆 화살표. 조합표 화살표 그림을 쓰고 오른쪽은 뒤집는다. 누르는 범위는 칸 높이 전체.
+    private static Button SwipeArrow(RectTransform parent, string name, bool right, float width)
+    {
+        float side = right ? 1f : 0f;
+        RectTransform rt = NewRect(name, parent);
+        rt.anchorMin = new Vector2(side, 0);
+        rt.anchorMax = new Vector2(side, 1);
+        rt.pivot = new Vector2(side, 0.5f);
+        rt.sizeDelta = new Vector2(width, 0);
+        rt.anchoredPosition = Vector2.zero;
+        rt.gameObject.AddComponent<Image>().color = Color.clear;
+
+        Image arrow = Centered(rt, "Arrow", 51);
+        arrow.sprite = LoadSprite("symbol_lt");
+        if (right)
+            arrow.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+
+        Button button = rt.gameObject.AddComponent<Button>();
+        button.targetGraphic = arrow;
+        return button;
     }
 
     // 난입 규칙(IntrusionManager)을 마나 결정 관리자 옆에 붙이고 수치 에셋을 연결한다.

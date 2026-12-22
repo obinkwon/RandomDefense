@@ -5,7 +5,7 @@ using UnityEngine;
 // 잠깐 떴다 사라지는 메시지. 게임과 타이틀이 같이 쓴다. 기준: Design/Preview/common-ui.html "메시지".
 //   Info(일반): 지금은 안 되는 일이나 알아둘 일. 짙은 갈색 꼬리표, 경고와 같은 화면 위쪽 자리 (경고가 떠 있으면 그 아래).
 //   CrowdWarning·BossWarning(경고): 놔두면 지는 상황에만. 붉은 꼬리표가 화면 위쪽에 뜨고 화면 가장자리가 옅게 붉어진다.
-//     그 상황이 끝날 때까지 숫자(마리 수·남은 시간)가 바뀌면서 계속 깜박인다. 같이 뜨면 몬스터가 위, 보스가 아래.
+//     그 상황이 끝날 때까지 숫자(마리 수·남은 시간)가 바뀌면서 계속 깜박인다. 같이 뜨면 먼저 뜬 것이 위.
 //   Celebrate(축하): 히든 조합. 짙은 갈색 꼬리표에 금색 제목과 직업 이름, 화면 위쪽에서 살짝 커졌다 자리잡는다.
 // 종류마다 하나만 띄운다. 일반·축하는 떠 있는 동안 또 부르면 글자를 바꾸고 시간을 다시 잰다. 누르기는 막지 않는다.
 // UI 연출이라 배속·일시정지와 상관없이 실제 시간으로 흐른다. 크기는 미리보기 px × 1.6.
@@ -51,6 +51,7 @@ public class GameMessage : MonoBehaviour
     private int crowdCount, crowdLimit;
     private Warning boss;
     private float bossSeconds;
+    private bool bossFirst; // 보스 경고가 몬스터 경고보다 먼저 떴다 (위에 놓는다)
 
     private RectTransform celebrateTag;
     private CanvasGroup celebrateGroup;
@@ -118,10 +119,16 @@ public class GameMessage : MonoBehaviour
 
     private void Update()
     {
-        if (UpdateWarning(crowd, MessageTop))
+        // 둘 중 하나만 떠 있을 때 그것이 먼저 뜬 것이다. 둘이 같이 있는 동안에는 순서를 바꾸지 않는다.
+        bool crowdUp = crowd.on || crowd.Visible;
+        bool bossUp = boss.on || boss.Visible;
+        if (!(crowdUp && bossUp))
+            bossFirst = bossUp;
+
+        if (UpdateWarning(crowd, WarningTop(boss, !bossFirst)))
             crowd.number.SetText("{0}/{1}", crowdCount, crowdLimit);
 
-        if (UpdateWarning(boss, BossTop()))
+        if (UpdateWarning(boss, WarningTop(crowd, bossFirst)))
         {
             boss.number.SetText("{0:1}", bossSeconds);
             boss.edge.SetActive(!crowd.Visible); // 붉은 테가 두 겹으로 진해지지 않게
@@ -166,15 +173,17 @@ public class GameMessage : MonoBehaviour
         infoRoutine = null;
     }
 
-    // 겹치지 않게 몬스터 경고 → 보스 경고 → 일반 순서로 쌓는다. 도중에 뜨고 꺼질 수 있어 매 프레임 잰다.
-    private float BossTop()
+    // 겹치지 않게 먼저 뜬 경고 → 나중에 뜬 경고 → 일반 순서로 쌓는다. 위의 것이 사라지면 아래 것이 올라온다.
+    // 도중에 뜨고 꺼질 수 있어 매 프레임 잰다.
+    private static float WarningTop(Warning other, bool first)
     {
-        return crowd.Visible ? MessageTop + WarnHeight + StackGap : MessageTop;
+        return first || !other.Visible ? MessageTop : MessageTop + WarnHeight + StackGap;
     }
 
     private float InfoTop()
     {
-        return boss.Visible ? BossTop() + WarnHeight + StackGap : BossTop();
+        int warnings = (crowd.Visible ? 1 : 0) + (boss.Visible ? 1 : 0);
+        return MessageTop + warnings * (WarnHeight + StackGap);
     }
 
     private IEnumerator RunCelebrate(string message)
@@ -206,7 +215,7 @@ public class GameMessage : MonoBehaviour
     private void Build()
     {
         infoGroup = NewGroup("Info");
-        infoTag = NewTag(infoGroup.transform, new Color32(0x1d, 0x14, 0x0d, 0x80));
+        infoTag = NewTag(infoGroup.transform, new Color32(0x1d, 0x14, 0x0d, 0xb3)); // 70%
         infoTag.anchorMin = infoTag.anchorMax = infoTag.pivot = new Vector2(0.5f, 1f);
         infoText = NewText("Text", infoTag, 27f);
         Stretch(infoText.rectTransform);
@@ -216,7 +225,7 @@ public class GameMessage : MonoBehaviour
         boss = BuildWarning("BossWarning", "보스를 잡지 못하면 패배합니다!", "00.0");
 
         celebrateGroup = NewGroup("Celebrate");
-        celebrateTag = NewTag(celebrateGroup.transform, new Color32(0x1d, 0x14, 0x0d, 0x99));
+        celebrateTag = NewTag(celebrateGroup.transform, new Color32(0x1d, 0x14, 0x0d, 0xb3)); // 70%
         celebrateTag.anchorMin = celebrateTag.anchorMax = new Vector2(0.5f, 1f);
         celebrateTag.pivot = new Vector2(0.5f, 0.5f);
         celebrateTag.anchoredPosition = new Vector2(0f, -CelebrateTop - CelebrateHeight * 0.5f);
@@ -239,7 +248,7 @@ public class GameMessage : MonoBehaviour
         edge.gameObject.AddComponent<SafeAreaBleed>(); // 안전 영역이 아니라 화면 끝에 두른다
         warning.edge = edge.gameObject;
 
-        RectTransform tag = NewTag(warning.group.transform, new Color32(0x6e, 0x10, 0x10, 0x80));
+        RectTransform tag = NewTag(warning.group.transform, new Color32(0x6e, 0x10, 0x10, 0xb3)); // 70%
         tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(0.5f, 1f);
         warning.tag = tag;
 
