@@ -16,6 +16,8 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private GameObject waveBar;
     [SerializeField] private Image waveFill;
     [SerializeField] private TMP_Text stageText;
+    [Tooltip("클리어하면 별, 지면 최고 기록 한 줄")]
+    [SerializeField] private TMP_Text recordText;
     [SerializeField] private Button retryButton;
     [SerializeField] private Button homeButton;
     [SerializeField] private string homeScene = "Title";
@@ -68,7 +70,26 @@ public class ResultPanel : MonoBehaviour
         // 바는 넘긴 웨이브만큼만 채운다 (마지막 웨이브에서 져도 가득 차지 않게).
         waveFill.fillAmount = Mathf.Max(0, stage.CurrentStage - 1) / (float)stage.MaxStage;
 
+        // 예전에 깐 창에는 이 줄이 없다 (HUD 배치를 다시 하면 생긴다).
+        if (recordText != null)
+            recordText.text = cleared ? StarLine(stage.Difficulty) : BestLine(stage.Difficulty);
+
         window.SetActive(true);
+    }
+
+    private static string StarLine(DifficultyData difficulty)
+    {
+        int stars = Records.Stars(difficulty);
+        string line = "";
+        for (int i = 0; i < Records.StarNames.Length; i++)
+            line += Records.StarMark(stars, i);
+        line = $"<size=44>{line}</size>";
+        return RunRecord.NewStars > 0 ? $"{line}  새 별 +{RunRecord.NewStars}" : line;
+    }
+
+    private static string BestLine(DifficultyData difficulty)
+    {
+        return RunRecord.IsNewBest ? "<color=#f2c230>새 최고 기록!</color>" : $"최고 기록  웨이브 {Records.BestStage(difficulty)}";
     }
 
     // 같은 씬을 처음부터 다시 불러온다. 끝날 때 멈춘 시간은 GameManager.StartGame이 다시 돌린다.
@@ -78,7 +99,7 @@ public class ResultPanel : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    // 홈 화면으로 돌아간다. 난이도는 홈 화면에서 다시 고른다.
+    // 홈 화면으로 돌아간다. 난이도는 기록 화면(RecordScreen)에서 다시 고른다.
     private void GoHome()
     {
         Time.timeScale = 1f;

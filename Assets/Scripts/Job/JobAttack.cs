@@ -99,8 +99,7 @@ public class JobAttack : MonoBehaviour
 
     private readonly System.Collections.Generic.List<Swarm> swarms = new System.Collections.Generic.List<Swarm>();
 
-    // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +100%.
-    private const float HarvestMaxPercent = 100f;
+    // 풍작 (농부): 스테이지가 지날 때마다 이 유닛의 피해량 +effectValue% 영구 증가, 최대 +effectMax% (0이면 한도 없음).
     private static readonly float[] HarvestFrameTimes = { 0.15f, 0.15f, 0.15f, 0.3f };
     // 이펙트 아래 가운데: 발밑에서 90.5px 위 (job-skill-motion.html: 128 그림 위쪽 114.5 - 32 + 8)
     private const float HarvestRise = 90.5f / 109f;
@@ -181,8 +180,8 @@ public class JobAttack : MonoBehaviour
                 value = $"처치 시 {job.triggerValue:0.##}% · 마나 결정 +{job.effectValue:0.##}";
                 return true;
             case GamblerId:
-                value = $"배팅 {GambleBet} · 0~3배";
-                return true;
+                value = job.gamble != null ? $"배팅 {job.gamble.bet} · 0~3배" : null;
+                return job.gamble != null;
             case GeologistId:
                 value = $"{job.triggerValue:0.##}번째마다 피해 {job.specialMultiplier:0.##}배 · 길 앞뒤 {job.specialRange:0.##}칸";
                 return true;
@@ -283,10 +282,10 @@ public class JobAttack : MonoBehaviour
             return;
         }
 
-        if (job.id != FarmerId || harvestPercent >= HarvestMaxPercent)
+        if (job.id != FarmerId)
             return;
 
-        float add = Mathf.Min(job.effectValue, HarvestMaxPercent - harvestPercent);
+        float add = job.effectMax > 0f ? Mathf.Min(job.effectValue, job.effectMax - harvestPercent) : job.effectValue;
         if (add <= 0f)
             return;
 
@@ -345,12 +344,9 @@ public class JobAttack : MonoBehaviour
     }
 
     // 올인 (도박사): 공격과 상관없이, 도박사를 고르면 뜨는 도박 버튼(UnitActions)을 누를 때마다 한 번.
-    // 마나 결정 GambleBet개를 걸고 그 0~3배를 받는다. 확률은 밸런스 시트 '특수공격 설명' (0배 90%, 1배 9.5%, 2배 0.09%, 3배 0.01%).
-    // 시트 확률을 더하면 99.6%라 남는 0.4%는 0배로 친다.
-    public const int GambleBet = 10;
-    private const float GambleTriple = 0.0001f;
-    private const float GambleDouble = 0.0009f;
-    private const float GambleSame = 0.095f;
+    // 마나 결정 GambleBet개를 걸고 그 0~3배를 받는다. 배팅과 확률은 GambleTable (JobData.gamble).
+    // 시트 확률(0배 90%, 1배 9.5%, 2배 0.09%, 3배 0.01%)을 더하면 99.6%라 남는 0.4%는 0배로 친다.
+    public int GambleBet => unit.JobData.gamble.bet; // CanGamble일 때만 쓴다
 
     // 이펙트 가운데 = 몸 가운데: 이펙트 아래 끝이 발밑에서 22px 위 (머리 위는 판매 버튼에 가린다. job-skill-motion.html)
     private const float GambleRise = 22f / 109f;
@@ -358,17 +354,7 @@ public class JobAttack : MonoBehaviour
     private int gambleFxUse;
     private Coroutine gambleDim;
 
-    public bool CanGamble => unit.JobData != null && unit.JobData.id == GamblerId;
-
-    // roll(0~1)이 어느 배수인지. 낮을수록 큰 배수.
-    private static int GambleMultiplier(float roll)
-    {
-        if (roll < GambleTriple)
-            return 3;
-        if (roll < GambleTriple + GambleDouble)
-            return 2;
-        return roll < GambleTriple + GambleDouble + GambleSame ? 1 : 0;
-    }
+    public bool CanGamble => unit.JobData != null && unit.JobData.id == GamblerId && unit.JobData.gamble != null;
 
     public void Gamble()
     {
@@ -386,7 +372,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         EndGambleEffect(); // 연달아 누르면 앞 그림은 거두고 새로
-        int multiplier = GambleMultiplier(Random.value);
+        int multiplier = unit.JobData.gamble.MultiplierOf(Random.value);
         if (multiplier == 0)
         {
             GameMessage.Info("도박 실패");
@@ -396,6 +382,7 @@ public class JobAttack : MonoBehaviour
         int won = GambleBet * multiplier;
         mana.AddCrystals(won);
         GameMessage.Info($"도박 {multiplier}배! 마나 결정 +{won}");
+        RunRecord.OnGambleWon(multiplier);
 
         // 배수마다 다른 그림. 0배는 그림 없음. 시간은 감정(보석상)과 같고, 나오는 동안 도박사는 어두워진다.
         EffectLibrary lib = EffectLibrary.Instance;

@@ -16,7 +16,6 @@ public class SummonManager : MonoBehaviour
 {
     public static SummonManager Instance { get; private set; }
 
-    [SerializeField] private int summonCost = 6;
     [SerializeField] private SummonRates rates;
     [SerializeField] private JobData[] jobs;
     [SerializeField] private JobUnit jobUnitPrefab;
@@ -71,7 +70,7 @@ public class SummonManager : MonoBehaviour
 
     public CombinationTable Combinations => combinations;
 
-    public int SummonCost => summonCost;
+    public int SummonCost => GameManager.Instance.Rules.summonCost;
     public IReadOnlyList<JobUnit> Occupants => occupants;
 
     private void Awake()
@@ -428,7 +427,7 @@ public class SummonManager : MonoBehaviour
         if (GameManager.Instance.CurrentState != GameState.Playing || occupants[slot] != null || summoning.Contains(slot))
             return false;
 
-        if (ManaCrystalManager.Instance.CurrentCrystals < summonCost)
+        if (ManaCrystalManager.Instance.CurrentCrystals < SummonCost)
         {
             GameMessage.Info("마나 결정이 부족합니다");
             return false;
@@ -436,7 +435,7 @@ public class SummonManager : MonoBehaviour
 
         JobData job = RollJob();
 
-        if (job == null || !ManaCrystalManager.Instance.SpendCrystals(summonCost))
+        if (job == null || !ManaCrystalManager.Instance.SpendCrystals(SummonCost))
             return false;
 
         StartCoroutine(SummonAt(job, slot));
@@ -457,9 +456,13 @@ public class SummonManager : MonoBehaviour
         // 기다리는 사이 다른 직업이 이 칸으로 옮겨 왔으면 다른 빈 칸에 놓는다. 빈 칸이 없으면 마나 결정을 돌려준다.
         int target = occupants[slot] == null ? slot : FindEmptySlot();
         if (target < 0)
-            ManaCrystalManager.Instance.AddCrystals(summonCost);
-        else
-            Place(job, target);
+        {
+            ManaCrystalManager.Instance.AddCrystals(SummonCost);
+            yield break;
+        }
+
+        Place(job, target);
+        RunRecord.OnSummoned(job);
     }
 
     // 직업 발 위치: 발목(신발 가운데)이 칸 가운데에 오게 발끝을 칸 가운데보다 3px(1칸 90px 기준) 아래에 둔다.
@@ -480,6 +483,7 @@ public class SummonManager : MonoBehaviour
         // 발밑 그림자: 0.52×0.29칸 타원, 재료 발판(-10)보다 아래
         AddShadow(unit.transform, -11);
         RefreshOutlines();
+        RunRecord.OnFieldChanged(occupants);
         return unit;
     }
 
@@ -498,6 +502,7 @@ public class SummonManager : MonoBehaviour
     public void Sell(JobUnit unit)
     {
         ManaCrystalManager.Instance.AddCrystals(unit.JobData.sellPrice);
+        RunRecord.OnSold();
         // 시안: 판매 연기는 소환과 같은 높이(0.36칸 위)에서 피어오른다.
         if (EffectToggle.On)
             EffectLibrary.Play(EffectLibrary.Instance.sell, slots[unit.SlotIndex].position + new Vector3(0f, 0.36f, 0f));
@@ -626,6 +631,7 @@ public class SummonManager : MonoBehaviour
             EffectLibrary.Play(hidden ? lib.combineHidden : lib.combineResonance, slots[target].position + new Vector3(0f, 0.36f, 0f));
         if (hidden)
             GameMessage.Celebrate("히든 조합 성공!", recipe.result.jobName);
+        RunRecord.OnCombined(recipe.result);
         return true;
     }
 

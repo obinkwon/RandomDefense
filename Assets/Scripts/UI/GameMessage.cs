@@ -69,6 +69,20 @@ public class GameMessage : MonoBehaviour
         instance.infoRoutine = instance.StartCoroutine(instance.RunInfo(message));
     }
 
+    // 일반 메시지가 떠 있으면 그것이 사라진 뒤에 띄운다 (업적 달성이 방금 뜬 안내를 덮지 않게).
+    public static void InfoLater(string message)
+    {
+        if (instance != null)
+            instance.StartCoroutine(instance.RunInfoLater(message));
+    }
+
+    private IEnumerator RunInfoLater(string message)
+    {
+        while (infoRoutine != null)
+            yield return null;
+        Info(message);
+    }
+
     // 몬스터 경고. 매 프레임 지금 마리 수를 넘긴다. count가 0이면 사라진다.
     public static void CrowdWarning(int count, int limit)
     {

@@ -45,3 +45,5 @@ MonoBehaviour:
   specialRange: 0
   effectValue: 0
   effectDuration: 0
+  effectMax: 0
+  gamble: {fileID: 11400000, guid: e6a74d1983fc4250971cb83e0f5d62ab, type: 2}

@@ -275,7 +275,6 @@ public static class MapSetup
     }
 
     private const string ObjectDir = "Assets/Art/Sprites/Maps/Objects/";
-    private const int StoneCount = 5; // GameManager의 시작 라이프와 같다
 
     // 웨이브 깃발과 결계석 5개: 아래 끝을 R 줄 위 끝에 맞춘다. x는 미리보기 맵(폭 540, 가운데 270) px.
     private static void BuildFieldStatus(Transform map, int width, float roadTop)
@@ -292,14 +291,16 @@ public static class MapSetup
         FlagText(root.transform, "WaveLabel", "WAVE", 14f, new Vector3(X(flagLeft + 39.4f), roadTop + (flagHeight - 25f) / 90f, 0f));
         TMP_Text wave = FlagText(root.transform, "WaveNumber", "1/40", 20f, new Vector3(X(flagLeft + 39.4f), roadTop + (flagHeight - 43f) / 90f, 0f));
 
-        // 결계석 50.6px씩, x 251부터 271px 안에 고르게
+        // 결계석(시작 라이프 수만큼) 50.6px씩, x 251부터 271px 안에 고르게
+        GameRules rules = AssetDatabase.LoadAssetAtPath<GameRules>("Assets/Data/Rules/GameRules.asset");
+        int stoneCount = rules != null ? Mathf.Max(1, rules.wardStones) : 5;
         Sprite ok = Load("ward_stone_ok");
         SerializedObject so = new SerializedObject(root.GetComponent<FieldStatus>());
         SerializedProperty stones = so.FindProperty("stones");
-        stones.arraySize = StoneCount;
-        for (int i = 0; i < StoneCount; i++)
+        stones.arraySize = stoneCount;
+        for (int i = 0; i < stoneCount; i++)
             stones.GetArrayElementAtIndex(i).objectReferenceValue =
-                PlaceSprite($"WardStone_{i + 1}", root.transform, ok, X(251f + i * (271f - 50.6f) / (StoneCount - 1)), roadTop, -50);
+                PlaceSprite($"WardStone_{i + 1}", root.transform, ok, X(251f + i * (271f - 50.6f) / Mathf.Max(1, stoneCount - 1)), roadTop, -50);
         so.FindProperty("stoneOk").objectReferenceValue = ok;
         so.FindProperty("stoneCrack").objectReferenceValue = Load("ward_stone_crack");
         so.FindProperty("stoneGone").objectReferenceValue = Load("ward_stone_gone");

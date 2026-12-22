@@ -75,8 +75,8 @@ public class UnitActions : MonoBehaviour
         }
 
         // 마나 결정이 모자라면 흐리게 (눌러도 안내만 나온다)
-        if (gambleGroup != null)
-            gambleGroup.alpha = ManaCrystalManager.Instance.CurrentCrystals >= JobAttack.GambleBet ? 1f : 0.5f;
+        if (gambleGroup != null && gambler != null)
+            gambleGroup.alpha = ManaCrystalManager.Instance.CurrentCrystals >= gambler.GambleBet ? 1f : 0.5f;
 
         Vector2 slot = ToLocal(summon.SlotPosition(unit.SlotIndex));
         Put((RectTransform)sellButton.transform, slot.x, slot.y + SellTop);
@@ -199,7 +199,7 @@ public class UnitActions : MonoBehaviour
 
         TMP_Text[] texts = button.GetComponentsInChildren<TMP_Text>(true); // 앞: 이름, 뒤: 가격
         texts[0].text = "도박";
-        texts[texts.Length - 1].text = JobAttack.GambleBet.ToString();
+        texts[texts.Length - 1].text = gambler.GambleBet.ToString();
         button.onClick.AddListener(() => gambler.Gamble());
         return button.gameObject.AddComponent<CanvasGroup>();
     }

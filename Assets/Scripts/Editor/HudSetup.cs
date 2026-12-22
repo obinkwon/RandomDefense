@@ -759,6 +759,10 @@ public static class HudSetup
         Anchor(wave, new Vector2(0.5f, 1), new Vector2(0, -288));
         (Image waveFill, TMP_Text stage) = BuildGauge(wave, "WaveBar", "icon_stage", "gauge_fill_time", 0);
 
+        // 진척도 바와 버튼 사이 한 줄: 클리어하면 별, 지면 최고 기록
+        TMP_Text record = ResultLine(panel, "Record", -330, 44, 26);
+        record.color = new Color32(0xd9, 0xc7, 0xa8, 0xff);
+
         // 아래 버튼 두 개 (미리보기 각 165×56, 간격 20): 왼쪽 다시하기, 오른쪽 홈 화면으로
         Button retry = TextButton("Button_Retry", "다시하기", panel, 264, 90, 29);
         Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(-148, 64));
@@ -774,6 +778,7 @@ public static class HudSetup
         so.FindProperty("waveBar").objectReferenceValue = wave.gameObject;
         so.FindProperty("waveFill").objectReferenceValue = waveFill;
         so.FindProperty("stageText").objectReferenceValue = stage;
+        so.FindProperty("recordText").objectReferenceValue = record;
         so.FindProperty("retryButton").objectReferenceValue = retry;
         so.FindProperty("homeButton").objectReferenceValue = home;
         so.ApplyModifiedProperties();

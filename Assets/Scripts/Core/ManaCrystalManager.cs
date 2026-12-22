@@ -5,14 +5,19 @@ public class ManaCrystalManager : MonoBehaviour
 {
     public static ManaCrystalManager Instance { get; private set; }
 
-    [Tooltip("게임 시작 시 마나 결정 (소환 3번 분량)")]
-    [SerializeField] private int currentCrystals = 18;
+    private int currentCrystals;
 
     public int CurrentCrystals => currentCrystals;
 
     private void Awake()
     {
         Instance = this;
+    }
+
+    // GameManager.Awake 뒤여야 규칙을 읽을 수 있다.
+    private void Start()
+    {
+        currentCrystals = GameManager.Instance.Rules.startCrystals;
     }
 
     public void AddCrystals(int amount)

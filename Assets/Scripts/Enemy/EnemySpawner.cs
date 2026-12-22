@@ -10,7 +10,6 @@ public class EnemySpawner : MonoBehaviour
 
     [Tooltip("순환 경로. 마지막 지점 다음은 첫 지점으로 이어진다. 첫 지점에서 생성된다.")]
     [SerializeField] private Transform[] waypoints;
-    [SerializeField] private float spawnInterval = 0.5f;
     [Tooltip("적 출발점 균열. 나오기 시작하면 열리고 다 나오면 닫힌다. 맵 배치 메뉴가 채운다.")]
     [SerializeField] private EnemyRift rift;
 
@@ -88,7 +87,8 @@ public class EnemySpawner : MonoBehaviour
         return enemy;
     }
 
-    public void Spawn(EnemyData data, int count, float hp, float speedMultiplier)
+    // interval: 한 마리씩 나오는 간격(초)
+    public void Spawn(EnemyData data, int count, float hp, float speedMultiplier, float interval)
     {
         if (enemyPrefab == null || waypoints == null || waypoints.Length == 0)
         {
@@ -96,10 +96,10 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
-        StartCoroutine(SpawnEnemies(data, count, hp, speedMultiplier));
+        StartCoroutine(SpawnEnemies(data, count, hp, speedMultiplier, interval));
     }
 
-    private IEnumerator SpawnEnemies(EnemyData data, int count, float hp, float speedMultiplier)
+    private IEnumerator SpawnEnemies(EnemyData data, int count, float hp, float speedMultiplier, float interval)
     {
         if (runningSpawns == 0 && rift != null)
         {
@@ -120,7 +120,7 @@ public class EnemySpawner : MonoBehaviour
             Enemy enemy = Get(waypoints[0].position);
             enemy.Init(data, waypoints, hp, speedMultiplier);
 
-            yield return new WaitForSeconds(spawnInterval);
+            yield return new WaitForSeconds(interval);
         }
 
         runningSpawns--;

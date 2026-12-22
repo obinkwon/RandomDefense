@@ -580,7 +580,7 @@ public class Enemy : MonoBehaviour
         if (stage == null || stage.CurrentStage <= 1)
             return Mathf.Max(1f, Mathf.Round(maxHp / 22f));
 
-        return StageManager.HpFor(stage.CurrentStage - 1, false) * stage.HpMultiplier;
+        return stage.Table.HpFor(stage.CurrentStage - 1, false) * stage.HpMultiplier;
     }
 
     // 분노: 분노 시작 이펙트 한 번(몸 뒤) → 몸이 붉어지고 속도 배수 → 발 뒤 흙먼지 반복(몸 뒤).
@@ -875,6 +875,7 @@ public class Enemy : MonoBehaviour
         else if (ManaCrystalManager.Instance != null)
             ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
         JobAttack.OnEnemyKilled(transform.position); // 감정 (보석상)
+        RunRecord.OnKill();
 
         PlayDeath();
         Remove();

@@ -6,20 +6,16 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [SerializeField] private GameState currentState = GameState.Ready;
-    // 이름을 바꿔 씬에 남은 옛 값(10)을 쓰지 않게 했다.
-    [Tooltip("시작 라이프 = 길 위 결계석 수")]
-    [SerializeField] private int wardStones = 5;
-
-    [Header("Speed (천천히 / 빨리)")]
-    [SerializeField] private float slowSpeed = 1f;
-    [SerializeField] private float fastSpeed = 2f;
+    [Tooltip("공통 규칙 수치 (Assets/Data/Rules/GameRules.asset)")]
+    [SerializeField] private GameRules rules;
 
     private int life;
     private bool isFast;
 
+    public GameRules Rules => rules;
     public GameState CurrentState => currentState;
     public int Life => life;
-    public int MaxLife => wardStones;
+    public int MaxLife => rules.wardStones;
     public bool IsFast => isFast;
     public bool LostToBoss { get; private set; }
 
@@ -37,7 +33,7 @@ public class GameManager : MonoBehaviour
 
     public void StartGame()
     {
-        life = wardStones;
+        life = rules.wardStones;
         currentState = GameState.Playing;
         ApplyTimeScale();
     }
@@ -75,6 +71,7 @@ public class GameManager : MonoBehaviour
             return;
 
         life--;
+        RunRecord.OnStoneLost();
 
         if (life <= 0)
             GameOver();
@@ -84,6 +81,7 @@ public class GameManager : MonoBehaviour
     {
         currentState = GameState.Cleared;
         Time.timeScale = 0f;
+        RunRecord.OnClear();
         Debug.Log("클리어");
     }
 
@@ -93,11 +91,12 @@ public class GameManager : MonoBehaviour
         LostToBoss = bossEscaped;
         currentState = GameState.GameOver;
         Time.timeScale = 0f;
+        RunRecord.Save();
         Debug.Log("게임 오버");
     }
 
     private void ApplyTimeScale()
     {
-        Time.timeScale = isFast ? fastSpeed : slowSpeed;
+        Time.timeScale = isFast ? rules.fastSpeed : rules.slowSpeed;
     }
 }

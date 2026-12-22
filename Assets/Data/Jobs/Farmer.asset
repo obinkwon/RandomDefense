@@ -44,3 +44,4 @@ MonoBehaviour:
   specialRange: 0
   effectValue: 10
   effectDuration: 0
+  effectMax: 100

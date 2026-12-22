@@ -15130,7 +15130,6 @@ MonoBehaviour:
   - {fileID: 1272340018}
   - {fileID: 1138760427}
   - {fileID: 181474756}
-  spawnInterval: 0.5
   rift: {fileID: 1885831717}
 --- !u!1 &542718621
 GameObject:
@@ -17994,9 +17993,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   currentState: 0
-  wardStones: 5
-  slowSpeed: 1
-  fastSpeed: 2
+  rules: {fileID: 11400000, guid: 5f02ca8e6b9147d3b4e01d7938af26c5, type: 2}
 --- !u!114 &663616956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18009,7 +18006,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e18f1e837e6142d2b7e5f17be7737c65, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SummonManager
-  summonCost: 6
   rates: {fileID: 11400000, guid: e8393df69c61423485a5f0a0f56a5b60, type: 2}
   jobs:
   - {fileID: 11400000, guid: 1fa2e5115d52af24abd097bf4f302f83, type: 2}
@@ -63522,7 +63518,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e84def9053078141acd63b305c7fba9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManaCrystalManager
-  currentCrystals: 18
 --- !u!114 &1964017920
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71667,22 +71662,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageManager
   difficulty: {fileID: 11400000, guid: de2935b60b764c7a85ea4029ce30d065, type: 2}
   enemySpawner: {fileID: 538230575}
-  normalEnemies:
-  - {fileID: 11400000, guid: b6bacc47b87d54442b41e4cf5640cf80, type: 2}
-  - {fileID: 11400000, guid: 5eda19c2461b4ca38d906532a61bb3c2, type: 2}
-  - {fileID: 11400000, guid: b0d967869dc14e8294604b061c33da21, type: 2}
-  - {fileID: 11400000, guid: 69e25973aa15459cac76afee18742e0b, type: 2}
-  - {fileID: 11400000, guid: c080ea095a054b26a2d7cd6ec7803b48, type: 2}
-  bosses:
-  - {fileID: 11400000, guid: 49f93512a8954b96a1ee3b31884ac659, type: 2}
-  - {fileID: 11400000, guid: ad0e7a2a5c584ac090cbef95bd8e3e1f, type: 2}
-  - {fileID: 11400000, guid: 3ccca0f478aa401faaf7cde29fe7e459, type: 2}
-  - {fileID: 11400000, guid: 8c5ed4dad7b74c338d671e69f454f0af, type: 2}
-  - {fileID: 11400000, guid: 614179b85fd34ff38c66d4809a61d7ad, type: 2}
-  stageDuration: 60
-  normalStageDuration: 30
-  enemyLimit: 100
-  stoneLossSeconds: 1
+  table: {fileID: 11400000, guid: 91d3b7f45e284c06a8f27c1be6950d32, type: 2}
 --- !u!1 &2097595114
 GameObject:
   m_ObjectHideFlags: 0

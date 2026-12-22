@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 필드는 밸런스 시트 "스테이지 적" 열을 따른다. 체력은 스테이지 공식으로 정해지므로 StageManager.HpFor 참고.
+// 필드는 밸런스 시트 "스테이지 적" 열을 따른다. 체력은 스테이지 공식으로 정해지므로 StageTable.HpFor 참고.
 [CreateAssetMenu(
     fileName = "EnemyData",
     menuName = "Random Job Defense/Enemy Data"

@@ -50,9 +50,10 @@ public class SettingsPanel : MonoBehaviour
         pausedByPanel = false;
     }
 
-    // 하던 게임을 그만두고 홈 화면으로 간다. 난이도는 홈 화면에서 다시 고른다.
+    // 하던 게임을 그만두고 홈 화면으로 간다. 도달한 웨이브와 처치 수는 기록에 남는다.
     private void GoHome()
     {
+        RunRecord.Save();
         Time.timeScale = 1f;
         SceneManager.LoadScene(homeScene);
     }

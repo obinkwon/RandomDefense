@@ -64,6 +64,8 @@ public class UpgradeManager : MonoBehaviour
             return Result.NotEnough;
 
         levels[(int)grade]++;
+        if (IsMax(grade))
+            RunRecord.OnUpgradeMaxed();
         return Result.Done;
     }
 }

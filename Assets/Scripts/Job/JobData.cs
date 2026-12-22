@@ -92,4 +92,8 @@ public class JobData : ScriptableObject
     public float specialRange;
     public float effectValue;
     public float effectDuration;
+    [Tooltip("쌓이는 효과의 최대치 (농부 풍작 100 = 최대 +100%). 0이면 한도 없음")]
+    public float effectMax;
+    [Tooltip("도박사만: 올인 배팅과 확률")]
+    public GambleTable gamble;
 }

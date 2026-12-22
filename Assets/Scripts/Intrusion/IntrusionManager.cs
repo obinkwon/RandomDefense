@@ -29,6 +29,7 @@ public class IntrusionManager : MonoBehaviour
     private Enemy intruder;
     private int intruderId;     // 적은 풀에서 돌려 쓰므로 SpawnId로 같은 적인지 확인한다.
     private int reward;
+    private int calledLevel;    // 부른 단계 (1부터)
     private Sprite[] closeFrames;
     private TextMeshPro label;
     private int shownSeconds = -1;
@@ -70,6 +71,7 @@ public class IntrusionManager : MonoBehaviour
 
         cooldownLeft = table.cooldown;
         opening = true;
+        calledLevel = index + 1;
         StartCoroutine(Open(table.levels[index]));
         return true;
     }
@@ -120,6 +122,7 @@ public class IntrusionManager : MonoBehaviour
         intruder = null;
         ManaCrystalManager.Instance.AddCrystals(reward);
         GameMessage.Info($"난입 저지! 마나 결정 +{reward}");
+        RunRecord.OnIntruderStopped(calledLevel);
     }
 
     // 시간 초과: 붉은 차원문이 거꾸로 재생되며 닫히고 몬스터가 사라진다. 보상도 벌칙도 없다.
