@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 열린 씬의 Canvas에 세로형 HUD를 깐다. 기준: Design/Preview/combine-preview-portrait.html (450×975)을 1.6배 → 720×1560.
 //   위쪽 두 줄: 시간 바, 몬스터 바. 직업을 고르면 이 자리에 직업 정보. 웨이브와 결계석(라이프)은 맵에 있다 (맵 배치, FieldStatus).
 //   고른 직업 옆: 위에 판매, 아래에 조합 버튼 (UnitActions).
-//   맨 아래: 마나 결정, 그 밑에 조합표·강화·미션·배속·설정 버튼 줄. 강화 창은 길 아래 끝과 버튼 줄 사이(BottomArea)를 채운다.
+//   맨 아래: 마나 결정, 그 밑에 조합표·강화·난입·배속·설정 버튼 줄. 강화·난입 창은 길 아래 끝과 버튼 줄 사이(BottomArea)를 채운다.
 // 미리보기 px × 1.6 = 게임 px. 맵 한 칸(미리보기 90px) = 144px.
 public static class HudSetup
 {
@@ -83,21 +83,21 @@ public static class HudSetup
         shadeGraphic.color = new Color32(10, 8, 6, 217);
         shadeGraphic.raycastTarget = false;
 
-        // 맨 아래 버튼 줄 (미리보기 bottom 26, 62×62, 간격 12): 조합표·강화·미션·배속·설정, 버튼 밑에 이름.
+        // 맨 아래 버튼 줄 (미리보기 bottom 26, 62×62, 간격 12): 조합표·강화·난입·배속·설정, 버튼 밑에 이름.
         RectTransform buttonRow = NewRect("ButtonRow", bottomArea);
         buttonRow.sizeDelta = new Vector2(5 * 100 + 4 * 19, 100);
         Anchor(buttonRow, new Vector2(0.5f, 0), new Vector2(0, 42));
         Button table = RowButton(buttonRow, 0, "Button_CombineTable", "btn_combo_table", "조합표");
         Button upgradeButton = RowButton(buttonRow, 1, "Button_Upgrade", "btn_upgrade", "강화");
-        Button mission = RowButton(buttonRow, 2, "Button_Mission", "btn_mission", "미션");
+        Button intrusionButton = RowButton(buttonRow, 2, "Button_Intrusion", "btn_intrusion", "난입");
         Button fast = RowButton(buttonRow, 3, "Button_Fast", "btn_fast", "배속");
         Button settings = RowButton(buttonRow, 4, "Button_Settings", "btn_settings", "설정");
-        // 미션은 아직 없는 기능: 어둡게, 안 눌리게
-        ColorBlock off = mission.colors;
-        off.disabledColor = new Color(0.4f, 0.4f, 0.4f, 1f);
-        mission.colors = off;
-        mission.interactable = false;
-        mission.GetComponentInChildren<TMP_Text>().color = new Color32(0xa8, 0x9c, 0x8c, 0xff);
+        // 난입 버튼 가운데 남은 대기 초 (GameUI가 채운다)
+        RectTransform cooldownRect = NewRect("Cooldown", intrusionButton.transform);
+        Stretch(cooldownRect);
+        TMP_Text intrusionCooldown = Label(cooldownRect, "", 36);
+        intrusionCooldown.raycastTarget = false;
+        Outlined(intrusionCooldown, new Color32(0xff, 0xf4, 0xdc, 0xff));
 
         // 마나 결정: 버튼 줄 위 가운데 (아래에서 94 → 150). 강화 창을 열면 그 위로 올라간다 (GameUI).
         TMP_Text crystal = Counter("Counter_Crystal", bottomArea, 0, CrystalCounter);
@@ -107,6 +107,10 @@ public static class HudSetup
         // 등급별 강화 창: 길 바로 밑부터 버튼 줄 위까지.
         UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, (RectTransform)upgradeButton.transform);
         SetupUpgradeManager();
+
+        // 난입 창: 강화 창과 같은 자리.
+        IntrusionPanel intrusionPanel = BuildIntrusionPanel(bottomArea, (RectTransform)intrusionButton.transform);
+        SetupIntrusionManager();
 
         // 고른 직업 옆 버튼: 정보 창·조합표보다 먼저 만들어 그 아래에 그린다.
         UnitActions unitActions = BuildUnitActions(hud);
@@ -160,6 +164,9 @@ public static class HudSetup
         so.FindProperty("tablePanel").objectReferenceValue = tablePanel;
         so.FindProperty("upgradePanel").objectReferenceValue = upgradePanel;
         so.FindProperty("upgradeButton").objectReferenceValue = upgradeButton;
+        so.FindProperty("intrusionPanel").objectReferenceValue = intrusionPanel;
+        so.FindProperty("intrusionButton").objectReferenceValue = intrusionButton;
+        so.FindProperty("intrusionCooldown").objectReferenceValue = intrusionCooldown;
         SerializedObject tableSo = new SerializedObject(tablePanel);
         tableSo.FindProperty("openButton").objectReferenceValue = table.transform;
         tableSo.ApplyModifiedProperties();
@@ -454,6 +461,162 @@ public static class HudSetup
 
         panel.gameObject.SetActive(false);
         return upgrade;
+    }
+
+    // 난입 창 (Planning/06_난입_명세서.md). 자리·테두리·머리줄은 강화 창과 같다.
+    // 문 5개(간격 8): 단계 · 붉은 차원문 위 몬스터 · 이름 · 체력 · 보상. 값은 IntrusionPanel이 채운다.
+    private static IntrusionPanel BuildIntrusionPanel(RectTransform bottomArea, RectTransform openButton)
+    {
+        const int count = 5;
+        TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+
+        RectTransform panel = NewRect("IntrusionPanel", bottomArea);
+        panel.anchorMin = Vector2.zero;
+        panel.anchorMax = Vector2.one;
+        panel.offsetMin = new Vector2(13, RowTop);
+        panel.offsetMax = new Vector2(-13, 0);
+        Tiled(panel, "frame_panel", 19f / 13f * 1.6f);
+
+        RectTransform header = NewRect("Header", panel);
+        header.anchorMin = new Vector2(0, 1);
+        header.anchorMax = new Vector2(1, 1);
+        header.pivot = new Vector2(0.5f, 1);
+        header.offsetMin = new Vector2(28, -26 - 54);
+        header.offsetMax = new Vector2(-28, -26);
+
+        RectTransform titleRect = NewRect("Title", header);
+        titleRect.anchorMin = Vector2.zero;
+        titleRect.anchorMax = new Vector2(0, 1);
+        titleRect.pivot = new Vector2(0, 0.5f);
+        titleRect.sizeDelta = new Vector2(64, 0);
+        TMP_Text title = Label(titleRect, "난입", 29);
+        title.raycastTarget = false;
+        title.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+        title.fontStyle = FontStyles.Bold;
+        title.alignment = TextAlignmentOptions.MidlineLeft;
+        title.textWrappingMode = TextWrappingModes.NoWrap;
+
+        Button close = Place("Button_Close", header, new Vector2(1, 0.5f), Vector2.zero, 54);
+
+        RectTransform cellRow = NewRect("Doors", panel);
+        cellRow.anchorMin = Vector2.zero;
+        cellRow.anchorMax = Vector2.one;
+        cellRow.offsetMin = new Vector2(28, 21);
+        cellRow.offsetMax = new Vector2(-28, -26 - 54 - 8);
+        HorizontalLayoutGroup rowLayout = cellRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+        rowLayout.spacing = 8;
+        rowLayout.childControlWidth = true;
+        rowLayout.childControlHeight = true;
+        rowLayout.childForceExpandWidth = true;
+        rowLayout.childForceExpandHeight = true;
+
+        Button[] cells = new Button[count];
+        CanvasGroup[] groups = new CanvasGroup[count];
+        Image[] portraits = new Image[count];
+        TMP_Text[] names = new TMP_Text[count];
+        TMP_Text[] hps = new TMP_Text[count];
+        TMP_Text[] rewards = new TMP_Text[count];
+        Sprite door = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/Effects/fx_intrusion_portal_4.png");
+
+        for (int i = 0; i < count; i++)
+        {
+            RectTransform cell = NewRect("Door_" + (i + 1), cellRow);
+            Image frame = Tiled(cell, "button_frame", 1.6f);
+            // 글자 길이와 상관없이 다섯 칸 폭을 똑같이 (세로 묶음은 Content에 따로 있다)
+            LayoutElement cellSize = cell.gameObject.AddComponent<LayoutElement>();
+            cellSize.minWidth = cellSize.preferredWidth = 0;
+            cellSize.flexibleWidth = 1;
+            cells[i] = cell.gameObject.AddComponent<Button>();
+            cells[i].targetGraphic = frame;
+            ColorBlock colors = cells[i].colors;
+            colors.disabledColor = Color.white; // 못 누를 때는 칸 전체를 흐리게 한다 (IntrusionPanel)
+            cells[i].colors = colors;
+            groups[i] = cell.gameObject.AddComponent<CanvasGroup>();
+
+            RectTransform content = NewRect("Content", cell);
+            Stretch(content);
+            VerticalLayoutGroup column = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.childAlignment = TextAnchor.MiddleCenter;
+            column.spacing = 1;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = false;
+            column.childForceExpandHeight = false;
+
+            TMP_Text level = CellText(content, "Level", font, 21);
+            level.fontSize = 18;
+            level.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+            level.text = $"{i + 1}단계";
+
+            RectTransform doorRect = NewRect("Portal", content);
+            LayoutElement doorSize = doorRect.gameObject.AddComponent<LayoutElement>();
+            doorSize.preferredWidth = 70;
+            doorSize.preferredHeight = 56;
+            Image doorImage = Centered(doorRect, "Door", 70);
+            doorImage.sprite = door;
+            portraits[i] = Centered(doorRect, "Monster", 44);
+
+            names[i] = CellText(content, "Name", font, 20);
+            names[i].fontSize = 17;
+            hps[i] = CellText(content, "Hp", font, 19);
+            hps[i].fontSize = 16;
+
+            RectTransform rewardRow = NewRect("Reward", content);
+            HorizontalLayoutGroup rewardLayout = rewardRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rewardLayout.childAlignment = TextAnchor.MiddleCenter;
+            rewardLayout.spacing = 4;
+            rewardLayout.childControlWidth = true;
+            rewardLayout.childControlHeight = true;
+            rewardLayout.childForceExpandWidth = false;
+            rewardLayout.childForceExpandHeight = false;
+            LayoutElement rewardHeight = rewardRow.gameObject.AddComponent<LayoutElement>();
+            rewardHeight.preferredHeight = 23;
+
+            RectTransform icon = NewRect("Icon", rewardRow);
+            Image iconImage = icon.gameObject.AddComponent<Image>();
+            iconImage.sprite = LoadSprite("icon_crystal");
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            LayoutElement iconSize = icon.gameObject.AddComponent<LayoutElement>();
+            iconSize.preferredWidth = iconSize.preferredHeight = 20;
+
+            rewards[i] = CellText(rewardRow, "Value", font, 23);
+            rewards[i].fontSize = 19;
+        }
+
+        IntrusionPanel intrusion = panel.gameObject.AddComponent<IntrusionPanel>();
+        SerializedObject so = new SerializedObject(intrusion);
+        so.FindProperty("closeButton").objectReferenceValue = close;
+        so.FindProperty("openButton").objectReferenceValue = openButton;
+        SetArray(so.FindProperty("cells"), cells);
+        SetArray(so.FindProperty("cellGroups"), groups);
+        SetArray(so.FindProperty("portraits"), portraits);
+        SetArray(so.FindProperty("nameTexts"), names);
+        SetArray(so.FindProperty("hpTexts"), hps);
+        SetArray(so.FindProperty("rewardTexts"), rewards);
+        so.ApplyModifiedProperties();
+
+        panel.gameObject.SetActive(false);
+        return intrusion;
+    }
+
+    // 난입 규칙(IntrusionManager)을 마나 결정 관리자 옆에 붙이고 수치 에셋을 연결한다.
+    private static void SetupIntrusionManager()
+    {
+        ManaCrystalManager mana = Object.FindFirstObjectByType<ManaCrystalManager>();
+        IntrusionTable table = AssetDatabase.LoadAssetAtPath<IntrusionTable>("Assets/Data/Intrusions/IntrusionTable.asset");
+        if (mana == null || table == null)
+        {
+            Debug.LogError("ManaCrystalManager 또는 IntrusionTable 에셋을 찾지 못해 난입을 연결하지 못했습니다.");
+            return;
+        }
+
+        IntrusionManager manager = mana.GetComponent<IntrusionManager>();
+        if (manager == null)
+            manager = Undo.AddComponent<IntrusionManager>(mana.gameObject);
+        SerializedObject so = new SerializedObject(manager);
+        so.FindProperty("table").objectReferenceValue = table;
+        so.ApplyModifiedProperties();
     }
 
     // 강화 칸 글자 (미리보기 13px × 1.6). 레이아웃 안에서 글자 폭만큼, 높이는 height.

@@ -59,6 +59,12 @@ public class Enemy : MonoBehaviour
     // 적은 풀에서 돌려 쓰므로 같은 오브젝트가 다른 적이 될 수 있다. 나올 때마다 새 번호를 받는다.
     private static int nextSpawnId;
     public int SpawnId { get; private set; }
+    // 난입 몬스터 (IntrusionManager). 한계 수에 세지 않고, 처치 보상은 단계 보상으로 대신한다.
+    public bool IsIntruder { get; private set; }
+    // 난입 몬스터의 붉은 기운: 144×128 그림 가운데가 발밑에서 48px 위 (아래 끝은 발밑에서 16px 아래). 몸과 속박 링(-1) 뒤.
+    private const float IntruderAuraRise = 48f / 109f;
+    private const float IntruderAuraFramesPerSecond = 1f / 0.15f;
+    private const int IntruderAuraOrder = -2;
 
     // 곡괭이 깨기 (광부): 받는 물리 피해 증가. 중첩되지 않는다. 다시 맞으면 시간만 처음부터 (값은 가장 큰 것).
     private float breakRate;
@@ -91,6 +97,7 @@ public class Enemy : MonoBehaviour
     private FrameAnimator animator;
     private Color baseColor;
     private Material baseMaterial;
+    private Vector3 baseScale;
     // 머리 위 체력바 바탕과 빨간 칸. 빨간 칸은 남은 체력 비율만큼 가로로 줄인다.
     private GameObject hpBack;
     private SpriteRenderer hpBackRenderer;
@@ -147,10 +154,13 @@ public class Enemy : MonoBehaviour
             spriteRenderer = GetComponent<SpriteRenderer>();
             baseColor = spriteRenderer.color;
             baseMaterial = spriteRenderer.sharedMaterial;
+            baseScale = transform.localScale;
         }
         spriteRenderer.flipX = false; // 처음엔 오른쪽을 본다
         spriteRenderer.color = baseColor;
         spriteRenderer.sharedMaterial = baseMaterial;
+        transform.localScale = baseScale;
+        IsIntruder = false;
         SpawnId = ++nextSpawnId;
 
         // 풀에서 다시 쓰는 적이면 지난번 상태를 지운다.
@@ -191,6 +201,23 @@ public class Enemy : MonoBehaviour
             BossHpBar.Instance.Track(this);
         SetupHpBar(data, !bossBar);
         UpdateHpBar();
+    }
+
+    // Init 바로 뒤에 불러 난입 몬스터로 바꾼다: 크게, 옅은 붉은빛, 몸 뒤에 붉은 기운. 다음 Init에서 원래대로 돌아가고, 기운은 Remove에서 거둔다.
+    public void MakeIntruder(float scale, Color tint)
+    {
+        IsIntruder = true;
+        transform.localScale = baseScale * scale;
+        spriteRenderer.color = baseColor * tint;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null || lib.intrusionAura == null || lib.intrusionAura.Length == 0)
+            return;
+
+        GameObject aura = EffectLibrary.Loop(lib.intrusionAura, transform.position, IntruderAuraOrder);
+        aura.GetComponent<FrameAnimator>().FramesPerSecond = IntruderAuraFramesPerSecond;
+        aura.transform.SetParent(transform, false); // 몸 크기를 따라 커진다
+        aura.transform.localPosition = new Vector3(0f, IntruderAuraRise, 0f);
     }
 
     // 체력바 (미리보기 .cp-hp): 바탕 24×5px 위에 빨간 칸 22×3px, 1칸 = 45px 크기. 머리 위 0.07칸.
@@ -235,7 +262,7 @@ public class Enemy : MonoBehaviour
         hpFill = fill.transform;
     }
 
-    // 머리 위 이펙트(헤드샷 등)의 아래 끝 높이 (적 발밑 기준, 로컬). 머리 위 체력바가 있으면 그 바로 위, 없으면(보스) 머리 위 0.07칸.
+    // 머리 위 이펙트(헤드샷 등)의 아래 끝 높이 (적 발밑 기준, 난입 몬스터는 커진 만큼 곱함). 머리 위 체력바가 있으면 그 바로 위, 없으면(보스) 머리 위 0.07칸.
     public float HeadEffectHeight
     {
         get
@@ -244,7 +271,7 @@ public class Enemy : MonoBehaviour
             float y = top + 0.07f;
             if (hpBack != null && hpBack.activeSelf && hpBackRenderer != null && hpBackRenderer.sprite != null)
                 y += hpBackRenderer.sprite.bounds.size.y + 0.03f;
-            return y;
+            return y * transform.localScale.y;
         }
     }
 
@@ -707,11 +734,12 @@ public class Enemy : MonoBehaviour
 
     private float BindScale()
     {
+        float body = transform.localScale.y;
         if (enemyData.idleSprite == null)
-            return 1f;
+            return body;
 
         Rect size = enemyData.idleSprite.rect;
-        return Mathf.Max(1f, size.width / 72f, size.height / 83f);
+        return Mathf.Max(1f, size.width / 72f, size.height / 83f) * body;
     }
 
     private void ShowBindFrame(EffectLibrary lib)
@@ -800,8 +828,8 @@ public class Enemy : MonoBehaviour
 
         // 적마다 키가 다르므로 기본 그림의 몸 가운데에서 나와 머리 끝 위까지 오른다.
         Bounds bounds = enemyData.idleSprite != null ? enemyData.idleSprite.bounds : new Bounds(Vector3.zero, Vector3.one);
-        Vector3 from = transform.position + new Vector3(0f, bounds.center.y, 0f);
-        float rise = bounds.extents.y + DeathCrystalRise;
+        Vector3 from = transform.position + new Vector3(0f, bounds.center.y * transform.localScale.y, 0f);
+        float rise = bounds.extents.y * transform.localScale.y + DeathCrystalRise;
         float fullScale = DeathCrystalSize / lib.enemyDeathCrystal.bounds.size.x;
 
         PooledEffect crystal = PooledEffect.Get(from, DeathCrystalOrder);
@@ -822,12 +850,32 @@ public class Enemy : MonoBehaviour
     {
         StopSplitEffects();
 
-        if (ManaCrystalManager.Instance != null)
+        if (IsIntruder)
+        {
+            if (IntrusionManager.Instance != null)
+                IntrusionManager.Instance.OnIntruderKilled(this);
+        }
+        else if (ManaCrystalManager.Instance != null)
             ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
         JobAttack.OnEnemyKilled(transform.position); // 감정 (보석상)
 
         PlayDeath();
+        Remove();
+    }
 
+    // 처치가 아니라 그냥 사라진다 (난입 시간 초과): 보상·처치 연출·감정 없음.
+    public void Vanish()
+    {
+        if (!IsAlive)
+            return;
+
+        currentHp = 0f; // 노리던 직업이 다음 대상을 찾게
+        StopSplitEffects();
+        Remove();
+    }
+
+    private void Remove()
+    {
         Alive.Remove(this);
         StopAllCoroutines();
         // 몸에 붙은 이펙트(분노 흙먼지 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.

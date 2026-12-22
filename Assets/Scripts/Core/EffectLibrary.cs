@@ -7,6 +7,10 @@ public class EffectLibrary : ScriptableObject
 {
     [Tooltip("summon_portal: 균열 → 벌어짐 → 차원문이 생김 → 차원문 (4프레임, 한 장에 0.15초)")]
     public Sprite[] summonPortal;
+    [Tooltip("intrusion_portal: 난입 문. 소환 차원문을 붉은색으로 바꾼 것 (4프레임, 한 장에 0.15초). 닫힐 때는 거꾸로")]
+    public Sprite[] intrusionPortal;
+    [Tooltip("intrusion_aura: 난입 몬스터 몸 뒤에서 계속 일렁이는 검붉은 연기 (144×128, 가운데 기준, 몸과 같이 커짐, 한 장 0.15초 반복)")]
+    public Sprite[] intrusionAura;
     [Tooltip("combine_resonance: 빛 구슬이 모여 섬광 → 고리")]
     public Sprite[] combineResonance;
     [Tooltip("combine_hidden: 히든 직업 조합. 물음표가 깨진다")]

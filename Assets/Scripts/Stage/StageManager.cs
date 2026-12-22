@@ -33,6 +33,7 @@ public class StageManager : MonoBehaviour
 
     public int CurrentStage => currentStage;
     public float HpMultiplier => difficulty != null ? difficulty.hpMultiplier : 1f;
+    public float SpeedMultiplier => difficulty != null ? difficulty.speedMultiplier : 1f;
     // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
     // ponytail: 오크 대장(30) 다음 스테이지(31~)부터 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
     public int MaxStage => difficulty.maxStage;
@@ -162,13 +163,14 @@ public class StageManager : MonoBehaviour
         }
     }
 
+    // 보스와 난입 몬스터는 세지 않는다.
     public int CountTowardLimit()
     {
         int count = 0;
 
         foreach (Enemy enemy in Enemy.Alive)
         {
-            if (!enemy.Data.isBoss)
+            if (!enemy.Data.isBoss && !enemy.IsIntruder)
                 count++;
         }
 

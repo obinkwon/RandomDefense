@@ -55,6 +55,39 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
+    // 순환 경로 반 바퀴 지점과 거기서 향할 지점 번호 (난입 문 자리: 균열의 길 반대편).
+    public Vector3 HalfwayPoint(out int nextWaypoint)
+    {
+        float total = 0f;
+        for (int i = 0; i < waypoints.Length; i++)
+            total += Vector2.Distance(waypoints[i].position, waypoints[(i + 1) % waypoints.Length].position);
+
+        float left = total * 0.5f;
+        for (int i = 0; i < waypoints.Length; i++)
+        {
+            nextWaypoint = (i + 1) % waypoints.Length;
+            Vector3 from = waypoints[i].position, to = waypoints[nextWaypoint].position;
+            float length = Vector2.Distance(from, to);
+            if (left <= length)
+                return Vector3.MoveTowards(from, to, left);
+            left -= length;
+        }
+
+        nextWaypoint = 0;
+        return waypoints[0].position;
+    }
+
+    // 난입 몬스터 1마리. 균열은 열지 않는다.
+    public Enemy SpawnIntruder(EnemyData data, float hp, float speedMultiplier, Vector3 position, int nextWaypoint)
+    {
+        if (enemyPrefab == null || data == null)
+            return null;
+
+        Enemy enemy = Get(position);
+        enemy.Init(data, waypoints, hp, speedMultiplier, nextWaypoint);
+        return enemy;
+    }
+
     public void Spawn(EnemyData data, int count, float hp, float speedMultiplier)
     {
         if (enemyPrefab == null || waypoints == null || waypoints.Length == 0)

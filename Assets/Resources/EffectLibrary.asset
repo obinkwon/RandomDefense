@@ -17,6 +17,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 251c50cfcaa94c6a9a3df06312164ed4, type: 3}
   - {fileID: 21300000, guid: c87d0938dd1c43d3a402b4cbe9e2da13, type: 3}
   - {fileID: 21300000, guid: 3cb83eaa6e754b4c9428cb0d63866978, type: 3}
+  intrusionPortal:
+  - {fileID: 21300000, guid: 3e8b91030693281252104eeb25dc7c84, type: 3}
+  - {fileID: 21300000, guid: a1fb186a2bc9751b4a603a04fa5eba69, type: 3}
+  - {fileID: 21300000, guid: 3d3b557d5896e0b45a9e2c7dd6d197a1, type: 3}
+  - {fileID: 21300000, guid: f96066e17bd85386cf839e0e6a0f710a, type: 3}
+  intrusionAura:
+  - {fileID: 21300000, guid: 1a96ae0ba8954aa3b89315e76d9d1d10, type: 3}
+  - {fileID: 21300000, guid: 5f49a3f4ea0245f686e0c17cd69d7648, type: 3}
+  - {fileID: 21300000, guid: ee7d6f6e53554ee0b33774ca06a68543, type: 3}
+  - {fileID: 21300000, guid: 8c3e65fda728472090bc6e8c9599173a, type: 3}
   combineResonance:
   - {fileID: 21300000, guid: 61ba4a7472f744c9914462e6d5398945, type: 3}
   - {fileID: 21300000, guid: 65202839e2e8466e80fe60cca18e9236, type: 3}

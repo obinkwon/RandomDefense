@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 인게임 HUD (세로형). 기준: Design/Preview/combine-preview-portrait.html
 //   위쪽 두 줄: 시간 바(흐른 만큼 참), 몬스터 바. 웨이브와 라이프(결계석)는 맵에 있다 (FieldStatus).
 //   직업을 고르면 위쪽 바 자리에 직업 정보, 직업 옆에 판매·조합 버튼 (UnitActions).
-//   맨 아래: 마나 결정, 그 밑에 조합표·강화·미션·배속·설정 버튼 줄.
+//   맨 아래: 마나 결정, 그 밑에 조합표·강화·난입·배속·설정 버튼 줄.
 public class GameUI : MonoBehaviour
 {
     private static GameUI instance;
@@ -77,13 +77,18 @@ public class GameUI : MonoBehaviour
     [SerializeField] private UpgradePanel upgradePanel;
     [Tooltip("조합표 버튼 오른쪽 강화 버튼")]
     [SerializeField] private Button upgradeButton;
+    [Tooltip("난입 창 (강화 창과 같은 자리)")]
+    [SerializeField] private IntrusionPanel intrusionPanel;
+    [SerializeField] private Button intrusionButton;
+    [Tooltip("난입 버튼 가운데 남은 대기 초")]
+    [SerializeField] private TMP_Text intrusionCooldown;
 
     [Header("Speed Icon")]
     [SerializeField] private Sprite fastSprite;
     [SerializeField] private Sprite normalSprite;
 
     // 마지막으로 쓴 값. 바뀔 때만 글자를 새로 만든다 (매 프레임 문자열 생성 방지).
-    private int shownCrystals = -1, shownTime = -1, shownEnemies = -1, shownEnemyLimit = -1;
+    private int shownCrystals = -1, shownTime = -1, shownEnemies = -1, shownEnemyLimit = -1, shownCooldown = -1;
     private const float PortraitScale = 138f * 1.6f / 128f;
     private JobUnit skillUnit; // 특수공격 자세히를 연 직업. 바뀌면 닫는다.
 
@@ -99,18 +104,30 @@ public class GameUI : MonoBehaviour
     private void Start()
     {
         fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
-        // 조합표와 강화 창은 하나만 연다.
+        // 조합표·강화·난입 창은 하나만 연다.
         tableButton.onClick.AddListener(() =>
         {
             if (upgradePanel != null)
                 upgradePanel.Close();
+            if (intrusionPanel != null)
+                intrusionPanel.Close();
             tablePanel.Toggle();
         });
         if (upgradeButton != null && upgradePanel != null)
             upgradeButton.onClick.AddListener(() =>
             {
                 tablePanel.Close();
+                if (intrusionPanel != null)
+                    intrusionPanel.Close();
                 upgradePanel.Toggle();
+            });
+        if (intrusionButton != null && intrusionPanel != null)
+            intrusionButton.onClick.AddListener(() =>
+            {
+                tablePanel.Close();
+                if (upgradePanel != null)
+                    upgradePanel.Close();
+                intrusionPanel.Toggle();
             });
         if (infoSkillButton != null)
             infoSkillButton.onClick.AddListener(() => TogglePopup(skillPopup));
@@ -165,10 +182,31 @@ public class GameUI : MonoBehaviour
         bool upgradeOpen = upgradePanel.IsOpen;
         tableButton.image.color = tablePanel.IsOpen ? open : Color.white;
         upgradeButton.image.color = upgradeOpen ? open : Color.white;
+        bool intrusionOpen = intrusionPanel != null && intrusionPanel.IsOpen;
+        UpdateIntrusionButton(intrusionOpen, open);
 
-        // 마나 결정: 버튼 줄 바로 위. 강화 창이 열려 있으면 창 위 10 (미리보기 6px)
-        crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, upgradeOpen ? 1f : 0f);
-        crystalCounter.anchoredPosition = new Vector2(0f, upgradeOpen ? 10f : CrystalBottom);
+        // 마나 결정: 버튼 줄 바로 위. 강화·난입 창이 열려 있으면 창 위 10 (미리보기 6px)
+        bool raised = upgradeOpen || intrusionOpen;
+        crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, raised ? 1f : 0f);
+        crystalCounter.anchoredPosition = new Vector2(0f, raised ? 10f : CrystalBottom);
+    }
+
+    // 난입 버튼: 부를 수 없으면 어둡게, 대기 중이면 가운데에 남은 초. 어두워도 눌러서 창을 볼 수 있다.
+    private void UpdateIntrusionButton(bool isOpen, Color openColor)
+    {
+        IntrusionManager intrusion = IntrusionManager.Instance;
+        if (intrusionButton == null || intrusion == null)
+            return;
+
+        bool ready = intrusion.CooldownLeft <= 0f && !intrusion.IsLastStage;
+        intrusionButton.image.color = !ready ? new Color(0.4f, 0.4f, 0.4f) : isOpen ? openColor : Color.white;
+
+        int seconds = intrusion.IsLastStage ? 0 : Mathf.CeilToInt(intrusion.CooldownLeft);
+        if (intrusionCooldown == null || seconds == shownCooldown)
+            return;
+
+        shownCooldown = seconds;
+        intrusionCooldown.text = seconds > 0 ? seconds.ToString() : "";
     }
 
     private const float CrowdRatio = 0.8f;       // 몬스터가 한도의 이만큼이면 위험
