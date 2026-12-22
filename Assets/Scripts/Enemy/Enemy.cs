@@ -46,6 +46,16 @@ public class Enemy : MonoBehaviour
     private float hitFlashTimer;
     private float hitFlashWait;
 
+    // 처치 연출 (적·보스 공통): 몸이 하얗게 번쩍인 뒤 그 자리에서 투명해지고, 작은 마나 결정이 머리 위로 떠오른다.
+    // 폭발 같은 특수공격 이펙트에 묻히지 않게 섬광·연기 그림은 쓰지 않는다. 미리보기는 enemy-death-motion.html.
+    private const float DeathFlashTime = 0.08f;
+    private const float DeathFadeTime = 0.3f;
+    private const float DeathCrystalDelay = 0.2f;
+    private const float DeathCrystalTime = 0.3f;
+    private const float DeathCrystalSize = 32f / 109f; // 결정 그림 한 변 (칸)
+    private const float DeathCrystalRise = 12f / 109f; // 머리 끝에서 결정 가운데까지
+    private const int DeathCrystalOrder = 50;
+
     // 적은 풀에서 돌려 쓰므로 같은 오브젝트가 다른 적이 될 수 있다. 나올 때마다 새 번호를 받는다.
     private static int nextSpawnId;
     public int SpawnId { get; private set; }
@@ -759,6 +769,55 @@ public class Enemy : MonoBehaviour
         return true;
     }
 
+    // 적은 바로 풀로 돌아가므로 죽는 순간의 몸 그림을 이펙트로 옮겨 재생한다.
+    private void PlayDeath()
+    {
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib == null)
+            return;
+
+        // 번쩍인 뒤에는 피격 빨강이 아니라 원래 몸 색(느려짐·분노·철벽 포함)으로 투명해진다.
+        hitFlashTimer = 0f;
+        UpdateBodyLook();
+        Material bodyMaterial = spriteRenderer.sharedMaterial;
+        Material flashMaterial = lib.enemyDeathFlash != null ? lib.enemyDeathFlash : bodyMaterial;
+        Color bodyColor = spriteRenderer.color;
+
+        PooledEffect body = PooledEffect.Get(transform.position, spriteRenderer.sortingOrder);
+        body.transform.localScale = transform.lossyScale;
+        body.Renderer.sprite = spriteRenderer.sprite;
+        body.Renderer.flipX = spriteRenderer.flipX;
+        body.Animate(DeathFlashTime + DeathFadeTime, (fx, time) =>
+        {
+            fx.Renderer.sharedMaterial = time < DeathFlashTime ? flashMaterial : bodyMaterial;
+            Color color = bodyColor;
+            color.a *= 1f - Mathf.Clamp01((time - DeathFlashTime) / DeathFadeTime);
+            fx.Renderer.color = color;
+        });
+
+        if (lib.enemyDeathCrystal == null)
+            return;
+
+        // 적마다 키가 다르므로 기본 그림의 몸 가운데에서 나와 머리 끝 위까지 오른다.
+        Bounds bounds = enemyData.idleSprite != null ? enemyData.idleSprite.bounds : new Bounds(Vector3.zero, Vector3.one);
+        Vector3 from = transform.position + new Vector3(0f, bounds.center.y, 0f);
+        float rise = bounds.extents.y + DeathCrystalRise;
+        float fullScale = DeathCrystalSize / lib.enemyDeathCrystal.bounds.size.x;
+
+        PooledEffect crystal = PooledEffect.Get(from, DeathCrystalOrder);
+        crystal.Renderer.sprite = lib.enemyDeathCrystal;
+        crystal.Animate(DeathCrystalDelay + DeathCrystalTime, (fx, time) =>
+        {
+            float t = (time - DeathCrystalDelay) / DeathCrystalTime;
+            fx.Renderer.enabled = t >= 0f;
+            t = Mathf.Clamp01(t);
+            // 튀어나오며 커짐 → 그대로 → 작아지며 사라짐
+            float grow = t < 0.2f ? 0.5f + 2.5f * t : t > 0.75f ? 1f - 2.8f * (t - 0.75f) : 1f;
+            fx.transform.localScale = Vector3.one * (fullScale * grow);
+            fx.transform.position = from + new Vector3(0f, rise * (1f - (1f - t) * (1f - t)), 0f);
+        });
+    }
+
     private void Die()
     {
         StopSplitEffects();
@@ -767,9 +826,7 @@ public class Enemy : MonoBehaviour
             ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
         JobAttack.OnEnemyKilled(transform.position); // 감정 (보석상)
 
-        // 적마다 키가 다르므로 기본 그림의 세로 가운데(몸 가운데)에서 재생한다.
-        float bodyY = enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0f;
-        EffectLibrary.Play(EffectLibrary.Instance.enemyDeath, transform.position + new Vector3(0f, bodyY, 0f));
+        PlayDeath();
 
         Alive.Remove(this);
         StopAllCoroutines();

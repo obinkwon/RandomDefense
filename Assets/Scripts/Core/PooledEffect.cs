@@ -18,11 +18,14 @@ public class PooledEffect : MonoBehaviour
     private float life; // 0이면 Release를 부를 때까지 계속 (반복 이펙트)
     private float age;
     private bool released;
+    private Material baseMaterial;
+    private System.Action<PooledEffect, float> step; // Animate로 받은 매 프레임 동작
 
     private void Awake()
     {
         Renderer = GetComponent<SpriteRenderer>();
         Animator = GetComponent<FrameAnimator>();
+        baseMaterial = Renderer.sharedMaterial;
     }
 
     public static PooledEffect Get(Vector3 position, int sortingOrder)
@@ -39,14 +42,17 @@ public class PooledEffect : MonoBehaviour
         t.SetParent(null, false);
         t.SetPositionAndRotation(position, Quaternion.identity);
         t.localScale = Vector3.one;
+        fx.Renderer.enabled = true;
         fx.Renderer.sprite = null;
         fx.Renderer.flipX = false;
         fx.Renderer.flipY = false;
         fx.Renderer.color = Color.white;
+        fx.Renderer.sharedMaterial = fx.baseMaterial;
         fx.Renderer.sortingOrder = sortingOrder;
         fx.Animator.FramesPerSecond = DefaultFramesPerSecond;
         fx.life = 0f;
         fx.age = 0f;
+        fx.step = null;
         fx.released = false;
         fx.UseId = ++nextUseId;
         fx.gameObject.SetActive(true);
@@ -59,12 +65,21 @@ public class PooledEffect : MonoBehaviour
         life = Mathf.Max(seconds, 0.0001f);
     }
 
+    // 프레임 그림 대신 코드로 움직이는 이펙트. seconds 동안 매 프레임 onStep(이펙트, 지난 시간)을 부르고 돌려놓는다.
+    public void Animate(float seconds, System.Action<PooledEffect, float> onStep)
+    {
+        ReleaseAfter(seconds);
+        step = onStep;
+        step(this, 0f);
+    }
+
     public void Release()
     {
         if (released)
             return;
 
         released = true;
+        step = null;
         Animator.SetSprite(null);
         transform.SetParent(null, false);
         gameObject.SetActive(false);
@@ -79,5 +94,7 @@ public class PooledEffect : MonoBehaviour
         age += Time.deltaTime;
         if (age >= life)
             Release();
+        else
+            step?.Invoke(this, age);
     }
 }

@@ -27,11 +27,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c9c5799b0b524cbcb47d35bc61420d3f, type: 3}
   - {fileID: 21300000, guid: 304bc5946a2345588ab8234b615bca1a, type: 3}
   - {fileID: 21300000, guid: dabf3f05ae054b2d83d4bbd7ecd7abab, type: 3}
-  enemyDeath:
-  - {fileID: 21300000, guid: 19cd223b407449af9ca2969ad1130fe7, type: 3}
-  - {fileID: 21300000, guid: dd03373d8bcd4ecb8e98730d89e7a61e, type: 3}
-  - {fileID: 21300000, guid: 5b0129dbeea14b179967a212dd3c6e9a, type: 3}
-  - {fileID: 21300000, guid: 11fe63a766904ea4a92e71c0d056161e, type: 3}
+  enemyDeathFlash: {fileID: 2100000, guid: b9a066a7d8ca98b8eb64fda56b5a479c, type: 2}
+  enemyDeathCrystal: {fileID: 21300000, guid: 10eb70c0edc2469ea5ae9e0bea5f24e8, type: 3}
   sell:
   - {fileID: 21300000, guid: 91461afce3244d6c8fcaf9c0c8984946, type: 3}
   - {fileID: 21300000, guid: d9fecd5ba5044cdeae6887743ddf8d05, type: 3}

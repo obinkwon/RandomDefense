@@ -11,8 +11,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] combineResonance;
     [Tooltip("combine_hidden: 히든 직업 조합. 물음표가 깨진다")]
     public Sprite[] combineHidden;
-    [Tooltip("enemy_death: 흰 섬광 → 뭉게구름 연기 → 마나 결정 → 결정이 위로")]
-    public Sprite[] enemyDeath;
+    [Tooltip("적 처치: 죽는 순간 몸을 하얗게 보이는 재질 (Enemy.PlayDeath)")]
+    public Material enemyDeathFlash;
+    [Tooltip("적 처치: 머리 위로 떠오르는 작은 마나 결정 (icon_crystal)")]
+    public Sprite enemyDeathCrystal;
     [Tooltip("sell: 연기 → 펑 → 마나 결정 (판매 버튼이 생기면 쓴다)")]
     public Sprite[] sell;
     [Tooltip("combine_pick: 조합 모드에서 고른 직업 발판과 빛 오오라 (반복)")]
