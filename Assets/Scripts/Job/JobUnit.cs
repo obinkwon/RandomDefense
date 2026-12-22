@@ -55,4 +55,60 @@ public class JobUnit : MonoBehaviour
         SlotIndex = slotIndex;
         transform.position = position;
     }
+
+    // 조합 재료 테두리: 같은 그림을 한 색으로 칠해 몸 뒤에서 상하좌우로 조금씩 어긋나게 겹친다.
+    // 몸 그림의 검은 외곽선 바깥에 OutlineWidth만큼 색이 보인다. 선택 꺾쇠(-3) 위, 몸(0)과 발밑 이펙트(-1) 뒤.
+    private const float OutlineWidth = 3f / 109f; // 유닛 그림 3px
+    private const int OutlineOrder = -2;
+    private static readonly Vector3[] OutlineOffsets = { Vector3.up, Vector3.down, Vector3.left, Vector3.right };
+    private SpriteRenderer[] outline;
+    private bool outlined;
+
+    // color가 null이면 테두리를 지운다.
+    public void SetOutline(Color? color)
+    {
+        outlined = color.HasValue;
+        if (outlined && outline == null)
+        {
+            outline = new SpriteRenderer[OutlineOffsets.Length];
+            for (int i = 0; i < outline.Length; i++)
+            {
+                outline[i] = new GameObject("Outline", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+                outline[i].transform.SetParent(transform, false);
+                outline[i].transform.localPosition = OutlineOffsets[i] * OutlineWidth;
+                outline[i].sharedMaterial = EffectLibrary.Instance.unitOutline;
+                outline[i].sortingOrder = OutlineOrder;
+            }
+        }
+
+        if (outlined)
+        {
+            foreach (SpriteRenderer part in outline)
+                part.color = color.Value;
+        }
+
+        SyncOutline();
+    }
+
+    // 공격 프레임과 보는 방향이 Update에서 바뀐 뒤에 따라간다.
+    private void LateUpdate()
+    {
+        if (outlined)
+            SyncOutline();
+    }
+
+    // 끄는 동안에는 몸이 반투명해서 뒤가 비치므로 숨긴다.
+    private void SyncOutline()
+    {
+        if (outline == null)
+            return;
+
+        SpriteRenderer body = GetComponent<SpriteRenderer>();
+        foreach (SpriteRenderer part in outline)
+        {
+            part.enabled = outlined && !Held;
+            part.sprite = body.sprite;
+            part.flipX = body.flipX;
+        }
+    }
 }

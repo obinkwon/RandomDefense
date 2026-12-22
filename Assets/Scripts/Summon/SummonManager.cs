@@ -478,6 +478,7 @@ public class SummonManager : MonoBehaviour
 
         // 발밑 그림자: 0.4×0.29칸 타원, 재료 발판(-10)보다 아래
         AddShadow(unit.transform, -11);
+        RefreshOutlines();
         return unit;
     }
 
@@ -507,6 +508,7 @@ public class SummonManager : MonoBehaviour
             occupants[unit.SlotIndex] = null;
 
         Destroy(unit.gameObject);
+        RefreshOutlines();
     }
 
     // 월드에 그리는 굵은 하늘색 글자 (마나 결정 색, 어두운 테두리)
@@ -622,6 +624,37 @@ public class SummonManager : MonoBehaviour
         if (hidden)
             GameMessage.Celebrate("히든 조합 성공!", recipe.result.jobName);
         return true;
+    }
+
+    // 기본 조합(히든 제외)의 재료가 모두 배치돼 있으면 그 재료 유닛에 연두 테두리를 두른다.
+    // 같은 직업이 필요한 수보다 많으면 어느 것을 써도 되므로 모두 두른다.
+    // 배치된 직업이 바뀔 때마다 부른다. 히든은 알려 주지 않는다 (조합표에서도 재료가 물음표).
+    private static readonly Color OutlineColor = new Color32(0xb8, 0xff, 0x3c, 0xff);
+
+    private void RefreshOutlines()
+    {
+        List<JobData> field = new List<JobData>();
+        foreach (JobUnit unit in occupants)
+        {
+            if (unit != null)
+                field.Add(unit.JobData);
+        }
+
+        HashSet<string> ready = new HashSet<string>();
+        foreach (CombinationTable.Recipe recipe in combinations.Makeable(field))
+        {
+            if (recipe.result == null || recipe.result.grade == JobGrade.Hidden)
+                continue;
+
+            foreach (JobData material in recipe.materials)
+                ready.Add(material.id);
+        }
+
+        foreach (JobUnit unit in occupants)
+        {
+            if (unit != null)
+                unit.SetOutline(ready.Contains(unit.JobData.id) ? OutlineColor : (Color?)null);
+        }
     }
 
     private int FindEmptySlot()

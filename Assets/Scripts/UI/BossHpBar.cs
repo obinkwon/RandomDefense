@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 빨간 칸(fill)은 맞으면 바로 줄고, 뒤의 주황 칸(delay)은 0.3초 뒤에 0.4초 동안 따라 줄어든다.
 // 보스가 곡괭이 깨기(광부)·부식(과학자)에 걸린 동안은 바탕을 테두리만 주황·산성 연두인 그림으로 바꾼다 (Enemy.Border).
 // 바 왼쪽에 보스 얼굴(둥근 틀), 바 밑에 특수공격 아이콘. 아이콘을 누르면 이름·설명 창이 열리고 다시 누르거나 창을 누르면 닫힌다.
-// 보스가 살아 있는 채로 스테이지 시간이 warnSeconds 이하로 남으면 경고 메시지를 한 번 띄운다 (GameMessage).
+// 보스가 살아 있는 채로 스테이지 시간이 warnSeconds 이하로 남으면 잡거나 끝날 때까지 경고를 계속 띄운다 (GameMessage.BossWarning).
 // 메뉴 RandomDefense > HUD 배치 가 만든다.
 public class BossHpBar : MonoBehaviour
 {
@@ -35,7 +35,6 @@ public class BossHpBar : MonoBehaviour
     private float shown;      // 빨간 칸 비율
     private float trailing;   // 주황 칸 비율
     private float lastHit;
-    private bool warned;      // 이 보스에서 시간 경고를 이미 띄웠는지
 
     private bool covered; // 직업 정보의 자세히 창이 열려 있으면 숨긴다
 
@@ -69,7 +68,6 @@ public class BossHpBar : MonoBehaviour
         boss = enemy;
         bossId = enemy.SpawnId;
         shown = trailing = 1f;
-        warned = false;
 
         EnemyData data = enemy.Data;
         portrait.sprite = data.idleSprite;
@@ -91,15 +89,15 @@ public class BossHpBar : MonoBehaviour
         if (!alive)
         {
             boss = null;
+            GameMessage.BossWarning(0f);
             return;
         }
 
         StageManager stage = StageManager.Instance;
-        if (!warned && stage != null && stage.RemainingTime > 0f && stage.RemainingTime <= warnSeconds)
-        {
-            warned = true;
-            GameMessage.Warn("보스를 잡지 못하면 패배합니다!", () => stage.RemainingTime);
-        }
+        GameState state = GameManager.Instance.CurrentState;
+        bool ended = state == GameState.Cleared || state == GameState.GameOver;
+        bool hurry = stage != null && !ended && stage.RemainingTime <= warnSeconds;
+        GameMessage.BossWarning(hurry ? stage.RemainingTime : 0f);
 
         float ratio = Mathf.Clamp01(boss.CurrentHp / boss.MaxHp);
         if (ratio < shown)

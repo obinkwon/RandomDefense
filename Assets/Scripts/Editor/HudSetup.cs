@@ -137,7 +137,6 @@ public static class HudSetup
         Stretch(message);
         SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
         messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        messageSo.FindProperty("infoAbove").objectReferenceValue = crystalRect;
         messageSo.ApplyModifiedProperties();
 
         // 설정 창: 조합표 위, 결과 화면 아래

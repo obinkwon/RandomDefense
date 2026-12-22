@@ -134,7 +134,7 @@ public class StageManager : MonoBehaviour
         return Mathf.Round(50f * Mathf.Pow(1.1f, stage - 1) * (boss ? 20f : 1f));
     }
 
-    private static bool IsBossAlive()
+    public static bool IsBossAlive()
     {
         foreach (Enemy enemy in Enemy.Alive)
         {

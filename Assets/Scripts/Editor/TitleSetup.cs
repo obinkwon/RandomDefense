@@ -82,12 +82,11 @@ public static class TitleSetup
         }
         difficultyGroup.gameObject.SetActive(false);
 
-        // 일반 메시지 (미완성 난이도를 누르면): 난이도 버튼(위 끝 206) 바로 위. 게임 중 메시지와 같은 GameMessage.
+        // 일반 메시지 (미완성 난이도를 누르면): 화면 위쪽, 로고 아래. 게임 중 메시지와 같은 GameMessage.
         RectTransform message = NewRect("Message", safe);
         Stretch(message);
         SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
         messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        messageSo.FindProperty("infoBottom").floatValue = 220f;
         messageSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 설정 버튼: 안전 영역 오른쪽 위 (게임 중 메뉴 버튼과 같은 100 높이, 오른쪽 13·위 10 띄움)

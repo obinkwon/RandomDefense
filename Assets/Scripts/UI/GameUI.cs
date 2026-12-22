@@ -84,7 +84,6 @@ public class GameUI : MonoBehaviour
 
     // 마지막으로 쓴 값. 바뀔 때만 글자를 새로 만든다 (매 프레임 문자열 생성 방지).
     private int shownCrystals = -1, shownTime = -1, shownEnemies = -1, shownEnemyLimit = -1;
-    private bool crowdWarned; // 몬스터 경고를 이미 띄웠으면 true. 충분히 줄어야 다시 띄운다
     private const float PortraitScale = 138f * 1.6f / 128f;
     private JobUnit skillUnit; // 특수공격 자세히를 연 직업. 바뀌면 닫는다.
 
@@ -139,8 +138,9 @@ public class GameUI : MonoBehaviour
             shownTime = time;
             timeText.text = $"{time / 60}:{time % 60:00}";
         }
-        bool bossStage = stage.CurrentStage > 0 && StageManager.IsBossStage(stage.CurrentStage);
-        SetGauge(timeFill, stage.Progress, bossStage ? dangerFillSprite : timeFillSprite, bossStage && time <= 10);
+        // 보스가 살아 있는 동안만 빨강, 마지막 10초는 깜박임. 잡은 뒤에는 시간이 다 돼도 지지 않으므로 평소 호박색.
+        bool bossAlive = StageManager.IsBossAlive();
+        SetGauge(timeFill, stage.Progress, bossAlive ? dangerFillSprite : timeFillSprite, bossAlive && time <= 10);
 
         int enemies = stage.CountTowardLimit();
         if (enemies != shownEnemies || stage.EnemyLimit != shownEnemyLimit)
@@ -152,15 +152,9 @@ public class GameUI : MonoBehaviour
 
         bool crowded = enemies >= stage.EnemyLimit * CrowdRatio;
         SetGauge(enemyFill, (float)enemies / stage.EnemyLimit, crowded ? dangerFillSprite : enemyFillSprite, crowded);
-        if (crowded && !crowdWarned)
-        {
-            crowdWarned = true;
-            GameMessage.Warn($"몬스터가 {Mathf.RoundToInt(stage.EnemyLimit * CrowdRatio)}마리를 넘었습니다!");
-        }
-        else if (enemies < stage.EnemyLimit * CrowdRearmRatio)
-        {
-            crowdWarned = false;
-        }
+        // 위험한 동안 경고가 계속 떠 있다. 결과 화면이 나오면 끈다.
+        bool ended = game.CurrentState == GameState.Cleared || game.CurrentState == GameState.GameOver;
+        GameMessage.CrowdWarning(crowded && !ended ? enemies : 0, stage.EnemyLimit);
 
         // 버튼은 누르면 바뀔 상태를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
         fastButton.image.sprite = game.IsFast ? normalSprite : fastSprite;
@@ -178,7 +172,6 @@ public class GameUI : MonoBehaviour
     }
 
     private const float CrowdRatio = 0.8f;       // 몬스터가 한도의 이만큼이면 위험
-    private const float CrowdRearmRatio = 0.6f;  // 경고 뒤 이 밑으로 줄어야 다음에 또 경고한다 (80마리 앞뒤로 오갈 때 반복 방지)
     private const float CrystalBottom = 150f; // 미리보기 bottom 94
     private const float InfoTop = 10f;          // 정보 창 위 끝 (미리보기 6px)
     private const float InfoScale = 0.83f;      // 맵과 같은 배율

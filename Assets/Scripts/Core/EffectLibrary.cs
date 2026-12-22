@@ -53,6 +53,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] farmerHarvest;
     [Tooltip("느려진 적(곤충학자 곤충 채집)의 몸을 하늘색으로 바꾸는 재질. 분노한 보스에게는 쓰지 않는다")]
     public Material enemySlow;
+    [Tooltip("조합 재료가 모두 모인 유닛의 테두리를 한 색으로 칠하는 재질 (JobUnit.SetOutline)")]
+    public Material unitOutline;
     [Tooltip("bodyguard_guard: 경호원 발밑에 10초마다 퍼지는 금색 고리 파동 (128×128, 가운데 = 발밑, 몸 뒤, 고리 지름이 3칸 되게 키움, 0.1초씩)")]
     public Sprite[] bodyguardGuard;
     [Tooltip("businessman_interest: 스테이지가 끝날 때 사업가 머리 위. 작은 막대 → 자람 → 초록 화살표 → 마나 결정 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]
