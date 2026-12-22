@@ -106,6 +106,13 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    // 보호막 (리치). 미리보기: 이펙트 아래 가운데가 발밑에서 31px 아래(고리 가운데 = 몸 가운데), 한 장 0.1초 반복.
+    private const float ShieldDrop = 31f / 109f;
+    private float shieldTimer; // 다음 보호막까지 남은 시간
+    private float shieldLeft;  // 켜진 보호막이 사라질 때까지 남은 시간
+    private float shieldHp;    // 남은 흡수량
+    private GameObject shield;
+
     // 분열 (슬라임 킹). 미리보기: 한 장 0.12초, 이펙트 아래 가운데가 보스 발밑에서 앞으로 24px, 4번째 장(웅덩이)에서 작은 슬라임이 나옴.
     private const float SplitFrameTime = 0.12f;
     private const float SplitAhead = 24f / 109f;
@@ -140,6 +147,10 @@ public class Enemy : MonoBehaviour
         raged = false;
         guarded = false;
         dust = null;
+        shieldTimer = data.shieldInterval;
+        shieldLeft = 0f;
+        shieldHp = 0f;
+        shield = null;
         splitsDone = 0;
         splitEffects.Clear();
         enemyData = data;
@@ -276,6 +287,8 @@ public class Enemy : MonoBehaviour
             }
         }
 
+        UpdateShield(); // 속박 중에도 보호막 시간은 간다
+
         if (IsBound)
         {
             UpdateBind();
@@ -360,6 +373,10 @@ public class Enemy : MonoBehaviour
         if (guarded)
             damage *= 1f - enemyData.guardDamageReduction / 100f;
 
+        damage = AbsorbByShield(damage);
+        if (damage <= 0f)
+            return;
+
         currentHp -= damage;
         UpdateHpBar();
 
@@ -390,6 +407,56 @@ public class Enemy : MonoBehaviour
         GameObject burst = EffectLibrary.Play(lib.orcChiefGuardStart, transform.position - new Vector3(0f, GuardStartDrop, 0f), -1, GuardFramesPerSecond);
         if (burst != null)
             burst.transform.SetParent(transform, true);
+    }
+
+    // 보호막: shieldInterval초마다 최대 체력의 shieldHpPercent%만큼 흡수하는 보호막을 켠다. 남아 있으면 쌓지 않고 가득 채운다.
+    // shieldDuration초가 지나면 다 닳지 않아도 사라진다.
+    private void UpdateShield()
+    {
+        if (enemyData.shieldInterval <= 0f || !IsAlive)
+            return;
+
+        if (shieldHp > 0f && enemyData.shieldDuration > 0f)
+        {
+            shieldLeft -= Time.deltaTime;
+            if (shieldLeft <= 0f)
+                RemoveShield();
+        }
+
+        shieldTimer -= Time.deltaTime;
+        if (shieldTimer > 0f)
+            return;
+
+        shieldTimer += enemyData.shieldInterval;
+        shieldHp = maxHp * enemyData.shieldHpPercent / 100f;
+        shieldLeft = enemyData.shieldDuration;
+
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (shieldHp <= 0f || shield != null || lib == null || lib.lichShield == null || lib.lichShield.Length == 0)
+            return;
+
+        shield = EffectLibrary.Loop(lib.lichShield, transform.position - new Vector3(0f, ShieldDrop, 0f), -1);
+        shield.transform.SetParent(transform, true);
+    }
+
+    private void RemoveShield()
+    {
+        shieldHp = 0f;
+        EffectLibrary.Release(shield);
+        shield = null;
+    }
+
+    // 보호막이 먼저 피해를 받고, 넘친 만큼만 돌려준다. 다 닳으면 이펙트를 거둔다.
+    private float AbsorbByShield(float damage)
+    {
+        if (shieldHp <= 0f)
+            return damage;
+
+        float absorbed = Mathf.Min(shieldHp, damage);
+        shieldHp -= absorbed;
+        if (shieldHp <= 0f)
+            RemoveShield();
+        return damage - absorbed;
     }
 
     // 체력이 splitEveryHpPercent만큼 줄 때마다 한 번씩 분열. 한 번에 크게 맞아 여러 칸을 넘으면 그만큼 분열한다.
@@ -666,6 +733,8 @@ public class Enemy : MonoBehaviour
         // 몸에 붙은 이펙트(분노 흙먼지 등)는 거두고, 적은 지우지 않고 풀에 돌려놓는다.
         EffectLibrary.ReleaseChildren(transform);
         dust = null;
+        shieldHp = 0f;
+        shield = null;
         bindTimer = 0f;
         bindFront = bindBack = null;
         if (EnemySpawner.Instance != null)

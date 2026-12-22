@@ -476,7 +476,7 @@ public class SummonManager : MonoBehaviour
         unit.Init(job, slot);
         occupants[slot] = unit;
 
-        // 발밑 그림자: 0.4×0.29칸 타원, 재료 발판(-10)보다 아래
+        // 발밑 그림자: 0.52×0.29칸 타원, 재료 발판(-10)보다 아래
         AddShadow(unit.transform, -11);
         RefreshOutlines();
         return unit;
@@ -486,7 +486,7 @@ public class SummonManager : MonoBehaviour
     {
         GameObject shadow = new GameObject("Shadow", typeof(SpriteRenderer));
         shadow.transform.SetParent(parent, false);
-        shadow.transform.localScale = new Vector3(0.2f, 0.145f, 1f);
+        shadow.transform.localScale = new Vector3(0.26f, 0.145f, 1f);
         SpriteRenderer sr = shadow.GetComponent<SpriteRenderer>();
         sr.sprite = rangeFillSprite;
         sr.color = new Color(0f, 0f, 0f, 0.35f);

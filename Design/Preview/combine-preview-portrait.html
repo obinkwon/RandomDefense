@@ -15,7 +15,7 @@ body{margin:0}
 .cp-pad{position:absolute;z-index:1;left:-8.7%;bottom:-15.9%;width:117.4%;aspect-ratio:1/1;pointer-events:none}
 .cp-tile{position:absolute;object-fit:fill;image-rendering:pixelated;pointer-events:none;-webkit-user-drag:none}
 .cp-grid{user-select:none;-webkit-user-select:none}
-.cp-sh{position:absolute;z-index:1;left:30%;bottom:30.3%;width:40%;height:29%;border-radius:50%;background:rgba(0,0,0,.35);pointer-events:none}
+.cp-sh{position:absolute;z-index:1;left:24%;bottom:30.3%;width:52%;height:29%;border-radius:50%;background:rgba(0,0,0,.35);pointer-events:none}
 .cp-sunk{position:absolute;inset:0;box-shadow:inset 0 7px 0 rgba(0,0,0,.35);pointer-events:none}
 .cp-pad img,.cp-sum img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .cp-f1{animation:cpf1 .6s steps(1) infinite}.cp-f2{animation:cpf2 .6s steps(1) infinite}.cp-f3{animation:cpf3 .6s steps(1) infinite}.cp-f4{animation:cpf4 .6s steps(1) infinite}
@@ -506,7 +506,7 @@ class Component extends DCLogic {
       demolition_expert: { name: '폭파 전문가', grade: 2, role: 2, atk: 45, sp: 0, spd: 0.5, rng: 3, price: 12, cx: 128, sk: { icon: 'icon_skill_dynamite.png', name: '다이너마이트', desc: '5번째 공격마다 맞은 적 앞뒤로 2칸범위 피해량의 2배 피해', val: '5번째마다 피해 2배 · 길 앞뒤 2칸' } },
       seed_researcher: { name: '종자 연구원', grade: 2, role: 4, atk: 0, sp: 10, spd: 0.7, rng: 2.5, price: 12, cx: 128, sk: { icon: 'icon_skill_growth.png', name: '성장 촉진제', desc: '주변 유닛 피해량 50% 증가', val: '범위 2.5칸 · 피해량 +50%' } },
       magician: { name: '마술사', grade: 2, role: 3, atk: 0, sp: 35, spd: 1, rng: 2.5, price: 12, cx: 128, sk: { icon: 'icon_skill_link.png', name: '링 연결 마술', desc: '맞은 적 1.5초동안 속박 (중첩불가)', val: '속박 1.5초' } },
-      gambler: { name: '도박사', grade: 4, role: 0, atk: 90, sp: 0, spd: 1, rng: 3, price: 48, cx: 128, sk: { icon: 'icon_skill_allin.png', name: '올인', desc: '도박 버튼 생성이되고 기본 배팅 10으로 확률마다 0~3배 랜덤으로 마나결정을 받음,\n0배 : 90%, 1배 : 9.5%, 2배 : 0.09%, 3배 : 0.01% 확률', val: '배팅 10 · 0~3배' } },
+      gambler: { name: '도박사', grade: 4, role: 0, atk: 25, sp: 0, spd: 1, rng: 2, price: 12, cx: 128, sk: { icon: 'icon_skill_allin.png', name: '올인', desc: '도박 버튼 생성이되고 기본 배팅 10으로 확률마다 0~3배 랜덤으로 마나결정을 받음,\n0배 : 90%, 1배 : 9.5%, 2배 : 0.09%, 3배 : 0.01% 확률', val: '배팅 10 · 0~3배' } },
       killer: { name: '킬러', grade: 2, role: 0, atk: 50, sp: 0, spd: 0.6, rng: 2, price: 12, cx: 128, sk: { icon: 'icon_skill_target.png', name: '타겟 지정', desc: '보스에게만 피해량의 2배 피해', val: '보스 피해 2배' } },
     };
     const GRADE_TAG = [{ label: '일반', bg: '#8a8f86' }, { label: '고급', bg: '#3f9a3a' }, { label: '희귀', bg: '#3a6fd0' }, { label: '영웅', bg: '#8b4fd0' }, { label: '히든', bg: '#6b6b78' }];

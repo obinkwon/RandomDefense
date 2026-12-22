@@ -31,7 +31,7 @@ public class EnemyData : ScriptableObject
     [Header("Boss")]
     [Tooltip("보스 체력바 밑 특수공격 설명 창의 설명 글")]
     [TextArea] public string gimmick;
-    [Tooltip("보스 체력바 밑 특수공격 이름 (분열, 분노, 철벽)")]
+    [Tooltip("보스 체력바 밑 특수공격 이름 (분열, 분노, 철벽, 보호막)")]
     public string gimmickName;
     [Tooltip("보스 체력바 밑 특수공격 아이콘 icon_boss_* (32×32). 없으면 아이콘을 띄우지 않는다")]
     public Sprite gimmickIcon;
@@ -43,6 +43,13 @@ public class EnemyData : ScriptableObject
     public bool guardAtHalfHp;
     [Tooltip("철벽 중 받는 피해 감소 % (10 = 10% 덜 받음). 밸런스 시트 '보스 기믹' 시트 오크 대장 줄의 값")]
     public float guardDamageReduction = 10f;
+
+    [Tooltip("이 초마다 보호막을 켠다. 남아 있으면 쌓지 않고 가득 채운다. 0이면 안 함 (리치). 밸런스 시트 '보스 기믹' 시트의 주기(초)")]
+    public float shieldInterval;
+    [Tooltip("보호막이 유지되는 시간(초). 다 닳지 않아도 이 시간이 지나면 사라진다. 0이면 다 닳을 때까지")]
+    public float shieldDuration = 5f;
+    [Tooltip("보호막이 흡수하는 피해 = 최대 체력의 이 % (5 = 5%). 밸런스 시트 '보스 기믹' 시트 리치 줄의 값")]
+    public float shieldHpPercent = 5f;
 
     [Tooltip("체력이 이 %만큼 줄 때마다 분열: 분열 이펙트를 내고 웅덩이 자리에서 splitEnemy를 splitCount마리 소환한다. 0이면 안 함 (슬라임 킹). 밸런스 시트 '보스 기믹' 시트의 발동 체력(%)")]
     public float splitEveryHpPercent;

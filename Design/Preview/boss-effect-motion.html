@@ -65,6 +65,7 @@ p{margin:0;line-height:1.6}
   // run: 보스를 이동 모션으로 보여 줌 (assets/units/<run>1~4.png, 384×384 원본을 1/2로 = 게임 크기, 한 장 0.1초)
   // dx·dy: 보스 발밑 가운데를 0으로 본 이펙트 아래 가운데 위치 (게임 px, 오른쪽·위가 +), scale: 보이는 배율
   // behind: 보스 몸 뒤에 그림 (몸을 가리면 안 되는 이펙트)
+  // ground: 무대 아래에서 발밑까지 (화면 px, 없으면 GROUND. 발밑보다 아래로 내려가는 큰 이펙트용)
   // tint·tintFrom: tintFrom 번째(0부터) 장부터 쉬는 동안까지 보스 몸에 tint 필터 (버프·분노 중 몸 색)
   var EFFECTS = [
     { id: "slime_king_split", name: "슬라임 킹 분열", time: 0.12, ver: 2,
@@ -102,6 +103,15 @@ p{margin:0;line-height:1.6}
       ["솟음", "회녹색 기운이 땅에서 솟구침"],
       ["철벽", "쇠 방패와 기운이 소용돌이침"],
       ["흩어짐", "쇳조각 고리로 흩어짐. 이때부터 몸이 쇠 회색으로 바뀜"]
+    ] },
+    { id: "lich_shield", name: "리치 보호막", time: 0.1, ver: 1, loop: true, ground: 52,
+      run: "enemy_lich_move", ew: 192, eh: 192, dx: 0, dy: -31, scale: 1.5, behind: true,
+      note: "20초마다 켜져 기본 체력의 5%만큼 피해를 흡수 (밸런스 시트 '보스 기믹'). 켜져 있는 5초 동안 반복하고, 그 전에 다 흡수하면 바로 사라짐. 128 그림을 1.5배(192×192)로 키워 리치 몸 가운데에 맞추고 몸 뒤에 그림. 가운데가 뚫려 있어 몸을 가리지 않음",
+      steps: [
+      ["돎 1", "보라 마력 고리가 몸을 감쌈"],
+      ["돎 2", "무늬와 뾰족한 끝이 시계 방향으로 9도 돎"],
+      ["돎 3", "9도 더 돎. 왼쪽 위 흰 빛은 제자리"],
+      ["돎 4", "9도 더 돎. 다음이 1번 그림과 이어짐"]
     ] }
   ];
 
@@ -126,7 +136,7 @@ p{margin:0;line-height:1.6}
     var cell = make('div', 'cell', $('grid'));
     make('h2', '', cell).textContent = e.name + (e.loop ? ' · 반복' : ' · 한 번');
     var stage = make('div', 'stage', cell);
-    var s = e.scale;
+    var s = e.scale, ground = e.ground || GROUND;
 
     var runs = [], boss = null;
     if (e.run) {
@@ -135,14 +145,14 @@ p{margin:0;line-height:1.6}
         var rb = make('img', 'boss' + (r > 1 ? ' off' : ''), stage);
         rb.alt = e.name + ' 보스 이동 ' + r;
         rb.src = 'assets/units/' + e.run + r + '.png';
-        place(rb, 192 * s, 192 * s, 0, GROUND - 22 * s);
+        place(rb, 192 * s, 192 * s, 0, ground - 22 * s);
         runs.push(rb);
       }
     } else {
       boss = make('img', 'boss', stage);
       boss.alt = e.name + ' 보스';
       boss.src = 'assets/units/' + e.boss;
-      place(boss, e.bw * s, e.bh * s, 0, GROUND);
+      place(boss, e.bw * s, e.bh * s, 0, ground);
     }
 
     var times = e.steps.map(function (st) { return st[2] || e.time; });
@@ -154,7 +164,7 @@ p{margin:0;line-height:1.6}
       var img = make('img', e.behind ? 'fx behind' : 'fx', stage);
       img.alt = e.name + ' ' + (i + 1) + '번째 그림';
       img.src = 'assets/effects/fx_' + e.id + '_' + (i + 1) + '.png' + (e.ver ? '?v=' + e.ver : '');
-      place(img, e.ew * s, e.eh * s, e.dx * s, GROUND + e.dy * s);
+      place(img, e.ew * s, e.eh * s, e.dx * s, ground + e.dy * s);
       return img;
     });
 

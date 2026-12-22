@@ -21,7 +21,7 @@ body{margin:0}
 <div style="display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 14px; font-weight: 700; color: #4b5563">랜덤직업디펜스 · 이펙트</p>
 <h1 style="margin: 0; font-size: 32px; font-weight: 700">보스 이펙트</h1>
-<p style="margin: 0; font-size: 14px; color: #4b5563">보스 기믹 이펙트. 4프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 크기는 보스 그림에 맞춤 (슬라임 킹 96×96, 고블린 족장 128·흙먼지 64, 오크 대장 128). 움직임은 boss-effect-motion.html에서 봄</p>
+<p style="margin: 0; font-size: 14px; color: #4b5563">보스 기믹 이펙트. 4프레임은 같은 크기라 겹쳐 재생하면 제자리에서 움직임. 크기는 보스 그림에 맞춤 (슬라임 킹 96×96, 고블린 족장 128·흙먼지 64, 오크 대장·리치 128). 움직임은 boss-effect-motion.html에서 봄</p>
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
@@ -63,6 +63,14 @@ body{margin:0}
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tint-iron" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.7 0 0 0 0  0 0.72 0 0 0  0 0 0.78 0 0  0 0 0 1 0"/></filter></svg>
 <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/units/enemy_orc_chief_idle_game.png" alt="오크 대장 평소 몸 색" class="fx-img"><span class="fx-n">평소</span></div><div class="fx-cell"><img src="assets/units/enemy_orc_chief_idle_game.png" alt="오크 대장 철벽 중 몸 색 (쇠 회색)" class="fx-img" style="filter: url(#tint-iron)"><span class="fx-n">철벽 중</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">리치 보호막 · lich_shield</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">20초마다 5초 동안 켜지는 피해 흡수 보호막. 켜져 있는 동안 반복. 보라 마력 고리가 몸을 감싸고 돎 (한 장에 9도, 4장 → 1장이 이어짐). 가운데가 뚫려 리치를 가리지 않음. 그림은 128×128, 게임에서 1.5배(192×192)로 키워 씀. 시안 · PixelLab</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_lich_shield_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_lich_shield_1.png?v=1" alt="리치 보호막 · lich_shield 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_lich_shield_2.png?v=1" alt="리치 보호막 · lich_shield 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_lich_shield_3.png?v=1" alt="리치 보호막 · lich_shield 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_lich_shield_4.png?v=1" alt="리치 보호막 · lich_shield 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
 </div>
 </div>
 </div>

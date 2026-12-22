@@ -47,6 +47,8 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] goblinChiefDust;
     [Tooltip("orc_chief_guard_start: 체력 절반이 되는 순간 한 번. 땅 갈라짐 → 기운 솟음 → 쇠 방패 → 쇳조각 (128 그림을 1.5배, 발밑에서 20px 아래 기준, 몸 뒤, 한 장 0.12초)")]
     public Sprite[] orcChiefGuardStart;
+    [Tooltip("lich_shield: 보호막이 켜진 동안(최대 5초) 리치를 감싸고 도는 보라 마력 고리 (128 그림을 1.5배, 발밑에서 31px 아래 기준, 몸 뒤, 한 장 0.1초 반복)")]
+    public Sprite[] lichShield;
 
     [Header("Job Skill")]
     [Tooltip("farmer_harvest: 스테이지가 바뀔 때 농부 머리 위. 싹 → 떡잎 → 잎 → 꽃 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]

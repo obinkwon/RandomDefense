@@ -16,14 +16,14 @@ MonoBehaviour:
   jobName: "\ub3c4\ubc15\uc0ac"
   grade: 4
   role: 0
-  attackDamage: 90
+  attackDamage: 25
   spellPower: 0
-  attackRange: 3
+  attackRange: 2
   attackSpeed: 1
   targetRule: 0
   areaRadius: 0
   targetCount: 1
-  sellPrice: 48
+  sellPrice: 12
   critChance: 0
   critDamage: 1.5
   armorPenetration: 0
