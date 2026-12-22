@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // 가로 ScrollRect를 좌우로 밀고 손을 떼면 칸 경계에 맞춰 멈추게 한다 (난입 창). ScrollRect와 같은 오브젝트에 붙인다.
-// 옆에 안 보이는 칸이 있으면 그쪽 화살표가 까딱이고, 누르면 한 칸 넘어간다.
+// 옆에 안 보이는 칸이 있으면 그쪽 화살표가 까딱이고, 누르면 그쪽 끝까지 한 번에 넘어간다.
 // UI 연출이라 배속·일시정지와 상관없이 실제 시간으로 흐른다. 열릴 때마다 첫 칸부터 보인다.
 [RequireComponent(typeof(ScrollRect))]
 public class SwipeSnap : MonoBehaviour, IBeginDragHandler, IEndDragHandler
@@ -35,8 +35,8 @@ public class SwipeSnap : MonoBehaviour, IBeginDragHandler, IEndDragHandler
     private void Awake()
     {
         scroll = GetComponent<ScrollRect>();
-        prevButton.onClick.AddListener(() => Step(-1));
-        nextButton.onClick.AddListener(() => Step(1));
+        prevButton.onClick.AddListener(() => SnapTo(0f));
+        nextButton.onClick.AddListener(() => SnapTo(hiddenCells));
     }
 
     private void OnEnable()
@@ -66,12 +66,6 @@ public class SwipeSnap : MonoBehaviour, IBeginDragHandler, IEndDragHandler
         else
             target = Mathf.Round(dragStart);
         SnapTo(target);
-    }
-
-    // 화살표를 누름: 그쪽으로 한 칸
-    private void Step(int direction)
-    {
-        SnapTo((snapping ? target : Mathf.Round(Offset)) + direction);
     }
 
     private void SnapTo(float cell)

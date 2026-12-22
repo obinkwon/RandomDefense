@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 설정 창. 맨 아래 버튼 줄의 설정 버튼으로 연다. 창은 HudSetup이 깐다.
-// 지금은 "메인 화면으로"(게임을 그만두고 Title 씬으로) 버튼만 있다. 소리 설정 등은 나중에 이 창에 더한다.
+// 배경음·효과음 음량(VolumeSlider)과 "메인 화면으로"(게임을 그만두고 Title 씬으로) 버튼이 있다.
 // 열려 있는 동안은 게임을 멈추고, 닫으면 원래대로 돌린다. 이미 일시정지 중이었으면 닫아도 멈춘 채로 둔다.
 public class SettingsPanel : MonoBehaviour
 {

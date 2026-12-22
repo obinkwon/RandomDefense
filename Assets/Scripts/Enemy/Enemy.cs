@@ -118,7 +118,7 @@ public class Enemy : MonoBehaviour
     private bool guarded;
 
     // 철벽 중인 보스가 받는 피해 감소 % (여럿이면 가장 큰 값, 없으면 0).
-    // 정보 창은 이 값을 모든 아군의 디버프 "철벽 (오크 대장) 피해량 -N%"로 보여 준다. 실제로 줄이는 건 그 보스가 받는 피해뿐.
+    // 정보 창은 이 값을 모든 아군의 디버프 "철벽 보스 피해량 -N%"로 보여 준다. 실제로 줄이는 건 그 보스가 받는 피해뿐.
     public static float GuardDebuffPercent
     {
         get

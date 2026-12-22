@@ -1,51 +1,66 @@
 // 조합 재료 테두리: 그림의 모양만 남기고 SpriteRenderer.color 한 색으로 칠한다.
 // JobUnit이 유닛 뒤에 조금씩 어긋나게 여러 장 겹쳐 테두리로 보이게 한다.
+// URP 기본 스프라이트 셰이더(Sprite-Unlit-Default)와 같은 틀. 옛 UnitySprites.cginc로 쓰면 SRP Batcher와 맞지 않는다.
 Shader "RandomDefense/UnitOutline"
 {
     Properties
     {
-        [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        _Color ("Tint", Color) = (1,1,1,1)
-        [MaterialToggle] PixelSnap ("Pixel snap", Float) = 0
-        [HideInInspector] _RendererColor ("RendererColor", Color) = (1,1,1,1)
-        [HideInInspector] _Flip ("Flip", Vector) = (1,1,1,1)
-        [PerRendererData] _AlphaTex ("External Alpha", 2D) = "white" {}
-        [PerRendererData] _EnableExternalAlpha ("Enable External Alpha", Float) = 0
+        _MainTex ("Sprite Texture", 2D) = "white" {}
+        [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
     }
 
     SubShader
     {
-        Tags
-        {
-            "Queue"="Transparent"
-            "IgnoreProjector"="True"
-            "RenderType"="Transparent"
-            "PreviewType"="Plane"
-            "CanUseSpriteAtlas"="True"
-        }
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
 
+        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
         Cull Off
-        Lighting Off
         ZWrite Off
-        Blend One OneMinusSrcAlpha
 
         Pass
         {
-            CGPROGRAM
-            #pragma vertex SpriteVert
-            #pragma fragment OutlineFrag
-            #pragma target 2.0
-            #pragma multi_compile_instancing
-            #pragma multi_compile_local _ PIXELSNAP_ON
-            #pragma multi_compile _ ETC1_EXTERNAL_ALPHA
-            #include "UnitySprites.cginc"
+            HLSLPROGRAM
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
 
-            fixed4 OutlineFrag(v2f IN) : SV_Target
+            #pragma vertex OutlineVert
+            #pragma fragment OutlineFrag
+            #pragma multi_compile_instancing
+
+            struct Attributes
             {
-                half a = SampleSpriteTexture(IN.texcoord).a * IN.color.a;
-                return fixed4(IN.color.rgb * a, a);
+                COMMON_2D_INPUTS
+                half4 color : COLOR;
+            };
+
+            struct Varyings
+            {
+                COMMON_2D_OUTPUTS
+                half4 color : COLOR;
+            };
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+            CBUFFER_END
+
+            Varyings OutlineVert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                SetUpSpriteInstanceProperties();
+                input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+
+                Varyings o = CommonUnlitVertex(input);
+                o.color = input.color * _Color * unity_SpriteColor;
+                return o;
             }
-            ENDCG
+
+            half4 OutlineFrag(Varyings input) : SV_Target
+            {
+                half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a;
+                return half4(input.color.rgb, input.color.a * a);
+            }
+            ENDHLSL
         }
     }
 }

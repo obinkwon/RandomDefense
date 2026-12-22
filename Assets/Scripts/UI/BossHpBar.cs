@@ -36,6 +36,7 @@ public class BossHpBar : MonoBehaviour
     private float trailing;   // 주황 칸 비율
     private float lastHit;
 
+    private int order; // HUD 안에서 그리는 순서. 바로 다음이 메시지(Message)다 (HudSetup)
     private bool covered; // 직업 정보의 자세히 창이 열려 있으면 숨긴다
 
     // 바 위 끝(화면 위에서)과 숨김 여부. 직업 정보 창에 맞춰 GameUI가 정한다.
@@ -51,15 +52,23 @@ public class BossHpBar : MonoBehaviour
         Instance = this;
         back = bar.GetComponent<Image>();
         normalBack = back != null ? back.sprite : null;
+        order = transform.GetSiblingIndex();
         group.SetActive(false);
-        gimmickTip.SetActive(false);
+        ShowTip(false);
         gimmickButton.onClick.AddListener(ToggleTip);
         gimmickTip.GetComponent<Button>().onClick.AddListener(ToggleTip);
     }
 
     private void ToggleTip()
     {
-        gimmickTip.SetActive(!gimmickTip.activeSelf);
+        ShowTip(!gimmickTip.activeSelf);
+    }
+
+    // 설명 창이 열린 동안만 메시지보다 위에 그린다. 닫혀 있으면 바와 자리가 겹치는 축하 메시지가 위에 온다.
+    private void ShowTip(bool open)
+    {
+        gimmickTip.SetActive(open);
+        transform.SetSiblingIndex(open ? order + 1 : order);
     }
 
     // 새 보스를 따라간다. 가득 찬 바부터 시작.
@@ -75,7 +84,7 @@ public class BossHpBar : MonoBehaviour
         gimmickButton.gameObject.SetActive(data.gimmickIcon != null);
         gimmickName.text = data.gimmickName;
         gimmickText.text = data.gimmick;
-        gimmickTip.SetActive(false);
+        ShowTip(false);
         Apply();
     }
 

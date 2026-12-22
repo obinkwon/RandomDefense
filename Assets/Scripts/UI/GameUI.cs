@@ -325,11 +325,11 @@ public class GameUI : MonoBehaviour
             float growth = hasAttack ? attack.GrowthBonusPercent : 0f;
             rows.Clear();
             if (growth > 0f)
-                rows.Add(("성장 촉진제 (종자 연구원)", $"피해량 +{growth:0.##}%"));
+                rows.Add(("성장 촉진제", $"피해량 +{growth:0.##}%"));
             if (meal > 0f)
-                rows.Add(("든든한 한 끼 (요리사)", $"피해량 +{meal:0.##}%"));
+                rows.Add(("든든한 한 끼", $"피해량 +{meal:0.##}%"));
             if (guard > 0f)
-                rows.Add(("집중 경호 (경호원)", $"공격속도 +{guard:0.##}%"));
+                rows.Add(("집중 경호", $"공격속도 +{guard:0.##}%"));
             ShowList(infoBuffButton, buffPopup, buffPopupNames, buffPopupValues);
         }
 
@@ -338,7 +338,7 @@ public class GameUI : MonoBehaviour
         {
             rows.Clear();
             if (ironWall > 0f)
-                rows.Add(("철벽 (오크 대장)", $"보스 피해량 -{ironWall:0.##}%"));
+                rows.Add(("철벽", $"보스 피해량 -{ironWall:0.##}%"));
             ShowList(infoDebuffButton, debuffPopup, debuffPopupNames, debuffPopupValues);
         }
         infoPrice.text = job.sellPrice.ToString();

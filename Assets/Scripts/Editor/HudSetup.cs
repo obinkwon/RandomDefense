@@ -117,6 +117,14 @@ public static class HudSetup
 
         BuildBossHpBar(hud);
 
+        // 일반·경고·축하 메시지: 보스 체력바 위, 직업 정보의 설명 팝업(특수공격·버프·디버프)과 조합표 아래. 자식은 GameMessage가 실행할 때 만든다.
+        // 보스 체력바 바로 다음에 둔다: 보스 특수공격 설명 창이 열리면 BossHpBar가 이것과 순서를 바꿔 위로 올라온다.
+        RectTransform message = NewRect("Message", hud);
+        Stretch(message);
+        SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
+        messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        messageSo.ApplyModifiedProperties();
+
         // 직업 정보: 화면 맨 위. 시간·몬스터 바 자리를 대신한다 (보스 연출보다는 아래).
         SerializedObject so = new SerializedObject(gameUI);
         BuildJobInfo(hud, so);
@@ -129,13 +137,6 @@ public static class HudSetup
         bossSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         bossSo.FindProperty("bannerSprite").objectReferenceValue = LoadSprite("boss_name_banner");
         bossSo.ApplyModifiedProperties();
-
-        // 일반·경고·축하 메시지: 보스 연출 위, 조합표 아래(조합표를 열면 창에 가려진다). 자식은 GameMessage가 실행할 때 만든다.
-        RectTransform message = NewRect("Message", hud);
-        Stretch(message);
-        SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
-        messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        messageSo.ApplyModifiedProperties();
 
         // 다른 HUD 위에 그려지도록 마지막에 만든다.
         RecipeTablePanel tablePanel = BuildRecipeTable(hud);
@@ -464,11 +465,11 @@ public static class HudSetup
     }
 
     // 난입 창 (Planning/06_난입_명세서.md). 자리·테두리·머리줄은 강화 창과 같다.
-    // 문 5개(간격 8) 중 4개가 한 화면에 보이고, 좌우로 밀어 나머지를 본다 (SwipeSnap). 문마다: 단계 · 붉은 차원문 위 몬스터 · 이름 · 체력 · 보상. 값은 IntrusionPanel이 채운다.
+    // 문 5개(간격 8) 중 3개가 한 화면에 보이고, 좌우로 밀어 나머지를 본다 (SwipeSnap). 문마다: 단계 · 붉은 차원문 위 몬스터 · 이름 · 체력 · 보상. 값은 IntrusionPanel이 채운다.
     private static IntrusionPanel BuildIntrusionPanel(RectTransform bottomArea, RectTransform openButton)
     {
         const int count = 5;
-        const int shown = 4; // 한 화면에 보이는 칸
+        const int shown = 3; // 한 화면에 보이는 칸
         const float gap = 8f;
         TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
 
@@ -517,7 +518,7 @@ public static class HudSetup
         viewport.offsetMax = new Vector2(-arrowWidth, 0);
         viewport.gameObject.AddComponent<RectMask2D>();
 
-        // 칸 폭 = (보이는 폭 - 간격 3개) / 4. 화면 폭이 달라도 네 칸이 딱 맞게 줄 전체 폭을 비율로 잡는다.
+        // 칸 폭 = (보이는 폭 - 간격 2개) / 3. 화면 폭이 달라도 세 칸이 딱 맞게 줄 전체 폭을 비율로 잡는다.
         RectTransform cellRow = NewRect("Doors", viewport);
         cellRow.anchorMin = Vector2.zero;
         cellRow.anchorMax = new Vector2((float)count / shown, 1);
@@ -916,7 +917,12 @@ public static class HudSetup
         nameRect.pivot = new Vector2(0.5f, 1);
         nameRect.sizeDelta = new Vector2(119, 30);
         nameRect.anchoredPosition = new Vector2(0, -2);
-        Outlined(Label(nameRect, label, 22), new Color32(0xff, 0xf4, 0xdc, 0xff));
+        TMP_Text nameText = Label(nameRect, label, 22);
+        Outlined(nameText, new Color32(0xff, 0xf4, 0xdc, 0xff));
+        // 미리보기의 진짜 굵은 글씨(700)와 두꺼운 외곽선에 맞춘다. TMP 외곽선은 절반이 글자를 파먹어서 글자도 같이 굵힌다.
+        // 굵기 0.1875(굵게) + 0.45 + 외곽선 0.36 ≈ 1이 이 폰트 여백(9)으로 낼 수 있는 한계다.
+        nameText.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.45f);
+        nameText.outlineWidth = 0.36f;
         return button;
     }
 
@@ -1399,7 +1405,7 @@ public static class HudSetup
         return text;
     }
 
-    // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 가운데 "메인 화면으로" 버튼.
+    // 설정 창. 결과 화면과 같은 틀(어두운 막 + frame_panel)에 제목, 오른쪽 위 닫기, 배경음·효과음 슬라이더, 아래 "메인 화면으로" 버튼.
     // Settings는 켜 두고 안의 Window만 켜고 끈다. 여는 버튼은 맨 아래 버튼 줄의 Button_Settings.
     private static SettingsPanel BuildSettings(RectTransform hud, Button openButton)
     {
@@ -1419,7 +1425,7 @@ public static class HudSetup
         overlay.transition = Selectable.Transition.None;
 
         RectTransform panel = NewRect("Panel", window);
-        panel.sizeDelta = new Vector2(640, 400); // 미리보기 400×250
+        panel.sizeDelta = new Vector2(640, 560); // 미리보기 400×350
         Tiled(panel, "frame_panel", 3.2f);
 
         TMP_Text title = ResultLine(panel, "Title", -60, 90, 56);
@@ -1430,6 +1436,8 @@ public static class HudSetup
         title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
 
         Button close = Place("Button_Close", panel, new Vector2(1, 1), new Vector2(-40, -40), 77);
+
+        VolumeRows(panel);
 
         Button home = TextButton("Button_Home", "메인 화면으로", panel, 360, 90, 29);
         Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(0, 80));
@@ -1445,6 +1453,84 @@ public static class HudSetup
 
         window.gameObject.SetActive(false);
         return settings;
+    }
+
+    // 설정 창의 배경음·효과음 줄. 홈 화면 설정 창(TitleSetup)도 같이 쓴다.
+    internal static void VolumeRows(RectTransform panel)
+    {
+        VolumeRow(panel, "Volume_Bgm", "icon_bgm", "배경음", VolumeSlider.BgmKey, -185);
+        VolumeRow(panel, "Volume_Sfx", "icon_sfx", "효과음", VolumeSlider.SfxKey, -280);
+    }
+
+    // 음량 한 줄 (520×64): 아이콘 64(누르면 끄기·켜기), 이름, 슬라이더 316. 그림 한 칸 = 3.2 (바 16×9, 손잡이 14×14). 손잡이 위에 숫자.
+    private static void VolumeRow(RectTransform panel, string name, string icon, string label, string key, float top)
+    {
+        const float pixel = 3.2f, knobSize = 14 * pixel;
+        RectTransform row = NewRect(name, panel);
+        row.sizeDelta = new Vector2(520, 64);
+        Anchor(row, new Vector2(0.5f, 1), new Vector2(0, top));
+
+        RectTransform iconRect = InfoLine(row, "Icon", 0, 0, 64, 64);
+        Image iconImage = iconRect.gameObject.AddComponent<Image>();
+        iconImage.sprite = LoadSprite(icon);
+        Button iconButton = iconRect.gameObject.AddComponent<Button>();
+        iconButton.targetGraphic = iconImage;
+        iconButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        InfoText(InfoLine(row, "Name", 80, 0, 110, 64), 32).text = label;
+
+        // 줄 높이 전체를 누르고 끌 수 있게 투명한 판을 깐다
+        RectTransform rect = InfoLine(row, "Slider", 204, 0, 316, 64);
+        rect.gameObject.AddComponent<Image>().color = Color.clear;
+
+        RectTransform bar = InfoLine(rect, "Bar", 0, 0, 316, 9 * pixel);
+        Image back = bar.gameObject.AddComponent<Image>();
+        back.sprite = LoadSprite("gauge_back");
+        back.type = Image.Type.Sliced;
+        back.pixelsPerUnitMultiplier = 1f / pixel;
+        back.raycastTarget = false;
+
+        // 채움은 손잡이 뒤에서 끝난다
+        RectTransform fillArea = NewRect("FillArea", bar);
+        Stretch(fillArea);
+        fillArea.offsetMin = new Vector2(pixel, pixel);
+        fillArea.offsetMax = new Vector2(-knobSize / 2, -pixel);
+        RectTransform fill = NewRect("Fill", fillArea);
+        Stretch(fill);
+        Image fillImage = fill.gameObject.AddComponent<Image>();
+        fillImage.sprite = LoadSprite("gauge_fill_volume");
+        fillImage.raycastTarget = false;
+
+        RectTransform knobArea = InfoLine(rect, "KnobArea", knobSize / 2, 0, 316 - knobSize, knobSize);
+        RectTransform knob = NewRect("Knob", knobArea);
+        knob.sizeDelta = new Vector2(knobSize, 0); // 높이는 Slider가 KnobArea에 맞춘다
+        Image knobImage = knob.gameObject.AddComponent<Image>();
+        knobImage.sprite = LoadSprite("slider_knob");
+
+        // 숫자는 손잡이의 자식이라 같이 움직인다
+        RectTransform number = NewRect("Value", knob);
+        number.anchorMin = number.anchorMax = new Vector2(0.5f, 1);
+        number.pivot = new Vector2(0.5f, 0);
+        number.sizeDelta = new Vector2(80, 28);
+        number.anchoredPosition = new Vector2(0, 1);
+        TMP_Text valueText = InfoText(number, 24);
+        valueText.alignment = TextAlignmentOptions.Center;
+        valueText.raycastTarget = false;
+        valueText.text = "100";
+
+        Slider slider = rect.gameObject.AddComponent<Slider>();
+        slider.navigation = new Navigation { mode = Navigation.Mode.None };
+        slider.targetGraphic = knobImage;
+        slider.fillRect = fill;
+        slider.handleRect = knob;
+        slider.value = 1f;
+
+        SerializedObject so = new SerializedObject(rect.gameObject.AddComponent<VolumeSlider>());
+        so.FindProperty("key").stringValue = key;
+        so.FindProperty("slider").objectReferenceValue = slider;
+        so.FindProperty("iconButton").objectReferenceValue = iconButton;
+        so.FindProperty("icon").objectReferenceValue = iconImage;
+        so.FindProperty("valueText").objectReferenceValue = valueText;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // 결과 창 위에서부터 top만큼 내려온 곳에 가로로 꽉 찬 한 줄 글자
