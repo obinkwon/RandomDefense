@@ -91,6 +91,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0910fa2140114c42a03eb912d9b2922b, type: 3}
   - {fileID: 21300000, guid: 2d83520a4a5b44edb8b96d598f50b405, type: 3}
   - {fileID: 21300000, guid: ddb9d859074a4bbcb9cf361fcaf28bd9, type: 3}
+  orcChiefGuardAura:
+  - {fileID: 21300000, guid: 28479f843ff4424ead3c55c951b1ae27, type: 3}
+  - {fileID: 21300000, guid: 429c8fff41894761890cb90f8d8b4db0, type: 3}
+  - {fileID: 21300000, guid: 8662550b846d4c179bc8035a52fd04e9, type: 3}
+  - {fileID: 21300000, guid: 5b4612f858004f57aeba39f050dcbcc4, type: 3}
   lichShield:
   - {fileID: 21300000, guid: 7dd01c6351734489bb9534af0e55b436, type: 3}
   - {fileID: 21300000, guid: 4598c94c8b8a4cfb9ddfa253bb9334f2, type: 3}

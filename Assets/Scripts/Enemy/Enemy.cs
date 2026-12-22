@@ -110,9 +110,10 @@ public class Enemy : MonoBehaviour
     private bool raged;
     private SpriteRenderer dust;
 
-    // 철벽 (오크 대장). 미리보기: 이펙트 아래 가운데가 발밑에서 20px 아래, 한 장 0.12초. 철벽 중에는 이펙트 없이 몸 색만 쇠 회색.
+    // 철벽 (오크 대장). 미리보기: 이펙트 아래 가운데가 발밑에서 20px 아래, 한 장 0.12초. 철벽 중에는 몸이 쇠 회색, 몸 뒤에서 방패 오라가 반복된다.
     private static readonly Color GuardTint = new Color(0.7f, 0.72f, 0.78f);
     private const float GuardStartDrop = 20f / 109f;
+    private const float GuardAuraDrop = 2f / 109f; // 그림 아래 빈 줄만큼 내려 방패 끝을 발밑에 맞춘다
     private const float GuardFramesPerSecond = 1f / 0.12f;
     private bool guarded;
 
@@ -456,6 +457,16 @@ public class Enemy : MonoBehaviour
         GameObject burst = EffectLibrary.Play(lib.orcChiefGuardStart, transform.position - new Vector3(0f, GuardStartDrop, 0f), -1, GuardFramesPerSecond);
         if (burst != null)
             burst.transform.SetParent(transform, true);
+        if (lib.orcChiefGuardAura != null && lib.orcChiefGuardAura.Length > 0)
+            StartCoroutine(GuardAura(lib.orcChiefGuardAura));
+    }
+
+    // 시작 이펙트가 쇳조각으로 흩어질 때(4번째 장)부터 방패 오라를 몸 뒤에서 반복한다. 죽으면 Remove가 거둔다.
+    private System.Collections.IEnumerator GuardAura(Sprite[] frames)
+    {
+        yield return new WaitForSeconds(3f / GuardFramesPerSecond);
+        GameObject aura = EffectLibrary.Loop(frames, transform.position - new Vector3(0f, GuardAuraDrop, 0f), -2);
+        aura.transform.SetParent(transform, true);
     }
 
     // 보호막: shieldInterval초마다 최대 체력의 shieldHpPercent%만큼 흡수하는 보호막을 켠다. 남아 있으면 쌓지 않고 가득 채운다.

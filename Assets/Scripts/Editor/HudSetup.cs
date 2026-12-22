@@ -130,18 +130,18 @@ public static class HudSetup
         bossSo.FindProperty("bannerSprite").objectReferenceValue = LoadSprite("boss_name_banner");
         bossSo.ApplyModifiedProperties();
 
-        // 다른 HUD 위에 그려지도록 마지막에 만든다.
-        RecipeTablePanel tablePanel = BuildRecipeTable(hud);
-        SerializedObject actionsSo = new SerializedObject(unitActions);
-        actionsSo.FindProperty("tablePanel").objectReferenceValue = tablePanel;
-        actionsSo.ApplyModifiedProperties();
-
-        // 일반·경고·축하 메시지: 조합표 위, 설정 창·결과 화면 아래. 자식은 GameMessage가 실행할 때 만든다.
+        // 일반·경고·축하 메시지: 보스 연출 위, 조합표 아래(조합표를 열면 창에 가려진다). 자식은 GameMessage가 실행할 때 만든다.
         RectTransform message = NewRect("Message", hud);
         Stretch(message);
         SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
         messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         messageSo.ApplyModifiedProperties();
+
+        // 다른 HUD 위에 그려지도록 마지막에 만든다.
+        RecipeTablePanel tablePanel = BuildRecipeTable(hud);
+        SerializedObject actionsSo = new SerializedObject(unitActions);
+        actionsSo.FindProperty("tablePanel").objectReferenceValue = tablePanel;
+        actionsSo.ApplyModifiedProperties();
 
         // 설정 창: 조합표 위, 결과 화면 아래
         BuildSettings(hud, settings);

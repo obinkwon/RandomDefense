@@ -162,7 +162,7 @@ UI는 **빈 패널 + 아이콘 + 숫자 텍스트**를 게임에서 조립한다
 | 일반 | 슬라임 `slime`, 고블린 `goblin`, 오크 `orc`, 스켈레톤 `skeleton` | - |
 | 보스 | 슬라임 킹 `slime_king` (10스테이지) | 분열 |
 | 보스 | 고블린 족장 `goblin_chief` (20스테이지) | 분노 시작·흙먼지 |
-| 보스 | 오크 대장 `orc_chief` (30스테이지) | 철벽 시작 |
+| 보스 | 오크 대장 `orc_chief` (30스테이지) | 철벽 시작, 방패 오라 `fx_orc_chief_guard_aura_1~4` (128×128, 반복, 가운데가 뚫린 쇠 방패와 녹색 기운). 2026-12-22 게임 반영 |
 | 보스 | 리치 `lich` (40스테이지). 2026-12-22 게임 반영 (`Enemy/lich_*`). 머리까지 덮어쓴 보라 후드 로브, 왕관 없음. 바닥에서 떠 있어 피벗이 그림 아래쪽 4px 밖(음수) — `togame.ps1`을 다시 돌리면 피벗을 되돌려야 함(`PUBLISHING_GUIDE` 피벗 표) | 보라 마법 보호막 `fx_lich_shield_1~4` (128×128, 반복, 가운데가 뚫린 마력 고리), 아이콘 `icon_boss_shield` (보라 보호막 안 해골, 10색). 2026-12-22 게임 반영 (`Effects/fx_lich_shield_*`, `UI/icon_boss_shield`, `EnemyData.shieldInterval`·`shieldDuration`·`shieldHpPercent`). 20초마다 켜져 5초 동안 최대 체력의 5%만큼 흡수 |
 
 ### 남은 적 (2)

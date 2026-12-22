@@ -58,11 +58,19 @@ body{margin:0}
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
 <h3 style="margin: 0; font-size: 18px; font-weight: 700">오크 대장 철벽 중 몸 색</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">피해량 감소 버프가 걸린 동안은 이펙트 그림 없이 몸 색만 쇠 회색으로 바꿈. 게임에서 그림 색에 (0.7, 0.72, 0.78)을 곱함 (고블린 족장 분노의 붉은 몸과 같은 방식). 이동 모션과 어긋나지 않음</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">피해량 감소 버프가 걸린 동안은 몸 색을 쇠 회색으로 바꾸고, 방패 오라를 몸 뒤에서 반복함 (죽으면 사라짐). 게임에서 그림 색에 (0.7, 0.72, 0.78)을 곱함 (고블린 족장 분노의 붉은 몸과 같은 방식). 이동 모션과 어긋나지 않음</p>
 <p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">그림 파일 없음 · 색 곱하기</p>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tint-iron" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.7 0 0 0 0  0 0.72 0 0 0  0 0 0.78 0 0  0 0 0 1 0"/></filter></svg>
 <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/units/enemy_orc_chief_idle_game.png" alt="오크 대장 평소 몸 색" class="fx-img"><span class="fx-n">평소</span></div><div class="fx-cell"><img src="assets/units/enemy_orc_chief_idle_game.png" alt="오크 대장 철벽 중 몸 색 (쇠 회색)" class="fx-img" style="filter: url(#tint-iron)"><span class="fx-n">철벽 중</span></div></div>
+</div>
+<div class="fx-row">
+<div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">오크 대장 방패 오라 · orc_chief_guard_aura</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">철벽이 걸린 동안 보스 몸 뒤에서 반복 (한 장 0.1초). 가운데가 뚫린 쇠 방패 테두리는 그대로, 둘레의 녹색 기운만 위로 흐름. 128×128을 게임에서 약 1.22배(156×156, 머리 위로 살짝 보임, 아래 끝은 발)로 키움</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_orc_chief_guard_aura_1~4.png</p>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_aura_1.png?v=2" alt="오크 대장 방패 오라 · orc_chief_guard_aura 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_aura_2.png?v=2" alt="오크 대장 방패 오라 · orc_chief_guard_aura 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_aura_3.png?v=2" alt="오크 대장 방패 오라 · orc_chief_guard_aura 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_orc_chief_guard_aura_4.png?v=2" alt="오크 대장 방패 오라 · orc_chief_guard_aura 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
