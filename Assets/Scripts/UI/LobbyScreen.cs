@@ -9,7 +9,8 @@ using UnityEngine.UI;
 
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
-// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 싱글이 아닌 모드는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
+// 멀티를 고르면 배경이 소환 제단으로 바뀐다. 아직 게임은 싱글만 되어서, 멀티에서 게임 시작을 누르면 준비 중 안내만 뜬다.
+// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
 {
@@ -22,8 +23,9 @@ public class LobbyScreen : MonoBehaviour
         public Button close;
     }
 
-    // 지금은 첫 번째(싱글)만 할 수 있어 늘 골라져 있다. 모드가 늘면 고른 모드를 저장하고 게임에 넘긴다.
+    // 지금은 싱글만 게임이 된다. 멀티는 고를 수만 있고, 화면을 새로 열면 싱글로 돌아온다. 모드가 늘면 고른 모드를 저장하고 게임에 넘긴다.
     public static readonly string[] ModeNames = { "싱글", "멀티", "무한 방어", "오늘의 차원문" };
+    public const int Single = 0, Multi = 1;
 
     [Header("위쪽")]
     [Tooltip("닉네임과 칭호. 누르면 닉네임 변경 창")]
@@ -33,8 +35,12 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private Window settingsWindow;
 
     [Header("모드 창 (ModeNames와 같은 순서)")]
-    [Tooltip("소환문 위 버튼. 지금 모드 이름이 함께 보인다")]
+    [Tooltip("고른 모드에 따라 장면을 바꾼다")]
+    [SerializeField] private LobbyBackground background;
+    [Tooltip("소환문 위 버튼")]
     [SerializeField] private Button modeButton;
+    [Tooltip("고른 모드 이름. 게임 시작 버튼 위")]
+    [SerializeField] private TMP_Text modeName;
     [SerializeField] private Window modeWindow;
     [SerializeField] private Button[] modeButtons;
 
@@ -73,6 +79,8 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private float fadeTime = 0.3f;
     [SerializeField] private string gameScene = "InGame";
 
+    private int mode;
+
     private const float LockedAlpha = 0.5f;
     private static readonly Color PickedLabel = new Color32(0xff, 0xe2, 0xa8, 0xff);
     private static readonly Color NormalLabel = new Color32(0xf3, 0xe6, 0xd0, 0xff);
@@ -90,7 +98,7 @@ public class LobbyScreen : MonoBehaviour
         fade.GetComponent<Image>().raycastTarget = true;
 
         ShowDifficulties(false);
-        startButton.onClick.AddListener(() => ShowDifficulties(true));
+        startButton.onClick.AddListener(PressStart);
         // 난이도 버튼 바깥(빈 곳이나 다른 버튼)을 누르면 게임 시작으로 돌아간다.
         foreach (Button outside in new[] { difficultyOutside, modeButton, profileButton, settingsButton, achievementMenu, recordMenu, friendMenu })
             outside.onClick.AddListener(() => ShowDifficulties(false));
@@ -109,20 +117,19 @@ public class LobbyScreen : MonoBehaviour
         SetUpWindow(recordWindow);
         SetUpWindow(nicknameWindow);
 
-        modeButton.GetComponentInChildren<TMP_Text>(true).text = $"모드 변경\n<size=18><color=#f2c230>{ModeNames[0]}</color></size>";
         for (int i = 0; i < modeButtons.Length; i++)
         {
-            SetPicked(modeButtons[i], i == 0);
-            if (i == 0)
+            int picked = i;
+            if (i == Single || i == Multi)
             {
-                modeButtons[i].onClick.AddListener(() => modeWindow.root.SetActive(false));
+                modeButtons[i].onClick.AddListener(() => PickMode(picked));
                 continue;
             }
 
-            string mode = ModeNames[i];
-            modeButtons[i].onClick.AddListener(() => GameMessage.Info($"{mode} 모드는 준비 중입니다"));
+            modeButtons[i].onClick.AddListener(() => GameMessage.Info($"{ModeNames[picked]} 모드는 준비 중입니다"));
             SetLocked(modeButtons[i]);
         }
+        PickMode(Single);
 
         for (int i = 0; i < difficultyButtons.Length; i++)
         {
@@ -143,6 +150,25 @@ public class LobbyScreen : MonoBehaviour
         ShowRecords();
         ShowTitles();
         StartCoroutine(Fade(0f, null));
+    }
+
+    // 고른 모드를 버튼과 배경에 보여 주고 창을 닫는다. 이름은 게임 시작 버튼 위에 나온다. 멀티만 소환 제단, 나머지는 야영지.
+    private void PickMode(int picked)
+    {
+        mode = picked;
+        for (int i = 0; i < modeButtons.Length; i++)
+            SetPicked(modeButtons[i], i == mode);
+        modeName.text = mode == Single || mode == Multi ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
+        background.Show(mode == Multi ? 1 : 0);
+        modeWindow.root.SetActive(false);
+    }
+
+    private void PressStart()
+    {
+        if (mode == Single)
+            ShowDifficulties(true);
+        else
+            GameMessage.Info($"{ModeNames[mode]} 모드는 준비 중입니다");
     }
 
     private void ShowDifficulties(bool on)

@@ -18,7 +18,7 @@ public static class LobbySetup
     private const float Side = 13f;    // 화면 좌우 여백
     private const float Pad = 36f;     // 액자 안쪽 여백
     private const float RowHeight = 104f, RowGap = 8f;
-    private static readonly Vector2 BackgroundSize = new Vector2(1072, 2000);
+    private static readonly Vector2 CampSize = new Vector2(1072, 2000), AltarSize = new Vector2(944, 1900);
 
     private static readonly Color TextColor = new Color32(0xf3, 0xe6, 0xd0, 0xff);
     private static readonly Color HeadColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
@@ -42,7 +42,8 @@ public static class LobbySetup
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         RectTransform root = TitleSetup.NewCanvas();
-        SerializedObject background = new SerializedObject(AddBackground(root));
+        LobbyBackground motion = AddBackground(root);
+        SerializedObject background = new SerializedObject(motion);
 
         // 배경 위, 다른 버튼들 뒤에 까는 투명한 판 (LobbyScreen이 난이도가 나와 있을 때만 켠다)
         Image outside = TitleSetup.NewImage("DifficultyOutside", root);
@@ -59,10 +60,12 @@ public static class LobbySetup
         SerializedObject so = new SerializedObject(root.gameObject.AddComponent<LobbyScreen>());
         TitleSetup.SetArray(so.FindProperty("difficulties"), difficulties);
         so.FindProperty("difficultyOutside").objectReferenceValue = outsideButton;
+        so.FindProperty("background").objectReferenceValue = motion;
 
         background.FindProperty("gateButton").objectReferenceValue = BuildTop(so, safe);
         background.ApplyModifiedPropertiesWithoutUndo();
         BuildStart(so, safe, difficulties);
+        BuildSideMenu(so, safe);
         BuildSettings(so, safe, root);
         BuildModeWindow(so, root);
         BuildAchievementWindow(so, root);
@@ -85,78 +88,140 @@ public static class LobbySetup
         Debug.Log($"메인화면 씬을 {ScenePath}에 만들었습니다.");
     }
 
-    // 배경: 해 진 야영지 (1072×2000, Design/LOBBY_BACKGROUND.md). 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
-    // 뒤에서부터 하늘 → 구름 → 땅(소환술사 포함) → 천막 등불 불빛 → 소환문 → 모닥불. 움직임은 LobbyBackground.
-    // 노치가 있으면 LobbyBackground가 BackgroundArea를 그만큼 내린다. 드러나는 위쪽은 _top 그림(200)이 채운다.
+    // 배경 두 장면을 겹쳐 두고 LobbyBackground가 하나만 켠다 (Design/LOBBY_BACKGROUND.md). 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
+    // 노치가 있으면 LobbyBackground가 BackgroundArea를 그만큼 내린다. 드러나는 위쪽은 _top 그림이 채운다.
     private static LobbyBackground AddBackground(RectTransform root)
     {
         RectTransform area = TitleSetup.NewRect("BackgroundArea", root);
-        RectTransform background = TitleSetup.NewRect("Background", area);
-        AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
-        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        fitter.aspectRatio = BackgroundSize.x / BackgroundSize.y;
-        // 매 프레임 바뀌는 배경 때문에 버튼·글자까지 다시 그리지 않게 캔버스를 나눈다.
-        background.gameObject.AddComponent<Canvas>();
-
-        AddLayer("lobby_bg_night_top", background, new Rect(0, -200, BackgroundSize.x, 200));
-        AddLayer("lobby_bg_night_sky", background, new Rect(Vector2.zero, BackgroundSize));
-        // 구름 그림(960)은 배경보다 좁아서 가로로 이어 붙인다. 처음엔 110만큼 오른쪽.
-        RawImage cloud = AddSheet("lobby_bg_night_cloud", background, new Rect(0, 36, BackgroundSize.x, 256));
-        cloud.uvRect = new Rect(-110f / 960f, 0f, BackgroundSize.x / 960f, 1f);
-        AddLayer("lobby_bg_night_land", background, new Rect(Vector2.zero, BackgroundSize));
-        Image lantern = AddLayer("lobby_bg_night_lantern_glow", background, new Rect(60, 440, 270, 300));
-        lantern.color = new Color(1f, 1f, 1f, 0.25f);
-        RawImage portal = AddSheet("lobby_bg_night_portal_move", background, new Rect(716, 366, 176, 288));
-        RawImage flame = AddSheet("lobby_bg_night_flame_move", background, new Rect(426, 572, 128, 128));
-
-        LobbyBackground motion = background.gameObject.AddComponent<LobbyBackground>();
+        LobbyBackground motion = area.gameObject.AddComponent<LobbyBackground>();
         SerializedObject so = new SerializedObject(motion);
         so.FindProperty("area").objectReferenceValue = area;
-        so.FindProperty("gateOffset").floatValue = (804f - BackgroundSize.x * 0.5f) / BackgroundSize.x; // 소환문 가운데 x 804
         so.FindProperty("screenMargin").floatValue = Side;
-        so.FindProperty("cloud").objectReferenceValue = cloud;
-        so.FindProperty("lantern").objectReferenceValue = lantern;
-        SetSheet(so.FindProperty("portal"), portal, 8, 4, 0.15f);
-        SetSheet(so.FindProperty("flame"), flame, 8, 1, 0.12f);
+        SerializedProperty scenes = so.FindProperty("scenes");
+        scenes.arraySize = 2;
+        AddCamp(so, scenes.GetArrayElementAtIndex(0), area);
+        AddAltar(scenes.GetArrayElementAtIndex(1), area);
         so.ApplyModifiedPropertiesWithoutUndo();
         return motion;
     }
 
+    // 해 진 야영지. 뒤에서부터 하늘 → 구름 → 땅(소환술사 포함) → 천막 등불 불빛 → 소환문 → 모닥불.
+    private static void AddCamp(SerializedObject so, SerializedProperty scene, RectTransform area)
+    {
+        RectTransform camp = AddScene("Camp", scene, area, CampSize, 804, 181, 0);
+        AddLayer("lobby_bg_night_top", camp, new Rect(0, -200, CampSize.x, 200), CampSize);
+        AddLayer("lobby_bg_night_sky", camp, new Rect(Vector2.zero, CampSize), CampSize);
+        // 구름 그림(960)은 배경보다 좁아서 가로로 이어 붙인다. 처음엔 110만큼 오른쪽.
+        RawImage cloud = AddSheet("lobby_bg_night_cloud", camp, new Rect(0, 36, CampSize.x, 256), CampSize);
+        cloud.uvRect = new Rect(-110f / 960f, 0f, CampSize.x / 960f, 1f);
+        so.FindProperty("cloud").objectReferenceValue = cloud;
+        AddLayer("lobby_bg_night_land", camp, new Rect(Vector2.zero, CampSize), CampSize);
+
+        SerializedProperty glows = scene.FindPropertyRelative("glows");
+        glows.arraySize = 1;
+        SetGlow(glows.GetArrayElementAtIndex(0), AddLayer("lobby_bg_night_lantern_glow", camp, new Rect(60, 440, 270, 300), CampSize), 5f, 0f,
+            Curve(0f, 0.25f, 0.18f, 0.6f, 0.3f, 0.4f, 0.52f, 0.75f, 0.66f, 0.45f, 0.8f, 0.65f, 1f, 0.25f));
+
+        SerializedProperty sheets = scene.FindPropertyRelative("sheets");
+        sheets.arraySize = 2;
+        SetSheet(sheets.GetArrayElementAtIndex(0), AddSheet("lobby_bg_night_portal_move", camp, new Rect(716, 366, 176, 288), CampSize), 8, 4, 0.15f, 0);
+        SetSheet(sheets.GetArrayElementAtIndex(1), AddSheet("lobby_bg_night_flame_move", camp, new Rect(426, 572, 128, 128), CampSize), 8, 1, 0.12f, 0);
+    }
+
+    // 소환 제단 (멀티 모드). 뒤에서부터 방(소환술사 포함) → 마나 결정·마법진 불빛 → 소환문 → 횃불.
+    // 소환문이 화면 가운데 높이 있어서, 배경을 84 내리고 버튼을 129에 두어 돌 아치를 가리지 않게 한다.
+    private static void AddAltar(SerializedProperty scene, RectTransform area)
+    {
+        RectTransform altar = AddScene("Altar", scene, area, AltarSize, 470, 129, 84);
+        AddLayer("lobby_bg_altar_top", altar, new Rect(0, -240, AltarSize.x, 240), AltarSize);
+        AddLayer("lobby_bg_altar_land", altar, new Rect(Vector2.zero, AltarSize), AltarSize);
+
+        SerializedProperty glows = scene.FindPropertyRelative("glows");
+        glows.arraySize = 2;
+        SetGlow(glows.GetArrayElementAtIndex(0), AddLayer("lobby_bg_altar_crystal_glow", altar, new Rect(0, 460, 944, 260), AltarSize), 4f, 0f,
+            Curve(0f, 0.05f, 0.5f, 0.8f, 1f, 0.05f));
+        SetGlow(glows.GetArrayElementAtIndex(1), AddLayer("lobby_bg_altar_circle_glow", altar, new Rect(170, 630, 590, 180), AltarSize), 5f, 2f,
+            Curve(0f, 0.05f, 0.5f, 0.8f, 1f, 0.05f));
+
+        SerializedProperty sheets = scene.FindPropertyRelative("sheets");
+        sheets.arraySize = 3;
+        SetSheet(sheets.GetArrayElementAtIndex(0), AddSheet("lobby_bg_altar_portal_move", altar, new Rect(382, 250, 176, 288), AltarSize), 8, 4, 0.15f, 0);
+        SetSheet(sheets.GetArrayElementAtIndex(1), AddSheet("lobby_bg_altar_torch_move", altar, new Rect(95, 169, 96, 96), AltarSize), 8, 1, 0.12f, 0);
+        SetSheet(sheets.GetArrayElementAtIndex(2), AddSheet("lobby_bg_altar_torch_move", altar, new Rect(753, 169, 96, 96), AltarSize), 8, 1, 0.12f, 3);
+        altar.gameObject.SetActive(false);
+    }
+
+    // gateX: 배경 그림에서 소환문 가운데의 가로 자리. gateTop·drop은 LobbyBackground.Scene 설명 참고.
+    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateX, float gateTop, float drop)
+    {
+        RectTransform background = TitleSetup.NewRect(name, area);
+        AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fitter.aspectRatio = size.x / size.y;
+        // 매 프레임 바뀌는 배경 때문에 버튼·글자까지 다시 그리지 않게 캔버스를 나눈다.
+        background.gameObject.AddComponent<Canvas>();
+
+        scene.FindPropertyRelative("root").objectReferenceValue = background;
+        scene.FindPropertyRelative("gateOffset").floatValue = (gateX - size.x * 0.5f) / size.x;
+        scene.FindPropertyRelative("gateTop").floatValue = gateTop;
+        scene.FindPropertyRelative("drop").floatValue = drop;
+        return background;
+    }
+
+    // 시간, 값을 번갈아 적은 곡선. 점마다 기울기 0이라 부드럽게 오르내린다.
+    private static AnimationCurve Curve(params float[] points)
+    {
+        Keyframe[] keys = new Keyframe[points.Length / 2];
+        for (int i = 0; i < keys.Length; i++)
+            keys[i] = new Keyframe(points[i * 2], points[i * 2 + 1], 0f, 0f);
+        return new AnimationCurve(keys);
+    }
+
+    private static void SetGlow(SerializedProperty glow, Image image, float cycleTime, float startTime, AnimationCurve alpha)
+    {
+        image.color = new Color(1f, 1f, 1f, alpha.Evaluate(0f));
+        glow.FindPropertyRelative("image").objectReferenceValue = image;
+        glow.FindPropertyRelative("cycleTime").floatValue = cycleTime;
+        glow.FindPropertyRelative("startTime").floatValue = startTime;
+        glow.FindPropertyRelative("alpha").animationCurveValue = alpha;
+    }
+
     // 칸을 나눠 그린 움직임 그림. 씬에서는 첫 장이 보인다.
-    private static void SetSheet(SerializedProperty sheet, RawImage image, int columns, int rows, float frameTime)
+    private static void SetSheet(SerializedProperty sheet, RawImage image, int columns, int rows, float frameTime, int startFrame)
     {
         image.uvRect = new Rect(0f, 1f - 1f / rows, 1f / columns, 1f / rows);
         sheet.FindPropertyRelative("image").objectReferenceValue = image;
         sheet.FindPropertyRelative("columns").intValue = columns;
         sheet.FindPropertyRelative("rows").intValue = rows;
         sheet.FindPropertyRelative("frameTime").floatValue = frameTime;
+        sheet.FindPropertyRelative("startFrame").intValue = startFrame;
     }
 
     // 그림의 일부만 보여 주는 층 (구름, 움직임 그림)
-    private static RawImage AddSheet(string texture, RectTransform background, Rect area)
+    private static RawImage AddSheet(string texture, RectTransform background, Rect area, Vector2 size)
     {
         RawImage image = TitleSetup.NewRect(texture, background).gameObject.AddComponent<RawImage>();
         image.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Sprites/Title/" + texture + ".png");
         if (image.texture == null)
             Debug.LogWarning("그림 없음: Title/" + texture);
         image.raycastTarget = false;
-        Place(image.rectTransform, area);
+        Place(image.rectTransform, area, size);
         return image;
     }
 
-    private static Image AddLayer(string sprite, RectTransform background, Rect area)
+    private static Image AddLayer(string sprite, RectTransform background, Rect area, Vector2 size)
     {
         Image image = TitleSetup.Pic("Title/" + sprite, background);
         image.preserveAspect = false;
-        Place(image.rectTransform, area);
+        Place(image.rectTransform, area, size);
         return image;
     }
 
-    // area: 배경 그림 왼쪽 위 기준 픽셀 자리. 배경 크기에 대한 비율로 붙여서 화면이 달라도 같은 자리에 온다.
-    private static void Place(RectTransform rt, Rect area)
+    // area: 배경 그림(크기 size) 왼쪽 위 기준 픽셀 자리. 배경 크기에 대한 비율로 붙여서 화면이 달라도 같은 자리에 온다.
+    private static void Place(RectTransform rt, Rect area, Vector2 size)
     {
-        rt.anchorMin = new Vector2(area.xMin / BackgroundSize.x, 1f - area.yMax / BackgroundSize.y);
-        rt.anchorMax = new Vector2(area.xMax / BackgroundSize.x, 1f - area.yMin / BackgroundSize.y);
+        rt.anchorMin = new Vector2(area.xMin / size.x, 1f - area.yMax / size.y);
+        rt.anchorMax = new Vector2(area.xMax / size.x, 1f - area.yMin / size.y);
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
     }
@@ -183,10 +248,12 @@ public static class LobbySetup
         change.alignment = TextAlignmentOptions.MidlineRight;
         change.text = "변경";
 
-        // 모드 변경: 배경의 소환문 위. 가로 자리는 LobbyBackground가 소환문에 맞춘다
-        RectTransform mode = TitleSetup.StoneButton("Button_Mode", safe, new Vector2(180, 80), Vector2.zero, "모드 변경");
+        // 모드 변경: 배경의 소환문 위. 자리는 LobbyBackground가 배경의 소환문에 맞춘다
+        RectTransform mode = TitleSetup.StoneButton("Button_Mode", safe, new Vector2(180, 64), Vector2.zero, "모드 변경");
         mode.anchorMin = mode.anchorMax = mode.pivot = new Vector2(0.5f, 1f);
-        mode.anchoredPosition = new Vector2(209, -165);
+        mode.anchoredPosition = new Vector2(209, -181);
+        // 낮은 버튼이라 테두리를 한 칸 2.4로 줄인다 (3.2면 위아래 테두리 합이 버튼보다 크다)
+        mode.GetComponent<Image>().pixelsPerUnitMultiplier = 1f / 2.4f;
         mode.GetComponentInChildren<TMP_Text>().fontSize = 24;
         so.FindProperty("modeButton").objectReferenceValue = mode.GetComponent<Button>();
         return mode;
@@ -214,19 +281,29 @@ public static class LobbySetup
         Button[] modes = new Button[LobbyScreen.ModeNames.Length];
         for (int i = 0; i < modes.Length; i++)
         {
-            string label = LobbyScreen.ModeNames[i] + (i == 0 ? "" : "\n<size=20>준비 중</size>");
+            string label = LobbyScreen.ModeNames[i] + (i == LobbyScreen.Single ? "" : "\n<size=20>준비 중</size>");
             modes[i] = PanelButton("Button_Mode" + i, panel, new Vector2(306, 110),
                 new Vector2(Pad + i % 2 * 316, 130 + i / 2 * 120), label, 32);
         }
         TitleSetup.SetArray(so.FindProperty("modeButtons"), modes);
     }
 
-    // 게임 시작 (아래 가운데). 게임 시작을 누르면 같은 줄에 난이도 3개가 대신 나온다 (LobbyScreen).
+    // 게임 시작 (아래 가운데)과 그 위 모드 이름. 게임 시작을 누르면 같은 줄에 난이도 3개가 대신 나온다 (LobbyScreen).
     private static void BuildStart(SerializedObject so, RectTransform safe, DifficultyData[] difficulties)
     {
         RectTransform start = TitleSetup.StoneButton("Button_Start", safe, new Vector2(400, 112), new Vector2(0, 200), "게임 시작");
         start.GetComponentInChildren<TMP_Text>().fontSize = 40;
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
+
+        // 고른 모드 이름: 게임 시작 버튼 위 12. 난이도가 나와 있을 때도 보인다
+        TMP_Text modeName = TitleSetup.NewText("ModeName", safe, 34, new Color32(0xf2, 0xc2, 0x30, 0xff));
+        modeName.rectTransform.sizeDelta = new Vector2(500, 44);
+        TitleSetup.Anchor(modeName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 268));
+        modeName.fontStyle = FontStyles.Bold;
+        modeName.textWrappingMode = TextWrappingModes.NoWrap;
+        modeName.outlineWidth = 0.2f;
+        modeName.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        so.FindProperty("modeName").objectReferenceValue = modeName;
 
         RectTransform group = TitleSetup.NewRect("DifficultyButtons", safe);
         Button[] buttons = new Button[difficulties.Length];

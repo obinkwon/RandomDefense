@@ -30,6 +30,24 @@ p{margin:0;line-height:1.6}
 .scene .skytop{top:-200px}
 .scene{position:absolute;left:-58px;top:var(--n);width:1072px;height:2000px;transform:scale(.78);transform-origin:0 0}
 .scene img{position:absolute;left:0;top:0;display:block}
+/* 멀티: 소환 제단 944×1900을 화면 높이에 맞춰 0.821배. 돌 아치 위에 버튼 자리가 나게 84 내린다 */
+.scene.altar{display:none;left:-27.55px;top:calc(84px + var(--n));width:944px;height:1900px;transform:scale(.82105)}
+.multi .scene.camp{display:none}
+.multi .scene.altar{display:block}
+.scene .altartop{top:-240px}
+.altargate{left:382px;top:250px;background-image:url(assets/title/lobby_bg_altar_portal_move.png?v=1)}
+.torch{position:absolute;top:169px;width:96px;height:96px;background:url(assets/title/lobby_bg_altar_torch_move.png?v=1) 0 0 / 768px 96px no-repeat;image-rendering:pixelated;animation:torch .96s steps(8) infinite}
+@keyframes torch{to{background-position:-768px 0}}
+.scene .crystal{top:460px;animation:pulse 4s ease-in-out infinite}
+.scene .circle{left:170px;top:630px;animation:pulse 5s ease-in-out -2s infinite}
+@keyframes pulse{0%,100%{opacity:.05}50%{opacity:.8}}
+.modebtn{left:479px;top:calc(181px + var(--n))}
+.multi .modebtn{left:268.5px;top:calc(129px + var(--n))}
+/* 높이 64라 테두리를 한 칸 2.4로 (3.2면 위아래 테두리 합 83이 버튼보다 커서 아래로 삐져나오고 글자가 위로 쏠려 보인다) */
+.modebtn .st{border-width:31.2px;border-image-width:31.2px}
+.screen .modebtn{display:flex;align-items:center;justify-content:center}
+/* 고른 모드 이름: 게임 시작 버튼 위 12 */
+.modename{position:absolute;left:0;right:0;bottom:calc(268px + var(--b));line-height:44px;text-align:center;font-size:34px;font-weight:700;color:#f2c230;-webkit-text-stroke:6px #1d140d;paint-order:stroke fill;pointer-events:none}
 .cloud{position:absolute;left:0;top:36px;width:1072px;height:256px;overflow:hidden}
 .cloud i{position:absolute;left:0;top:0;width:2032px;height:256px;background:url(assets/title/lobby_bg_night_cloud.png?v=2) 110px 0 repeat-x;animation:drift 120s linear infinite}
 .fire{position:absolute;left:426px;top:572px;width:128px;height:128px;background:url(assets/title/lobby_bg_night_flame_move.png?v=1) 0 0 / 1024px 128px no-repeat;image-rendering:pixelated;animation:burn .96s steps(8) infinite}
@@ -123,7 +141,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 메인화면 (Lobby 씬, 세로형)</p>
 <h1>메인화면 미리보기</h1>
-<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 바로 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 멀티, 무한 방어, 오늘의 차원문도 아직 없어서 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
+<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 바로 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 실제 게임에서는 아직 싱글만 시작되고, 멀티는 고를 수만 있고, 무한 방어와 오늘의 차원문은 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
 </header>
 
 <div class="controls">
@@ -136,7 +154,7 @@ p{margin:0;line-height:1.6}
 
 <div class="frame" id="frame">
   <div class="screen" id="screen">
-    <div class="scene" aria-hidden="true">
+    <div class="scene camp" aria-hidden="true">
       <img class="skytop" src="assets/title/lobby_bg_night_top.png?v=1" alt="">
       <img src="assets/title/lobby_bg_night_sky.png?v=1" alt="">
       <div class="cloud"><i></i></div>
@@ -145,9 +163,19 @@ p{margin:0;line-height:1.6}
       <div class="portal campgate"></div>
       <div class="fire"></div>
     </div>
+    <div class="scene altar" aria-hidden="true">
+      <img class="altartop" src="assets/title/lobby_bg_altar_top.png?v=1" alt="">
+      <img src="assets/title/lobby_bg_altar_land.png?v=3" alt="">
+      <img class="crystal" src="assets/title/lobby_bg_altar_crystal_glow.png?v=1" alt="">
+      <img class="circle" src="assets/title/lobby_bg_altar_circle_glow.png?v=1" alt="">
+      <div class="portal altargate"></div>
+      <div class="torch" style="left:95px"></div>
+      <div class="torch" style="left:753px;animation-delay:-.36s"></div>
+    </div>
     <button type="button" class="profile" id="profile" aria-label="닉네임 변경"><div class="fp thin"></div><div class="t" id="profileText"></div><div class="c sub">변경</div></button>
     <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
     <div id="menu"></div>
+    <div class="modename" id="modeName"></div>
 
     <div class="win" id="settingsWindow"><div class="dim"></div><div class="panel setp" style="width:640px;height:520px"><div class="fp"></div><h2>설정</h2>
         <div class="volrow" style="top:185px"><button type="button" aria-label="배경음 끄기·켜기"><img src="assets/ui/icon_bgm.png?v=3" alt=""></button><span>배경음</span><input type="range" class="vol" min="0" max="100" value="100" style="--v:100" aria-label="배경음 음량"><b class="volnum" style="--v:100" aria-hidden="true">100</b></div>
@@ -210,20 +238,29 @@ p{margin:0;line-height:1.6}
     return b;
   }
 
-  // 소환문 위. 지금은 싱글만 할 수 있어 고르면 창만 닫힌다.
-  stone($('menu'), 'width:180px;height:80px;left:479px;top:calc(165px + var(--n))', 24, '모드 변경<small class="gold" style="font-size:18px">' + MODES[0] + '</small>', function () { open('modeWindow'); });
+  // 소환문 위. 미리보기에서는 네 모드를 모두 골라 볼 수 있다 (게임은 아직 싱글과 멀티만 골라지고, 싱글만 시작된다). 멀티(1)면 배경이 소환 제단으로 바뀐다.
+  var mode = 0;
+  var modeButton = stone($('menu'), 'width:180px;height:64px', 24, '모드 변경', function () { open('modeWindow'); });
+  modeButton.classList.add('modebtn');
   var modePanel = $('modeWindow').querySelector('.panel');
-  MODES.forEach(function (name, i) {
+  var modeButtons = MODES.map(function (name, i) {
     var b = stone(modePanel, 'width:306px;height:110px;left:' + (36 + i % 2 * 316) + 'px;top:' + (130 + Math.floor(i / 2) * 120) + 'px', 32,
-      name + (i ? '<small>준비 중</small>' : ''), function () { if (i) say(name + ' 모드는 준비 중입니다'); else $('modeWindow').classList.remove('open'); });
-    b.classList.add(i ? 'un' : 'on');
-    if (i) b.classList.add('locked');
+      name, function () { pickMode(i); });
+    return b;
   });
+  function pickMode(picked) {
+    mode = picked;
+    modeButtons.forEach(function (b, i) { b.classList.toggle('on', i === mode); b.classList.toggle('un', i !== mode); });
+    $('modeName').textContent = MODES[mode] + (mode < 2 ? ' 모드' : '');
+    $('screen').classList.toggle('multi', mode === 1);
+    $('modeWindow').classList.remove('open');
+  }
+  pickMode(0);
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () { pick(true); });
   var diffButtons = DIFF.map(function (d, i) {
     var b = stone($('menu'), 'width:210px;height:112px;left:' + (30 + i * 225) + 'px;bottom:calc(144px + var(--b))', 34, d.name + '<small class="sub">' + d.max + ' 웨이브</small>', function () {
-      say(d.name + (d.ready ? ' 난이도로 게임 시작 (미리보기는 여기까지)' : ' 난이도는 아직 미완성입니다'));
+      say(d.ready ? MODES[mode] + ' · ' + d.name + ' 게임 시작 (미리보기는 여기까지)' : d.name + ' 난이도는 아직 미완성입니다');
     });
     if (!d.ready) b.classList.add('locked');
     return b;
