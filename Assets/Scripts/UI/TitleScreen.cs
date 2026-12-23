@@ -7,9 +7,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 홈 화면: 검은 화면에서 밝아지며(스플래시 대신) 타이틀이 나온다.
-// "게임 시작"을 누르면 메인화면(Lobby 씬, LobbyScreen)으로 간다. 모드와 난이도는 거기서 고른다.
+// "입장하기"를 누르면 메인화면(Lobby 씬, LobbyScreen)으로 간다. 모드와 난이도는 거기서 고른다.
 // 앱을 처음 켜면 타이틀 전에 오프닝 스토리 4컷을 먼저 보여 준다 (Planning/04_스토리.md, 미리보기 story-preview.html).
-// 오른쪽 위 설정 버튼 → 설정 창의 "스토리 다시 보기"로 언제든 다시 볼 수 있다.
+// 오른쪽 위 "스토리 다시보기"로 언제든 다시 볼 수 있다.
 // 화면 구성은 Editor/TitleSetup.cs가 만든다 (메뉴 RandomDefense/타이틀 씬 만들기).
 public class TitleScreen : MonoBehaviour
 {
@@ -17,6 +17,12 @@ public class TitleScreen : MonoBehaviour
     private const string StorySeenKey = "story_seen";
 
     [SerializeField] private Button startButton;
+    [Tooltip("은은하게 깜박이는 입장하기 글자")]
+    [SerializeField] private CanvasGroup startBlink;
+    [Tooltip("한 번 흐려졌다 다시 밝아지는 시간(초)")]
+    [SerializeField] private float blinkTime = 2.4f;
+    [Tooltip("가장 흐릴 때의 투명도")]
+    [SerializeField] private float blinkAlpha = 0.45f;
     [Tooltip("맨 위를 덮는 검은 판. 처음에 1에서 0으로 사라진다.")]
     [SerializeField] private CanvasGroup fade;
     [SerializeField] private string lobbyScene = "Lobby";
@@ -45,12 +51,7 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private float storyCutTime = 5f;
     [SerializeField] private float storyCutFade = 0.5f;
 
-    [Header("설정 창 (오른쪽 위 톱니)")]
-    [SerializeField] private Button settingsButton;
-    [SerializeField] private GameObject settingsWindow;
-    [SerializeField] private Button settingsClose;
-    [Tooltip("창 뒤를 어둡게 가리는 막. 누르면 창이 닫힌다.")]
-    [SerializeField] private Button settingsOverlay;
+    [Tooltip("오른쪽 위 글자 버튼")]
     [SerializeField] private Button replayStoryButton;
 
     private Coroutine storyRoutine;
@@ -80,14 +81,8 @@ public class TitleScreen : MonoBehaviour
             skipButton.onClick.AddListener(EndStory);
         }
 
-        if (settingsWindow != null)
-        {
-            settingsWindow.SetActive(false);
-            settingsButton.onClick.AddListener(() => settingsWindow.SetActive(true));
-            settingsClose.onClick.AddListener(() => settingsWindow.SetActive(false));
-            settingsOverlay.onClick.AddListener(() => settingsWindow.SetActive(false));
+        if (replayStoryButton != null)
             replayStoryButton.onClick.AddListener(ReplayStory);
-        }
 
         if (showStory)
         {
@@ -100,7 +95,13 @@ public class TitleScreen : MonoBehaviour
         }
     }
 
-    // 설정 창의 "스토리 다시 보기": 검은 화면으로 가렸다가 첫 실행 때처럼 스토리를 튼다. 끝나면 홈 화면으로 돌아온다.
+    private void Update()
+    {
+        float wave = (1f + Mathf.Cos(Time.unscaledTime / blinkTime * 2f * Mathf.PI)) * 0.5f;
+        startBlink.alpha = Mathf.Lerp(blinkAlpha, 1f, wave);
+    }
+
+    // "스토리 다시 보기": 검은 화면으로 가렸다가 첫 실행 때처럼 스토리를 튼다. 끝나면 홈 화면으로 돌아온다.
     private void ReplayStory()
     {
         if (fade.blocksRaycasts || storyPanel == null || storyCuts == null || storyCuts.Length == 0)
@@ -108,7 +109,6 @@ public class TitleScreen : MonoBehaviour
 
         StartCoroutine(Fade(1f, () =>
         {
-            settingsWindow.SetActive(false);
             storyPanel.gameObject.SetActive(true);
             storyEnding = false;
             storyRoutine = StartCoroutine(PlayStory());

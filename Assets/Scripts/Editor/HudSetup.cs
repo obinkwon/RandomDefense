@@ -1460,7 +1460,7 @@ public static class HudSetup
         return settings;
     }
 
-    // 설정 창의 배경음·효과음·이펙트 줄. 홈 화면 설정 창(TitleSetup)도 같이 쓴다.
+    // 설정 창의 배경음·효과음·이펙트 줄. 메인화면 설정 창(TitleSetup.BuildSettings)도 같이 쓴다.
     internal static void SettingRows(RectTransform panel)
     {
         VolumeRow(panel, "Volume_Bgm", "icon_bgm", "배경음", VolumeSlider.BgmKey, -185);

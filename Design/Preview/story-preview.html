@@ -36,53 +36,16 @@ p{margin:0;line-height:1.6}
 .page{position:absolute;left:160px;bottom:40px;width:400px;text-align:center;color:#d9c7a8;font-size:24px}
 .hint{position:absolute;left:160px;bottom:6px;width:400px;text-align:center;color:#8a8072;font-size:22px}
 
-/* 돌 버튼 (Button_Stone): 설정 창의 스토리 다시 보기 */
-.stone{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;transition:transform .08s}
-.stone:active{transform:scale(.96)}
-.stone:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
-.n9{position:absolute;inset:0;box-sizing:border-box;border:41.6px solid transparent;border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 41.6px round;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
-.lbl{position:relative;color:#f3e6d0;font-size:30px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
 /* 건너뛰기: 테두리 없이 글자만, 누르는 칸 170×84, 오른쪽 위 24 띄움 */
 .skip{position:absolute;right:24px;top:24px;width:170px;height:84px;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;color:#f3e6d0;font-size:30px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
 .skip:active{color:#aaa196}
 .skip:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
 
-/* 설정 버튼: 오른쪽 위 100×100, 오른쪽 13·위 10 (게임 중 메뉴 버튼과 같은 그림) */
-.gear{position:absolute;right:13px;top:10px;width:100px;height:100px;padding:0;border:0;background:none;cursor:pointer}
-.gear img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-/* 설정 창: 어두운 막 + frame_panel 640×656 (게임 중 설정 창과 같은 크기·자리) */
-.set{position:absolute;inset:0;background:rgba(10,8,6,.7);display:none;align-items:center;justify-content:center}
-.set.on{display:flex}
-.set .dimbtn{position:absolute;inset:0;background:none;border:0;padding:0;cursor:pointer}
-.setp{position:relative;width:640px;height:656px}
-.setp .fp{position:absolute;inset:0;box-sizing:border-box;border:41.6px solid transparent;border-image:url(assets/ui/ui_frame_panel.png?v=2) 13 fill / 41.6px round;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
-.setp .st{position:absolute;left:60px;right:60px;top:60px;text-align:center;font-size:56px;font-weight:700;color:#ffe2a8;text-shadow:3px 3px 0 #1d140d}
-.setp .x{position:absolute;right:40px;top:40px;width:77px;height:77px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.setp .x img{image-rendering:pixelated;object-fit:contain}
-.setp .x .ring{position:absolute;inset:0;width:100%;height:100%}
-.setp .x .ic{position:relative;width:32px;height:32px}
-.setp .replay{left:140px;bottom:80px;width:360px;height:90px}
-.setp .replay .lbl{font-size:29px}
-/* 배경음·효과음 줄 520×64 (HudSetup.VolumeRow) */
-.setp .volrow{position:absolute;left:60px;width:520px;height:64px;display:flex;align-items:center;color:#f3e6d0;font-size:32px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
-.setp .volrow button{width:64px;height:64px;margin-right:16px;padding:0;border:0;background:none;cursor:pointer}
-.setp .volrow button:focus-visible{outline:3px solid #ffe2a8}
-.setp .volrow button.off{filter:brightness(.4)}
-.setp .volrow img{display:block;width:64px;height:64px;image-rendering:pixelated}
-.setp .volrow span{width:124px}
-.vol{-webkit-appearance:none;appearance:none;flex:none;width:316px;height:64px;margin:0;background:none;cursor:pointer}
-.vol::-webkit-slider-runnable-track{box-sizing:border-box;height:28.8px;border:3.2px solid #14090a;background:url(assets/ui/ui_gauge_fill_volume.png?v=1) 0 0 / calc(22.4px + (100% - 44.8px) * var(--v) / 100) 100% no-repeat #33272b;image-rendering:pixelated}
-.vol::-webkit-slider-thumb{-webkit-appearance:none;width:44.8px;height:44.8px;margin-top:-11.2px;border:0;background:url(assets/ui/ui_slider_knob.png?v=1) 0 0 / 100% 100% no-repeat;image-rendering:pixelated}
-.vol:focus-visible{outline:3px solid #ffe2a8;outline-offset:2px}
-/* 이펙트 ON/OFF 스위치: 음량 막대와 같은 그림 */
-.setp .volrow .fxsw{position:relative;display:flex;align-items:center;width:220px;height:64px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
-.fxsw:focus-visible{outline:3px solid #ffe2a8;outline-offset:2px}
-.volrow .fxsw i{position:relative;flex:none;box-sizing:border-box;width:112px;height:28.8px;margin-right:16px;border:3.2px solid #14090a;background:#33272b;image-rendering:pixelated}
-.volrow .fxsw.on i{background:url(assets/ui/ui_gauge_fill_volume.png?v=1) 0 0 / 86.4px 100% no-repeat #33272b}
-.volrow .fxsw i::after{content:"";position:absolute;left:-3.2px;top:50%;width:44.8px;height:44.8px;transform:translateY(-50%);background:url(assets/ui/ui_slider_knob.png?v=1) 0 0 / 100% 100%;image-rendering:pixelated}
-.volrow .fxsw.on i::after{left:auto;right:-3.2px}
-/* 손잡이 위 숫자 */
-.volnum{position:absolute;left:calc(226.4px + 271.2px * var(--v) / 100);bottom:56px;transform:translateX(-50%);font-size:24px;line-height:1.15;font-weight:700;pointer-events:none;text-shadow:2px 2px 0 #1d140d}
+/* 스토리 다시보기 (홈 화면, title-preview.html과 같음): 오른쪽 위 120×120, 재생 아이콘 48 아래 두 줄 글자 22 */
+.replay{position:absolute;right:13px;top:10px;width:120px;height:120px;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;font-size:22px;line-height:1.45;font-weight:700;color:#f3e6d0;white-space:nowrap;text-shadow:2px 2px 0 #1d140d,-2px 2px 0 #1d140d,2px -2px 0 #1d140d,-2px -2px 0 #1d140d}
+.replay img{position:absolute;left:36px;top:4px;width:48px;height:48px;image-rendering:pixelated}
+.replay:active{color:#aaa192}
+.replay:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
 
 .fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 60px;color:#f3e6d0;font-size:36px;font-weight:700}
 
@@ -99,7 +62,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 오프닝 스토리 (Title 씬, 세로형, 첫 실행만)</p>
 <h1>오프닝 스토리 미리보기</h1>
-<p class="muted">앱을 처음 켜면 홈 화면보다 먼저 4컷 스토리가 나와요. 검은 화면에서 첫 컷이 밝아지고, <b>화면을 누르거나 5초가 지나면</b> 다음 컷으로 넘어가요. 오른쪽 위 <b>건너뛰기</b>를 누르거나 마지막 컷이 끝나면 검은 화면을 거쳐 홈 화면이 나와요. 한 번 보거나 건너뛰면 다음부터는 나오지 않고, 홈 화면 오른쪽 위 <b>톱니(설정)</b> → <b>스토리 다시 보기</b>로 다시 볼 수 있어요. 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
+<p class="muted">앱을 처음 켜면 홈 화면보다 먼저 4컷 스토리가 나와요. 검은 화면에서 첫 컷이 밝아지고, <b>화면을 누르거나 5초가 지나면</b> 다음 컷으로 넘어가요. 오른쪽 위 <b>건너뛰기</b>를 누르거나 마지막 컷이 끝나면 검은 화면을 거쳐 홈 화면이 나와요. 한 번 보거나 건너뛰면 다음부터는 나오지 않고, 홈 화면 오른쪽 위 <b>스토리 다시보기</b>로 다시 볼 수 있어요. 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
 </header>
 
 <div class="controls">
@@ -111,19 +74,7 @@ p{margin:0;line-height:1.6}
   <div class="screen" id="screen">
     <img class="bg" src="assets/title/title_bg.png?v=1" alt="">
     <img class="logo" src="assets/title/title_logo.png?v=1" alt="랜덤 직업 디펜스 로고">
-    <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
-    <div class="set" id="set" role="dialog" aria-label="설정">
-      <button type="button" class="dimbtn" id="setDim" aria-label="설정 닫기"></button>
-      <div class="setp">
-        <div class="fp" aria-hidden="true"></div>
-        <div class="st">설정</div>
-        <button type="button" class="x" id="setClose" aria-label="닫기"><img class="ring" src="assets/ui/ui_round_button_empty.png?v=2" alt=""><img class="ic" src="assets/ui/icon_close.png?v=2" alt=""></button>
-        <div class="volrow" style="top:185px"><button type="button" aria-label="배경음 끄기·켜기"><img src="assets/ui/icon_bgm.png?v=3" alt=""></button><span>배경음</span><input type="range" class="vol" min="0" max="100" value="100" style="--v:100" aria-label="배경음 음량"><b class="volnum" style="--v:100" aria-hidden="true">100</b></div>
-        <div class="volrow" style="top:280px"><button type="button" aria-label="효과음 끄기·켜기"><img src="assets/ui/icon_sfx.png?v=3" alt=""></button><span>효과음</span><input type="range" class="vol" min="0" max="100" value="100" style="--v:100" aria-label="효과음 음량"><b class="volnum" style="--v:100" aria-hidden="true">100</b></div>
-        <div class="volrow fxrow" style="top:375px"><button type="button" aria-label="이펙트 끄기·켜기"><img src="assets/ui/icon_effect.png?v=1" alt=""></button><span>이펙트</span><button type="button" class="fxsw on" role="switch" aria-checked="true" aria-label="이펙트"><i></i><b>ON</b></button></div>
-        <button type="button" class="stone replay" id="replay"><div class="n9" aria-hidden="true"></div><span class="lbl">스토리 다시 보기</span></button>
-      </div>
-    </div>
+    <button type="button" class="replay" id="replay"><img src="assets/ui/icon_play.png?v=2" alt=""><span>스토리<br>다시보기</span></button>
     <div class="story" id="story">
       <div class="cut" id="cut">
         <img class="cutimg" id="cutimg" src="assets/story/story_1.png?v=1" alt="">
@@ -231,7 +182,6 @@ p{margin:0;line-height:1.6}
   function restart() {
     clearTimeout(timer);
     stopTween(cut); stopTween(fade);
-    if (typeof setOpen === 'function') setOpen(false);
     fade.style.opacity = '1';
     restartFromBlack();
   }
@@ -251,37 +201,16 @@ p{margin:0;line-height:1.6}
   function seen() {
     clearTimeout(timer);
     stopTween(cut); stopTween(fade);
-    setOpen(false);
     story.classList.add('off');
     state = 'off';
     fade.style.opacity = '1';
     fadeTo(0);
   }
 
-  // 설정 창 (오른쪽 위 톱니). 음량은 막대만 움직이고 소리는 없다.
-  // 아이콘을 누르면 꺼지고(0), 다시 누르면 전에 맞춘 음량으로 켜진다.
-  document.querySelectorAll('.volrow:not(.fxrow)').forEach(function (row) {
-    var icon = row.querySelector('button'), vol = row.querySelector('.vol'), num = row.querySelector('.volnum'), last = 100;
-    function show() { vol.style.setProperty('--v', vol.value); num.style.setProperty('--v', vol.value); num.textContent = vol.value; icon.classList.toggle('off', +vol.value === 0); }
-    vol.addEventListener('input', show);
-    vol.addEventListener('change', function () { if (+vol.value > 0) last = vol.value; });
-    icon.addEventListener('click', function () { vol.value = +vol.value > 0 ? 0 : last; show(); });
-  });
-  // 이펙트 ON/OFF. OFF면 게임에서 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨긴다.
-  document.querySelectorAll('.fxrow').forEach(function (row) {
-    var icon = row.querySelector('button'), sw = row.querySelector('.fxsw');
-    function toggle() { var on = sw.classList.toggle('on'); sw.setAttribute('aria-checked', on); sw.lastElementChild.textContent = on ? 'ON' : 'OFF'; icon.classList.toggle('off', !on); }
-    icon.addEventListener('click', toggle); sw.addEventListener('click', toggle);
-  });
-  var setWin = document.getElementById('set');
-  function setOpen(on) { setWin.classList.toggle('on', on); }
-  document.getElementById('gear').addEventListener('click', function () { setOpen(true); });
-  document.getElementById('setDim').addEventListener('click', function () { setOpen(false); });
-  document.getElementById('setClose').addEventListener('click', function () { setOpen(false); });
   // 스토리 다시 보기: 검은 화면으로 가렸다가 첫 실행처럼 튼다
   document.getElementById('replay').addEventListener('click', function () {
     if (fade.style.pointerEvents === 'auto') return;
-    fadeTo(1, function () { setOpen(false); restartFromBlack(); });
+    fadeTo(1, restartFromBlack);
   });
 
   document.getElementById('restart').addEventListener('click', restart);

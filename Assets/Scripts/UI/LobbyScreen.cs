@@ -7,7 +7,8 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이. 모드와 난이도를 고르고 "게임 시작"을 누르면 InGame 씬을 연다 (F-01, F-02).
+// 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
+// "게임 시작"을 누르면 난이도 창이 뜨고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
 // 업적·기록·닉네임 변경은 창으로 뜬다. 친구 추가와 싱글이 아닌 모드는 아직 없어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
@@ -28,17 +29,20 @@ public class LobbyScreen : MonoBehaviour
     [Tooltip("닉네임과 칭호. 누르면 닉네임 변경 창")]
     [SerializeField] private Button profileButton;
     [SerializeField] private TMP_Text profileText;
-    [SerializeField] private Button backButton;
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private Window settingsWindow;
 
-    [Header("모드 (ModeNames와 같은 순서)")]
+    [Header("모드 창 (ModeNames와 같은 순서)")]
+    [Tooltip("소환문 위 버튼. 지금 모드 이름이 함께 보인다")]
+    [SerializeField] private Button modeButton;
+    [SerializeField] private Window modeWindow;
     [SerializeField] private Button[] modeButtons;
 
-    [Header("난이도 (두 배열은 같은 순서)")]
+    [Header("난이도 창 (두 배열은 같은 순서)")]
+    [SerializeField] private Button startButton;
+    [SerializeField] private Window difficultyWindow;
     [SerializeField] private DifficultyData[] difficulties;
     [SerializeField] private Button[] difficultyButtons;
-    [Tooltip("고른 난이도의 최고 웨이브와 별")]
-    [SerializeField] private TMP_Text difficultyText;
-    [SerializeField] private Button startButton;
 
     [Header("아래 메뉴")]
     [SerializeField] private Button achievementMenu;
@@ -64,16 +68,12 @@ public class LobbyScreen : MonoBehaviour
     [Tooltip("맨 위를 덮는 검은 판")]
     [SerializeField] private CanvasGroup fade;
     [SerializeField] private float fadeTime = 0.3f;
-    [SerializeField] private string titleScene = "Title";
     [SerializeField] private string gameScene = "InGame";
 
-    private const string LastDifficultyKey = "last_difficulty";
     private const float LockedAlpha = 0.5f;
     private static readonly Color PickedLabel = new Color32(0xff, 0xe2, 0xa8, 0xff);
     private static readonly Color NormalLabel = new Color32(0xf3, 0xe6, 0xd0, 0xff);
     private static readonly Color NormalFrame = new Color(0.55f, 0.55f, 0.55f, 1f); // 고르지 않은 버튼은 어둡게
-
-    private DifficultyData picked;
 
     private void Awake()
     {
@@ -86,22 +86,30 @@ public class LobbyScreen : MonoBehaviour
         // 검은 판이 클릭을 받아야 화면이 바뀌는 동안 뒤 버튼이 눌리지 않는다.
         fade.GetComponent<Image>().raycastTarget = true;
 
-        backButton.onClick.AddListener(() => Leave(titleScene));
-        startButton.onClick.AddListener(StartGame);
+        startButton.onClick.AddListener(() => difficultyWindow.root.SetActive(true));
+        modeButton.onClick.AddListener(() => modeWindow.root.SetActive(true));
         profileButton.onClick.AddListener(OpenNickname);
+        settingsButton.onClick.AddListener(() => settingsWindow.root.SetActive(true));
         nicknameSave.onClick.AddListener(SaveNickname);
         achievementMenu.onClick.AddListener(() => achievementWindow.root.SetActive(true));
         recordMenu.onClick.AddListener(() => recordWindow.root.SetActive(true));
         friendMenu.onClick.AddListener(() => GameMessage.Info("친구 추가는 준비 중입니다"));
+        SetUpWindow(settingsWindow);
+        SetUpWindow(modeWindow);
+        SetUpWindow(difficultyWindow);
         SetUpWindow(achievementWindow);
         SetUpWindow(recordWindow);
         SetUpWindow(nicknameWindow);
 
+        modeButton.GetComponentInChildren<TMP_Text>(true).text = $"모드 변경\n<size=20><color=#f2c230>{ModeNames[0]}</color></size>";
         for (int i = 0; i < modeButtons.Length; i++)
         {
             SetPicked(modeButtons[i], i == 0);
             if (i == 0)
+            {
+                modeButtons[i].onClick.AddListener(() => modeWindow.root.SetActive(false));
                 continue;
+            }
 
             string mode = ModeNames[i];
             modeButtons[i].onClick.AddListener(() => GameMessage.Info($"{mode} 모드는 준비 중입니다"));
@@ -111,7 +119,8 @@ public class LobbyScreen : MonoBehaviour
         for (int i = 0; i < difficultyButtons.Length; i++)
         {
             DifficultyData data = difficulties[i];
-            difficultyButtons[i].onClick.AddListener(() => PickDifficulty(data));
+            difficultyButtons[i].onClick.AddListener(() => StartGame(data));
+            difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = $"{data.displayName}\n<size=24>{StarMarks(data)}  <color=#d9c7a8>{BestLine(data)}</color></size>";
             if (!data.isReady)
                 SetLocked(difficultyButtons[i]);
         }
@@ -124,8 +133,6 @@ public class LobbyScreen : MonoBehaviour
                 SetLocked(achievementButtons[i]);
         }
 
-        picked = FirstPick();
-        ShowDifficulty();
         ShowRecords();
         ShowTitles();
         StartCoroutine(Fade(0f, null));
@@ -149,39 +156,13 @@ public class LobbyScreen : MonoBehaviour
         button.GetComponentInChildren<TMP_Text>(true).color = on ? PickedLabel : NormalLabel;
     }
 
-    // 지난번에 고른 난이도. 없거나 고를 수 없으면 첫 번째로 고를 수 있는 난이도.
-    private DifficultyData FirstPick()
+    private static string StarMarks(DifficultyData data)
     {
-        string last = PlayerPrefs.GetString(LastDifficultyKey, "");
-        DifficultyData found = System.Array.Find(difficulties, d => d.isReady && d.name == last);
-        if (found == null)
-            found = System.Array.Find(difficulties, d => d.isReady);
-        return found != null ? found : difficulties[0];
-    }
-
-    private void PickDifficulty(DifficultyData data)
-    {
-        if (!data.isReady)
-        {
-            GameMessage.Info($"{data.displayName} 난이도는 아직 미완성입니다");
-            return;
-        }
-
-        picked = data;
-        PlayerPrefs.SetString(LastDifficultyKey, data.name);
-        ShowDifficulty();
-    }
-
-    private void ShowDifficulty()
-    {
-        for (int i = 0; i < difficultyButtons.Length; i++)
-            SetPicked(difficultyButtons[i], difficulties[i] == picked);
-
-        int stars = Records.Stars(picked);
+        int stars = Records.Stars(data);
         StringBuilder marks = new StringBuilder();
         for (int s = 0; s < Records.StarNames.Length; s++)
             marks.Append(Records.StarMark(stars, s));
-        difficultyText.text = $"<size=40>{marks}</size>\n<color=#d9c7a8>{BestLine(picked)}</color>";
+        return marks.ToString();
     }
 
     private static string BestLine(DifficultyData data)
@@ -214,7 +195,7 @@ public class LobbyScreen : MonoBehaviour
     {
         Records.Achievement current = Records.Title;
         string title = current != null ? current.title : "칭호 없음";
-        profileText.text = $"<size=36><b>{PlayerProfile.Nickname}</b></size>\n<color=#f2c230>{title}</color>";
+        profileText.text = $"<size=30><b>{PlayerProfile.Nickname}</b></size>\n<color=#f2c230>{title}</color>";
 
         for (int i = 0; i < achievementButtons.Length; i++)
         {
@@ -263,13 +244,19 @@ public class LobbyScreen : MonoBehaviour
         GameMessage.Info("닉네임을 바꿨습니다");
     }
 
-    private void StartGame()
+    private void StartGame(DifficultyData data)
     {
         // 화면이 바뀌는 중에는 무시한다.
         if (fade.blocksRaycasts)
             return;
 
-        DifficultyData.Selected = picked;
+        if (!data.isReady)
+        {
+            GameMessage.Info($"{data.displayName} 난이도는 아직 미완성입니다");
+            return;
+        }
+
+        DifficultyData.Selected = data;
         Leave(gameScene);
     }
 

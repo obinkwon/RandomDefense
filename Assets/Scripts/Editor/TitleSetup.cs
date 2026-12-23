@@ -8,8 +8,7 @@ using UnityEngine.UI;
 
 // 홈 화면(Title.unity)을 만든다. 다시 실행하면 덮어쓴다.
 // 세로형 (기준 720×1560 = Design/Preview/title-preview.html × 1.6).
-// 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 버튼.
-// 오른쪽 위 톱니(Button_Settings) → 설정 창(배경음·효과음, 이펙트, 스토리 다시 보기). 게임 중 설정 창(HudSetup)과 같은 모양.
+// 배경 일러스트(Art/Sprites/Title/title_bg)를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 "입장하기" 글자, 오른쪽 위에 재생 아이콘과 "스토리 다시보기" 글자.
 // 그 위를 첫 실행용 오프닝 스토리 화면(Art/Sprites/Story/story_1~4, 미리보기 story-preview.html × 1.6)이 덮는다.
 public static class TitleSetup
 {
@@ -41,14 +40,22 @@ public static class TitleSetup
         logoRect.sizeDelta = new Vector2(290, 236);
         logoRect.anchoredPosition = new Vector2(0, -36);
 
-        // 시작 버튼: 아래 어두운 땅 위. 누르면 메인화면으로 간다 (LobbySetup).
-        RectTransform start = StoneButton("Button_Start", safe, new Vector2(400, 112), new Vector2(0, 150), "게임 시작");
+        // 입장하기: 아래 어두운 땅 위 글자 (안전 영역 아래에서 글자 가운데까지 150). 누르면 메인화면으로 간다 (LobbySetup). 깜박임은 TitleScreen.
+        Button enter = TextButton("Button_Enter", safe, 48, "입장하기");
+        RectTransform enterRect = (RectTransform)enter.transform;
+        enterRect.anchorMin = enterRect.anchorMax = new Vector2(0.5f, 0f);
+        enterRect.sizeDelta = new Vector2(400, 112);
+        enterRect.anchoredPosition = new Vector2(0, 150);
 
-        // 설정 버튼: 안전 영역 오른쪽 위 (게임 중 메뉴 버튼과 같은 100 높이, 오른쪽 13·위 10 띄움)
-        RectTransform settingsButton = Instantiate("Button_Settings", safe);
-        FitHeight(settingsButton, 100);
-        Anchor(settingsButton, new Vector2(1, 1), new Vector2(-13, -10));
-        SettingsParts settings = BuildSettings(root);
+        // 스토리 다시보기: 안전 영역 오른쪽 위. 재생 아이콘 아래 두 줄 글자, 전체(120×120)가 누르는 곳. 설정은 메인화면에 있다.
+        Button replay = TextButton("Button_ReplayStory", safe, 22, "스토리\n다시보기");
+        RectTransform replayRect = (RectTransform)replay.transform;
+        replayRect.sizeDelta = new Vector2(120, 120);
+        Anchor(replayRect, new Vector2(1, 1), new Vector2(-13, -10));
+        replay.GetComponent<TMP_Text>().alignment = TextAlignmentOptions.Bottom;
+        Image play = Pic("UI/icon_play", replayRect);
+        play.rectTransform.sizeDelta = new Vector2(48, 48);
+        Anchor(play.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -4));
 
         // 오프닝 스토리 (첫 실행만 켜진다, TitleScreen). 타이틀 위·검은 판 아래.
         StoryParts story = BuildStory(root);
@@ -58,7 +65,8 @@ public static class TitleSetup
 
         TitleScreen screen = root.gameObject.AddComponent<TitleScreen>();
         SerializedObject so = new SerializedObject(screen);
-        so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
+        so.FindProperty("startButton").objectReferenceValue = enter;
+        so.FindProperty("startBlink").objectReferenceValue = enter.gameObject.AddComponent<CanvasGroup>();
         so.FindProperty("fade").objectReferenceValue = fade;
         so.FindProperty("storyPanel").objectReferenceValue = story.panel;
         so.FindProperty("storyCut").objectReferenceValue = story.cut;
@@ -67,11 +75,7 @@ public static class TitleSetup
         so.FindProperty("storyPage").objectReferenceValue = story.page;
         so.FindProperty("skipButton").objectReferenceValue = story.skip;
         SetArray(so.FindProperty("storyCuts"), story.cuts);
-        so.FindProperty("settingsButton").objectReferenceValue = settingsButton.GetComponent<Button>();
-        so.FindProperty("settingsWindow").objectReferenceValue = settings.window;
-        so.FindProperty("settingsClose").objectReferenceValue = settings.close;
-        so.FindProperty("settingsOverlay").objectReferenceValue = settings.overlay;
-        so.FindProperty("replayStoryButton").objectReferenceValue = settings.replay;
+        so.FindProperty("replayStoryButton").objectReferenceValue = replay;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -125,17 +129,16 @@ public static class TitleSetup
         return fade;
     }
 
-    private struct SettingsParts
+    internal struct SettingsParts
     {
         public GameObject window;
         public Button close;
         public Button overlay;
-        public Button replay;
     }
 
-    // 설정 창: 어두운 막 + frame_panel 640×656(미리보기 400×410), 제목 "설정", 오른쪽 위 닫기, 배경음·효과음 슬라이더, 이펙트 ON/OFF, 아래 "스토리 다시 보기".
-    // 게임 중 설정 창(HudSetup.BuildSettings)과 같은 크기·자리. 처음엔 꺼 둔다.
-    private static SettingsParts BuildSettings(RectTransform root)
+    // 설정 창: 어두운 막 + frame_panel 640×520, 제목 "설정", 오른쪽 위 닫기, 배경음·효과음 슬라이더, 이펙트 ON/OFF.
+    // 게임 중 설정 창(HudSetup.BuildSettings)과 같은 모양이고, 아래 버튼이 없어 높이만 낮다. 메인화면(LobbySetup)이 쓴다. 처음엔 꺼 둔다.
+    internal static SettingsParts BuildSettings(RectTransform root)
     {
         SettingsParts parts = new SettingsParts();
 
@@ -153,7 +156,7 @@ public static class TitleSetup
         panel.raycastTarget = true;
         RectTransform panelRect = panel.rectTransform;
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(640, 656);
+        panelRect.sizeDelta = new Vector2(640, 520);
         panel.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/UI/frame_panel.png");
         panel.type = Image.Type.Tiled;
         panel.pixelsPerUnitMultiplier = 1f / 3.2f;
@@ -176,12 +179,6 @@ public static class TitleSetup
         parts.close = close.GetComponent<Button>();
 
         HudSetup.SettingRows(panelRect);
-
-        RectTransform replay = StoneButton("Button_ReplayStory", panelRect, new Vector2(360, 90), new Vector2(0, 80), "스토리 다시 보기");
-        replay.pivot = new Vector2(0.5f, 0f); // 창 아래에서 버튼 아래 끝까지 80 (게임 중 "메인 화면으로"와 같은 자리)
-        replay.anchoredPosition = new Vector2(0, 80);
-        replay.GetComponentInChildren<TMP_Text>().fontSize = 29;
-        parts.replay = replay.GetComponent<Button>();
 
         parts.window = window.gameObject;
         window.gameObject.SetActive(false);
@@ -261,22 +258,10 @@ public static class TitleSetup
         safe.gameObject.AddComponent<SafeArea>();
 
         // 건너뛰기: 안전 영역 오른쪽 위. 돌 테두리 없이 글자만 (누르는 칸은 170×84).
-        TMP_Text skipText = NewText("Button_Skip", safe, 30, new Color32(0xf3, 0xe6, 0xd0, 0xff));
-        RectTransform skip = skipText.rectTransform;
-        skip.anchorMin = skip.anchorMax = new Vector2(1f, 1f);
-        skip.pivot = new Vector2(1f, 1f);
+        parts.skip = TextButton("Button_Skip", safe, 30, "건너뛰기");
+        RectTransform skip = (RectTransform)parts.skip.transform;
         skip.sizeDelta = new Vector2(170, 84);
-        skip.anchoredPosition = new Vector2(-24, -24);
-        skipText.text = "건너뛰기";
-        skipText.fontStyle = FontStyles.Bold;
-        skipText.outlineWidth = 0.2f;
-        skipText.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
-        skipText.raycastTarget = true; // 글자 칸 전체가 누르는 곳
-        parts.skip = skipText.gameObject.AddComponent<Button>();
-        parts.skip.targetGraphic = skipText;
-        ColorBlock colors = parts.skip.colors;
-        colors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
-        parts.skip.colors = colors;
+        Anchor(skip, new Vector2(1f, 1f), new Vector2(-24, -24));
 
         // 쪽 번호·안내: 안전 영역 아래에서 60
         parts.page = NewText("Page", safe, 24, new Color32(0xd9, 0xc7, 0xa8, 0xff));
@@ -302,6 +287,23 @@ public static class TitleSetup
         }
         parts.image.sprite = parts.cuts[0];
         return parts;
+    }
+
+    // 돌 테두리 없이 글자만 있는 버튼. 글자 칸 전체가 누르는 곳이라 크기·자리는 부른 쪽이 정한다.
+    private static Button TextButton(string name, RectTransform parent, float fontSize, string label)
+    {
+        TMP_Text text = NewText(name, parent, fontSize, new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        text.text = label;
+        text.fontStyle = FontStyles.Bold;
+        text.outlineWidth = 0.2f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        text.raycastTarget = true;
+        Button button = text.gameObject.AddComponent<Button>();
+        button.targetGraphic = text;
+        ColorBlock colors = button.colors;
+        colors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
+        button.colors = colors;
+        return button;
     }
 
     internal static TMP_Text NewText(string name, RectTransform parent, float size, Color color)
