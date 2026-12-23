@@ -27,6 +27,13 @@ public static class LobbySetup
     [MenuItem("RandomDefense/메인화면 씬 만들기")]
     public static void Build()
     {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+        UiPrefabBuilder.Build();
+
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+
+        // NewScene이 안 쓰는 에셋을 내리므로, 그 뒤에 읽어야 씬에 빈 참조로 저장되지 않는다.
         DifficultyData[] difficulties = DifficultyNames
             .Select(n => AssetDatabase.LoadAssetAtPath<DifficultyData>("Assets/Data/Stages/" + n + ".asset"))
             .ToArray();
@@ -36,11 +43,6 @@ public static class LobbySetup
             return;
         }
 
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            return;
-        UiPrefabBuilder.Build();
-
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         RectTransform root = TitleSetup.NewCanvas();
         LobbyBackground motion = AddBackground(root);
         SerializedObject background = new SerializedObject(motion);

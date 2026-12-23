@@ -9,8 +9,8 @@ using UnityEngine.UI;
 
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
-// 멀티를 고르면 배경이 소환 제단으로 바뀐다. 아직 게임은 싱글만 되어서, 멀티에서 게임 시작을 누르면 준비 중 안내만 뜬다.
-// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
+// 아직 게임은 싱글만 되어서 싱글만 고를 수 있다. 멀티를 열면 배경이 소환 제단으로 바뀐다 (PickMode).
+// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 멀티·무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
 {
@@ -23,7 +23,7 @@ public class LobbyScreen : MonoBehaviour
         public Button close;
     }
 
-    // 지금은 싱글만 게임이 된다. 멀티는 고를 수만 있고, 화면을 새로 열면 싱글로 돌아온다. 모드가 늘면 고른 모드를 저장하고 게임에 넘긴다.
+    // 지금은 싱글만 고를 수 있다. 모드가 늘면 고른 모드를 저장하고 게임에 넘긴다.
     public static readonly string[] ModeNames = { "싱글", "멀티", "무한 방어", "오늘의 차원문" };
     public const int Single = 0, Multi = 1;
 
@@ -120,7 +120,7 @@ public class LobbyScreen : MonoBehaviour
         for (int i = 0; i < modeButtons.Length; i++)
         {
             int picked = i;
-            if (i == Single || i == Multi)
+            if (i == Single)
             {
                 modeButtons[i].onClick.AddListener(() => PickMode(picked));
                 continue;
