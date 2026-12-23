@@ -56,6 +56,11 @@ p{margin:0;line-height:1.6}
 .stone.un .st{filter:brightness(.55)}
 .stone.on span{color:#ffe2a8}
 .locked{opacity:.5}
+/* 왼쪽 세로 메뉴: 둥근 버튼 100, 간격 50, 밑에 이름. 안전 영역 세로 가운데 기준 */
+.side{left:20px;width:100px;height:100px}
+.side .ring{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.side .ic{position:absolute;left:26px;top:26px;width:48px;height:48px;image-rendering:pixelated}
+.side span{position:absolute;left:50%;top:102px;transform:translateX(-50%);line-height:30px;font-size:22px;font-weight:700;color:#fff4dc;white-space:nowrap;-webkit-text-stroke:5px #1d140d;paint-order:stroke fill}
 .close{width:77px;height:77px}
 .close .ring{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .close .ic{position:absolute;left:22px;top:22px;width:32px;height:32px;image-rendering:pixelated}
@@ -118,12 +123,14 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 메인화면 (Lobby 씬, 세로형)</p>
 <h1>메인화면 미리보기</h1>
-<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>게임 시작</b>을 누르면 난이도 3개가 나오고, 하나를 누르면 바로 게임으로 가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열리고, 아래 <b>업적</b>과 <b>기록</b>은 창으로 떠요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 멀티, 무한 방어, 오늘의 차원문, 친구 추가는 아직 없어서 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
+<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 바로 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 멀티, 무한 방어, 오늘의 차원문도 아직 없어서 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
 </header>
 
 <div class="controls">
   <button type="button" id="sample">예시 기록 보기</button>
   <button type="button" id="fresh">처음 켰을 때 보기</button>
+  <button type="button" id="showAch">업적 창 보기</button>
+  <button type="button" id="showRec">기록 창 보기</button>
   <button type="button" id="notch" aria-pressed="false">노치 화면 보기</button>
 </div>
 
@@ -148,7 +155,6 @@ p{margin:0;line-height:1.6}
         <div class="volrow fxrow" style="top:375px"><button type="button" aria-label="이펙트 끄기·켜기"><img src="assets/ui/icon_effect.png?v=1" alt=""></button><span>이펙트</span><button type="button" class="fxsw on" role="switch" aria-checked="true" aria-label="이펙트"><i></i><b>ON</b></button></div>
     </div></div>
     <div class="win" id="modeWindow"><div class="dim"></div><div class="panel" style="width:694px;height:400px"><div class="fp"></div><h2>모드 변경</h2></div></div>
-    <div class="win" id="difficultyWindow"><div class="dim"></div><div class="panel" style="width:694px;height:590px"><div class="fp"></div><h2>난이도 선택</h2></div></div>
     <div class="win" id="achievementWindow"><div class="dim"></div><div class="panel" style="width:694px;height:1200px"><div class="fp"></div><h2>업적과 칭호</h2><div class="list" id="list"></div></div></div>
     <div class="win" id="recordWindow"><div class="dim"></div><div class="panel" style="width:694px;height:820px"><div class="fp"></div><h2>기록</h2><div class="rsum" id="rsum"></div><div id="recs"></div></div></div>
     <div class="win" id="nicknameWindow"><div class="dim"></div><div class="panel" style="width:640px;height:410px;top:530px"><div class="fp"></div><h2>닉네임 변경</h2><div class="hint sub">한글·영문·숫자 2~8자</div><input id="input" maxlength="8" aria-label="닉네임"></div></div>
@@ -205,26 +211,42 @@ p{margin:0;line-height:1.6}
   }
 
   // 소환문 위. 지금은 싱글만 할 수 있어 고르면 창만 닫힌다.
-  stone($('menu'), 'width:220px;height:96px;left:459px;top:calc(149px + var(--n))', 28, '모드 변경<small class="gold">' + MODES[0] + '</small>', function () { open('modeWindow'); });
-  var modePanel = $('modeWindow').querySelector('.panel'), diffPanel = $('difficultyWindow').querySelector('.panel');
+  stone($('menu'), 'width:180px;height:80px;left:479px;top:calc(165px + var(--n))', 24, '모드 변경<small class="gold" style="font-size:18px">' + MODES[0] + '</small>', function () { open('modeWindow'); });
+  var modePanel = $('modeWindow').querySelector('.panel');
   MODES.forEach(function (name, i) {
     var b = stone(modePanel, 'width:306px;height:110px;left:' + (36 + i % 2 * 316) + 'px;top:' + (130 + Math.floor(i / 2) * 120) + 'px', 32,
       name + (i ? '<small>준비 중</small>' : ''), function () { if (i) say(name + ' 모드는 준비 중입니다'); else $('modeWindow').classList.remove('open'); });
     b.classList.add(i ? 'un' : 'on');
     if (i) b.classList.add('locked');
   });
+  // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
+  var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () { pick(true); });
   var diffButtons = DIFF.map(function (d, i) {
-    var b = stone(diffPanel, 'width:622px;height:130px;left:36px;top:' + (130 + i * 140) + 'px', 38, d.name, function () {
-      if (!d.ready) { say(d.name + ' 난이도는 아직 미완성입니다'); return; }
-      $('difficultyWindow').classList.remove('open');
-      say(d.name + ' 난이도로 게임 시작 (미리보기는 여기까지)');
+    var b = stone($('menu'), 'width:210px;height:112px;left:' + (30 + i * 225) + 'px;bottom:calc(144px + var(--b))', 34, d.name + '<small class="sub">' + d.max + ' 웨이브</small>', function () {
+      say(d.name + (d.ready ? ' 난이도로 게임 시작 (미리보기는 여기까지)' : ' 난이도는 아직 미완성입니다'));
     });
     if (!d.ready) b.classList.add('locked');
     return b;
   });
-  stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () { open('difficultyWindow'); });
-  [['업적', function () { open('achievementWindow'); }], ['기록', function () { open('recordWindow'); }], ['친구 추가', function () { say('친구 추가는 준비 중입니다'); }]].forEach(function (m, i) {
-    stone($('menu'), 'width:222px;height:100px;bottom:calc(20px + var(--b));left:' + (13 + i * 236) + 'px', 32, m[0], m[1]);
+  function pick(on) {
+    start.style.display = on ? 'none' : '';
+    diffButtons.forEach(function (b) { b.style.display = on ? '' : 'none'; });
+  }
+  pick(false);
+  // 난이도 버튼 바깥(빈 곳이나 다른 버튼)을 누르면 게임 시작으로 돌아간다
+  $('screen').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b !== start && diffButtons.indexOf(b) < 0) pick(false);
+  });
+  // 셋 다 아직 준비 중이라 흐리게 보이고 안내만 뜬다. 업적·기록 창은 위쪽 '업적 창 보기', '기록 창 보기'로 본다
+  [['achievement', '업적', '업적은'], ['record', '기록', '기록은'], ['friend', '친구 추가', '친구 추가는']].forEach(function (m, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'side locked';
+    b.style.top = 'calc((1560px + var(--n) - var(--b)) / 2 + ' + (i * 150 - 115) + 'px)';
+    b.innerHTML = '<img class="ring" src="assets/ui/ui_round_button_empty.png?v=2" alt=""><img class="ic" src="assets/ui/icon_' + m[0] + '.png?v=1" alt=""><span>' + m[1] + '</span>';
+    b.addEventListener('click', function () { say(m[2] + ' 준비 중입니다'); });
+    $('menu').appendChild(b);
   });
 
   // 창: 막이나 닫기 버튼을 누르면 닫힌다
@@ -269,11 +291,6 @@ p{margin:0;line-height:1.6}
 
   function render() {
     $('profileText').innerHTML = '<b>' + nickname + '</b><span class="gold">' + (sample && title >= 0 ? ACH[title][2] : '칭호 없음') + '</span>';
-    diffButtons.forEach(function (b, i) {
-      var d = DIFF[i];
-      b.querySelector('span').innerHTML = d.name + '<small style="font-size:24px">' + d.stars.map(function (s) { return mark(sample && s); }).join('') + '&nbsp; <span class="sub">' + best(d) + '</span></small>';
-    });
-
     var total = 0;
     $('recs').innerHTML = DIFF.map(function (x, i) {
       return '<div class="rec" style="top:' + (184 + i * 200) + 'px"><div class="fp thin"></div><div class="t"><div><b>' + x.name + '</b><span class="sub">' + best(x) + '</span></div>'
@@ -298,9 +315,11 @@ p{margin:0;line-height:1.6}
     render();
   });
   $('profile').addEventListener('click', function () { $('input').value = nickname; open('nicknameWindow'); });
-  $('sample').addEventListener('click', function () { sample = true; render(); });
-  $('fresh').addEventListener('click', function () { sample = false; render(); });
+  $('sample').addEventListener('click', function () { sample = true; pick(false); render(); });
+  $('fresh').addEventListener('click', function () { sample = false; pick(false); render(); });
 
+  $('showAch').addEventListener('click', function () { open('achievementWindow'); });
+  $('showRec').addEventListener('click', function () { open('recordWindow'); });
   $('notch').addEventListener('click', function () {
     var on = $('screen').classList.toggle('notch');
     this.setAttribute('aria-pressed', on);

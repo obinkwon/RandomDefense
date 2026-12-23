@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 // 메인화면(Lobby.unity)을 만든다. 다시 실행하면 덮어쓴다. 홈 화면(타이틀)과 게임 사이 (LobbyScreen).
 // 세로형 (기준 720×1560 = Design/Preview/lobby-preview.html × 1.6). 그리는 도구는 TitleSetup과 같이 쓴다.
-// 위: 닉네임·칭호 칸, 설정(톱니), 소환문 위에 모드 변경. 아래에서부터: 메뉴 3개 → 게임 시작. 가운데는 배경 그림이 보인다.
-// 그 위에 설정 창(TitleSetup.BuildSettings), 모드 창, 난이도 창, 업적 창, 기록 창, 닉네임 창 (처음엔 꺼 둔다).
+// 위: 닉네임·칭호 칸, 설정(톱니), 소환문 위에 모드 변경. 왼쪽 천막 아래에 둥근 메뉴 3개, 아래 가운데에 게임 시작.
+// 그 위에 설정 창(TitleSetup.BuildSettings), 모드 창, 업적 창, 기록 창, 닉네임 창 (처음엔 꺼 둔다).
 public static class LobbySetup
 {
     private const string ScenePath = "Assets/Scenes/Lobby.unity";
@@ -44,18 +44,27 @@ public static class LobbySetup
         RectTransform root = TitleSetup.NewCanvas();
         SerializedObject background = new SerializedObject(AddBackground(root));
 
+        // 배경 위, 다른 버튼들 뒤에 까는 투명한 판 (LobbyScreen이 난이도가 나와 있을 때만 켠다)
+        Image outside = TitleSetup.NewImage("DifficultyOutside", root);
+        TitleSetup.Stretch(outside.rectTransform);
+        outside.color = Color.clear;
+        outside.raycastTarget = true;
+        Button outsideButton = outside.gameObject.AddComponent<Button>();
+        outsideButton.transition = Selectable.Transition.None;
+        outsideButton.navigation = new Navigation { mode = Navigation.Mode.None };
+
         RectTransform safe = TitleSetup.NewRect("SafeArea", root);
         safe.gameObject.AddComponent<SafeArea>();
 
         SerializedObject so = new SerializedObject(root.gameObject.AddComponent<LobbyScreen>());
         TitleSetup.SetArray(so.FindProperty("difficulties"), difficulties);
+        so.FindProperty("difficultyOutside").objectReferenceValue = outsideButton;
 
         background.FindProperty("gateButton").objectReferenceValue = BuildTop(so, safe);
         background.ApplyModifiedPropertiesWithoutUndo();
-        BuildMenu(so, safe);
+        BuildStart(so, safe, difficulties);
         BuildSettings(so, safe, root);
         BuildModeWindow(so, root);
-        BuildDifficultyWindow(so, root, difficulties);
         BuildAchievementWindow(so, root);
         BuildRecordWindow(so, root);
         BuildNicknameWindow(so, root);
@@ -175,10 +184,10 @@ public static class LobbySetup
         change.text = "변경";
 
         // 모드 변경: 배경의 소환문 위. 가로 자리는 LobbyBackground가 소환문에 맞춘다
-        RectTransform mode = TitleSetup.StoneButton("Button_Mode", safe, new Vector2(220, 96), Vector2.zero, "모드 변경");
+        RectTransform mode = TitleSetup.StoneButton("Button_Mode", safe, new Vector2(180, 80), Vector2.zero, "모드 변경");
         mode.anchorMin = mode.anchorMax = mode.pivot = new Vector2(0.5f, 1f);
-        mode.anchoredPosition = new Vector2(209, -149);
-        mode.GetComponentInChildren<TMP_Text>().fontSize = 28;
+        mode.anchoredPosition = new Vector2(209, -165);
+        mode.GetComponentInChildren<TMP_Text>().fontSize = 24;
         so.FindProperty("modeButton").objectReferenceValue = mode.GetComponent<Button>();
         return mode;
     }
@@ -212,30 +221,64 @@ public static class LobbySetup
         TitleSetup.SetArray(so.FindProperty("modeButtons"), modes);
     }
 
-    // 난이도 3개를 위아래로. 별과 최고 웨이브는 LobbyScreen이 이름 아래에 적는다.
-    private static void BuildDifficultyWindow(SerializedObject so, RectTransform root, DifficultyData[] difficulties)
-    {
-        RectTransform panel = BuildWindow(so, "difficultyWindow", root, "난이도 선택", new Vector2(694, 590));
-        Button[] buttons = new Button[difficulties.Length];
-        for (int i = 0; i < buttons.Length; i++)
-            buttons[i] = PanelButton("Button_" + DifficultyNames[i], panel, new Vector2(622, 130),
-                new Vector2(Pad, 130 + i * 140), difficulties[i].displayName, 38);
-        TitleSetup.SetArray(so.FindProperty("difficultyButtons"), buttons);
-    }
-
-    // 게임 시작 (메뉴 위 가운데)과 맨 아래 메뉴 3개
-    private static void BuildMenu(SerializedObject so, RectTransform safe)
+    // 게임 시작 (아래 가운데). 게임 시작을 누르면 같은 줄에 난이도 3개가 대신 나온다 (LobbyScreen).
+    private static void BuildStart(SerializedObject so, RectTransform safe, DifficultyData[] difficulties)
     {
         RectTransform start = TitleSetup.StoneButton("Button_Start", safe, new Vector2(400, 112), new Vector2(0, 200), "게임 시작");
         start.GetComponentInChildren<TMP_Text>().fontSize = 40;
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
 
+        RectTransform group = TitleSetup.NewRect("DifficultyButtons", safe);
+        Button[] buttons = new Button[difficulties.Length];
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            RectTransform button = TitleSetup.StoneButton("Button_" + DifficultyNames[i], group, new Vector2(210, 112), new Vector2((i - 1) * 225, 200),
+                $"{difficulties[i].displayName}\n<size=20><color=#d9c7a8>{difficulties[i].maxStage} 웨이브</color></size>");
+            button.GetComponentInChildren<TMP_Text>().lineSpacing = -20f;
+            buttons[i] = button.GetComponent<Button>();
+        }
+        group.gameObject.SetActive(false);
+        so.FindProperty("difficultyGroup").objectReferenceValue = group.gameObject;
+        TitleSetup.SetArray(so.FindProperty("difficultyButtons"), buttons);
+    }
+
+    // 왼쪽 세로 메뉴: 둥근 버튼 100(아이콘 48), 간격 50, 버튼 밑에 이름 22.
+    // 안전 영역 세로 가운데를 기준으로 두어, 긴 화면에서도 천막 아래 풀밭에 온다.
+    private static void BuildSideMenu(SerializedObject so, RectTransform safe)
+    {
         string[] labels = { "업적", "기록", "친구 추가" };
+        string[] icons = { "icon_achievement", "icon_record", "icon_friend" };
         string[] fields = { "achievementMenu", "recordMenu", "friendMenu" };
         for (int i = 0; i < labels.Length; i++)
         {
-            RectTransform button = TitleSetup.StoneButton("Button_" + fields[i], safe, new Vector2(222, 100), new Vector2((i - 1) * 236, 70), labels[i]);
-            so.FindProperty(fields[i]).objectReferenceValue = button.GetComponent<Button>();
+            Image ring = TitleSetup.Pic("UI/btn_empty", safe);
+            ring.name = "Button_" + fields[i];
+            ring.raycastTarget = true;
+            RectTransform rt = ring.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+            rt.sizeDelta = new Vector2(100, 100);
+            rt.anchoredPosition = new Vector2(70, 65 - i * 150);
+            Button button = ring.gameObject.AddComponent<Button>();
+            button.targetGraphic = ring;
+            so.FindProperty(fields[i]).objectReferenceValue = button;
+
+            Image icon = TitleSetup.Pic("UI/" + icons[i], rt);
+            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            icon.rectTransform.sizeDelta = new Vector2(48, 48);
+
+            // 이름: 게임 중 맨 아래 둥근 버튼(HudSetup.RowButton)과 같은 모양
+            TMP_Text label = TitleSetup.NewText("Name", rt, 22, new Color32(0xff, 0xf4, 0xdc, 0xff));
+            RectTransform nameRect = label.rectTransform;
+            nameRect.anchorMin = nameRect.anchorMax = new Vector2(0.5f, 0f);
+            nameRect.pivot = new Vector2(0.5f, 1f);
+            nameRect.sizeDelta = new Vector2(130, 30);
+            nameRect.anchoredPosition = new Vector2(0, -2);
+            label.text = labels[i];
+            label.fontStyle = FontStyles.Bold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+            label.fontMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, 0.45f);
+            label.outlineWidth = 0.36f;
         }
     }
 

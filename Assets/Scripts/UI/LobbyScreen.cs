@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
-// "게임 시작"을 누르면 난이도 창이 뜨고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
-// 업적·기록·닉네임 변경은 창으로 뜬다. 친구 추가와 싱글이 아닌 모드는 아직 없어서 누르면 준비 중 안내만 뜬다.
+// "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
+// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 싱글이 아닌 모드는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
 {
@@ -38,13 +38,16 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private Window modeWindow;
     [SerializeField] private Button[] modeButtons;
 
-    [Header("난이도 창 (두 배열은 같은 순서)")]
+    [Header("게임 시작과 난이도 (두 배열은 같은 순서)")]
     [SerializeField] private Button startButton;
-    [SerializeField] private Window difficultyWindow;
+    [Tooltip("난이도 버튼들을 묶은 오브젝트. 처음엔 꺼 두고 게임 시작을 누르면 켠다")]
+    [SerializeField] private GameObject difficultyGroup;
+    [Tooltip("다른 버튼들 뒤에 깔린 투명한 판. 난이도가 나와 있을 때 빈 곳을 누르면 게임 시작으로 돌아간다")]
+    [SerializeField] private Button difficultyOutside;
     [SerializeField] private DifficultyData[] difficulties;
     [SerializeField] private Button[] difficultyButtons;
 
-    [Header("아래 메뉴")]
+    [Header("왼쪽 메뉴")]
     [SerializeField] private Button achievementMenu;
     [SerializeField] private Button recordMenu;
     [SerializeField] private Button friendMenu;
@@ -86,22 +89,27 @@ public class LobbyScreen : MonoBehaviour
         // 검은 판이 클릭을 받아야 화면이 바뀌는 동안 뒤 버튼이 눌리지 않는다.
         fade.GetComponent<Image>().raycastTarget = true;
 
-        startButton.onClick.AddListener(() => difficultyWindow.root.SetActive(true));
+        ShowDifficulties(false);
+        startButton.onClick.AddListener(() => ShowDifficulties(true));
+        // 난이도 버튼 바깥(빈 곳이나 다른 버튼)을 누르면 게임 시작으로 돌아간다.
+        foreach (Button outside in new[] { difficultyOutside, modeButton, profileButton, settingsButton, achievementMenu, recordMenu, friendMenu })
+            outside.onClick.AddListener(() => ShowDifficulties(false));
         modeButton.onClick.AddListener(() => modeWindow.root.SetActive(true));
         profileButton.onClick.AddListener(OpenNickname);
         settingsButton.onClick.AddListener(() => settingsWindow.root.SetActive(true));
         nicknameSave.onClick.AddListener(SaveNickname);
-        achievementMenu.onClick.AddListener(() => achievementWindow.root.SetActive(true));
-        recordMenu.onClick.AddListener(() => recordWindow.root.SetActive(true));
-        friendMenu.onClick.AddListener(() => GameMessage.Info("친구 추가는 준비 중입니다"));
+        // 업적·기록 창은 만들어져 있지만 아직 열지 않는다. 열 때는 SetNotReady 대신
+        // achievementMenu.onClick.AddListener(() => achievementWindow.root.SetActive(true)) 처럼 잇는다 (기록도 같음).
+        SetNotReady(achievementMenu, "업적은 준비 중입니다");
+        SetNotReady(recordMenu, "기록은 준비 중입니다");
+        SetNotReady(friendMenu, "친구 추가는 준비 중입니다");
         SetUpWindow(settingsWindow);
         SetUpWindow(modeWindow);
-        SetUpWindow(difficultyWindow);
         SetUpWindow(achievementWindow);
         SetUpWindow(recordWindow);
         SetUpWindow(nicknameWindow);
 
-        modeButton.GetComponentInChildren<TMP_Text>(true).text = $"모드 변경\n<size=20><color=#f2c230>{ModeNames[0]}</color></size>";
+        modeButton.GetComponentInChildren<TMP_Text>(true).text = $"모드 변경\n<size=18><color=#f2c230>{ModeNames[0]}</color></size>";
         for (int i = 0; i < modeButtons.Length; i++)
         {
             SetPicked(modeButtons[i], i == 0);
@@ -120,7 +128,6 @@ public class LobbyScreen : MonoBehaviour
         {
             DifficultyData data = difficulties[i];
             difficultyButtons[i].onClick.AddListener(() => StartGame(data));
-            difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = $"{data.displayName}\n<size=24>{StarMarks(data)}  <color=#d9c7a8>{BestLine(data)}</color></size>";
             if (!data.isReady)
                 SetLocked(difficultyButtons[i]);
         }
@@ -138,11 +145,25 @@ public class LobbyScreen : MonoBehaviour
         StartCoroutine(Fade(0f, null));
     }
 
+    private void ShowDifficulties(bool on)
+    {
+        startButton.gameObject.SetActive(!on);
+        difficultyGroup.SetActive(on);
+        difficultyOutside.gameObject.SetActive(on);
+    }
+
     private static void SetUpWindow(Window window)
     {
         window.root.SetActive(false);
         window.overlay.onClick.AddListener(() => window.root.SetActive(false));
         window.close.onClick.AddListener(() => window.root.SetActive(false));
+    }
+
+    // 흐리게 보이고, 누르면 안내만 뜬다.
+    private static void SetNotReady(Button button, string message)
+    {
+        button.onClick.AddListener(() => GameMessage.Info(message));
+        SetLocked(button);
     }
 
     private static void SetLocked(Button button)
@@ -154,15 +175,6 @@ public class LobbyScreen : MonoBehaviour
     {
         button.image.color = on ? Color.white : NormalFrame;
         button.GetComponentInChildren<TMP_Text>(true).color = on ? PickedLabel : NormalLabel;
-    }
-
-    private static string StarMarks(DifficultyData data)
-    {
-        int stars = Records.Stars(data);
-        StringBuilder marks = new StringBuilder();
-        for (int s = 0; s < Records.StarNames.Length; s++)
-            marks.Append(Records.StarMark(stars, s));
-        return marks.ToString();
     }
 
     private static string BestLine(DifficultyData data)
