@@ -7,8 +7,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 홈 화면: 검은 화면에서 밝아지며(스플래시 대신) 타이틀이 나온다.
-// "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 나오고, 난이도를 고르면 InGame 씬을 연다 (F-02).
-// 아직 미완성인 난이도(DifficultyData.isReady 꺼짐)는 버튼이 흐리고, 누르면 일반 메시지만 뜬다 (GameMessage).
+// "게임 시작"을 누르면 메인화면(Lobby 씬, LobbyScreen)으로 간다. 모드와 난이도는 거기서 고른다.
 // 앱을 처음 켜면 타이틀 전에 오프닝 스토리 4컷을 먼저 보여 준다 (Planning/04_스토리.md, 미리보기 story-preview.html).
 // 오른쪽 위 설정 버튼 → 설정 창의 "스토리 다시 보기"로 언제든 다시 볼 수 있다.
 // 화면 구성은 Editor/TitleSetup.cs가 만든다 (메뉴 RandomDefense/타이틀 씬 만들기).
@@ -18,14 +17,9 @@ public class TitleScreen : MonoBehaviour
     private const string StorySeenKey = "story_seen";
 
     [SerializeField] private Button startButton;
-    [Tooltip("난이도 버튼들을 묶은 오브젝트. 처음엔 꺼 두고 게임 시작을 누르면 켠다.")]
-    [SerializeField] private GameObject difficultyGroup;
-    [Tooltip("난이도 버튼. difficulties와 같은 순서.")]
-    [SerializeField] private Button[] difficultyButtons;
-    [SerializeField] private DifficultyData[] difficulties;
     [Tooltip("맨 위를 덮는 검은 판. 처음에 1에서 0으로 사라진다.")]
     [SerializeField] private CanvasGroup fade;
-    [SerializeField] private string gameScene = "InGame";
+    [SerializeField] private string lobbyScene = "Lobby";
     [SerializeField] private float fadeTime = 0.8f;
 
     [Header("오프닝 스토리 (첫 실행만)")]
@@ -59,8 +53,6 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private Button settingsOverlay;
     [SerializeField] private Button replayStoryButton;
 
-    private const float LockedAlpha = 0.5f;
-
     private Coroutine storyRoutine;
     private bool storyTapped;
     private bool storyEnding;
@@ -75,22 +67,7 @@ public class TitleScreen : MonoBehaviour
     {
         // 검은 판이 클릭을 받아야 화면이 바뀌는 동안 뒤 버튼이 눌리지 않는다.
         fade.GetComponent<Image>().raycastTarget = true;
-        difficultyGroup.SetActive(false);
-        startButton.onClick.AddListener(ShowDifficulties);
-
-        for (int i = 0; i < difficultyButtons.Length && i < difficulties.Length; i++)
-        {
-            DifficultyData data = difficulties[i];
-            if (data.isReady)
-            {
-                difficultyButtons[i].onClick.AddListener(() => StartGame(data));
-                continue;
-            }
-
-            // interactable을 끄면 눌러도 안내를 띄울 수 없어서, 흐리게만 하고 클릭은 받는다.
-            difficultyButtons[i].gameObject.AddComponent<CanvasGroup>().alpha = LockedAlpha;
-            difficultyButtons[i].onClick.AddListener(() => ShowLockedMessage($"{data.displayName} 난이도는 아직 미완성입니다"));
-        }
+        startButton.onClick.AddListener(OpenLobby);
 
         bool showStory = storyPanel != null && storyCuts != null && storyCuts.Length > 0
             && PlayerPrefs.GetInt(StorySeenKey, 0) == 0;
@@ -201,26 +178,11 @@ public class TitleScreen : MonoBehaviour
         }));
     }
 
-    private void ShowDifficulties()
-    {
-        startButton.gameObject.SetActive(false);
-        difficultyGroup.SetActive(true);
-    }
-
-    private void ShowLockedMessage(string message)
-    {
-        if (!fade.blocksRaycasts)
-            GameMessage.Info(message);
-    }
-
-    private void StartGame(DifficultyData data)
+    private void OpenLobby()
     {
         // 키보드·패드로 누르는 것은 검은 판이 못 막는다.
-        if (fade.blocksRaycasts)
-            return;
-
-        DifficultyData.Selected = data;
-        StartCoroutine(Fade(1f, () => SceneManager.LoadScene(gameScene)));
+        if (!fade.blocksRaycasts)
+            StartCoroutine(Fade(1f, () => SceneManager.LoadScene(lobbyScene)));
     }
 
     // 검은 판을 target 알파까지 바꾸고, 끝나면 done을 부른다. 도는 동안은 버튼이 눌리지 않는다.

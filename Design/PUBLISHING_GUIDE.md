@@ -18,7 +18,7 @@ Assets/
   Fonts/                   NotoSansKR + TMP SDF 에셋
   Resources/               EffectLibrary.asset
   Data/Maps/               DefaultMap.asset
-  Scripts/Editor/          HudSetup, MapSetup, TitleSetup, UiPrefabBuilder, AppIconSetup
+  Scripts/Editor/          HudSetup, MapSetup, TitleSetup, LobbySetup, UiPrefabBuilder, AppIconSetup
 ```
 
 - 게임에 쓰는 결과물만 `Assets/Art/Sprites/`에 둔다. 시안은 `Design/Preview/`에 둔다.
@@ -181,6 +181,7 @@ UI 프리팹은 손으로 만들지 않고 메뉴로 만든다. 손으로 고치
 - 안전 영역 밖에는 필드 잔디가 보인다. 맵 배치가 맵 둘레에 사방 4칸 잔디를 더 깐다 (`MapSetup.GrassMargin`).
 - 화면 전체를 덮어야 하는 칸(결과·일시정지·설정의 어둡게 가리기, 보스 등장 연출)은 `SafeAreaBleed`로 안전 영역 밖까지 늘린다.
 - 홈 화면: 배경 그림과 처음 검은 화면은 화면 전체를 채운다. 로고와 버튼만 안전 영역 안에 둔다(`SafeArea` 묶음). 그래서 노치·홈 바 자리에도 하늘·땅 배경이 보이고, 로고는 노치만큼 내려오며 버튼은 홈 바 위로 올라간다.
+- 메인화면(`Lobby` 씬, `LobbySetup.cs`, 미리보기 `lobby-preview.html`): 홈 화면과 같은 배경. 안전 영역 왼쪽 위에 닉네임 칸 570×130, 오른쪽 위에 닫기 77. 아래에서부터 메뉴 버튼 222×100(바닥에서 20), 게임 시작 400×112(144), 모드·난이도 칸 694×620(276). 고르지 않은 버튼은 테두리를 55% 밝기로, 아직 안 되는 버튼은 50% 투명도로 둔다. 창은 업적 694×1200, 기록 694×820, 닉네임 640×410(키보드에 가리지 않게 가운데보다 250 위).
 
 ### 지금 배치
 
@@ -253,6 +254,9 @@ UI 프리팹은 손으로 만들지 않고 메뉴로 만든다. 손으로 고치
 | UI 그림, `HudSetup.cs`, `UiPrefabBuilder.cs` | RandomDefense › HUD 배치 |
 | 맵 타일, `DefaultMap.asset`, `MapSetup.cs` | RandomDefense › 맵 배치 |
 | 타이틀 그림, `TitleSetup.cs` | RandomDefense › 타이틀 씬 만들기 |
+| `LobbySetup.cs`, 업적 목록(`Records.Achievements`) | RandomDefense › 메인화면 씬 만들기 |
+| 결계석 수(`GameRules.asset`의 `wardStones`) | RandomDefense › 맵 배치 |
+| 그 밖의 밸런스 수치 (`Assets/Data/`) | 없음. 에셋 값만 고치면 된다 |
 | 앱 아이콘 | RandomDefense › 앱 아이콘 적용 |
 | 이펙트 장 수 | `Assets/Resources/EffectLibrary.asset` 수정 |
 

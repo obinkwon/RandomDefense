@@ -11,6 +11,7 @@
 | [ASSET_WORKFLOW.md](ASSET_WORKFLOW.md) | 둘 다 | 에셋 하나를 만들어 미리보기에 넣기까지, PixelLab 사용 규칙 |
 | [PUBLISHING_GUIDE.md](PUBLISHING_GUIDE.md) | Unity 작업자 | 폴더·이름, 임포트 설정, 9-slice, 프리팹, 세로형 HUD, 폰트 |
 | [REFERENCE_INDEX.md](REFERENCE_INDEX.md) | 둘 다 | 기준 이미지, 미리보기 페이지, 파일 위치, 맵 글자 |
+| [LOBBY_BACKGROUND.md](LOBBY_BACKGROUND.md) | 디자인 | 메인화면 배경 후보와 조건 |
 | [Preview/](Preview/README.md) | 둘 다 | 시안·움직이는 미리보기 (로컬 서버로 연다) |
 
 기획서·요구사항·직업 조합·스토리 문서는 [Planning/](../Planning/README.md)에 있다.

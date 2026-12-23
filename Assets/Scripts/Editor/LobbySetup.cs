@@ -1,0 +1,383 @@
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 메인화면(Lobby.unity)을 만든다. 다시 실행하면 덮어쓴다. 홈 화면(타이틀)과 게임 사이 (LobbyScreen).
+// 세로형 (기준 720×1560 = Design/Preview/lobby-preview.html × 1.6). 그리는 도구는 TitleSetup과 같이 쓴다.
+// 위: 닉네임·칭호 칸, 닫기. 아래에서부터: 메뉴 3개 → 게임 시작 → 모드·난이도 칸. 가운데는 배경 그림이 보인다.
+// 그 위에 업적 창, 기록 창, 닉네임 창 (처음엔 꺼 둔다).
+public static class LobbySetup
+{
+    private const string ScenePath = "Assets/Scenes/Lobby.unity";
+    // Assets/Data/Stages의 난이도 파일 이름. 이 순서로 놓는다.
+    private static readonly string[] DifficultyNames = { "Easy", "Normal", "Hard" };
+
+    private const float Side = 13f;    // 화면 좌우 여백
+    private const float Pad = 36f;     // 액자 안쪽 여백
+    private const float RowHeight = 104f, RowGap = 8f;
+    private static readonly Vector2 BackgroundSize = new Vector2(1072, 2000);
+
+    private static readonly Color TextColor = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+    private static readonly Color HeadColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
+    private static readonly Color SubColor = new Color32(0xd9, 0xc7, 0xa8, 0xff);
+
+    [MenuItem("RandomDefense/메인화면 씬 만들기")]
+    public static void Build()
+    {
+        DifficultyData[] difficulties = DifficultyNames
+            .Select(n => AssetDatabase.LoadAssetAtPath<DifficultyData>("Assets/Data/Stages/" + n + ".asset"))
+            .ToArray();
+        if (difficulties.Any(d => d == null))
+        {
+            Debug.LogError("Assets/Data/Stages에서 난이도 데이터를 찾지 못해 메인화면 씬을 만들지 않았습니다.");
+            return;
+        }
+
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+        UiPrefabBuilder.Build();
+
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        RectTransform root = TitleSetup.NewCanvas();
+        AddBackground(root);
+
+        RectTransform safe = TitleSetup.NewRect("SafeArea", root);
+        safe.gameObject.AddComponent<SafeArea>();
+
+        SerializedObject so = new SerializedObject(root.gameObject.AddComponent<LobbyScreen>());
+        TitleSetup.SetArray(so.FindProperty("difficulties"), difficulties);
+
+        BuildTop(so, safe);
+        BuildPicks(so, safe, difficulties);
+        BuildMenu(so, safe);
+        BuildAchievementWindow(so, root);
+        BuildRecordWindow(so, root);
+        BuildNicknameWindow(so, root);
+
+        // 안내 글자는 창보다 위에 떠야 해서 안전 영역을 하나 더 둔다.
+        RectTransform messageArea = TitleSetup.NewRect("MessageArea", root);
+        messageArea.gameObject.AddComponent<SafeArea>();
+        TitleSetup.AddMessage(messageArea);
+        so.FindProperty("fade").objectReferenceValue = TitleSetup.AddFade(root);
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        TMP_FontAsset font = root.GetComponentInChildren<TMP_Text>().font;
+        if (!font.HasCharacter('★', false, true) || !font.HasCharacter('☆', false, true))
+            Debug.LogWarning("글꼴에 별(★☆) 글자가 없어 네모로 보일 수 있습니다: " + font.name);
+
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        TitleSetup.AddToBuild(ScenePath, 1); // 홈 화면 다음
+        Debug.Log($"메인화면 씬을 {ScenePath}에 만들었습니다.");
+    }
+
+    // 배경: 해 진 야영지 (1072×2000, Design/LOBBY_BACKGROUND.md). 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
+    // 구름과 모닥불은 나중에 움직이려고 따로 둔다. 뒤에서부터 하늘 → 구름 → 땅(소환술사 포함) → 모닥불.
+    private static void AddBackground(RectTransform root)
+    {
+        RectTransform background = TitleSetup.NewRect("Background", root);
+        AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fitter.aspectRatio = BackgroundSize.x / BackgroundSize.y;
+
+        AddLayer("lobby_bg_night_sky", background, new Rect(Vector2.zero, BackgroundSize));
+        AddLayer("lobby_bg_night_cloud", background, new Rect(110, 36, 960, 256));
+        AddLayer("lobby_bg_night_land", background, new Rect(Vector2.zero, BackgroundSize));
+        AddLayer("lobby_bg_night_flame", background, new Rect(448, 612, 84, 80));
+    }
+
+    // area: 배경 그림 왼쪽 위 기준 픽셀 자리. 배경 크기에 대한 비율로 붙여서 화면이 달라도 같은 자리에 온다.
+    private static void AddLayer(string sprite, RectTransform background, Rect area)
+    {
+        Image image = TitleSetup.Pic("Title/" + sprite, background);
+        image.preserveAspect = false;
+        RectTransform rt = image.rectTransform;
+        rt.anchorMin = new Vector2(area.xMin / BackgroundSize.x, 1f - area.yMax / BackgroundSize.y);
+        rt.anchorMax = new Vector2(area.xMax / BackgroundSize.x, 1f - area.yMin / BackgroundSize.y);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+    }
+
+    // 왼쪽 위 닉네임·칭호 칸 (누르면 닉네임 변경), 오른쪽 위 닫기 (홈 화면으로)
+    private static void BuildTop(SerializedObject so, RectTransform safe)
+    {
+        Image profile = Frame("Button_Profile", safe, 3.2f);
+        profile.rectTransform.sizeDelta = new Vector2(570, 130);
+        TitleSetup.Anchor(profile.rectTransform, new Vector2(0, 1), new Vector2(Side, -Side));
+        Button button = profile.gameObject.AddComponent<Button>();
+        button.targetGraphic = profile;
+        so.FindProperty("profileButton").objectReferenceValue = button;
+
+        TMP_Text text = TitleSetup.NewText("Text", profile.rectTransform, 22, TextColor);
+        Inset(text.rectTransform, 38, 190);
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        so.FindProperty("profileText").objectReferenceValue = text;
+
+        TMP_Text change = TitleSetup.NewText("Change", profile.rectTransform, 22, SubColor);
+        change.rectTransform.sizeDelta = new Vector2(150, 40);
+        TitleSetup.Anchor(change.rectTransform, new Vector2(1, 0.5f), new Vector2(-38, 0));
+        change.alignment = TextAlignmentOptions.MidlineRight;
+        change.text = "닉네임 변경";
+
+        RectTransform back = TitleSetup.Instantiate("Button_Close", safe);
+        TitleSetup.FitHeight(back, 77);
+        TitleSetup.Anchor(back, new Vector2(1, 1), new Vector2(-Side - 8, -20));
+        so.FindProperty("backButton").objectReferenceValue = back.GetComponent<Button>();
+    }
+
+    // 모드 2×2, 난이도 3개, 고른 난이도의 별과 최고 웨이브. 액자 안쪽 폭 622.
+    private static void BuildPicks(SerializedObject so, RectTransform safe, DifficultyData[] difficulties)
+    {
+        RectTransform panel = Frame("Picks", safe, 3.2f).rectTransform;
+        panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0);
+        panel.sizeDelta = new Vector2(694, 620);
+        panel.anchoredPosition = new Vector2(0, 276);
+
+        Heading("ModeTitle", panel, 32, "모드");
+        Button[] modes = new Button[LobbyScreen.ModeNames.Length];
+        for (int i = 0; i < modes.Length; i++)
+        {
+            string label = LobbyScreen.ModeNames[i] + (i == 0 ? "" : "\n<size=20>준비 중</size>");
+            modes[i] = PanelButton("Button_Mode" + i, panel, new Vector2(306, 96),
+                new Vector2(Pad + i % 2 * 316, 80 + i / 2 * 106), label, 30);
+        }
+
+        Heading("DifficultyTitle", panel, 296, "난이도");
+        Button[] buttons = new Button[difficulties.Length];
+        for (int i = 0; i < buttons.Length; i++)
+            buttons[i] = PanelButton("Button_" + DifficultyNames[i], panel, new Vector2(200, 110),
+                new Vector2(Pad + i * 211, 344), difficulties[i].displayName, 34);
+
+        TMP_Text text = TitleSetup.NewText("DifficultyText", panel, 26, TextColor);
+        TopLine(text.rectTransform, 464, 116, Pad);
+
+        TitleSetup.SetArray(so.FindProperty("modeButtons"), modes);
+        TitleSetup.SetArray(so.FindProperty("difficultyButtons"), buttons);
+        so.FindProperty("difficultyText").objectReferenceValue = text;
+    }
+
+    // 게임 시작 (메뉴 위 가운데)과 맨 아래 메뉴 3개
+    private static void BuildMenu(SerializedObject so, RectTransform safe)
+    {
+        RectTransform start = TitleSetup.StoneButton("Button_Start", safe, new Vector2(400, 112), new Vector2(0, 200), "게임 시작");
+        start.GetComponentInChildren<TMP_Text>().fontSize = 40;
+        so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
+
+        string[] labels = { "업적", "기록", "친구 추가" };
+        string[] fields = { "achievementMenu", "recordMenu", "friendMenu" };
+        for (int i = 0; i < labels.Length; i++)
+        {
+            RectTransform button = TitleSetup.StoneButton("Button_" + fields[i], safe, new Vector2(222, 100), new Vector2((i - 1) * 236, 70), labels[i]);
+            so.FindProperty(fields[i]).objectReferenceValue = button.GetComponent<Button>();
+        }
+    }
+
+    private static void BuildAchievementWindow(SerializedObject so, RectTransform root)
+    {
+        RectTransform panel = BuildWindow(so, "achievementWindow", root, "업적과 칭호", new Vector2(694, 1200));
+        RectTransform list = BuildList(panel);
+
+        int count = Records.Achievements.Length;
+        Button[] buttons = new Button[count];
+        TMP_Text[] texts = new TMP_Text[count];
+        TMP_Text[] rewards = new TMP_Text[count];
+        for (int i = 0; i < count; i++)
+        {
+            Image row = Frame("Achievement_" + Records.Achievements[i].id, list, 1.6f);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = RowHeight;
+            buttons[i] = row.gameObject.AddComponent<Button>();
+            buttons[i].targetGraphic = row;
+
+            texts[i] = TitleSetup.NewText("Text", row.rectTransform, 20, TextColor);
+            Inset(texts[i].rectTransform, 24, 214);
+            texts[i].alignment = TextAlignmentOptions.MidlineLeft;
+
+            rewards[i] = TitleSetup.NewText("Reward", row.rectTransform, 18, TextColor);
+            RectTransform reward = rewards[i].rectTransform;
+            reward.anchorMin = new Vector2(1, 0);
+            reward.anchorMax = Vector2.one;
+            reward.pivot = new Vector2(1, 0.5f);
+            reward.sizeDelta = new Vector2(190, 0);
+            reward.anchoredPosition = new Vector2(-24, 0);
+            rewards[i].alignment = TextAlignmentOptions.MidlineRight;
+        }
+
+        TitleSetup.SetArray(so.FindProperty("achievementButtons"), buttons);
+        TitleSetup.SetArray(so.FindProperty("achievementTexts"), texts);
+        TitleSetup.SetArray(so.FindProperty("rewardTexts"), rewards);
+    }
+
+    private static void BuildRecordWindow(SerializedObject so, RectTransform root)
+    {
+        RectTransform panel = BuildWindow(so, "recordWindow", root, "기록", new Vector2(694, 820));
+
+        TMP_Text summary = TitleSetup.NewText("Summary", panel, 26, TextColor);
+        TopLine(summary.rectTransform, 128, 44, Pad);
+        so.FindProperty("recordSummary").objectReferenceValue = summary;
+
+        TMP_Text[] texts = new TMP_Text[DifficultyNames.Length];
+        for (int i = 0; i < texts.Length; i++)
+        {
+            RectTransform card = Frame("Record_" + DifficultyNames[i], panel, 1.6f).rectTransform;
+            TopLine(card, 184 + i * 200, 190, Pad);
+            texts[i] = TitleSetup.NewText("Text", card, 24, TextColor);
+            Inset(texts[i].rectTransform, 28, 28);
+            texts[i].alignment = TextAlignmentOptions.MidlineLeft;
+        }
+        TitleSetup.SetArray(so.FindProperty("recordTexts"), texts);
+    }
+
+    // 휴대폰 키보드에 가리지 않게 가운데보다 위에 둔다.
+    private static void BuildNicknameWindow(SerializedObject so, RectTransform root)
+    {
+        RectTransform panel = BuildWindow(so, "nicknameWindow", root, "닉네임 변경", new Vector2(640, 410));
+        panel.anchoredPosition = new Vector2(0, 250);
+
+        TMP_Text hint = TitleSetup.NewText("Hint", panel, 22, SubColor);
+        TopLine(hint.rectTransform, 116, 36, Pad);
+        hint.text = $"한글·영문·숫자 {PlayerProfile.MinLength}~{PlayerProfile.MaxLength}자";
+
+        GameObject field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+        field.name = "Input";
+        field.transform.SetParent(panel, false);
+        TopLine((RectTransform)field.transform, 164, 84, 60);
+        field.GetComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
+
+        TMP_InputField input = field.GetComponent<TMP_InputField>();
+        input.fontAsset = hint.font;
+        input.pointSize = 34;
+        input.characterLimit = PlayerProfile.MaxLength;
+        input.richText = false;
+        input.customCaretColor = true;
+        input.caretColor = HeadColor;
+        input.caretWidth = 3;
+        input.textComponent.color = TextColor;
+        input.textComponent.alignment = TextAlignmentOptions.Center;
+        TMP_Text placeholder = input.placeholder.GetComponent<TMP_Text>();
+        placeholder.text = "닉네임";
+        placeholder.color = new Color32(0x8a, 0x80, 0x72, 0xff);
+        placeholder.fontStyle = FontStyles.Normal;
+        placeholder.alignment = TextAlignmentOptions.Center;
+        so.FindProperty("nicknameInput").objectReferenceValue = input;
+
+        RectTransform save = TitleSetup.StoneButton("Button_Save", panel, new Vector2(260, 90), new Vector2(0, 85), "저장");
+        so.FindProperty("nicknameSave").objectReferenceValue = save.GetComponent<Button>();
+    }
+
+    // 어두운 막(누르면 닫힘) + 가운데 액자 + 제목 + 오른쪽 위 닫기. 돌려주는 것은 액자.
+    private static RectTransform BuildWindow(SerializedObject so, string field, RectTransform root, string title, Vector2 size)
+    {
+        RectTransform window = TitleSetup.NewRect(field, root);
+        // 막은 액자와 형제로 둔다. 액자의 부모에 버튼을 달면 창을 눌러도 닫혀 버린다.
+        Image dim = TitleSetup.NewImage("Dim", window);
+        TitleSetup.Stretch(dim.rectTransform);
+        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        dim.raycastTarget = true;
+        Button overlay = dim.gameObject.AddComponent<Button>();
+        overlay.targetGraphic = dim;
+        overlay.transition = Selectable.Transition.None;
+
+        RectTransform panel = Frame("Panel", window, 3.2f).rectTransform;
+        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.sizeDelta = size;
+
+        TMP_Text text = TitleSetup.NewText("Title", panel, 44, HeadColor);
+        TopLine(text.rectTransform, 40, 70, 120);
+        text.text = title;
+        text.fontStyle = FontStyles.Bold;
+        text.outlineWidth = 0.2f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+
+        RectTransform close = TitleSetup.Instantiate("Button_Close", panel);
+        TitleSetup.FitHeight(close, 77);
+        TitleSetup.Anchor(close, new Vector2(1, 1), new Vector2(-36, -36));
+
+        SerializedProperty property = so.FindProperty(field);
+        property.FindPropertyRelative("root").objectReferenceValue = window.gameObject;
+        property.FindPropertyRelative("overlay").objectReferenceValue = overlay;
+        property.FindPropertyRelative("close").objectReferenceValue = close.GetComponent<Button>();
+        window.gameObject.SetActive(false);
+        return panel;
+    }
+
+    // 업적 목록: 창 제목 아래 남은 높이 전부. 보이는 영역 안에서 위아래로 스크롤된다.
+    private static RectTransform BuildList(RectTransform panel)
+    {
+        RectTransform viewport = TitleSetup.NewRect("Viewport", panel);
+        viewport.offsetMin = new Vector2(Pad, Pad);
+        viewport.offsetMax = new Vector2(-Pad, -130);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        // 빈 곳을 끌어도 스크롤되게 투명 이미지를 깐다.
+        viewport.gameObject.AddComponent<Image>().color = Color.clear;
+
+        RectTransform list = TitleSetup.NewRect("List", viewport);
+        list.anchorMin = new Vector2(0, 1);
+        list.anchorMax = Vector2.one;
+        list.pivot = new Vector2(0.5f, 1);
+        list.sizeDelta = Vector2.zero;
+        list.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        VerticalLayoutGroup layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = RowGap;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.content = list;
+        scroll.viewport = viewport;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 30;
+        return list;
+    }
+
+    // 액자 왼쪽 위에서 position만큼 떨어진 돌 버튼 (y는 아래로)
+    private static Button PanelButton(string name, RectTransform panel, Vector2 size, Vector2 position, string label, float fontSize)
+    {
+        RectTransform button = TitleSetup.StoneButton(name, panel, size, Vector2.zero, label);
+        TitleSetup.Anchor(button, new Vector2(0, 1), new Vector2(position.x, -position.y));
+        button.GetComponentInChildren<TMP_Text>().fontSize = fontSize;
+        return button.GetComponent<Button>();
+    }
+
+    private static void Heading(string name, RectTransform panel, float top, string value)
+    {
+        TMP_Text text = TitleSetup.NewText(name, panel, 28, HeadColor);
+        TopLine(text.rectTransform, top, 42, Pad + 4);
+        text.text = value;
+        text.fontStyle = FontStyles.Bold;
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+    }
+
+    // 9칸 나눔 액자. pixel은 그림 한 칸이 화면에서 차지하는 크기.
+    private static Image Frame(string name, RectTransform parent, float pixel)
+    {
+        Image image = TitleSetup.NewImage(name, parent);
+        image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/UI/frame_panel.png");
+        image.type = Image.Type.Tiled;
+        image.pixelsPerUnitMultiplier = 1f / pixel;
+        image.raycastTarget = true;
+        return image;
+    }
+
+    // 부모 위에서 top만큼 내려온 가로로 꽉 찬 줄 (좌우 side 띄움)
+    private static void TopLine(RectTransform rt, float top, float height, float side)
+    {
+        rt.anchorMin = new Vector2(0, 1);
+        rt.anchorMax = Vector2.one;
+        rt.pivot = new Vector2(0.5f, 1);
+        rt.sizeDelta = new Vector2(-side * 2f, height);
+        rt.anchoredPosition = new Vector2(0, -top);
+    }
+
+    // 부모를 채우되 왼쪽·오른쪽을 비운다.
+    private static void Inset(RectTransform rt, float left, float right)
+    {
+        TitleSetup.Stretch(rt);
+        rt.offsetMin = new Vector2(left, 0);
+        rt.offsetMax = new Vector2(-right, 0);
+    }
+}

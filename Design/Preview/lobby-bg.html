@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메인화면 배경 시안</title>
+<style>
+body{margin:0;padding:24px;background:#f5f6f8;color:#1f2328;font-family:'Noto Sans KR',sans-serif}
+h1{margin:0 0 16px;font-size:24px}
+h2{margin:32px 0 12px;font-size:18px}
+.list{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+figure{margin:0;max-width:100%}
+img{display:block;max-width:100%}
+.phone{width:360px;height:780px;object-fit:cover}
+.px{image-rendering:pixelated}
+.part img{background:#8d93a0}
+figcaption{margin-top:8px;font-size:15px}
+</style>
+</head>
+<body>
+<h1>메인화면 배경 시안</h1>
+<div class="list">
+  <figure><img class="phone" src="assets/title/lobby_bg_night.png?v=3" alt="밤의 숲속 야영지. 큰 나무와 천막, 타오르는 모닥불, 작은 소환술사, 돌기둥 사이의 파란 소환문, 하늘의 구름"><figcaption>A. 해 진 야영지 (휴대폰 화면 비율)</figcaption></figure>
+  <figure><img class="phone px" src="assets/title/lobby_bg_altar.png?v=1" alt="어두운 돌방. 횃불 네 개, 계단 제단 위의 파란 소환문, 마법진 위에 선 작은 소환술사"><figcaption>B-1. 소환 제단 실내 (처음 시안)</figcaption></figure>
+  <figure><img class="phone px" src="assets/title/lobby_bg_altar_2.png?v=1" alt="따뜻한 갈색 돌 신전. 횃불 네 개, 무늬를 새긴 돌 아치 소환문, 마법진 위에 선 작은 소환술사"><figcaption>B-2. 소환 제단 실내 (야영지 느낌 참고)</figcaption></figure>
+</div>
+
+<h2>A 따로 떼어 둔 그림 (뒤에서 앞 순서)</h2>
+<div class="list part">
+  <figure><img src="assets/title/lobby_bg_night_sky.png?v=1" width="209" height="390" alt="하늘"><figcaption>1. 하늘</figcaption></figure>
+  <figure><img src="assets/title/lobby_bg_night_cloud.png?v=2" width="480" height="128" alt="구름"><figcaption>2. 구름 (움직일 것)</figcaption></figure>
+  <figure><img src="assets/title/lobby_bg_night_land.png?v=2" width="209" height="390" alt="나무, 천막, 소환문, 소환술사"><figcaption>3. 땅 (하늘 자리는 투명, 소환술사 포함)</figcaption></figure>
+  <figure><img src="assets/title/lobby_bg_night_flame.png?v=1" alt="모닥불 불꽃"><figcaption>4. 모닥불 불꽃 (움직일 것)</figcaption></figure>
+</div>
+
+<h2>B-1 따로 떼어 둔 그림 (뒤에서 앞 순서)</h2>
+<div class="list part">
+  <figure><img class="px" src="assets/title/lobby_bg_altar_land.png?v=1" width="180" height="390" alt="불꽃이 없는 제단 방"><figcaption>1. 방 (횃불 불꽃 없음)</figcaption></figure>
+  <figure><img class="px" src="assets/title/lobby_bg_altar_flame.png?v=1" width="180" height="390" alt="횃불 불꽃 네 개"><figcaption>2. 횃불 불꽃 4개 (움직일 것, 방과 같은 크기)</figcaption></figure>
+  <figure><img class="px" src="assets/title/lobby_bg_altar_summoner.png?v=1" width="138" height="162" alt="소환술사 뒷모습"><figcaption>3. 소환술사 (46×54)</figcaption></figure>
+</div>
+</body>
+</html>

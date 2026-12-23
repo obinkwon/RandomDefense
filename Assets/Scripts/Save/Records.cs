@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 판 밖에 남는 기록: 난이도별 최고 웨이브와 별, 업적, 고른 칭호, 누적 처치 수 (Planning/07_기록_업적_명세서.md).
-// PlayerPrefs에 저장한다. 한 판 동안의 조건은 RunRecord가 재고, 보는 화면은 RecordScreen이다.
+// PlayerPrefs에 저장한다. 한 판 동안의 조건은 RunRecord가 재고, 보는 화면은 메인화면(LobbyScreen)이다.
 public static class Records
 {
     public class Achievement
@@ -36,7 +36,7 @@ public static class Records
     public const int GambleMultiplierGoal = 2;
     public const int KillGoal = 10000;
 
-    // 기록 화면에 보이는 순서. 더하거나 빼면 메뉴 RandomDefense > 기록 씬 만들기 를 다시 실행한다.
+    // 업적 창에 보이는 순서. 더하거나 빼면 메뉴 RandomDefense > 메인화면 씬 만들기 를 다시 실행한다.
     public static readonly Achievement[] Achievements =
     {
         new Achievement(FirstCombine, "첫 조합", "조합에 처음 성공", "견습 소환술사"),

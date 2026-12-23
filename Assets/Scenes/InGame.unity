@@ -51934,7 +51934,7 @@ MonoBehaviour:
   closeButton: {fileID: 482572330}
   overlay: {fileID: 505219867}
   homeButton: {fileID: 1696395043}
-  homeScene: Title
+  homeScene: Lobby
 --- !u!1001 &1617290085
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53029,7 +53029,7 @@ MonoBehaviour:
   stageText: {fileID: 48677131}
   retryButton: {fileID: 733349873}
   homeButton: {fileID: 294191489}
-  homeScene: Title
+  homeScene: Lobby
 --- !u!1 &1656433255
 GameObject:
   m_ObjectHideFlags: 0

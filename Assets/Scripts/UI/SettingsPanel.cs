@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 설정 창. 맨 아래 버튼 줄의 설정 버튼으로 연다. 창은 HudSetup이 깐다.
-// 배경음·효과음 음량(VolumeSlider), 이펙트 ON/OFF(EffectToggle), "메인 화면으로"(게임을 그만두고 Title 씬으로) 버튼이 있다.
+// 배경음·효과음 음량(VolumeSlider), 이펙트 ON/OFF(EffectToggle), "메인 화면으로"(게임을 그만두고 Lobby 씬으로) 버튼이 있다.
 // 열려 있는 동안은 게임을 멈추고, 닫으면 원래대로 돌린다. 이미 일시정지 중이었으면 닫아도 멈춘 채로 둔다.
 public class SettingsPanel : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public class SettingsPanel : MonoBehaviour
     [Tooltip("창 뒤를 어둡게 가리는 막. 누르면 창이 닫힌다.")]
     [SerializeField] private Button overlay;
     [SerializeField] private Button homeButton;
-    [SerializeField] private string homeScene = "Title";
+    [SerializeField] private string homeScene = "Lobby";
 
     private bool pausedByPanel;
 
@@ -50,7 +50,7 @@ public class SettingsPanel : MonoBehaviour
         pausedByPanel = false;
     }
 
-    // 하던 게임을 그만두고 홈 화면으로 간다. 도달한 웨이브와 처치 수는 기록에 남는다.
+    // 하던 게임을 그만두고 메인화면으로 간다. 도달한 웨이브와 처치 수는 기록에 남는다.
     private void GoHome()
     {
         RunRecord.Save();

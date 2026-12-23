@@ -2,14 +2,14 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// 잠깐 떴다 사라지는 메시지. 게임과 타이틀이 같이 쓴다. 기준: Design/Preview/common-ui.html "메시지".
+// 잠깐 떴다 사라지는 메시지. 게임과 메인화면이 같이 쓴다. 기준: Design/Preview/common-ui.html "메시지".
 //   Info(일반): 지금은 안 되는 일이나 알아둘 일. 짙은 갈색 꼬리표, 경고와 같은 화면 위쪽 자리 (경고가 떠 있으면 그 아래).
 //   CrowdWarning·BossWarning(경고): 놔두면 지는 상황에만. 붉은 꼬리표가 화면 위쪽에 뜨고 화면 가장자리가 옅게 붉어진다.
 //     그 상황이 끝날 때까지 숫자(마리 수·남은 시간)가 바뀌면서 계속 깜박인다. 같이 뜨면 먼저 뜬 것이 위.
 //   Celebrate(축하): 히든 조합. 짙은 갈색 꼬리표에 금색 제목과 직업 이름, 화면 위쪽에서 살짝 커졌다 자리잡는다.
 // 종류마다 하나만 띄운다. 일반·축하는 떠 있는 동안 또 부르면 글자를 바꾸고 시간을 다시 잰다. 누르기는 막지 않는다.
 // UI 연출이라 배속·일시정지와 상관없이 실제 시간으로 흐른다. 크기는 미리보기 px × 1.6.
-// HudSetup·TitleSetup이 안전 영역을 꽉 채우는 칸에 붙이고, 자식은 여기서 만든다.
+// HudSetup·LobbySetup이 안전 영역을 꽉 채우는 칸에 붙이고, 자식은 여기서 만든다.
 public class GameMessage : MonoBehaviour
 {
     private static GameMessage instance;

@@ -763,10 +763,10 @@ public static class HudSetup
         TMP_Text record = ResultLine(panel, "Record", -330, 44, 26);
         record.color = new Color32(0xd9, 0xc7, 0xa8, 0xff);
 
-        // 아래 버튼 두 개 (미리보기 각 165×56, 간격 20): 왼쪽 다시하기, 오른쪽 홈 화면으로
+        // 아래 버튼 두 개 (미리보기 각 165×56, 간격 20): 왼쪽 다시하기, 오른쪽 메인 화면으로
         Button retry = TextButton("Button_Retry", "다시하기", panel, 264, 90, 29);
         Anchor((RectTransform)retry.transform, new Vector2(0.5f, 0), new Vector2(-148, 64));
-        Button home = TextButton("Button_Home", "홈 화면으로", panel, 264, 90, 29);
+        Button home = TextButton("Button_Home", "메인 화면으로", panel, 264, 90, 29);
         Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(148, 64));
 
         ResultPanel result = root.gameObject.AddComponent<ResultPanel>();

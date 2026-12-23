@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // 클리어·게임 오버 화면 (F-10). 게임이 끝나면 화면을 어둡게 가리고 결과 창을 띄운다.
 // 문구는 Planning/04_스토리.md 기준. 난이도는 늘, 웨이브 진척도 바는 실패했을 때만 보인다.
-// 버튼은 "다시하기"(같은 난이도로 씬 다시 불러오기)와 "홈 화면으로"(Title 씬).
+// 버튼은 "다시하기"(같은 난이도로 씬 다시 불러오기)와 "메인 화면으로"(Lobby 씬).
 // 이 오브젝트는 켜 둔 채 두고, 안의 window만 켜고 끈다. 창은 HudSetup이 깐다.
 public class ResultPanel : MonoBehaviour
 {
@@ -20,7 +20,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private TMP_Text recordText;
     [SerializeField] private Button retryButton;
     [SerializeField] private Button homeButton;
-    [SerializeField] private string homeScene = "Title";
+    [SerializeField] private string homeScene = "Lobby";
 
     private static readonly Color ClearColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
     private static readonly Color DefeatColor = new Color32(0xff, 0x8a, 0x7a, 0xff);
@@ -99,7 +99,7 @@ public class ResultPanel : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    // 홈 화면으로 돌아간다. 난이도는 기록 화면(RecordScreen)에서 다시 고른다.
+    // 메인화면(LobbyScreen)으로 돌아간다. 난이도는 거기서 다시 고른다.
     private void GoHome()
     {
         Time.timeScale = 1f;

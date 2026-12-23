@@ -14,8 +14,6 @@ using UnityEngine.UI;
 public static class TitleSetup
 {
     private const string ScenePath = "Assets/Scenes/Title.unity";
-    // Assets/Data/Stages의 난이도 파일 이름. 버튼은 이 순서로 왼쪽부터 놓는다.
-    private static readonly string[] DifficultyNames = { "Easy", "Normal", "Hard" };
     private const int StoryCutCount = 4;
     private const string FontPath = "Assets/Fonts/NotoSansKR-Regular SDF.asset";
 
@@ -27,24 +25,8 @@ public static class TitleSetup
         UiPrefabBuilder.Build();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-        Camera.main.backgroundColor = new Color(0.04f, 0.04f, 0.06f);
-
-        GameObject canvasObject = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(720, 1560);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-        RectTransform root = (RectTransform)canvasObject.transform;
-
-        // 배경: 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
-        Image background = Pic("Title/title_bg", root);
-        background.preserveAspect = false;
-        Stretch(background.rectTransform);
-        AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
-        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        if (background.sprite != null)
-            fitter.aspectRatio = background.sprite.rect.width / background.sprite.rect.height;
+        RectTransform root = NewCanvas();
+        AddBackground(root);
 
         // 로고·버튼은 안전 영역(노치·펀치홀·홈 바를 뺀 곳) 안에 둔다. 배경과 검은 화면은 화면 전체.
         // 노치가 있으면 로고는 그만큼 내려오고 버튼은 홈 바 위로 올라간다 (SafeArea).
@@ -59,35 +41,8 @@ public static class TitleSetup
         logoRect.sizeDelta = new Vector2(290, 236);
         logoRect.anchoredPosition = new Vector2(0, -36);
 
-        // 시작 버튼: 아래 어두운 땅 위. 누르면 같은 줄에 난이도 버튼 3개가 나온다 (TitleScreen).
+        // 시작 버튼: 아래 어두운 땅 위. 누르면 메인화면으로 간다 (LobbySetup).
         RectTransform start = StoneButton("Button_Start", safe, new Vector2(400, 112), new Vector2(0, 150), "게임 시작");
-
-        RectTransform difficultyGroup = NewRect("DifficultyButtons", safe);
-        DifficultyData[] difficulties = DifficultyNames
-            .Select(n => AssetDatabase.LoadAssetAtPath<DifficultyData>("Assets/Data/Stages/" + n + ".asset"))
-            .ToArray();
-        Button[] difficultyButtons = new Button[difficulties.Length];
-        for (int i = 0; i < difficulties.Length; i++)
-        {
-            DifficultyData data = difficulties[i];
-            if (data == null)
-                Debug.LogWarning("난이도 데이터 없음: " + DifficultyNames[i]);
-            string label = data != null
-                ? $"{data.displayName}\n<size=20><color=#d9c7a8>{data.maxStage} 스테이지</color></size>"
-                : DifficultyNames[i];
-            RectTransform button = StoneButton("Button_" + DifficultyNames[i], difficultyGroup,
-                new Vector2(210, 112), new Vector2((i - 1) * 225, 150), label);
-            button.GetComponentInChildren<TMP_Text>().lineSpacing = -20f;
-            difficultyButtons[i] = button.GetComponent<Button>();
-        }
-        difficultyGroup.gameObject.SetActive(false);
-
-        // 일반 메시지 (미완성 난이도를 누르면): 화면 위쪽, 로고 아래. 게임 중 메시지와 같은 GameMessage.
-        RectTransform message = NewRect("Message", safe);
-        Stretch(message);
-        SerializedObject messageSo = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
-        messageSo.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        messageSo.ApplyModifiedPropertiesWithoutUndo();
 
         // 설정 버튼: 안전 영역 오른쪽 위 (게임 중 메뉴 버튼과 같은 100 높이, 오른쪽 13·위 10 띄움)
         RectTransform settingsButton = Instantiate("Button_Settings", safe);
@@ -99,18 +54,11 @@ public static class TitleSetup
         StoryParts story = BuildStory(root);
 
         // 처음엔 검은 화면에서 밝아진다 (TitleScreen)
-        Image black = NewImage("Fade", root);
-        Stretch(black.rectTransform);
-        black.color = Color.black;
-        CanvasGroup fade = black.gameObject.AddComponent<CanvasGroup>();
-        fade.alpha = 1f;
+        CanvasGroup fade = AddFade(root);
 
-        TitleScreen screen = canvasObject.AddComponent<TitleScreen>();
+        TitleScreen screen = root.gameObject.AddComponent<TitleScreen>();
         SerializedObject so = new SerializedObject(screen);
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
-        so.FindProperty("difficultyGroup").objectReferenceValue = difficultyGroup.gameObject;
-        SetArray(so.FindProperty("difficultyButtons"), difficultyButtons);
-        SetArray(so.FindProperty("difficulties"), difficulties);
         so.FindProperty("fade").objectReferenceValue = fade;
         so.FindProperty("storyPanel").objectReferenceValue = story.panel;
         so.FindProperty("storyCut").objectReferenceValue = story.cut;
@@ -127,8 +75,54 @@ public static class TitleSetup
         so.ApplyModifiedPropertiesWithoutUndo();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
-        AddToBuildFirst(ScenePath);
+        AddToBuild(ScenePath, 0); // 게임을 켜면 홈 화면부터
         Debug.Log($"타이틀 씬을 {ScenePath}에 만들었습니다.");
+    }
+
+    // 720×1560 기준 캔버스와 어두운 카메라 배경. 메인화면(LobbySetup)도 같이 쓴다.
+    internal static RectTransform NewCanvas()
+    {
+        Camera.main.backgroundColor = new Color(0.04f, 0.04f, 0.06f);
+
+        GameObject canvasObject = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(720, 1560);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        return (RectTransform)canvasObject.transform;
+    }
+
+    // 배경: 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
+    private static void AddBackground(RectTransform root)
+    {
+        Image background = Pic("Title/title_bg", root);
+        background.preserveAspect = false;
+        Stretch(background.rectTransform);
+        AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        if (background.sprite != null)
+            fitter.aspectRatio = background.sprite.rect.width / background.sprite.rect.height;
+    }
+
+    // 일반 메시지 자리: 게임 중 메시지와 같은 GameMessage.
+    internal static void AddMessage(RectTransform safe)
+    {
+        RectTransform message = NewRect("Message", safe);
+        SerializedObject so = new SerializedObject(message.gameObject.AddComponent<GameMessage>());
+        so.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 맨 위를 덮는 검은 판. 처음엔 다 가린 채로 두고 화면 스크립트가 밝힌다.
+    internal static CanvasGroup AddFade(RectTransform root)
+    {
+        Image black = NewImage("Fade", root);
+        Stretch(black.rectTransform);
+        black.color = Color.black;
+        CanvasGroup fade = black.gameObject.AddComponent<CanvasGroup>();
+        fade.alpha = 1f;
+        return fade;
     }
 
     private struct SettingsParts
@@ -194,14 +188,14 @@ public static class TitleSetup
         return parts;
     }
 
-    private static RectTransform Instantiate(string prefab, RectTransform parent)
+    internal static RectTransform Instantiate(string prefab, RectTransform parent)
     {
         GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/" + prefab + ".prefab");
         return (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(asset, parent)).transform;
     }
 
     // corner 모서리에 붙이고, 그 모서리 기준으로 offset만큼 띄운다.
-    private static void Anchor(RectTransform rt, Vector2 corner, Vector2 offset)
+    internal static void Anchor(RectTransform rt, Vector2 corner, Vector2 offset)
     {
         rt.anchorMin = corner;
         rt.anchorMax = corner;
@@ -209,7 +203,7 @@ public static class TitleSetup
         rt.anchoredPosition = offset;
     }
 
-    private static void FitHeight(RectTransform rt, float height)
+    internal static void FitHeight(RectTransform rt, float height)
     {
         Vector2 size = rt.sizeDelta;
         rt.sizeDelta = new Vector2(size.x * height / size.y, height);
@@ -310,7 +304,7 @@ public static class TitleSetup
         return parts;
     }
 
-    private static TMP_Text NewText(string name, RectTransform parent, float size, Color color)
+    internal static TMP_Text NewText(string name, RectTransform parent, float size, Color color)
     {
         TextMeshProUGUI text = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         text.transform.SetParent(parent, false);
@@ -322,16 +316,16 @@ public static class TitleSetup
         return text;
     }
 
-    // 빌드 목록 맨 앞에 둔다 (게임을 켜면 홈 화면부터).
-    private static void AddToBuildFirst(string path)
+    // 빌드 목록의 index번째에 둔다 (0이 게임을 켤 때 나오는 씬).
+    internal static void AddToBuild(string path, int index)
     {
         List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.Where(s => s.path != path).ToList();
-        scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+        scenes.Insert(Mathf.Min(index, scenes.Count), new EditorBuildSettingsScene(path, true));
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 
     // Button_Stone 프리팹을 놓고 크기·자리·글자를 바꾼다.
-    private static RectTransform StoneButton(string name, RectTransform parent, Vector2 size, Vector2 position, string label)
+    internal static RectTransform StoneButton(string name, RectTransform parent, Vector2 size, Vector2 position, string label)
     {
         RectTransform button = (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(
             AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/Button_Stone.prefab"), parent)).transform;
@@ -347,7 +341,7 @@ public static class TitleSetup
         return button;
     }
 
-    private static void SetArray(SerializedProperty property, Object[] values)
+    internal static void SetArray(SerializedProperty property, Object[] values)
     {
         property.arraySize = values.Length;
         for (int i = 0; i < values.Length; i++)
@@ -355,7 +349,7 @@ public static class TitleSetup
     }
 
     // Art/Sprites 기준 경로의 그림. 크기·자리는 부른 쪽이 정한다.
-    private static Image Pic(string path, RectTransform parent)
+    internal static Image Pic(string path, RectTransform parent)
     {
         Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Sprites/" + path + ".png");
         if (sprite == null)
@@ -366,7 +360,7 @@ public static class TitleSetup
         return image;
     }
 
-    private static Image NewImage(string name, RectTransform parent)
+    internal static Image NewImage(string name, RectTransform parent)
     {
         Image image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
         image.transform.SetParent(parent, false);
@@ -374,7 +368,7 @@ public static class TitleSetup
         return image;
     }
 
-    private static RectTransform NewRect(string name, RectTransform parent)
+    internal static RectTransform NewRect(string name, RectTransform parent)
     {
         RectTransform rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
         rt.SetParent(parent, false);
@@ -382,7 +376,7 @@ public static class TitleSetup
         return rt;
     }
 
-    private static void Stretch(RectTransform rt)
+    internal static void Stretch(RectTransform rt)
     {
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;

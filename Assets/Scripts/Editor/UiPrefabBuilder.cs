@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Art/Sprites/UI 스프라이트로 공통 UI 프리팹을 만든다 (Prefabs/UI). HUD 배치·타이틀 씬 만들기가 실행할 때마다 다시 만들어 덮어쓴다.
+// Art/Sprites/UI 스프라이트로 공통 UI 프리팹을 만든다 (Prefabs/UI). HUD 배치·타이틀 씬 만들기·메인화면 씬 만들기가 실행할 때마다 다시 만들어 덮어쓴다.
 public static class UiPrefabBuilder
 {
     private const string SpriteDir = "Assets/Art/Sprites/UI/";

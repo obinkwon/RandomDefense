@@ -32,14 +32,6 @@ p{margin:0;line-height:1.6}
 .stone:focus-visible{outline:4px solid #ffe2a8;outline-offset:4px}
 .n9{position:absolute;inset:0;box-sizing:border-box;border:41.6px solid transparent;border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 41.6px round;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
 .lbl{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.15;color:#f3e6d0;font-size:34px;font-weight:700;text-shadow:3px 3px 0 #1d140d}
-.diff{display:none}
-.diff .note{font-size:20px;color:#d9c7a8;text-shadow:2px 2px 0 #1d140d}
-.diff.locked{opacity:.5}
-/* 안내 글자: 난이도 버튼 위, 아래에서 250 (게임 중 토스트와 같은 모양) */
-.toast{position:absolute;left:20px;width:680px;top:1280px;height:60px;line-height:60px;text-align:center;font-size:29px;font-weight:700;color:#f3e6d0;text-shadow:2px 2px 0 #1d140d,-2px 2px 0 #1d140d,2px -2px 0 #1d140d,-2px -2px 0 #1d140d;pointer-events:none;visibility:hidden}
-.toast.on{visibility:visible}
-.pick .start{display:none}
-.pick .diff{display:flex}
 
 /* 설정 버튼: 오른쪽 위 100×100, 오른쪽 13·위 10 (게임 중 메뉴 버튼과 같은 그림) */
 .gear{position:absolute;right:13px;top:10px;width:100px;height:100px;padding:0;border:0;background:none;cursor:pointer}
@@ -86,21 +78,17 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 홈 화면 (Title 씬, 세로형)</p>
 <h1>홈 화면 미리보기</h1>
-<p class="muted">배경 일러스트를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 <b>게임 시작</b> 버튼을 둬요. 처음엔 검은 화면에서 밝아지고, 게임 시작을 누르면 같은 줄에 난이도 버튼 3개가 나와요. 지금은 <b>쉬움</b>만 열려 있고, 보통·어려움은 흐리게 보이며 누르면 미완성 안내가 2초 떠요. 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열리고, <b>스토리 다시 보기</b>를 누르면 오프닝 스토리를 다시 틀어요 (미리보기는 스토리 보드로 넘어가요). 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
+<p class="muted">배경 일러스트를 화면에 꽉 채우고, 위에 로고, 아래 어두운 땅 위에 <b>게임 시작</b> 버튼을 둬요. 처음엔 검은 화면에서 밝아지고, 게임 시작을 누르면 <a href="lobby-preview.html">메인화면</a>으로 넘어가요. 모드와 난이도는 거기서 골라요. 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열리고, <b>스토리 다시 보기</b>를 누르면 오프닝 스토리를 다시 틀어요 (미리보기는 스토리 보드로 넘어가요). 게임은 <code>Editor/TitleSetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요.</p>
 </header>
 
 <div class="controls">
-  <button type="button" id="restart">처음부터 (검은 화면에서 밝아지기)</button>
-  <button type="button" id="back">게임 시작 버튼으로 돌아가기</button>
-</div>
+  <button type="button" id="restart">처음부터 (검은 화면에서 밝아지기)</button></div>
 
 <div class="frame" id="frame">
   <div class="screen" id="screen">
     <img class="bg" src="assets/title/title_bg.png?v=1" alt="">
     <img class="logo" src="assets/title/title_logo.png?v=1" alt="랜덤 직업 디펜스 로고">
-    <div id="buttons"></div>
-    <div class="toast" id="toast" role="status"></div>
-    <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
+    <div id="buttons"></div>    <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
     <div class="set" id="set" role="dialog" aria-label="설정">
       <button type="button" class="dimbtn" id="setDim" aria-label="설정 닫기"></button>
       <div class="setp">
@@ -125,7 +113,7 @@ p{margin:0;line-height:1.6}
   var buttons = document.getElementById('buttons');
 
   // x: 가운데 기준, y: 화면 아래에서 버튼 가운데까지
-  function stone(cls, x, y, w, h, label, note, onClick) {
+  function stone(cls, x, y, w, h, label, onClick) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'stone ' + cls;
@@ -133,38 +121,17 @@ p{margin:0;line-height:1.6}
     b.style.height = h + 'px';
     b.style.left = (W / 2 + x - w / 2) + 'px';
     b.style.top = (H - y - h / 2) + 'px';
-    b.innerHTML = '<div class="n9" aria-hidden="true"></div><span class="lbl">' + label + (note ? '<span class="note">' + note + '</span>' : '') + '</span>';
+    b.innerHTML = '<div class="n9" aria-hidden="true"></div><span class="lbl">' + label + '</span>';
     b.addEventListener('click', onClick);
     buttons.appendChild(b);
     return b;
   }
 
-  // 처음: 게임 시작 (400×112, 아래에서 150). 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15).
-  stone('start', 0, 150, 400, 112, '게임 시작', null, function () { setPick(true); });
-  var DIFF = [
-    { name: '쉬움', note: '30 스테이지', ready: true },
-    { name: '보통', note: '40 스테이지' },
-    { name: '어려움', note: '50 스테이지' }
-  ];
-  DIFF.forEach(function (d, i) {
-    stone('diff' + (d.ready ? '' : ' locked'), (i - 1) * 225, 150, 210, 112, d.name, d.note, function () {
-      if (d.ready) go(d.name);
-      else showToast(d.name + ' 난이도는 아직 미완성입니다');
-    });
+  // 게임 시작 (400×112, 아래에서 150). 누르면 메인화면으로.
+  stone('start', 0, 150, 400, 112, '게임 시작', function () {
+    fadeText.textContent = '';
+    fadeTo(1, function () { location.href = 'lobby-preview.html'; });
   });
-
-  // 안내 글자 (TitleScreen: 2초)
-  var toast = document.getElementById('toast');
-  var toastTimer = 0;
-  function hideToast() { clearTimeout(toastTimer); toast.classList.remove('on'); }
-  function showToast(message) {
-    hideToast();
-    toast.textContent = message;
-    toast.classList.add('on');
-    toastTimer = setTimeout(hideToast, 2000);
-  }
-
-  function setPick(on) { hideToast(); screen.classList.toggle('pick', on); }
 
   // ---- 검은 화면 페이드 (TitleScreen: 0.8초) ----
   var fade = document.getElementById('fade');
@@ -186,14 +153,8 @@ p{margin:0;line-height:1.6}
     anim = requestAnimationFrame(step);
   }
 
-  function go(name) {
-    fadeText.textContent = '';
-    fadeTo(1, function () { fadeText.textContent = name + ' 난이도로 게임 시작 (미리보기는 여기까지)'; });
-  }
-
   function restart() {
     setOpen(false);
-    setPick(false);
     fadeText.textContent = '';
     fade.style.opacity = '1';
     fadeTo(0);
@@ -226,11 +187,6 @@ p{margin:0;line-height:1.6}
   });
 
   document.getElementById('restart').addEventListener('click', restart);
-  document.getElementById('back').addEventListener('click', function () {
-    setPick(false);
-    fadeText.textContent = '';
-    fadeTo(0);
-  });
 
   var frame = document.getElementById('frame');
   function fit() { screen.style.transform = 'scale(' + (frame.clientWidth / W) + ')'; }
