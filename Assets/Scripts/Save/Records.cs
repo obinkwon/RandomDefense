@@ -130,6 +130,12 @@ public static class Records
         }
     }
 
+    // 업적 id의 칭호. 멀티에서 다른 사람의 칭호를 보여 줄 때 쓴다. 없거나 모르는 id면 빈 글자.
+    public static string TitleOf(string id)
+    {
+        return System.Array.Find(Achievements, a => a.id == id)?.title ?? "";
+    }
+
     // null이면 칭호를 뗀다.
     public static void SetTitle(Achievement achievement)
     {

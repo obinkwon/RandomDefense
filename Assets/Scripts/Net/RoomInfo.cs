@@ -43,6 +43,7 @@ public class RoomPlayer
 
     [JsonProperty("id")] public int Id;
     [JsonProperty("nickname")] public string Nickname;
+    [JsonProperty("title")] public string Title;           // 고른 칭호의 업적 id (Records.TitleOf). 없으면 빈 값
     [JsonProperty("ready")] public bool Ready;             // 호스트는 늘 false
     [JsonProperty("kickAfterMs")] public long KickAfterMs; // 강퇴할 수 있을 때까지. 받은 때(RoomClient.RoomTime)부터 직접 줄인다
     [JsonProperty("connected")] public bool Connected;

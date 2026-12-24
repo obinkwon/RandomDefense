@@ -25,7 +25,7 @@ public static class ServerError
         "cannot_watch" => "지금은 관전할 수 없는 사람입니다",
         "bad_result" => "아직 클리어할 수 없습니다",
         "too_many_requests" => "잠시 뒤 다시 시도해 주세요",
-        "server_busy" => "지금은 방을 만들 수 없습니다. 잠시 뒤 다시 시도해 주세요",
+        "server_busy" => "지금은 방을 만들 수 없습니다",
         "unsupported_version" => "앱을 업데이트해 주세요",
         _ => "문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요"
     };

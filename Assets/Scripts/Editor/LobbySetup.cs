@@ -9,6 +9,7 @@ using UnityEngine.UI;
 // 세로형 (기준 720×1560 = Design/Preview/lobby-preview.html × 1.6). 그리는 도구는 TitleSetup과 같이 쓴다.
 // 위: 닉네임·칭호 칸, 설정(톱니), 소환문 위에 모드 변경. 왼쪽 천막 아래에 둥근 메뉴 3개, 아래 가운데에 게임 시작.
 // 그 위에 설정 창(TitleSetup.BuildSettings), 모드 창, 업적 창, 기록 창, 닉네임 창 (처음엔 꺼 둔다).
+// 멀티(MultiLobby)의 버튼 2개, 대기방, 코드 입력 창, 들어가는 중 창도 만든다 (Design/Preview/multi-lobby-preview.html, 게임 크기 그대로).
 public static class LobbySetup
 {
     private const string ScenePath = "Assets/Scenes/Lobby.unity";
@@ -58,21 +59,23 @@ public static class LobbySetup
 
         RectTransform safe = TitleSetup.NewRect("SafeArea", root);
         safe.gameObject.AddComponent<SafeArea>();
+        RectTransform menu = TitleSetup.NewRect("Menu", safe); // 대기방이 뜨면 통째로 숨긴다
 
         SerializedObject so = new SerializedObject(root.gameObject.AddComponent<LobbyScreen>());
         TitleSetup.SetArray(so.FindProperty("difficulties"), difficulties);
         so.FindProperty("difficultyOutside").objectReferenceValue = outsideButton;
         so.FindProperty("background").objectReferenceValue = motion;
 
-        background.FindProperty("gateButton").objectReferenceValue = BuildTop(so, safe);
+        background.FindProperty("gateButton").objectReferenceValue = BuildTop(so, menu);
         background.ApplyModifiedPropertiesWithoutUndo();
-        BuildStart(so, safe, difficulties);
-        BuildSideMenu(so, safe);
-        BuildSettings(so, safe, root);
+        BuildStart(so, menu, difficulties);
+        BuildSideMenu(so, menu);
+        BuildSettings(so, menu, root);
         BuildModeWindow(so, root);
         BuildAchievementWindow(so, root);
         BuildRecordWindow(so, root);
         BuildNicknameWindow(so, root);
+        BuildMulti(so, menu, safe, root, difficulties);
 
         // 안내 글자는 창보다 위에 떠야 해서 안전 영역을 하나 더 둔다.
         RectTransform messageArea = TitleSetup.NewRect("MessageArea", root);
@@ -426,6 +429,15 @@ public static class LobbySetup
         TopLine(hint.rectTransform, 116, 36, Pad);
         hint.text = $"한글·영문·숫자 {PlayerProfile.MinLength}~{PlayerProfile.MaxLength}자";
 
+        so.FindProperty("nicknameInput").objectReferenceValue = BuildInput(panel, 34, PlayerProfile.MaxLength, "닉네임");
+
+        RectTransform save = TitleSetup.StoneButton("Button_Save", panel, new Vector2(260, 90), new Vector2(0, 85), "저장");
+        so.FindProperty("nicknameSave").objectReferenceValue = save.GetComponent<Button>();
+    }
+
+    // 창 가운데 위쪽의 한 줄 입력 칸 (위에서 164, 520×84)
+    private static TMP_InputField BuildInput(RectTransform panel, float fontSize, int limit, string hint)
+    {
         GameObject field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
         field.name = "Input";
         field.transform.SetParent(panel, false);
@@ -433,9 +445,9 @@ public static class LobbySetup
         field.GetComponent<Image>().color = new Color32(0x1d, 0x14, 0x0d, 0xff);
 
         TMP_InputField input = field.GetComponent<TMP_InputField>();
-        input.fontAsset = hint.font;
-        input.pointSize = 34;
-        input.characterLimit = PlayerProfile.MaxLength;
+        input.fontAsset = panel.GetComponentInChildren<TMP_Text>(true).font;
+        input.pointSize = fontSize;
+        input.characterLimit = limit;
         input.richText = false;
         input.customCaretColor = true;
         input.caretColor = HeadColor;
@@ -443,49 +455,223 @@ public static class LobbySetup
         input.textComponent.color = TextColor;
         input.textComponent.alignment = TextAlignmentOptions.Center;
         TMP_Text placeholder = input.placeholder.GetComponent<TMP_Text>();
-        placeholder.text = "닉네임";
+        placeholder.text = hint;
         placeholder.color = new Color32(0x8a, 0x80, 0x72, 0xff);
         placeholder.fontStyle = FontStyles.Normal;
         placeholder.alignment = TextAlignmentOptions.Center;
-        so.FindProperty("nicknameInput").objectReferenceValue = input;
+        return input;
+    }
 
-        RectTransform save = TitleSetup.StoneButton("Button_Save", panel, new Vector2(260, 90), new Vector2(0, 85), "저장");
-        so.FindProperty("nicknameSave").objectReferenceValue = save.GetComponent<Button>();
+    // 멀티: 게임 시작 자리의 버튼 2개, 대기방, 코드 입력 창, 들어가는 중 창
+    private static void BuildMulti(SerializedObject lobby, RectTransform menu, RectTransform safe, RectTransform root, DifficultyData[] difficulties)
+    {
+        MultiLobby multi = root.gameObject.AddComponent<MultiLobby>();
+        SerializedObject so = new SerializedObject(multi);
+        lobby.FindProperty("multi").objectReferenceValue = multi;
+        so.FindProperty("menu").objectReferenceValue = menu.gameObject;
+        TitleSetup.SetArray(so.FindProperty("difficulties"), difficulties);
+
+        RectTransform group = TitleSetup.NewRect("MultiButtons", menu);
+        lobby.FindProperty("multiGroup").objectReferenceValue = group.gameObject;
+        lobby.FindProperty("createRoomButton").objectReferenceValue = RowButton("Button_CreateRoom", group, 322, -169, "방 만들기", 38);
+        so.FindProperty("codeButton").objectReferenceValue = RowButton("Button_Code", group, 322, 169, "코드 입력", 38);
+        group.gameObject.SetActive(false);
+
+        BuildRoom(so, safe);
+        BuildCodeWindow(so, root);
+        BuildWaitWindow(so, root); // 코드 입력 창 위에 뜬다
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // 게임 시작 버튼과 같은 줄의 돌 버튼 (높이 112). x는 화면 가운데에서 버튼 가운데까지.
+    private static Button RowButton(string name, RectTransform parent, float width, float x, string label, float fontSize)
+    {
+        RectTransform button = TitleSetup.StoneButton(name, parent, new Vector2(width, 112), new Vector2(x, 200), label);
+        button.GetComponentInChildren<TMP_Text>().fontSize = fontSize;
+        return button.GetComponent<Button>();
+    }
+
+    // 대기방: 위에 난이도·방 코드·지금 상태와 복사, 아래에 참가자 4칸, 맨 아래 나가기와 게임 시작(준비).
+    private static void BuildRoom(SerializedObject so, RectTransform safe)
+    {
+        RectTransform room = TitleSetup.NewRect("Room", safe);
+        so.FindProperty("room").objectReferenceValue = room.gameObject;
+
+        RectTransform box = Frame("CodeBox", room, 3.2f).rectTransform;
+        box.sizeDelta = new Vector2(694, 222);
+        TitleSetup.Anchor(box, new Vector2(0.5f, 1), new Vector2(0, -Side));
+
+        TMP_Text difficulty = BoxLine("Difficulty", box, 26, 36, 24, TextColor);
+        so.FindProperty("roomDifficulty").objectReferenceValue = difficulty;
+        TMP_Text code = BoxLine("Code", box, 62, 88, 72, HeadColor);
+        code.characterSpacing = 11; // 글자 사이 8
+        Outlined(code);
+        so.FindProperty("roomCode").objectReferenceValue = code;
+        TMP_Text status = BoxLine("Status", box, 152, 40, 26, TextColor);
+        status.fontStyle = FontStyles.Bold;
+        so.FindProperty("roomStatus").objectReferenceValue = status;
+
+        RectTransform copy = LowButton("Button_Copy", box, new Vector2(140, 80), "복사", 28);
+        TitleSetup.Anchor(copy, new Vector2(1, 1), new Vector2(-Pad, -64));
+        so.FindProperty("copyButton").objectReferenceValue = copy.GetComponent<Button>();
+
+        // 참가자 4칸 (694×118, 간격 8). 맨 아래 칸이 버튼 줄 위 14에 온다.
+        const int count = 4;
+        SerializedProperty seats = so.FindProperty("seats");
+        seats.arraySize = count;
+        for (int i = 0; i < count; i++)
+            BuildSeat(seats.GetArrayElementAtIndex(i), room, "Seat" + (i + 1), 270 + (count - 1 - i) * 126);
+
+        so.FindProperty("leaveButton").objectReferenceValue = RowButton("Button_Leave", room, 210, -225, "나가기", 34);
+        Button main = RowButton("Button_Main", room, 435, 112.5f, "준비", 40);
+        so.FindProperty("mainButton").objectReferenceValue = main;
+        so.FindProperty("mainGroup").objectReferenceValue = main.gameObject.AddComponent<CanvasGroup>();
+        so.FindProperty("mainLabel").objectReferenceValue = main.GetComponentInChildren<TMP_Text>();
+        room.gameObject.SetActive(false);
+    }
+
+    // 대기방 위쪽 칸의 왼쪽 정렬 한 줄
+    private static TMP_Text BoxLine(string name, RectTransform box, float top, float height, float fontSize, Color color)
+    {
+        TMP_Text text = TitleSetup.NewText(name, box, fontSize, color);
+        TopLine(text.rectTransform, top, height, Pad);
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        return text;
+    }
+
+    // 이름·상태의 오른쪽 자리는 호스트인지에 따라 MultiLobby가 바꾼다. 내 칸은 이름을 올리고 밑에 "나"를 보인다.
+    private static void BuildSeat(SerializedProperty seat, RectTransform room, string name, float bottom)
+    {
+        RectTransform card = Frame(name, room, 1.6f).rectTransform;
+        card.sizeDelta = new Vector2(694, 118);
+        TitleSetup.Anchor(card, new Vector2(0.5f, 0), new Vector2(0, bottom));
+        seat.FindPropertyRelative("group").objectReferenceValue = card.gameObject.AddComponent<CanvasGroup>();
+
+        TMP_Text line = TitleSetup.NewText("Name", card, 28, TextColor);
+        RectTransform lineRect = line.rectTransform;
+        lineRect.anchorMin = new Vector2(0, 0.5f);
+        lineRect.anchorMax = new Vector2(1, 0.5f);
+        lineRect.pivot = new Vector2(0, 0.5f);
+        lineRect.offsetMin = new Vector2(28, -20);
+        lineRect.offsetMax = new Vector2(-150, 20);
+        line.alignment = TextAlignmentOptions.MidlineLeft;
+        line.textWrappingMode = TextWrappingModes.NoWrap;
+        line.overflowMode = TextOverflowModes.Ellipsis;
+        seat.FindPropertyRelative("nameLine").objectReferenceValue = line;
+
+        TMP_Text me = TitleSetup.NewText("Me", card, 22, SubColor);
+        me.rectTransform.sizeDelta = new Vector2(60, 30);
+        TitleSetup.Anchor(me.rectTransform, new Vector2(0, 0.5f), new Vector2(28, -20));
+        me.alignment = TextAlignmentOptions.MidlineLeft;
+        me.text = "나";
+        seat.FindPropertyRelative("meMark").objectReferenceValue = me.gameObject;
+
+        TMP_Text state = TitleSetup.NewText("State", card, 24, TextColor);
+        state.rectTransform.sizeDelta = new Vector2(115, 40);
+        TitleSetup.Anchor(state.rectTransform, new Vector2(1, 0.5f), new Vector2(-32, 0));
+        state.alignment = TextAlignmentOptions.MidlineRight;
+        state.fontStyle = FontStyles.Bold;
+        state.textWrappingMode = TextWrappingModes.NoWrap;
+        seat.FindPropertyRelative("state").objectReferenceValue = state;
+
+        RectTransform kick = LowButton("Button_Kick", card, new Vector2(100, 80), "강퇴", 26);
+        TitleSetup.Anchor(kick, new Vector2(1, 0.5f), new Vector2(-26, 0));
+        seat.FindPropertyRelative("kick").objectReferenceValue = kick.GetComponent<Button>();
+    }
+
+    // 높이가 낮은 돌 버튼: 모드 변경처럼 테두리를 한 칸 2.4로 줄인다.
+    private static RectTransform LowButton(string name, RectTransform parent, Vector2 size, string label, float fontSize)
+    {
+        RectTransform button = TitleSetup.StoneButton(name, parent, size, Vector2.zero, label);
+        button.GetComponent<Image>().pixelsPerUnitMultiplier = 1f / 2.4f;
+        button.GetComponentInChildren<TMP_Text>().fontSize = fontSize;
+        return button;
+    }
+
+    // 화면 가운데에 두고, 휴대폰 키보드가 올라오면 MultiLobby가 위로 올린다.
+    private static void BuildCodeWindow(SerializedObject so, RectTransform root)
+    {
+        RectTransform panel = BuildWindow(so, "codeWindow", root, "코드 입력", new Vector2(640, 410));
+        so.FindProperty("codePanel").objectReferenceValue = panel;
+
+        TMP_Text hint = TitleSetup.NewText("Hint", panel, 22, SubColor);
+        TopLine(hint.rectTransform, 116, 36, Pad);
+        hint.text = "친구에게 받은 방 코드 6자리";
+
+        TMP_InputField input = BuildInput(panel, 44, 6, "");
+        input.keyboardType = TouchScreenKeyboardType.ASCIICapable;
+        input.textComponent.fontStyle = FontStyles.Bold;
+        input.textComponent.characterSpacing = 18; // 글자 사이 8
+        so.FindProperty("codeInput").objectReferenceValue = input;
+
+        RectTransform enter = TitleSetup.StoneButton("Button_Enter", panel, new Vector2(260, 90), new Vector2(0, 85), "들어가기");
+        so.FindProperty("codeEnter").objectReferenceValue = enter.GetComponent<Button>();
+    }
+
+    // 서버를 기다리는 동안 뒤를 막는다. 막을 눌러도 닫히지 않고 취소로만 그만둔다.
+    private static void BuildWaitWindow(SerializedObject so, RectTransform root)
+    {
+        RectTransform panel = BuildPanel("waitWindow", root, new Vector2(520, 270), out _);
+        so.FindProperty("waitWindow").objectReferenceValue = panel.parent.gameObject;
+
+        TMP_Text text = TitleSetup.NewText("Text", panel, 32, TextColor);
+        TopLine(text.rectTransform, 64, 48, Pad);
+        text.fontStyle = FontStyles.Bold;
+        so.FindProperty("waitText").objectReferenceValue = text;
+
+        RectTransform cancel = TitleSetup.StoneButton("Button_Cancel", panel, new Vector2(260, 90), new Vector2(0, 89), "취소");
+        so.FindProperty("waitCancel").objectReferenceValue = cancel.GetComponent<Button>();
+        panel.parent.gameObject.SetActive(false);
     }
 
     // 어두운 막(누르면 닫힘) + 가운데 액자 + 제목 + 오른쪽 위 닫기. 돌려주는 것은 액자.
     private static RectTransform BuildWindow(SerializedObject so, string field, RectTransform root, string title, Vector2 size)
     {
-        RectTransform window = TitleSetup.NewRect(field, root);
-        // 막은 액자와 형제로 둔다. 액자의 부모에 버튼을 달면 창을 눌러도 닫혀 버린다.
-        Image dim = TitleSetup.NewImage("Dim", window);
-        TitleSetup.Stretch(dim.rectTransform);
-        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
-        dim.raycastTarget = true;
+        RectTransform panel = BuildPanel(field, root, size, out Image dim);
         Button overlay = dim.gameObject.AddComponent<Button>();
         overlay.targetGraphic = dim;
         overlay.transition = Selectable.Transition.None;
 
-        RectTransform panel = Frame("Panel", window, 3.2f).rectTransform;
-        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
-        panel.sizeDelta = size;
-
         TMP_Text text = TitleSetup.NewText("Title", panel, 44, HeadColor);
         TopLine(text.rectTransform, 40, 70, 120);
         text.text = title;
-        text.fontStyle = FontStyles.Bold;
-        text.outlineWidth = 0.2f;
-        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        Outlined(text);
 
         RectTransform close = TitleSetup.Instantiate("Button_Close", panel);
         TitleSetup.FitHeight(close, 77);
         TitleSetup.Anchor(close, new Vector2(1, 1), new Vector2(-36, -36));
 
         SerializedProperty property = so.FindProperty(field);
-        property.FindPropertyRelative("root").objectReferenceValue = window.gameObject;
+        property.FindPropertyRelative("root").objectReferenceValue = panel.parent.gameObject;
         property.FindPropertyRelative("overlay").objectReferenceValue = overlay;
         property.FindPropertyRelative("close").objectReferenceValue = close.GetComponent<Button>();
-        window.gameObject.SetActive(false);
+        panel.parent.gameObject.SetActive(false);
+        return panel;
+    }
+
+    // 굵은 글씨에 짙은 갈색 외곽선
+    private static void Outlined(TMP_Text text)
+    {
+        text.fontStyle = FontStyles.Bold;
+        text.outlineWidth = 0.2f;
+        text.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+    }
+
+    // 어두운 막과 가운데 액자만 있는 창. 돌려주는 것은 액자이고, 부모가 창 전체다.
+    // 켜진 채로 돌려준다. 꺼진 글자에는 외곽선을 넣을 수 없어서, 다 만든 뒤에 부른 쪽이 끈다.
+    private static RectTransform BuildPanel(string name, RectTransform root, Vector2 size, out Image dim)
+    {
+        RectTransform window = TitleSetup.NewRect(name, root);
+        // 막은 액자와 형제로 둔다. 액자의 부모에 버튼을 달면 창을 눌러도 닫혀 버린다.
+        dim = TitleSetup.NewImage("Dim", window);
+        TitleSetup.Stretch(dim.rectTransform);
+        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        dim.raycastTarget = true;
+
+        RectTransform panel = Frame("Panel", window, 3.2f).rectTransform;
+        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.sizeDelta = size;
         return panel;
     }
 

@@ -66,7 +66,7 @@ p{margin:0;line-height:1.6}
 .side .ic{position:absolute;left:26px;top:26px;width:48px;height:48px;image-rendering:pixelated}
 .side span,.line{font-weight:700;-webkit-text-stroke:5px #1d140d;paint-order:stroke fill}
 .side span{position:absolute;left:50%;top:102px;transform:translateX(-50%);line-height:30px;font-size:22px;color:#fff4dc;white-space:nowrap}
-/* 큰 버튼 줄 위 12: 메인화면은 모드 이름, 대기방은 지금 상태 */
+/* 큰 버튼 줄 위 12: 모드 이름 */
 .line{position:absolute;left:0;right:0;bottom:calc(268px + var(--b));line-height:44px;text-align:center;font-size:28px;pointer-events:none}
 .line.mode{font-size:34px;color:#f2c230;-webkit-text-stroke-width:6px}
 
@@ -74,16 +74,21 @@ p{margin:0;line-height:1.6}
 #room{display:none}
 .inroom #menu{display:none}
 .inroom #room{display:block}
-.codebox{position:absolute;left:13px;top:calc(13px + var(--n));width:694px;height:180px}
+.codebox{position:absolute;left:13px;top:calc(13px + var(--n));width:694px;height:222px}
 .codebox .top{position:absolute;left:36px;top:26px;line-height:36px;font-size:24px}
-.codebox .code{position:absolute;left:36px;top:66px;line-height:88px;font-size:72px;font-weight:700;letter-spacing:8px;color:#ffe2a8;text-shadow:3px 3px 0 #1d140d}
-/* 참가자 4칸: 694×118, 간격 8. 맨 아래 칸이 상태 글 위 14에 온다 */
-.seats{position:absolute;left:13px;width:694px;bottom:calc(326px + var(--b))}
+.codebox .status{position:absolute;left:36px;right:36px;top:152px;line-height:40px;font-size:26px;font-weight:700;white-space:nowrap}
+.codebox .code{position:absolute;left:36px;top:62px;line-height:88px;font-size:72px;font-weight:700;letter-spacing:8px;color:#ffe2a8;text-shadow:3px 3px 0 #1d140d}
+/* 참가자 4칸: 694×118, 간격 8. 맨 아래 칸이 큰 버튼 줄 위 14에 온다 */
+.seats{position:absolute;left:13px;width:694px;bottom:calc(270px + var(--b))}
 .seat{position:relative;height:118px;margin-top:8px}
-.seat .who{position:absolute;left:32px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:22px;line-height:1.4}
-.seat .who b{font-size:32px}
-.seat .state{position:absolute;right:32px;top:0;line-height:118px;font-size:28px;font-weight:700}
-.host .seat .state{right:166px}
+.seat .who{position:absolute;left:28px;right:150px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:22px;line-height:1.4}
+/* 이름과 칭호는 한 줄. 자리가 모자라면 칭호만 줄인다 */
+.seat .nm{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.seat .nm b{flex:none;font-size:28px}
+.seat .nm span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+.host .seat .who{right:257px}
+.seat .state{position:absolute;right:32px;top:0;line-height:118px;font-size:24px;font-weight:700}
+.host .seat .state{right:142px}
 .seat.me .who b{color:#ffe2a8}
 .seat.empty{opacity:.5}
 .seat.empty .who{font-size:28px}
@@ -157,12 +162,11 @@ p{margin:0;line-height:1.6}
     </div>
 
     <div id="room">
-      <div class="codebox" id="codebox"><div class="fp"></div><div class="top" id="roomInfo"></div><div class="code" id="code"></div></div>
+      <div class="codebox" id="codebox"><div class="fp"></div><div class="top" id="roomInfo"></div><div class="code" id="code"></div><div class="status" id="status" role="status"></div></div>
       <div class="seats" id="seats"></div>
-      <div class="line" id="status" role="status"></div>
     </div>
 
-    <div class="win" id="codeWindow"><div class="dim"></div><div class="panel" style="width:640px;height:410px;top:530px"><div class="fp"></div><h2>코드 입력</h2><div class="hint sub">친구에게 받은 방 코드 6자리</div><input id="input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드"></div></div>
+    <div class="win" id="codeWindow"><div class="dim"></div><div class="panel" style="width:640px;height:410px"><div class="fp"></div><h2>코드 입력</h2><div class="hint sub">친구에게 받은 방 코드 6자리</div><input id="input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드"></div></div>
     <div class="win" id="waitWindow"><div class="dim"></div><div class="panel" style="width:520px;height:270px"><div class="fp"></div><div class="wait" id="waitText"></div></div></div>
 
     <div class="info" id="info" role="status"></div>
@@ -180,6 +184,8 @@ p{margin:0;line-height:1.6}
     { name: '어려움', max: 50, ready: false }
   ];
   var OTHERS = ['마검사', '소환술사', '궁수대장', '탑지기'];  // '소환술사'는 나와 겹쳐서 #번호가 붙는다
+  // 칭호 (게임: Records.Achievements의 title). 없는 사람은 이름만 나온다
+  var TITLES = { '마검사': '숙련된 소환술사', '소환술사': '방어선의 수호자', '궁수대장': '', '탑지기': '문지기' };
   var KICK_AFTER = 10000, MAX = 4, ME = '소환술사';
   // 방: 서버가 보내는 방 정보와 같은 뜻. players는 들어온 순서
   var room = null;
@@ -315,7 +321,7 @@ p{margin:0;line-height:1.6}
     if (navigator.clipboard) navigator.clipboard.writeText(room.code).catch(function () {});
     say('방 코드를 복사했습니다');
   }).classList.add('low');
-  stone($('room'), ROW + 'width:210px;left:30px', 34, '나가기', function () { goMain(); }).classList.add('un');
+  stone($('room'), ROW + 'width:210px;left:30px', 34, '나가기', function () { goMain(); });
   var main = stone($('room'), ROW + 'width:435px;left:255px', 40, '', function () {
     if (!isHost()) { mine().ready = !mine().ready; render(); return; }
     if (room.players.length < 2) say('2명 이상이어야 시작할 수 있습니다');
@@ -331,7 +337,7 @@ p{margin:0;line-height:1.6}
     $('add').disabled = room.players.length >= MAX;
     $('ready').disabled = $('drop').disabled = room.players.length < 2;
     $('hostOut').disabled = isHost();
-    $('roomInfo').innerHTML = '<span class="sub">방 코드 · </span>' + room.diff.name + ' ' + room.diff.max + ' 웨이브';
+    $('roomInfo').innerHTML = '난이도 : ' + room.diff.name;
     $('code').textContent = room.code;
     $('seats').classList.toggle('host', isHost());
     $('seats').innerHTML = '';
@@ -354,10 +360,10 @@ p{margin:0;line-height:1.6}
     if (!p) { el.innerHTML = '<div class="fp thin"></div><div class="who sub">빈 자리</div>'; return; }
 
     var isRoomHost = p === host();
-    el.innerHTML = '<div class="fp thin"></div><div class="who"><b>' + nameOf(p) + '</b>' + (p.id === room.me ? '<span class="sub">나</span>' : '') + '</div>'
+    el.innerHTML = '<div class="fp thin"></div><div class="who"><div class="nm"><b>' + nameOf(p) + '</b><span class="gold">' + TITLES[p.name] + '</span></div>' + (p.id === room.me ? '<span class="sub">나</span>' : '') + '</div>'
       + '<div class="state ' + (isRoomHost ? 'gold">호스트' : p.ready ? 'good">준비 완료' : 'sub">준비 중') + '</div>';
     if (isHost() && p.id !== room.me) {
-      p.kick = stone(el, 'width:120px;height:80px;right:26px;top:19px', 26, '강퇴', function () { remove(p, '님이 강퇴되었습니다'); });
+      p.kick = stone(el, 'width:100px;height:80px;right:26px;top:19px', 26, '강퇴', function () { remove(p, '님이 강퇴되었습니다'); });
       p.kick.classList.add('low');
       showKick(p);
     }

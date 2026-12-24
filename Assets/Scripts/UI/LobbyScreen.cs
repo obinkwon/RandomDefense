@@ -9,8 +9,8 @@ using UnityEngine.UI;
 
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
-// 아직 게임은 싱글만 되어서 싱글만 고를 수 있다. 멀티를 열면 배경이 소환 제단으로 바뀐다 (PickMode).
-// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 멀티·무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
+// 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
+// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
 {
@@ -23,7 +23,6 @@ public class LobbyScreen : MonoBehaviour
         public Button close;
     }
 
-    // 지금은 싱글만 고를 수 있다. 모드가 늘면 고른 모드를 저장하고 게임에 넘긴다.
     public static readonly string[] ModeNames = { "싱글", "멀티", "무한 방어", "오늘의 차원문" };
     public const int Single = 0, Multi = 1;
 
@@ -52,6 +51,12 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private Button difficultyOutside;
     [SerializeField] private DifficultyData[] difficulties;
     [SerializeField] private Button[] difficultyButtons;
+
+    [Header("멀티")]
+    [SerializeField] private MultiLobby multi;
+    [Tooltip("게임 시작 자리에 나오는 방 만들기·코드 입력을 묶은 오브젝트")]
+    [SerializeField] private GameObject multiGroup;
+    [SerializeField] private Button createRoomButton;
 
     [Header("왼쪽 메뉴")]
     [SerializeField] private Button achievementMenu;
@@ -97,8 +102,8 @@ public class LobbyScreen : MonoBehaviour
         // 검은 판이 클릭을 받아야 화면이 바뀌는 동안 뒤 버튼이 눌리지 않는다.
         fade.GetComponent<Image>().raycastTarget = true;
 
-        ShowDifficulties(false);
-        startButton.onClick.AddListener(PressStart);
+        startButton.onClick.AddListener(() => ShowDifficulties(true));
+        createRoomButton.onClick.AddListener(() => ShowDifficulties(true));
         // 난이도 버튼 바깥(빈 곳이나 다른 버튼)을 누르면 게임 시작으로 돌아간다.
         foreach (Button outside in new[] { difficultyOutside, modeButton, profileButton, settingsButton, achievementMenu, recordMenu, friendMenu })
             outside.onClick.AddListener(() => ShowDifficulties(false));
@@ -120,8 +125,10 @@ public class LobbyScreen : MonoBehaviour
         for (int i = 0; i < modeButtons.Length; i++)
         {
             int picked = i;
-            if (i == Single)
+            // 출시 빌드에 서버 주소가 없으면 멀티도 막아 둔다.
+            if (i == Single || i == Multi && ServerConfig.IsSet)
             {
+                modeButtons[i].GetComponentInChildren<TMP_Text>(true).text = ModeNames[i]; // "준비 중"을 뗀다
                 modeButtons[i].onClick.AddListener(() => PickMode(picked));
                 continue;
             }
@@ -161,6 +168,7 @@ public class LobbyScreen : MonoBehaviour
         foreach (GameObject hidden in new[] { modeWindow.root, settingsWindow.root, nicknameWindow.root, difficultyGroup })
             foreach (TMP_Text text in hidden.GetComponentsInChildren<TMP_Text>(true))
                 letters.Append(text.text);
+        letters.Append(multi.Letters);
         modeName.font.TryAddCharacters(letters.ToString());
     }
 
@@ -173,24 +181,20 @@ public class LobbyScreen : MonoBehaviour
         modeName.text = mode == Single || mode == Multi ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
         background.Show(mode == Multi ? 1 : 0);
         modeWindow.root.SetActive(false);
+        ShowDifficulties(false);
     }
 
-    private void PressStart()
-    {
-        if (mode == Single)
-            ShowDifficulties(true);
-        else
-            GameMessage.Info($"{ModeNames[mode]} 모드는 준비 중입니다");
-    }
-
+    // 난이도 3개를 보이거나, 원래 버튼(싱글은 게임 시작, 멀티는 방 만들기·코드 입력)으로 돌아간다.
     private void ShowDifficulties(bool on)
     {
-        startButton.gameObject.SetActive(!on);
+        startButton.gameObject.SetActive(!on && mode != Multi);
+        multiGroup.SetActive(!on && mode == Multi);
         difficultyGroup.SetActive(on);
         difficultyOutside.gameObject.SetActive(on);
     }
 
-    private static void SetUpWindow(Window window)
+    // MultiLobby의 창도 같이 쓴다.
+    public static void SetUpWindow(Window window)
     {
         window.root.SetActive(false);
         window.overlay.onClick.AddListener(() => window.root.SetActive(false));
@@ -303,6 +307,13 @@ public class LobbyScreen : MonoBehaviour
         if (!data.isReady)
         {
             GameMessage.Info($"{data.displayName} 난이도는 아직 미완성입니다");
+            return;
+        }
+
+        if (mode == Multi)
+        {
+            ShowDifficulties(false);
+            multi.CreateRoom(data);
             return;
         }
 

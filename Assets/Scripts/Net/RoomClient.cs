@@ -34,6 +34,10 @@ public class RoomClient : MonoBehaviour
                 GameObject go = new GameObject("RoomClient");
                 DontDestroyOnLoad(go);
                 instance = go.AddComponent<RoomClient>();
+#if UNITY_EDITOR
+                // 브라우저(서버의 /preview)로 다른 사람 역할을 하는 동안에도 메시지를 처리한다. 이번 플레이에만 적용된다.
+                Application.runInBackground = true;
+#endif
             }
             return instance;
         }
@@ -76,21 +80,21 @@ public class RoomClient : MonoBehaviour
 
     // ---------- 요청 ----------
 
-    // 방을 만들고 바로 들어간다. 결과는 Joined나 Closed로 온다.
-    public void CreateRoom(DifficultyData difficulty, string nickname)
+    // 방을 만들고 바로 들어간다. 결과는 Joined나 Closed로 온다. title은 고른 칭호의 업적 id (없으면 빈 값).
+    public void CreateRoom(DifficultyData difficulty, string nickname, string title)
     {
         Leave();
         IsJoining = true;
-        StartCoroutine(RequestRoom(difficulty, nickname, attempt));
+        StartCoroutine(RequestRoom(difficulty, nickname, title, attempt));
     }
 
     // 코드로 들어간다. 결과는 Joined나 Closed로 온다. 코드는 대문자와 숫자만 맞는 것으로 본다.
-    public void Join(string code, string nickname)
+    public void Join(string code, string nickname, string title)
     {
         Leave();
         IsJoining = true;
         current = new Connection();
-        Run(current, Message("join", new { code, nickname }));
+        Run(current, Message("join", new { code, nickname, title }));
     }
 
     public void SetReady(bool ready) => Send("set_ready", new { ready });
@@ -129,7 +133,7 @@ public class RoomClient : MonoBehaviour
 
     // ---------- 연결 ----------
 
-    private IEnumerator RequestRoom(DifficultyData difficulty, string nickname, int id)
+    private IEnumerator RequestRoom(DifficultyData difficulty, string nickname, string title, int id)
     {
         if (!ServerConfig.IsSet)
         {
@@ -148,7 +152,7 @@ public class RoomClient : MonoBehaviour
 
         JObject reply = Parse(request.downloadHandler.text);
         if (request.result == UnityWebRequest.Result.Success && reply?["code"] != null)
-            Join((string)reply["code"], nickname);
+            Join((string)reply["code"], nickname, title);
         else if (request.result == UnityWebRequest.Result.ConnectionError)
             Close(ServerError.CannotConnect);
         else
