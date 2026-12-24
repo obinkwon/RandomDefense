@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html{background:#e9ebef}
 body{margin:0;font-family:'Noto Sans KR',sans-serif;color:#1f2328}
-.board{width:1400px;margin:0 auto;padding:48px;display:flex;flex-direction:column;gap:28px;background:#f5f6f8}
+.board{max-width:1400px;margin:0 auto;padding:48px;display:flex;flex-direction:column;gap:28px;background:#f5f6f8}
 .kind{margin:0 0 6px;font-size:14px;font-weight:700;color:#4b5563}
 h1{margin:0;font-size:32px}
 h2{margin:0 0 10px;font-size:18px}
@@ -29,19 +29,19 @@ img{image-rendering:pixelated;display:block}
 .bar span{display:flex;align-items:center;justify-content:center;font-size:13px;border-right:1px solid #d8dbe0;background:#f5f6f8}
 .bar span:last-child{border-right:0}
 .bar span.on{background:#1d4ed8;color:#fff;font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .card{background:#fff;border:1px solid #d8dbe0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .card.hit{border:2px solid #1d4ed8;padding:11px}
 .pic{height:184px;border-radius:8px;background:#eef0f3;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.pic img{width:184px;height:184px}
+.pic img{width:184px;max-width:100%;height:auto}
 .hold{font-weight:700;color:#1d4ed8}
 </style>
 </head>
 <body>
 <div class="board">
 <header>
-<p class="kind">랜덤직업디펜스 · 일반 등급 · 단일 딜러 · 2026-12-24 시안 (게임 적용 전)</p>
-<h1>검사 · 공격 모션 6장 (한손검 내려 베기)</h1>
+<p class="kind">랜덤직업디펜스 · 일반 등급 · 단일 딜러 · 2026-12-24 확정 (게임 적용 전)</p>
+<h1>검사 · 공격 모션 6장 (한손검 비스듬히 베기)</h1>
 </header>
 
 <div class="controls">
@@ -63,34 +63,40 @@ img{image-rendering:pixelated;display:block}
 </div>
 
 <section class="play">
-<div class="stage"><img id="view" src="assets/units/unit_swordsman_6f_1.png" alt="검사 공격 모션 재생"></div>
+<div class="stage"><img id="view" src="assets/units/unit_swordsman_6f_idle.png" alt="검사 공격 모션 재생"></div>
 <div class="side">
-<p class="now" id="now">1 · 기본 자세</p>
+<p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
-<p>초당 60프레임 기준, 공격 한 번 20프레임(약 0.33초). 막대의 폭이 그림마다 유지하는 시간이다. 쉬는 시간에는 1번 그림으로 서 있다.</p>
+<p>초당 60프레임 기준, 공격 한 번 20프레임(약 0.33초). 막대의 폭이 그림마다 유지하는 시간이다. 쉬는 시간에는 대기 그림으로 서 있다. 대기는 공격 6장에 들지 않는다.</p>
 </div>
 </section>
 
 <section>
-<h2>그림 6장</h2>
+<h2>대기 (공격에 들지 않는 따로 1장)</h2>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_swordsman_6f_idle.png" alt="검사 대기"></div><h3>대기</h3><p>팔을 내리고 칼끝은 앞쪽 아래</p></div></div>
+</section>
+
+<section>
+<h2>공격 6장</h2>
 <div class="cards" id="cards"></div>
 </section>
 </div>
 <script>
 (function () {
   var FRAMES = [
-    { name: '기본 자세', hold: 3, text: '팔을 내리고 칼끝은 앞쪽 아래' },
-    { name: '공격 준비', hold: 4, text: '검을 머리 옆으로 치켜들고 뒤로 젖힘' },
-    { name: '공격 시작', hold: 3, text: '팔이 앞으로 나오며 내려 베기 시작' },
-    { name: '공격 최대 동작', hold: 2, text: '팔을 쭉 뻗어 가장 멀리 닿음 (타격 장면)', hit: true },
-    { name: '공격 후 회수', hold: 4, text: '끝까지 벤 뒤 팔이 아래로 내려옴' },
-    { name: '기본 자세 복귀', hold: 4, text: '팔을 몸 쪽으로 당겨 검을 거둠' }
+    { name: '자세 잡기', hold: 3, text: '검을 가슴 앞으로 들어 올리며 몸이 뒤로 빠지기 시작' },
+    { name: '공격 준비', hold: 4, text: '몸을 뒤로 빼고 손은 귀 옆, 칼끝은 뒤로' },
+    { name: '공격 시작', hold: 3, text: '앞발이 나가며 검이 앞으로 넘어옴' },
+    { name: '공격 최대 동작', hold: 2, text: '앞발을 크게 내딛고 팔을 쭉 뻗음 (타격 장면)', hit: true },
+    { name: '공격 후 회수', hold: 4, text: '낮은 자세로 검이 몸 앞을 지나 반대쪽 허리로 빠짐' },
+    { name: '복귀', hold: 4, text: '몸을 세우며 검을 허리 앞에 비스듬히 세움' }
   ];
   var $ = function (id) { return document.getElementById(id); };
-  var total = 0, segs = [], pics = [], shown = -1, clock = 0, last = 0, playing = true;
+  var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_swordsman_6f_' + (i + 1) + (left ? '_left' : '') + '.png'; }
+  function src(i, left) { return 'assets/units/unit_swordsman_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png'; }
 
+  new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {
     total += f.hold;
     var seg = document.createElement('span');
@@ -110,18 +116,20 @@ img{image-rendering:pixelated;display:block}
     [false, true].forEach(function (left) { new Image().src = src(i, left); });
   });
 
+  // i가 -1이면 대기 그림
   function show(i) {
     if (i === shown) return;
     shown = i;
     $('view').src = src(i, $('left').checked);
-    $('now').textContent = (i + 1) + ' · ' + FRAMES[i].name;
+    $('now').textContent = i < 0 ? '대기' : (i + 1) + ' · ' + FRAMES[i].name;
     segs.forEach(function (s, n) { s.className = n === i ? 'on' : ''; });
   }
 
   function applySide() {
     pics.forEach(function (img, i) { img.src = src(i, $('left').checked); });
-    var i = Math.max(shown, 0);
-    shown = -1;
+    $('idle').src = src(-1, $('left').checked);
+    var i = shown === null ? -1 : shown;
+    shown = null;
     show(i);
   }
 
@@ -129,8 +137,9 @@ img{image-rendering:pixelated;display:block}
     if (playing) {
       clock += Math.min(now - last, 100) * 60 / 1000 * Number($('speed').value);
       var t = clock % (total + Number($('rest').value));
-      var at = 0;
+      var at = -1;
       if (t < total) {
+        at = 0;
         while (t >= FRAMES[at].hold) { t -= FRAMES[at].hold; at++; }
       }
       show(at);

@@ -1,14 +1,99 @@
 {
-  "job": "swordsman",
-  "weapon": "sword",
-  "hands": "공격 6장 모두 앞손 한 손. 뒷손은 빈손",
-  "note": "2026-12-24 공격 모션 6장 시안 (unit_swordsman_6f_1~6). 무기: 옛 공격 1의 검 색으로 만든 weapons/sword.png, grip 5.5 29 scale 2, 0° = 칼끝 위. 몸: 옛 공격 1~4에서 검을 지우고 주먹만 남김(fist1~4). 1 = fist4, 2 = fist1, 3 = fist2(겨드랑이 자투리 지움), 4 = fist2 몸 + pixen 뻗은 팔(손목 보호대는 살색으로, 8px 줄임), 5 = fist4 몸 + fist3 팔(어깨 갑옷·파란 천 복구), 6 = fist4 몸 + pixen 소매·주먹(주먹을 172,176으로 올리고 팔뚝은 직접). 붙인 뒤 evenline, 손목 검은 자투리 지움, 2~4의 장화(y 206~229)는 6과 같게. pixen 3회, 버린 것 1.",
-  "frames": [
-    { "name": "6f_1", "src": "fist4.png", "out": "s1.png", "angle": 125, "grip": [163, 190], "mode": "front", "skin": "fist4.png", "r": 7 },
-    { "name": "6f_2", "src": "fist1.png", "out": "s2.png", "angle": 340, "grip": [180, 139], "mode": "front", "skin": "fist1.png", "r": 9 },
-    { "name": "6f_3", "src": "arm3b.png", "out": "s3.png", "angle": 45, "grip": [181, 154], "mode": "front", "skin": "arm3b.png", "r": 9 },
-    { "name": "6f_4", "src": "arm4b.png", "out": "s4.png", "angle": 100, "grip": [189, 160], "mode": "front", "skin": "arm4b.png", "r": 9 },
-    { "name": "6f_5", "src": "arm5.png", "out": "s5.png", "angle": 120, "grip": [169, 192], "mode": "front", "skin": "arm5.png", "r": 8 },
-    { "name": "6f_6", "src": "arm6.png", "out": "s6.png", "angle": 150, "grip": [172, 176], "mode": "front", "skin": "arm6.png", "r": 8 }
-  ]
+    "job":  "swordsman",
+    "weapon":  "sword",
+    "hands":  "공격 6장 모두 앞손(화면 오른쪽) 한 손. 뒷손은 빈손",
+    "note":  "2026-12-24 공격 모션 6장 시안 2차 (unit_swordsman_6f_1~6, 한손검 비스듬히 베기). 무기 weapons/sword.png(옛 공격 1의 검 색), grip 5.5 29 scale 2, 0° = 칼끝 위. 얼굴·몸통·앞팔은 원래 검사 그림을 위아래로 밀어 기울이고(머리 이동 2번 -6, 3번 +12, 4번 +16·아래 4, 5번 +18·아래 6, 6번 +4), 내딛는 다리와 망토만 pixen 그림에서 가져옴(3번 = 2번용 그림, 4·5번 다리 = 5번용 그림, 4번 망토 = 4번용 그림). 2번 치켜든 팔과 5번 가로지르는 팔은 직접 그린 단순한 팔. 대기(6f_idle)는 옛 공격 4 몸. 새 1번은 검을 가슴 앞으로 드는 자세(머리 이동 -4, 팔은 직접 그림). evenline 뒤 팔의 검은 자투리 지움. 팔까지 pixen에 맡기면 장마다 다른 손을 쓰거나 검을 그려 넣음. pixen 1차 3회, 2차 4회.",
+    "frames":  [
+                   {
+                       "name":  "6f_idle",
+                       "src":  "fist4.png",
+                       "out":  "s1.png",
+                       "angle":  125,
+                       "grip":  [
+                                    163,
+                                    190
+                                ],
+                       "mode":  "front",
+                       "skin":  "fist4.png",
+                       "r":  7
+                   },
+                   {
+                       "name":  "6f_1",
+                       "src":  "n1c.png",
+                       "out":  "n1t.png",
+                       "angle":  20,
+                       "grip":  [
+                                    171,
+                                    162
+                                ],
+                       "mode":  "front",
+                       "skin":  "n1c.png",
+                       "r":  9
+                   },
+                   {
+                       "name":  "6f_2",
+                       "src":  "c2.png",
+                       "out":  "t2.png",
+                       "angle":  325,
+                       "grip":  [
+                                    174,
+                                    122
+                                ],
+                       "mode":  "front",
+                       "skin":  "c2.png",
+                       "r":  9
+                   },
+                   {
+                       "name":  "6f_3",
+                       "src":  "c3.png",
+                       "out":  "t3.png",
+                       "angle":  20,
+                       "grip":  [
+                                    193,
+                                    154
+                                ],
+                       "mode":  "front",
+                       "skin":  "c3.png",
+                       "r":  9
+                   },
+                   {
+                       "name":  "6f_4",
+                       "src":  "c4.png",
+                       "out":  "t4.png",
+                       "angle":  100,
+                       "grip":  [
+                                    196,
+                                    164
+                                ],
+                       "mode":  "front",
+                       "skin":  "c4.png",
+                       "r":  9
+                   },
+                   {
+                       "name":  "6f_5",
+                       "src":  "c5.png",
+                       "out":  "t5.png",
+                       "angle":  235,
+                       "grip":  [
+                                    129,
+                                    189
+                                ],
+                       "mode":  "front",
+                       "skin":  "c5.png",
+                       "r":  9
+                   },
+                   {
+                       "name":  "6f_6",
+                       "src":  "c6.png",
+                       "out":  "t6.png",
+                       "angle":  60,
+                       "grip":  [
+                                    174,
+                                    176
+                                ],
+                       "mode":  "front",
+                       "skin":  "c6.png",
+                       "r":  8
+                   }
+               ]
 }

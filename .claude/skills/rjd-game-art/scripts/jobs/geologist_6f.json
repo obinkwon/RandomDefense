@@ -1,0 +1,92 @@
+{
+    "job":  "geologist_6f",
+    "weapon":  "hammer (tool.ps1 모양, 2px 칸으로 다시 그림, 꼬리 14px, 평평한 면이 시계 방향 쪽)",
+    "hands":  "앞손 한 손, 대기는 돌멩이와 돋보기",
+    "note":  "2026-12-24 공격 모션 6장 확정 (unit_geologist_6f_1~6). 대기는 원래 대기 그림 그대로. 머리 = 대기(돋보기에 가린 오른쪽만 원래 공격3), 몸 = 원래 공격2에서 앞팔을 뺀 것. 앞팔·앞쪽 조끼·망치는 PixelLab edit_image_pixen(장당 1회, 6회, 버린 것 0, seed 7) 결과에서 옮김. 문장 핵심: short grey sleeve joins the vest shoulder with no black line, slim forearm, handle passes through the fist with fingers wrapped in front, same arm length. 옮긴 뒤 선 안의 1~2px 색 점을 지우고 evenline. 6번 손은 곤충학자 6번과 같은 손 모양(손바닥 아래로 자루, 앞으로 감싼 손가락)으로 픽셀을 직접 고침 (사용자 요청).",
+    "frames":  [
+                   {
+                       "name":  "6f_1",
+                       "angle":  45,
+                       "hand":  [
+                                    173,
+                                    172
+                                ],
+                       "head":  [
+                                    0,
+                                    4
+                                ]
+                   },
+                   {
+                       "name":  "6f_2",
+                       "angle":  345,
+                       "hand":  [
+                                    178,
+                                    146
+                                ],
+                       "head":  [
+                                    -6,
+                                    0
+                                ]
+                   },
+                   {
+                       "name":  "6f_3",
+                       "angle":  60,
+                       "hand":  [
+                                    183,
+                                    158
+                                ],
+                       "head":  [
+                                    6,
+                                    2
+                                ],
+                       "legs":  [
+                                    4,
+                                    6
+                                ]
+                   },
+                   {
+                       "name":  "6f_4",
+                       "angle":  125,
+                       "hand":  [
+                                    182,
+                                    188
+                                ],
+                       "head":  [
+                                    12,
+                                    6
+                                ],
+                       "legs":  [
+                                    8,
+                                    12
+                                ]
+                   },
+                   {
+                       "name":  "6f_5",
+                       "angle":  95,
+                       "hand":  [
+                                    173,
+                                    182
+                                ],
+                       "head":  [
+                                    4,
+                                    2
+                                ],
+                       "legs":  [
+                                    4,
+                                    4
+                                ]
+                   },
+                   {
+                       "name":  "6f_6",
+                       "angle":  65,
+                       "hand":  [
+                                    169,
+                                    181
+                                ],
+                       "head":  [
+                                    2,
+                                    0
+                                ]
+                   }
+               ]
+}

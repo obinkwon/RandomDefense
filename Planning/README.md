@@ -14,5 +14,6 @@
 
 - 직업 목록과 스탯, 조합법 목록은 [직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu)에 있다. 이 시트는 표 형식이라 옮기지 않았다.
 - 멀티 모드의 서버, 통신 메시지, 계정, 배포는 서버 프로젝트(gameServer) 문서를 참조한다. 이 폴더에는 멀티의 게임 규칙만 둔다.
+- 멀티를 PC에서 테스트하는 방법은 서버 프로젝트의 `Planning/07_로컬_테스트.md`에 있다.
 - 아트와 Unity 적용 규칙은 [Design/](../Design/README.md), 디자인 시안은 [Design/Preview/](../Design/Preview/README.md)를 본다.
 - 원본에서부터 문서끼리 어긋나는 곳이 있다. 예: 기획서 2.4는 "끌어서 칸을 옮긴다", 요구사항 F-17은 "탭 두 번으로 옮긴다"고 적혀 있다. 옮길 때 고치지 않고 원문 그대로 두었다.

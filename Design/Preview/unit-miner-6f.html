@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>광부 · 공격 모션 6장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+html{background:#e9ebef}
+body{margin:0;font-family:'Noto Sans KR',sans-serif;color:#1f2328}
+.board{max-width:1400px;margin:0 auto;padding:48px;display:flex;flex-direction:column;gap:28px;background:#f5f6f8}
+.kind{margin:0 0 6px;font-size:14px;font-weight:700;color:#4b5563}
+h1{margin:0;font-size:32px}
+h2{margin:0 0 10px;font-size:18px}
+h3{margin:0;font-size:18px}
+p{margin:0;font-size:13px;line-height:1.5;color:#374151}
+img{image-rendering:pixelated;display:block}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:20px;font-size:14px;color:#374151}
+.controls label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.controls select,.controls button{font:inherit;padding:4px 10px;border:1px solid #9ca3af;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+.play{display:flex;gap:28px;align-items:center;background:#fff;border:1px solid #d8dbe0;border-radius:12px;padding:20px}
+.stage{flex:none;width:384px;height:384px;border-radius:8px;background:#eef0f3;display:flex;align-items:center;justify-content:center}
+.stage img{width:384px;height:384px}
+.side{flex:1;display:flex;flex-direction:column;gap:14px}
+.now{font-size:22px;font-weight:700;color:#1f2328}
+.bar{display:flex;height:34px;border:1px solid #d8dbe0;border-radius:8px;overflow:hidden}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:13px;border-right:1px solid #d8dbe0;background:#f5f6f8}
+.bar span:last-child{border-right:0}
+.bar span.on{background:#1d4ed8;color:#fff;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid #d8dbe0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card.hit{border:2px solid #1d4ed8;padding:11px}
+.pic{height:184px;border-radius:8px;background:#eef0f3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{width:184px;max-width:100%;height:auto}
+.hold{font-weight:700;color:#1d4ed8}
+</style>
+</head>
+<body>
+<div class="board">
+<header>
+<p class="kind">랜덤직업디펜스 · 일반 등급 · 단일 딜러 · 2026-12-24 확정 (게임 적용 전)</p>
+<h1>광부 · 공격 모션 6장 (곡괭이를 두 손으로 내려 찍기)</h1>
+</header>
+
+<div class="controls">
+<label><input id="left" type="checkbox"> 왼쪽 방향 보기 (좌우 반전)</label>
+<label>속도
+<select id="speed">
+<option value="1">실제 속도</option>
+<option value="0.5">1/2</option>
+<option value="0.25">1/4</option>
+<option value="0.1">1/10</option>
+</select></label>
+<label>공격 사이 쉬는 시간
+<select id="rest">
+<option value="0">없음</option>
+<option value="30" selected>0.5초</option>
+<option value="60">1초</option>
+</select></label>
+<button id="toggle" type="button">멈춤</button>
+</div>
+
+<section class="play">
+<div class="stage"><img id="view" src="assets/units/unit_miner_6f_idle.png" alt="광부 공격 모션 재생"></div>
+<div class="side">
+<p class="now" id="now">대기</p>
+<div class="bar" id="bar"></div>
+<p>초당 60프레임 기준, 공격 한 번 20프레임(약 0.33초). 막대의 폭이 그림마다 유지하는 시간이다. 쉬는 시간에는 대기 그림으로 서 있다. 대기는 공격 6장에 들지 않는다.</p>
+</div>
+</section>
+
+<section>
+<h2>대기 (공격에 들지 않는 따로 1장)</h2>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_miner_6f_idle.png" alt="광부 대기"></div><h3>대기</h3><p>곡괭이 없이 빈손으로 섬 (원래 대기 그림)</p></div></div>
+</section>
+
+<section>
+<h2>공격 6장</h2>
+<div class="cards" id="cards"></div>
+</section>
+</div>
+<script>
+(function () {
+  var FRAMES = [
+    { name: '자세 잡기', hold: 3, text: '곡괭이를 꺼내 몸 앞에 두 손으로 쥠' },
+    { name: '공격 준비', hold: 4, text: '몸을 젖히며 곡괭이를 머리 위로 높이 듦' },
+    { name: '공격 시작', hold: 3, text: '보폭을 벌리며 곡괭이가 앞으로 넘어옴' },
+    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 뾰족한 끝으로 땅을 찍음 (타격 장면)', hit: true },
+    { name: '공격 후 회수', hold: 4, text: '곡괭이를 땅에서 뽑아 들어 올림' },
+    { name: '복귀', hold: 4, text: '곡괭이를 몸 앞에 세움, 대기 직전' }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
+
+  function src(i, left) { return 'assets/units/unit_miner_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png'; }
+
+  new Image().src = src(-1, true);
+  FRAMES.forEach(function (f, i) {
+    total += f.hold;
+    var seg = document.createElement('span');
+    seg.style.flex = f.hold + ' 0 0';
+    seg.textContent = (i + 1) + ' (' + f.hold + ')';
+    $('bar').appendChild(seg);
+    segs.push(seg);
+
+    var card = document.createElement('div');
+    card.className = 'card' + (f.hit ? ' hit' : '');
+    card.innerHTML = '<div class="pic"><img alt="광부 ' + f.name + '"></div><h3>' + (i + 1) + ' · ' + f.name + '</h3>' +
+      '<p class="hold">' + f.hold + '프레임 유지</p><p>' + f.text + '</p>';
+    $('cards').appendChild(card);
+    pics.push(card.querySelector('img'));
+
+    // 양쪽 그림을 미리 불러 둬서 바뀔 때 깜빡이지 않게 한다.
+    [false, true].forEach(function (left) { new Image().src = src(i, left); });
+  });
+
+  // i가 -1이면 대기 그림
+  function show(i) {
+    if (i === shown) return;
+    shown = i;
+    $('view').src = src(i, $('left').checked);
+    $('now').textContent = i < 0 ? '대기' : (i + 1) + ' · ' + FRAMES[i].name;
+    segs.forEach(function (s, n) { s.className = n === i ? 'on' : ''; });
+  }
+
+  function applySide() {
+    pics.forEach(function (img, i) { img.src = src(i, $('left').checked); });
+    $('idle').src = src(-1, $('left').checked);
+    var i = shown === null ? -1 : shown;
+    shown = null;
+    show(i);
+  }
+
+  function tick(now) {
+    if (playing) {
+      clock += Math.min(now - last, 100) * 60 / 1000 * Number($('speed').value);
+      var t = clock % (total + Number($('rest').value));
+      var at = -1;
+      if (t < total) {
+        at = 0;
+        while (t >= FRAMES[at].hold) { t -= FRAMES[at].hold; at++; }
+      }
+      show(at);
+    }
+    last = now;
+    requestAnimationFrame(tick);
+  }
+
+  $('left').addEventListener('change', applySide);
+  $('toggle').addEventListener('click', function () {
+    playing = !playing;
+    this.textContent = playing ? '멈춤' : '재생';
+  });
+  applySide();
+  requestAnimationFrame(function (now) { last = now; tick(now); });
+})();
+</script>
+</body>
+</html>
