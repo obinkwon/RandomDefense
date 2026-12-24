@@ -103,7 +103,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | --- | --- | --- | --- |
 | `map_` | `maps/` | 맵 타일, 맵 오브젝트 (거대한 탑 `map_tower_colossal`, 결계석 `map_ward_stone_ok`·`_crack`·`_gone`, 웨이브 깃발 `map_wave_flag`) | `map_grass_1`, `map_path_corner` |
 | `ui_` | `ui/` | 패널, 버튼, 틀 (웨이브 표지판 `ui_wave_sign`(지금 안 씀), 시간·몬스터 바 `ui_gauge_back`·`ui_gauge_fill_time`·`_monster`·`_danger`, 꾹 누르기 원 `ui_hold_ring_back`(빈 원)·`_fill`(금색), 음량 슬라이더 `ui_slider_knob`·`ui_gauge_fill_volume`) | `ui_frame_panel` |
-| `icon_` | `ui/` | UI 아이콘 | `icon_crystal`, `icon_pause` |
+| `icon_` | `ui/` | UI 아이콘 | `icon_crystal`, `icon_pause`, `icon_view_prev`·`icon_view_next`(다른 사람 화면 보기. 버튼에 합친 그림은 `ui_btn_view_prev`·`_next`) |
 | `symbol_` | `ui/` | 조합표 기호 | `symbol_plus`, `symbol_question` |
 | `fx_` | `effects/` | 이펙트 프레임 | `fx_sell_1` |
 | `unit_` | `units/` | 직업 캐릭터 | `unit_archer_attack2_left`, `unit_base_body_right` |

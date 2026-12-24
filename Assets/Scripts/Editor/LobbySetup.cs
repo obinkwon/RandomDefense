@@ -557,8 +557,9 @@ public static class LobbySetup
         lineRect.anchorMin = new Vector2(0, 0.5f);
         lineRect.anchorMax = new Vector2(1, 0.5f);
         lineRect.pivot = new Vector2(0, 0.5f);
-        lineRect.offsetMin = new Vector2(28, -20);
-        lineRect.offsetMax = new Vector2(-150, 20);
+        // 글꼴 줄 높이(28 × 1.45 = 40.5)보다 낮으면 Ellipsis가 글자를 통째로 지운다
+        lineRect.offsetMin = new Vector2(28, -24);
+        lineRect.offsetMax = new Vector2(-150, 24);
         line.alignment = TextAlignmentOptions.MidlineLeft;
         line.textWrappingMode = TextWrappingModes.NoWrap;
         line.overflowMode = TextOverflowModes.Ellipsis;

@@ -88,7 +88,7 @@ public class SummonManager : MonoBehaviour
             ClearSelection();
 
         Pointer pointer = Pointer.current;
-        if (pointer == null || Camera.main == null || GameManager.Instance.CurrentState != GameState.Playing)
+        if (pointer == null || Camera.main == null || GameManager.Instance.CurrentState != GameState.Playing || MultiView.IsViewing)
         {
             CancelPress();
             return;
@@ -487,6 +487,23 @@ public class SummonManager : MonoBehaviour
         return unit;
     }
 
+    // 다른 사람 화면에 그릴 직업 (MultiView). 서 있는 그림과 그림자뿐이라 공격하지 않는다.
+    public void AddCopy(string jobId, int slot, Transform parent)
+    {
+        JobData job = System.Array.Find(jobs, j => j.id == jobId);
+        if (job == null)
+            job = System.Array.Find(combinations.recipes, r => r.result != null && r.result.id == jobId)?.result;
+        if (job == null || slot < 0 || slot >= slots.Length)
+            return; // 모르는 직업
+
+        SpriteRenderer sr = new GameObject("Copy_" + job.id, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+        sr.transform.SetParent(parent, false);
+        sr.transform.position = UnitPosition(slot);
+        sr.sharedMaterial = SpriteMaterial;
+        sr.sprite = jobUnitPrefab.FieldSpriteOf(job);
+        AddShadow(sr.transform, -11);
+    }
+
     private void AddShadow(Transform parent, int order)
     {
         GameObject shadow = new GameObject("Shadow", typeof(SpriteRenderer));
@@ -632,6 +649,8 @@ public class SummonManager : MonoBehaviour
         if (hidden)
             GameMessage.Celebrate("히든 조합 성공!", recipe.result.jobName);
         RunRecord.OnCombined(recipe.result);
+        if (MultiGame.Instance != null)
+            MultiGame.Instance.OnCombined(recipe.result);
         return true;
     }
 

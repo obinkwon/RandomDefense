@@ -842,6 +842,8 @@ public static class HudSetup
         so.FindProperty("roomButton").objectReferenceValue = room;
         so.FindProperty("roomLabel").objectReferenceValue = room.GetComponentInChildren<TMP_Text>();
         so.FindProperty("homeButton").objectReferenceValue = home;
+        so.FindProperty("prevSprite").objectReferenceValue = LoadSprite("btn_view_prev");
+        so.FindProperty("nextSprite").objectReferenceValue = LoadSprite("btn_view_next");
         so.FindProperty("homeLabel").objectReferenceValue = home.GetComponentInChildren<TMP_Text>();
         so.ApplyModifiedProperties();
 

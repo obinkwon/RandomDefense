@@ -87,6 +87,14 @@ public class EnemySpawner : MonoBehaviour
         return enemy;
     }
 
+    // 다른 사람 화면에 그릴 적 (MultiView). 게임에는 끼지 않는다.
+    public Enemy NewCopy(Transform parent)
+    {
+        Enemy enemy = Instantiate(enemyPrefab, parent);
+        enemy.InitCopy(waypoints);
+        return enemy;
+    }
+
     // interval: 한 마리씩 나오는 간격(초)
     public void Spawn(EnemyData data, int count, float hp, float speedMultiplier, float interval)
     {

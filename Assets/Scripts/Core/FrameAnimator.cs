@@ -8,6 +8,9 @@ public class FrameAnimator : MonoBehaviour
 
     public float FramesPerSecond { get => framesPerSecond; set => framesPerSecond = value; }
 
+    // 배속·일시정지와 상관없이 실제 시간으로 넘긴다.
+    public bool UnscaledTime { get; set; }
+
     private SpriteRenderer spriteRenderer;
     private Sprite[] frames;
     private Sprite restSprite;
@@ -62,7 +65,7 @@ public class FrameAnimator : MonoBehaviour
         if (frames == null)
             return;
 
-        timer += Time.deltaTime;
+        timer += UnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
         int index = IndexAt(timer);
 
         if (index >= frames.Length)

@@ -22,15 +22,21 @@ public class FieldStatus : MonoBehaviour
         if (game == null || stage == null)
             return;
 
-        if (stage.CurrentStage != shownStage || stage.MaxStage != shownMax)
+        // 다른 사람의 화면을 보는 동안에는 그 사람의 웨이브와 라이프
+        RoomPlayer other = MultiView.TargetPlayer;
+        int current = other != null ? other.Stage : stage.CurrentStage;
+        int life = other != null ? other.Life : game.Life;
+        int enemies = other != null ? MultiView.EnemyCount : stage.CountTowardLimit();
+
+        if (current != shownStage || stage.MaxStage != shownMax)
         {
-            shownStage = stage.CurrentStage;
+            shownStage = current;
             shownMax = stage.MaxStage;
             waveText.text = $"{shownStage}/{shownMax}";
         }
 
-        bool danger = stage.CountTowardLimit() >= stage.EnemyLimit;
+        bool danger = enemies >= stage.EnemyLimit;
         for (int i = 0; i < stones.Length; i++)
-            stones[i].sprite = i >= game.Life ? stoneGone : danger && i == game.Life - 1 ? stoneCrack : stoneOk;
+            stones[i].sprite = i >= life ? stoneGone : danger && i == life - 1 ? stoneCrack : stoneOk;
     }
 }

@@ -16,7 +16,7 @@ using UnityEngine.Networking;
 //   방 만들기: HTTP로 코드를 받은 뒤 그 코드로 바로 들어간다 (맨 처음 들어온 사람이 호스트).
 //   들어가기: 웹소켓을 열고 join → 서버가 joined → 그 뒤로 방이 바뀔 때마다 room_state.
 // await 뒤도 유니티 메인 스레드에서 이어지므로 이벤트 안에서 화면을 바로 바꿔도 된다. 그래서 ConfigureAwait(false)를 쓰지 않는다.
-// 재접속(rejoin)과 관전 메시지는 아직 없다. 지금은 게임 중에 끊겨도 방에서 나간 것으로 처리한다.
+// 재접속(rejoin)은 아직 없다. 지금은 게임 중에 끊겨도 방에서 나간 것으로 처리한다.
 public class RoomClient : MonoBehaviour
 {
     private const int ProtocolVersion = 1;
@@ -60,6 +60,9 @@ public class RoomClient : MonoBehaviour
     // 방 정보가 바뀌었다. 게임 시작과 끝도 이것으로 안다 (Room.Status).
     public event Action RoomChanged;
     public event Action<RoomLeft> PlayerLeft;
+    public event Action<RoomCombined> PlayerCombined;
+    // Watch로 고른 사람의 필드 (그 사람 번호, 필드). 1초마다 온다.
+    public event Action<int, FieldInfo> FieldReceived;
     // 요청이 거절됐다 (오류 코드). 방에는 그대로 있다.
     public event Action<string> Rejected;
     // 방에 들어가지 못했거나, 강퇴당했거나, 끊겼다 (오류 코드). Leave로 스스로 나갈 때는 부르지 않는다.
@@ -72,6 +75,8 @@ public class RoomClient : MonoBehaviour
     public int PlayerId { get; private set; }
     // 게임 중 끊겼을 때 자리로 돌아오는 비밀값. 로그에 남기지 않는다.
     public string Token { get; private set; }
+    // 누가 내 화면을 보고 있어 필드를 보내야 한다
+    public bool FieldWanted { get; private set; }
     // 방을 만들거나 들어가는 중
     public bool IsJoining { get; private set; }
 
@@ -106,6 +111,14 @@ public class RoomClient : MonoBehaviour
     public void SetSpeed(bool fast) => Send("set_speed", new { speed = fast ? RoomGame.Fast : RoomGame.Slow });
 
     public void SetLife(int life) => Send("progress", new { life });
+
+    // 영웅이나 히든 직업을 조합했다 (RoomCombined.Hero, Hidden)
+    public void SendCombined(string grade, string job) => Send("combined", new { grade, job });
+
+    // 다른 사람의 화면을 본다. 0이면 그만 본다.
+    public void Watch(int playerId) => Send("watch", new { playerId });
+
+    public void SendField(FieldInfo field) => Send("field", field);
 
     // 내 판이 끝났다. stage는 결과가 나온 스테이지
     public void Finish(bool cleared, int stage) => Send("finish", new { result = cleared ? RoomPlayer.Clear : RoomPlayer.Defeat, stage });
@@ -297,6 +310,15 @@ public class RoomClient : MonoBehaviour
             case "player_left":
                 PlayerLeft?.Invoke(data.ToObject<RoomLeft>());
                 break;
+            case "field_request":
+                FieldWanted = (bool)data["on"];
+                break;
+            case "field":
+                FieldReceived?.Invoke((int)data["playerId"], data["field"].ToObject<FieldInfo>());
+                break;
+            case "player_combined":
+                PlayerCombined?.Invoke(data.ToObject<RoomCombined>());
+                break;
             case "kicked":
                 Close(ServerError.Kicked);
                 break;
@@ -332,6 +354,7 @@ public class RoomClient : MonoBehaviour
         PlayerId = 0;
         Token = null;
         IsJoining = false;
+        FieldWanted = false;
     }
 
     private void OnDestroy()

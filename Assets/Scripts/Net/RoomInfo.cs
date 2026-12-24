@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 // 서버가 보내는 방 정보. 기준: gameServer/Planning/03_통신_명세서.md 2.2, 2.3
 // 서버는 바뀐 부분만이 아니라 전체를 보내므로, 받을 때마다 통째로 새로 만든다.
@@ -66,4 +67,34 @@ public class RoomLeft
         "disconnect" => $"{Nickname} 님의 연결이 끊겨 방에서 나갔습니다",
         _ => $"{Nickname} 님이 나갔습니다"
     };
+}
+
+// 다른 사람이 영웅이나 히든 직업을 조합했다 (player_combined). Job은 직업 id (JobData.id)
+public class RoomCombined
+{
+    public const string Hero = "hero", Hidden = "hidden";
+
+    [JsonProperty("playerId")] public int PlayerId;
+    [JsonProperty("grade")] public string Grade;
+    [JsonProperty("job")] public string Job;
+}
+
+// 다른 사람에게 보여 줄 필드 한 장면. 기준: 통신 명세서 2.4
+public class FieldInfo
+{
+    // 메시지가 4KB를 넘으면 서버가 연결을 끊는다.
+    public const int MaxEnemies = 200;
+
+    [JsonProperty("crystals")] public int Crystals;
+    [JsonProperty("enemyCount")] public int EnemyCount;     // 한계 수에 들어가는 적
+    [JsonProperty("jobs")] public List<JArray> Jobs = new List<JArray>(); // [배치 칸 번호, 직업 id]
+    [JsonProperty("enemies")] public List<FieldEnemies> Enemies = new List<FieldEnemies>();
+}
+
+// 같은 종류의 적 묶음
+public class FieldEnemies
+{
+    [JsonProperty("id")] public string Id;
+    [JsonProperty("intruder", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool Intruder;
+    [JsonProperty("at")] public List<float[]> At = new List<float[]>(); // 한 마리마다 [길을 따라 온 거리, 남은 체력 %]
 }

@@ -405,6 +405,45 @@ public class Enemy : MonoBehaviour
         return waypoints[0].position;
     }
 
+    // ---------- 다른 사람 화면의 적 (MultiView) ----------
+    // 그림과 체력바만 쓴다. Alive에 넣지 않고 꺼 두어 스스로 움직이거나 맞지 않는다.
+
+    public void InitCopy(Transform[] path)
+    {
+        enabled = false;
+        waypoints = path;
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        baseColor = spriteRenderer.color;
+        baseScale = transform.localScale;
+        animator = TryGetComponent(out FrameAnimator a) ? a : gameObject.AddComponent<FrameAnimator>();
+        animator.UnscaledTime = true; // 내 판이 끝나 게임 시간이 멈춰도 움직인다
+        maxHp = 100f;
+    }
+
+    public void ShowCopy(EnemyData data, float hpPercent, float scale, Color tint)
+    {
+        if (enemyData != data || animator.FrameIndex < 0)
+        {
+            enemyData = data;
+            animator.SetSprite(data.idleSprite);
+            animator.PlayLoop(data.moveFrames);
+            SetupHpBar(data, true);
+        }
+        transform.localScale = baseScale * scale;
+        spriteRenderer.color = baseColor * tint;
+        currentHp = hpPercent;
+        UpdateHpBar();
+    }
+
+    public void MoveCopy(float distance)
+    {
+        Vector3 position = PointOnPath(distance);
+        float dx = PointOnPath(distance + 0.05f).x - position.x;
+        if (Mathf.Abs(dx) > 0.01f)
+            spriteRenderer.flipX = dx < 0f;
+        transform.position = position;
+    }
+
     // 뛰는 적은 도약·공중(1, 2번 프레임)에만 2배로 가고 눌림·착지 때는 멈춘다. 평균 속도는 그대로.
     private float HopFactor()
     {

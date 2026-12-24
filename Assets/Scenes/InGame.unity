@@ -41758,6 +41758,8 @@ MonoBehaviour:
   roomLabel: {fileID: 557252000}
   homeButton: {fileID: 2139767604}
   homeLabel: {fileID: 2139767602}
+  prevSprite: {fileID: 21300000, guid: cac16f3a7ec54e938c7c975a4d229e4c, type: 3}
+  nextSprite: {fileID: 21300000, guid: 8086c2515bea408ca80cc19948d3d298, type: 3}
 --- !u!1 &1236833185
 GameObject:
   m_ObjectHideFlags: 0

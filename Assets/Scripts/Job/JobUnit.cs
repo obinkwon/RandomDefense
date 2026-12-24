@@ -11,7 +11,10 @@ public class JobUnit : MonoBehaviour
     // 기본 이미지 (정보 팝업 등). 직업 이미지가 없으면 임시 이미지
     public Sprite Portrait => jobData.idleSprite != null ? jobData.idleSprite : placeholderSprite;
     // 필드에서 공격하지 않을 때 서 있는 그림: 공격 마지막 장(6번). 공격 그림이 없으면 기본 이미지
-    public Sprite FieldSprite => jobData.attackFrames != null && jobData.attackFrames.Length > 0 ? jobData.attackFrames[jobData.attackFrames.Length - 1] : Portrait;
+    public Sprite FieldSprite => FieldSpriteOf(jobData);
+    public Sprite FieldSpriteOf(JobData job) => job.attackFrames != null && job.attackFrames.Length > 0
+        ? job.attackFrames[job.attackFrames.Length - 1]
+        : job.idleSprite != null ? job.idleSprite : placeholderSprite;
     public int SlotIndex { get; private set; } = -1;
     public FrameAnimator Animator { get; private set; }
 

@@ -137,29 +137,41 @@ public class GameUI : MonoBehaviour
             infoDebuffButton.onClick.AddListener(() => TogglePopup(debuffPopup));
     }
 
+    // 열려 있는 조합표·강화·난입 창을 닫는다 (다른 사람 화면으로 넘어갈 때).
+    public static void ClosePanels()
+    {
+        instance.tablePanel.Close();
+        instance.upgradePanel.Close();
+        if (instance.intrusionPanel != null)
+            instance.intrusionPanel.Close();
+    }
+
     private void Update()
     {
+        // 다른 사람의 화면을 보는 동안에는 그 사람의 마나 결정, 적 수, 시간을 보이고 버튼 줄을 숨긴다.
+        bool viewing = MultiView.IsViewing;
         GameManager game = GameManager.Instance;
         StageManager stage = StageManager.Instance;
 
-        int crystals = ManaCrystalManager.Instance.CurrentCrystals;
+        int crystals = viewing ? MultiView.Crystals : ManaCrystalManager.Instance.CurrentCrystals;
         if (crystals != shownCrystals)
         {
             shownCrystals = crystals;
             crystalText.text = crystals.ToString();
         }
 
-        int time = Mathf.CeilToInt(Mathf.Max(0f, stage.RemainingTime));
+        int time = Mathf.CeilToInt(Mathf.Max(0f, viewing ? MultiView.StageLeft : stage.RemainingTime));
         if (time != shownTime)
         {
             shownTime = time;
             timeText.text = $"{time / 60}:{time % 60:00}";
         }
         // 보스가 살아 있는 동안만 빨강, 마지막 10초는 깜박임. 잡은 뒤에는 시간이 다 돼도 지지 않으므로 평소 호박색.
-        bool bossAlive = StageManager.IsBossAlive();
-        SetGauge(timeFill, stage.Progress, bossAlive ? dangerFillSprite : timeFillSprite, bossAlive && time <= 10);
+        bool bossAlive = viewing ? MultiView.BossAlive : StageManager.IsBossAlive();
+        SetGauge(timeFill, viewing ? MultiView.Progress : stage.Progress, bossAlive ? dangerFillSprite : timeFillSprite, bossAlive && time <= 10);
 
-        int enemies = stage.CountTowardLimit();
+        int mine = stage.CountTowardLimit();
+        int enemies = viewing ? MultiView.EnemyCount : mine;
         if (enemies != shownEnemies || stage.EnemyLimit != shownEnemyLimit)
         {
             shownEnemies = enemies;
@@ -171,7 +183,12 @@ public class GameUI : MonoBehaviour
         SetGauge(enemyFill, (float)enemies / stage.EnemyLimit, crowded ? dangerFillSprite : enemyFillSprite, crowded);
         // 위험한 동안 경고가 계속 떠 있다. 결과 화면이 나오면 끈다.
         bool ended = game.CurrentState == GameState.Cleared || game.CurrentState == GameState.GameOver;
-        GameMessage.CrowdWarning(crowded && !ended ? enemies : 0, stage.EnemyLimit);
+        // 경고는 다른 사람을 보는 동안에도 내 것이다.
+        GameMessage.CrowdWarning(mine >= stage.EnemyLimit * CrowdRatio && !ended ? mine : 0, stage.EnemyLimit);
+
+        GameObject buttonRow = tableButton.transform.parent.gameObject;
+        if (buttonRow.activeSelf == viewing)
+            buttonRow.SetActive(!viewing);
 
         // 버튼은 누르면 바뀔 상태를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
         fastButton.image.sprite = game.IsFast ? normalSprite : fastSprite;
@@ -246,7 +263,7 @@ public class GameUI : MonoBehaviour
         {
             skillUnit = null;
             if (BossHpBar.Instance != null)
-                BossHpBar.Instance.Place(BossBarTop, false);
+                BossHpBar.Instance.Place(BossBarTop, MultiView.IsViewing); // 내 보스는 숨긴다
             return;
         }
 

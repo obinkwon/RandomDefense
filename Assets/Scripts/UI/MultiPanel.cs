@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 // 멀티 게임의 결과 화면. 싱글의 ResultPanel 대신 뜬다. 기준: gameServer/Planning/03_통신_명세서.md 2.3 "결과가 나온 뒤의 화면"
 //   내 판만 끝났을 때: 클리어나 게임 오버와 다른 사람의 진행 상황. 모두 끝날 때까지 기다리거나 나간다.
+//     졌으면 "관전하기"로 다른 사람의 화면을 볼 수 있고(MultiView), 보는 동안 이 창은 숨는다.
 //   모두 끝났을 때: 모두의 결과. 10초 동안 누르지 않으면 대기방으로 간다.
 // 이 오브젝트는 켜 둔 채 두고, 안의 window만 켜고 끈다. 창은 HudSetup이 깐다.
 public class MultiPanel : MonoBehaviour
@@ -23,11 +24,14 @@ public class MultiPanel : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text messageText;
     [SerializeField] private Row[] rows;
-    [Tooltip("대기방으로. 모두 끝났을 때만 보인다")]
+    [Tooltip("모두 끝났으면 대기방으로, 내 판만 졌으면 관전하기")]
     [SerializeField] private Button roomButton;
     [SerializeField] private TMP_Text roomLabel;
     [SerializeField] private Button homeButton;
     [SerializeField] private TMP_Text homeLabel;
+    [Tooltip("다른 사람 화면 보기의 < > 버튼 그림 (MultiView가 쓴다)")]
+    [SerializeField] private Sprite prevSprite;
+    [SerializeField] private Sprite nextSprite;
 
     private static readonly Color ClearColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
     private static readonly Color DefeatColor = new Color32(0xff, 0x8a, 0x7a, 0xff);
@@ -37,11 +41,24 @@ public class MultiPanel : MonoBehaviour
     private float leaveAt;
     private int shownSeconds;
 
+    // MultiView가 같은 모양의 버튼을 만들 때 본뜬다.
+    public Button ButtonTemplate => homeButton;
+    public Sprite PrevSprite => prevSprite;
+    public Sprite NextSprite => nextSprite;
+
     private void Awake()
     {
         window.SetActive(false);
-        roomButton.onClick.AddListener(() => MultiGame.Instance.GoRoom());
+        roomButton.onClick.AddListener(PressRoom);
         homeButton.onClick.AddListener(() => MultiGame.Instance.Quit());
+    }
+
+    private void PressRoom()
+    {
+        if (finalShown)
+            MultiGame.Instance.GoRoom();
+        else
+            MultiView.Instance.WatchFirst();
     }
 
     private void Update()
@@ -54,6 +71,11 @@ public class MultiPanel : MonoBehaviour
             CountDown(multi);
         else if (multi.Final != null)
             ShowFinal(multi);
+        else if (MultiView.IsViewing)
+        {
+            window.SetActive(false);
+            drawnTime = -1f; // 돌아오면 다시 그린다
+        }
         else if (multi.IsFinished && multi.Room != null && !multi.OthersDone && drawnTime != multi.RoomTime)
             ShowWaiting(multi);
     }
@@ -67,7 +89,8 @@ public class MultiPanel : MonoBehaviour
         titleText.color = cleared ? ClearColor : DefeatColor;
         messageText.text = "다른 사람을 기다리는 중";
         homeLabel.text = cleared ? "나가기" : "메인 화면으로";
-        Open(multi.Room, multi.PlayerId, false);
+        roomLabel.text = "관전하기";
+        Open(multi.Room, multi.PlayerId, !cleared);
     }
 
     private void ShowFinal(MultiGame multi)
@@ -99,7 +122,7 @@ public class MultiPanel : MonoBehaviour
         roomLabel.text = $"대기방으로 ({seconds})";
     }
 
-    private void Open(RoomInfo room, int myId, bool final)
+    private void Open(RoomInfo room, int myId, bool showRoomButton)
     {
         for (int i = 0; i < rows.Length; i++)
         {
@@ -113,9 +136,9 @@ public class MultiPanel : MonoBehaviour
             rows[i].stateText.text = StateOf(player);
         }
 
-        roomButton.gameObject.SetActive(final);
+        roomButton.gameObject.SetActive(showRoomButton);
         RectTransform home = (RectTransform)homeButton.transform;
-        home.anchoredPosition = new Vector2(final ? ButtonX : 0f, home.anchoredPosition.y);
+        home.anchoredPosition = new Vector2(showRoomButton ? ButtonX : 0f, home.anchoredPosition.y);
 
         if (window.activeSelf)
             return;
