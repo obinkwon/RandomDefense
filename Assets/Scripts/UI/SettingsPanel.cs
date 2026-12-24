@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 설정 창. 맨 아래 버튼 줄의 설정 버튼으로 연다. 창은 HudSetup이 깐다.
@@ -60,7 +59,6 @@ public class SettingsPanel : MonoBehaviour
         }
 
         RunRecord.Save();
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(homeScene);
+        SceneFade.Load(homeScene);
     }
 }

@@ -15,6 +15,7 @@ public class TitleScreen : MonoBehaviour
 {
     // 스토리를 한 번 다 봤거나 건너뛰면 1. 지우면 다음 실행 때 다시 나온다.
     private const string StorySeenKey = "story_seen";
+    private const float LeaveTime = 0.3f; // 입장하기를 누른 뒤 어두워지는 시간. 메인화면이 밝아지는 시간과 같다
 
     [SerializeField] private Button startButton;
     [Tooltip("은은하게 깜박이는 입장하기 글자")]
@@ -182,17 +183,18 @@ public class TitleScreen : MonoBehaviour
     {
         // 키보드·패드로 누르는 것은 검은 판이 못 막는다.
         if (!fade.blocksRaycasts)
-            StartCoroutine(Fade(1f, () => SceneManager.LoadScene(lobbyScene)));
+            StartCoroutine(Fade(1f, () => SceneManager.LoadScene(lobbyScene), LeaveTime));
     }
 
-    // 검은 판을 target 알파까지 바꾸고, 끝나면 done을 부른다. 도는 동안은 버튼이 눌리지 않는다.
-    private IEnumerator Fade(float target, System.Action done)
+    // 검은 판을 target 알파까지 바꾸고, 끝나면 done을 부른다. 도는 동안은 버튼이 눌리지 않는다. seconds를 안 주면 fadeTime 동안.
+    private IEnumerator Fade(float target, System.Action done, float seconds = 0f)
     {
+        float duration = seconds > 0f ? seconds : fadeTime;
         fade.blocksRaycasts = true;
         float start = fade.alpha;
-        for (float time = 0f; time < fadeTime; time += Time.unscaledDeltaTime)
+        for (float time = 0f; time < duration; time += Time.unscaledDeltaTime)
         {
-            fade.alpha = Mathf.Lerp(start, target, time / fadeTime);
+            fade.alpha = Mathf.Lerp(start, target, time / duration);
             yield return null;
         }
 

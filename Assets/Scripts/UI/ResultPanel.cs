@@ -94,16 +94,8 @@ public class ResultPanel : MonoBehaviour
     }
 
     // 같은 씬을 처음부터 다시 불러온다. 끝날 때 멈춘 시간은 GameManager.StartGame이 다시 돌린다.
-    private static void Retry()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
+    private static void Retry() => SceneFade.Load(SceneManager.GetActiveScene().name);
 
     // 메인화면(LobbyScreen)으로 돌아간다. 난이도는 거기서 다시 고른다.
-    private void GoHome()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(homeScene);
-    }
+    private void GoHome() => SceneFade.Load(homeScene);
 }

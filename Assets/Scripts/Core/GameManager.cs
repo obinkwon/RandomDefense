@@ -33,6 +33,7 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        SceneFade.Reveal();
         StartGame();
         if (MultiGame.IsOn)
             gameObject.AddComponent<MultiGame>();

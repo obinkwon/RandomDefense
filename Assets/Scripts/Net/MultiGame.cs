@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // 멀티 게임 한 판을 서버와 맞춘다. 기준: gameServer/Planning/03_통신_명세서.md 2.3
 //   서버 → 게임: 스테이지와 남은 시간(StageManager가 읽어 간다), 배속, 모두의 결과
@@ -129,11 +128,7 @@ public class MultiGame : MonoBehaviour
     }
 
     // 방에 남은 채 대기방으로 돌아간다. MultiLobby가 방을 보고 대기방을 띄운다.
-    public void GoRoom()
-    {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(LobbyScene);
-    }
+    public void GoRoom() => SceneFade.Load(LobbyScene);
 
     // 방에서도 나가고 메인화면으로 간다.
     public void Quit()
