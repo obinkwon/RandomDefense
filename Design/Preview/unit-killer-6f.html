@@ -40,7 +40,7 @@ img{image-rendering:pixelated;display:block}
 <body>
 <div class="board">
 <header>
-<p class="kind">랜덤직업디펜스 · 희귀 등급 · 단일 딜러 · 2026-12-24 시안 (게임 적용 전)</p>
+<p class="kind">랜덤직업디펜스 · 희귀 등급 · 단일 딜러 · 2026-12-24 확정 (게임 적용 전)</p>
 <h1>킬러 · 공격 모션 6장 (우산 끝으로 찌르기)</h1>
 </header>
 
@@ -63,7 +63,7 @@ img{image-rendering:pixelated;display:block}
 </div>
 
 <section class="play">
-<div class="stage"><img id="view" src="assets/units/unit_killer_6f_idle.png?v=1" alt="킬러 공격 모션 재생"></div>
+<div class="stage"><img id="view" src="assets/units/unit_killer_6f_idle.png?v=2" alt="킬러 공격 모션 재생"></div>
 <div class="side">
 <p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
@@ -73,7 +73,7 @@ img{image-rendering:pixelated;display:block}
 
 <section>
 <h2>대기 (공격에 들지 않는 따로 1장)</h2>
-<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_killer_6f_idle.png?v=1" alt="킬러 대기"></div><h3>대기</h3><p>접은 우산을 앞손으로 땅에 짚고 서 있음 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_killer_6f_idle.png?v=2" alt="킬러 대기"></div><h3>대기</h3><p>접은 우산을 앞손으로 땅에 짚고 서 있음 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
 </section>
 
 <section>
@@ -94,7 +94,7 @@ img{image-rendering:pixelated;display:block}
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_killer_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=1'; }
+  function src(i, left) { return 'assets/units/unit_killer_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

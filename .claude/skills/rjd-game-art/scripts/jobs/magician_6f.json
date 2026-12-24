@@ -1,0 +1,204 @@
+{
+  "job": "magician_6f",
+  "weapon": "card.png, card_fan.png",
+  "hands": "앞손 한 손, 뒷손은 빈손",
+  "note": "2026-12-24 공격 모션 6장 확정 (unit_magician_6f_1~6). 128 크기(2px = 1칸)로 조립해 2배로 키움. 머리·모자·몸·다리는 attack3 그림, 머리는 원래 256 픽셀로 되돌림(앞머리 끝만 bang만큼 옮김), 코 점(144,140 2px)은 지움. 뒷팔은 원래 팔을 줄마다 옆으로 밀어 기울임(back_arm = 손 이동 칸, 뺀 줄 수). 앞팔은 어깨에서 이어 그린 검은 소매 + 흰 소매 끝 + 주먹. 카드는 card.png를 각도만 바꿔 붙이고, 6번 부채는 card_fan.png를 대기와 같은 45°로 붙임(60°는 카드가 뭉개져 버림). PixelLab 0회. 좌표는 2px 칸.",
+  "frames": [
+    {
+      "name": "6f_1",
+      "arm": [
+        [
+          76,
+          83
+        ],
+        [
+          84,
+          91
+        ]
+      ],
+      "card_angle": 20,
+      "flying_card": null,
+      "lean_top": 0,
+      "lean_hem": 0,
+      "down": 1,
+      "back_arm": [
+        0,
+        0
+      ],
+      "legs_front_back": [
+        0,
+        0
+      ],
+      "coat_tail": 0,
+      "bang": [
+        -1,
+        0
+      ]
+    },
+    {
+      "name": "6f_2",
+      "arm": [
+        [
+          74,
+          84
+        ],
+        [
+          83,
+          87
+        ],
+        [
+          89,
+          76
+        ]
+      ],
+      "card_angle": -30,
+      "flying_card": null,
+      "lean_top": -2,
+      "lean_hem": 0,
+      "down": 2,
+      "back_arm": [
+        2,
+        0
+      ],
+      "legs_front_back": [
+        0,
+        0
+      ],
+      "coat_tail": 1,
+      "bang": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "6f_3",
+      "arm": [
+        [
+          78,
+          83
+        ],
+        [
+          90,
+          85
+        ]
+      ],
+      "card_angle": 45,
+      "flying_card": null,
+      "lean_top": 2,
+      "lean_hem": 1,
+      "down": 1,
+      "back_arm": [
+        -4,
+        1
+      ],
+      "legs_front_back": [
+        2,
+        0
+      ],
+      "coat_tail": -1,
+      "bang": [
+        -1,
+        0
+      ]
+    },
+    {
+      "name": "6f_4",
+      "arm": [
+        [
+          79,
+          84
+        ],
+        [
+          96,
+          84
+        ]
+      ],
+      "card_angle": 90,
+      "flying_card": [
+        111,
+        84
+      ],
+      "lean_top": 3,
+      "lean_hem": 1,
+      "down": 2,
+      "back_arm": [
+        -6,
+        2
+      ],
+      "legs_front_back": [
+        4,
+        -1
+      ],
+      "coat_tail": -2,
+      "bang": [
+        -2,
+        -1
+      ]
+    },
+    {
+      "name": "6f_5",
+      "arm": [
+        [
+          77,
+          83
+        ],
+        [
+          88,
+          87
+        ]
+      ],
+      "card_angle": 90,
+      "flying_card": [
+        118,
+        82
+      ],
+      "lean_top": 1,
+      "lean_hem": 0,
+      "down": 1,
+      "back_arm": [
+        -3,
+        0
+      ],
+      "legs_front_back": [
+        1,
+        0
+      ],
+      "coat_tail": 1,
+      "bang": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "6f_6",
+      "arm": [
+        [
+          76,
+          82
+        ],
+        [
+          84,
+          91
+        ]
+      ],
+      "card_angle": 45,
+      "flying_card": null,
+      "lean_top": 0,
+      "lean_hem": 0,
+      "down": 0,
+      "back_arm": [
+        0,
+        0
+      ],
+      "legs_front_back": [
+        0,
+        0
+      ],
+      "coat_tail": 0,
+      "bang": [
+        1,
+        0
+      ]
+    }
+  ]
+}
