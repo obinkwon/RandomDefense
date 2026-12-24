@@ -30,7 +30,7 @@ Assets/
 
 | 종류 | 규칙 | 예 |
 | --- | --- | --- |
-| 직업 | `<id>_idle`, `<id>_attack1`~`4` | `archer_attack2.png` |
+| 직업 | `<id>_idle`, `<id>_attack1`~`6` | `archer_attack2.png` |
 | 적 | `<id>_idle`, `<id>_move1`~`4` | `slime_move3.png` |
 | 맵 타일 | `<이름>`, 변형은 `_1`, `_2` | `grass_1.png`, `path_corner.png` |
 | 둥근 버튼 | `btn_<기능>` | `btn_pause.png`, `btn_normal_speed.png` |

@@ -40,7 +40,7 @@ img{image-rendering:pixelated;display:block}
 <body>
 <div class="board">
 <header>
-<p class="kind">랜덤직업디펜스 · 고급 등급 · 군중 제어 · 2026-12-24 확정 (게임 적용 전)</p>
+<p class="kind">랜덤직업디펜스 · 고급 등급 · 군중 제어 · 2026-12-24 확정 (게임 반영)</p>
 <h1>곤충학자 · 공격 모션 6장 (채집망으로 위에서 덮어씌우기)</h1>
 </header>
 
@@ -67,7 +67,7 @@ img{image-rendering:pixelated;display:block}
 <div class="side">
 <p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
-<p>초당 60프레임 기준, 공격 한 번 20프레임(약 0.33초). 막대의 폭이 그림마다 유지하는 시간이다. 쉬는 시간에는 대기 그림으로 서 있다. 대기는 공격 6장에 들지 않는다.</p>
+<p>초당 60프레임 기준, 공격 한 번 20프레임(약 0.33초). 막대의 폭이 그림마다 유지하는 시간이다. 쉬는 시간에는 6번 그림으로 서 있다. 대기는 공격 6장에 들지 않는다.</p>
 </div>
 </section>
 
@@ -137,7 +137,7 @@ img{image-rendering:pixelated;display:block}
     if (playing) {
       clock += Math.min(now - last, 100) * 60 / 1000 * Number($('speed').value);
       var t = clock % (total + Number($('rest').value));
-      var at = -1;
+      var at = FRAMES.length - 1; // 쉬는 시간에는 6번 그림 (게임과 같음)
       if (t < total) {
         at = 0;
         while (t >= FRAMES[at].hold) { t -= FRAMES[at].hold; at++; }

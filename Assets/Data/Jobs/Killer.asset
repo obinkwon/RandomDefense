@@ -35,6 +35,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 64975a64b9c54d21b57781d2b66edfef, type: 3}
   - {fileID: 21300000, guid: 95fd33540866401692abb8309e2f0786, type: 3}
   - {fileID: 21300000, guid: 861a920bbaea4f749e48bf0797569777, type: 3}
+  - {fileID: 21300000, guid: 4749a53a97944911bbb4266362a0846c, type: 3}
+  - {fileID: 21300000, guid: 45174a4ffe2941268628a4e5abf4797a, type: 3}
   skillName: "\ud0c0\uac9f \uc9c0\uc815"
   skillDescription: "\ubcf4\uc2a4\uc5d0\uac8c\ub9cc \ud53c\ud574\ub7c9\uc758 2\ubc30 \ud53c\ud574"
   skillIcon: {fileID: 21300000, guid: 9b01a6c3875c4a18b94c7fe165d09e9e, type: 3}

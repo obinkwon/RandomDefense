@@ -246,6 +246,8 @@ public static class LobbySetup
 
         TMP_Text text = TitleSetup.NewText("Text", profile.rectTransform, 19, TextColor);
         Inset(text.rectTransform, 26, 76);
+        // 두 줄의 글자 크기가 달라 TMP가 6만큼 높게 그려서, 내려서 세로 가운데에 맞춘다 (게임 화면 캡처로 잰 값)
+        text.rectTransform.anchoredPosition += new Vector2(0, -6);
         text.alignment = TextAlignmentOptions.MidlineLeft;
         so.FindProperty("profileText").objectReferenceValue = text;
 

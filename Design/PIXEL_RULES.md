@@ -16,7 +16,7 @@
 
 | 에셋 | 원본 캔버스 | PPU | 피벗 | 프레임 |
 | --- | --- | --- | --- | --- |
-| 직업 캐릭터 | 128×128 투명 | 109 | 가로 가운데, 발밑 | 기본 + 공격 1~4 |
+| 직업 캐릭터 | 128×128 투명 | 109 | 가로 가운데, 발밑 | 기본 + 공격 1~6 |
 | 일반 적 | 128×128 투명 | 109 | 가로 가운데, 발밑 | 기본 + 이동 1~4 |
 | 보스 | 192×192 투명 | 109 | 가로 가운데, 발밑 | 기본 + 이동 1~4 (무조건 4장) |
 | 이펙트 (한 칸짜리: 소환, 판매, 조합 재료 선택) | 128×128 | 109 | 가운데 (재료 선택은 발판 중심) | 4장 `_1`~`_4` |
@@ -68,10 +68,10 @@
 
 | 캐릭터 | 기본 | 공격·이동 |
 | --- | --- | --- |
-| 검사 | 56×86 | 72×86 |
-| 궁수 | 68×86 | 114×86 |
-| 농부 | 86×95 | 126×95 |
-| 광부 | 72×86 | 84×86 |
+| 검사 | 90×83 | 132×85 |
+| 궁수 | 86×92 | 132×92 |
+| 농부 | 88×95 | 132×95 |
+| 광부 | 62×95 | 126×95 |
 | 슬라임 | 64×54 | 68×70 |
 | 고블린 | 55×76 | 56×77 |
 | 슬라임 킹 | 96×96 | 102×119 |
@@ -81,12 +81,12 @@
 
 | 대상 | 순서 |
 | --- | --- |
-| 직업 | 4-1-2-3-4 (대기 중엔 공격 4) |
+| 직업 | 공격마다 1-2-3-4-5-6, 공격하지 않을 때는 (적이 없어도) 6번 그림. 대기 그림은 꾹 눌러 옮기는 동안만 |
 | 적 | 1-2-3-4 반복 |
 
-### 메모: 공격 모션 프레임 구성 (예정, 2026-12-24)
+### 직업 공격 모션 프레임 구성 (2026-12-24)
 
-나중에 직업 디자인을 수정할 때 쓸 구성이다. **아직 적용 전**이며, 지금 그림과 게임은 위 규칙(기본 + 공격 1~4)을 그대로 따른다.
+2026-12-24에 직업 18개를 모두 이 구성으로 바꿔 게임에 넣었다. 옛 5장(기본 + 공격 1~4)은 미리보기 보드(`unit-<id>.html`)에만 남아 있다.
 
 공격 그림은 동작마다 1장씩 **총 6장**이고 **대기 그림은 들지 않는다** (대기는 따로 1장 `unit_<id>_6f_idle`). 대기 그림은 원래 그림 그대로 쓰되 **바깥 테두리는 공격 6장과 같은 4px**로 맞춘다 (`evenline.ps1`, 원본 `unit_<id>_idle`은 그대로 둠). 1번은 대기와 다른, 움직이기 시작한 자세여야 한다. 프레임 수는 **같은 그림을 유지하는 시간**이다.
 
@@ -105,25 +105,26 @@
 - 팔과 무기만 돌리지 않는다. 몸 기울기, 내딛는 발, 망토도 같이 움직여 장마다 실루엣이 달라야 한다.
 - 얼굴 생김새, 머리 크기, 무기 모양과 길이는 6장이 같다. 가장 낮은 발바닥 높이도 같다.
 - 2등신 비율을 지킨다. 다리 길이는 원래 그림과 같게 두고, 내딛는 장은 보폭만 조금 벌린다. 다리를 길게 뻗지 않는다. 팔도 서 있을 때의 길이 그대로 쓰고, 짧아서 무기나 활시위에 손이 닿지 않아도 늘리지 않는다.
-- **게임에는 모든 직업의 그림이 6장이 된 뒤 한 번에 넣는다.** 그 전에는 직업마다 보드만 만든다 (`Preview/index.html`의 "직업 공격 모션 6장" 그룹).
-- 한 번에 넣을 때 바꿀 것: 직업별 대기 1장과 공격 그림 6장, `JobAttack.cs`의 장별 시간(지금 4장)과 타격 시점(4번 그림, 공격 시작 뒤 10프레임 = 약 0.17초), `JobData.cs`의 쉬는 자세(지금 마지막 그림 → 대기 그림).
-- 확정: 검사 (2026-12-24, 게임 적용 전, `Preview/unit-swordsman-6f.html`, 그림 `unit_swordsman_6f_idle`, `_1~6`).
-- 확정: 궁수 (2026-12-24, 게임 적용 전, `Preview/unit-archer-6f.html`, 그림 `unit_archer_6f_idle`, `_1~6`).
-- 확정: 농부 (2026-12-24, 게임 적용 전, `Preview/unit-farmer-6f.html`, 그림 `unit_farmer_6f_idle`, `_1~6`).
-- 확정: 광부 (2026-12-24, 게임 적용 전, `Preview/unit-miner-6f.html`, 그림 `unit_miner_6f_idle`, `_1~6`).
-- 확정: 과학자 (2026-12-24, 게임 적용 전, `Preview/unit-scientist-6f.html`, 그림 `unit_scientist_6f_idle`, `_1~6`).
-- 확정: 사업가 (2026-12-24, 게임 적용 전, `Preview/unit-businessman-6f.html`, 그림 `unit_businessman_6f_idle`, `_1~6`).
-- 확정: 경호원 (2026-12-24, 게임 적용 전, `Preview/unit-bodyguard-6f.html`, 그림 `unit_bodyguard_6f_idle`, `_1~6`).
-- 확정: 곤충학자 (2026-12-24, 게임 적용 전, `Preview/unit-entomologist-6f.html`, 그림 `unit_entomologist_6f_idle`, `_1~6`).
-- 확정: 지질학자 (2026-12-24, 게임 적용 전, `Preview/unit-geologist-6f.html`, 그림 `unit_geologist_6f_idle`, `_1~6`).
-- 확정: 보석상 (2026-12-24, 게임 적용 전, `Preview/unit-jeweler-6f.html`, 그림 `unit_jeweler_6f_idle`, `_1~6`).
-- 확정: 요리사 (2026-12-24, 게임 적용 전, `Preview/unit-chef-6f.html`, 그림 `unit_chef_6f_idle`, `_1~6`).
-- 확정: 저격수 (2026-12-24, 게임 적용 전, `Preview/unit-sniper-6f.html`, 그림 `unit_sniper_6f_idle`, `_1~6`).
-- 확정: 양봉가 (2026-12-24, 게임 적용 전, `Preview/unit-beekeeper-6f.html`, 그림 `unit_beekeeper_6f_idle`, `_1~6`).
-- 확정: 폭파 전문가 (2026-12-24, 게임 적용 전, `Preview/unit-demolition-expert-6f.html`, 그림 `unit_demolition_expert_6f_idle`, `_1~6`).
-- 확정: 킬러 (2026-12-24, 게임 적용 전, `Preview/unit-killer-6f.html`, 그림 `unit_killer_6f_idle`, `_1~6`).
-- 확정: 종자 연구원 (2026-12-24, 게임 적용 전, `Preview/unit-seed-researcher-6f.html`, 그림 `unit_seed_researcher_6f_idle`, `_1~6`).
-- 확정: 마술사 (2026-12-24, 게임 적용 전, `Preview/unit-magician-6f.html`, 그림 `unit_magician_6f_idle`, `_1~6`).
+- 보드는 `Preview/index.html`의 "직업 공격 모션 6장" 그룹에 있다.
+- 게임: `togame.ps1 <id>`로 `Units/<id>_idle`, `_attack1~6`을 만들고 `JobData`의 `idleSprite`·`attackFrames`에 연결한다. 장별 시간은 `JobAttack.cs`의 `AttackFrameTimes`, 타격은 4번 그림이 나올 때(공격 시작 뒤 10프레임 = 약 0.17초). 공격하지 않을 때는 적이 없어도 6번 그림으로 서 있고(`JobUnit.FieldSprite`), 꾹 눌러 옮기는 동안만 대기 그림이다. 대기 그림 높이가 바뀌면 `faceBottom`(조합표 얼굴)도 그만큼 고친다.
+- 확정: 검사 (2026-12-24, 게임 반영, `Preview/unit-swordsman-6f.html`, 그림 `unit_swordsman_6f_idle`, `_1~6`).
+- 확정: 궁수 (2026-12-24, 게임 반영, `Preview/unit-archer-6f.html`, 그림 `unit_archer_6f_idle`, `_1~6`).
+- 확정: 농부 (2026-12-24, 게임 반영, `Preview/unit-farmer-6f.html`, 그림 `unit_farmer_6f_idle`, `_1~6`).
+- 확정: 광부 (2026-12-24, 게임 반영, `Preview/unit-miner-6f.html`, 그림 `unit_miner_6f_idle`, `_1~6`).
+- 확정: 과학자 (2026-12-24, 게임 반영, `Preview/unit-scientist-6f.html`, 그림 `unit_scientist_6f_idle`, `_1~6`).
+- 확정: 사업가 (2026-12-24, 게임 반영, `Preview/unit-businessman-6f.html`, 그림 `unit_businessman_6f_idle`, `_1~6`).
+- 확정: 경호원 (2026-12-24, 게임 반영, `Preview/unit-bodyguard-6f.html`, 그림 `unit_bodyguard_6f_idle`, `_1~6`).
+- 확정: 곤충학자 (2026-12-24, 게임 반영, `Preview/unit-entomologist-6f.html`, 그림 `unit_entomologist_6f_idle`, `_1~6`).
+- 확정: 지질학자 (2026-12-24, 게임 반영, `Preview/unit-geologist-6f.html`, 그림 `unit_geologist_6f_idle`, `_1~6`).
+- 확정: 보석상 (2026-12-24, 게임 반영, `Preview/unit-jeweler-6f.html`, 그림 `unit_jeweler_6f_idle`, `_1~6`).
+- 확정: 요리사 (2026-12-24, 게임 반영, `Preview/unit-chef-6f.html`, 그림 `unit_chef_6f_idle`, `_1~6`).
+- 확정: 저격수 (2026-12-24, 게임 반영, `Preview/unit-sniper-6f.html`, 그림 `unit_sniper_6f_idle`, `_1~6`).
+- 확정: 양봉가 (2026-12-24, 게임 반영, `Preview/unit-beekeeper-6f.html`, 그림 `unit_beekeeper_6f_idle`, `_1~6`).
+- 확정: 폭파 전문가 (2026-12-24, 게임 반영, `Preview/unit-demolition-expert-6f.html`, 그림 `unit_demolition_expert_6f_idle`, `_1~6`).
+- 확정: 킬러 (2026-12-24, 게임 반영, `Preview/unit-killer-6f.html`, 그림 `unit_killer_6f_idle`, `_1~6`).
+- 확정: 종자 연구원 (2026-12-24, 게임 반영, `Preview/unit-seed-researcher-6f.html`, 그림 `unit_seed_researcher_6f_idle`, `_1~6`).
+- 확정: 마술사 (2026-12-24, 게임 반영, `Preview/unit-magician-6f.html`, 그림 `unit_magician_6f_idle`, `_1~6`).
+- 확정: 도박사 (2026-12-24, 게임 반영, `Preview/unit-gambler-6f.html`, 그림 `unit_gambler_6f_idle`, `_1~6`).
 
 ## 4. 아이콘
 

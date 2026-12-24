@@ -67,18 +67,12 @@ public class JobData : ScriptableObject
     public float magicPenetration;
 
     [Header("Sprites")]
-    [Tooltip("기본 이미지. 정보 팝업 등에 쓰고, 필드에서는 쓰지 않는다")]
+    [Tooltip("기본 이미지. 꾹 눌러 옮기는 동안과 정보 팝업 등에 쓴다")]
     public Sprite idleSprite;
     [Tooltip("조합표 얼굴: 기본 이미지 위에서부터 얼굴 아래(턱 바로 밑)까지 픽셀 수. 이 줄을 얼굴 칸 아래에 맞춰 위로 48px만 보인다. 0이면 그림 맨 위부터 48px")]
     public int faceBottom;
-    [Tooltip("공격 1~4. 필드에서는 4(쉬는 자세)-1-2-3-4 순서로 반복한다")]
+    [Tooltip("공격 1~6. 4가 타격 장면. 필드에서는 이 6장만 보이고, 공격하지 않을 때는 6으로 서 있는다")]
     public Sprite[] attackFrames;
-
-    [Tooltip("켜면 쉬는 자세로 공격 4 대신 기본 이미지를 쓴다. 지금은 켠 직업이 없다")]
-    public bool restWithIdle;
-
-    // 공격하지 않을 때 필드에서 보이는 그림: 공격 마지막 장. 공격 그림이 없거나 restWithIdle이면 기본 이미지.
-    public Sprite RestSprite => !restWithIdle && attackFrames != null && attackFrames.Length > 0 ? attackFrames[attackFrames.Length - 1] : idleSprite;
 
     [Header("Special Attack")]
     public string skillName;

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 투사체 없이 공격 모션의 타격 장면(공격 3)에서 피해를 주는 공격 (요구사항 F-21).
+// 투사체 없이 공격 모션의 타격 장면(공격 4)에서 피해를 주는 공격 (요구사항 F-21).
 [RequireComponent(typeof(JobUnit), typeof(JobTargeting))]
 public class JobAttack : MonoBehaviour
 {
@@ -14,10 +14,10 @@ public class JobAttack : MonoBehaviour
     private float hitTimer;
     private bool hitPending;
 
-    // 공격 4장을 보여 줄 시간(초): 준비 → 빠른 휘두르기 → 타격 장면에서 잠깐 멈춤 → 마무리(쉬는 자세).
-    // 미리보기 Design/Preview/unit-motion.html의 "② 장마다 다른 시간"과 같은 값. 4장이 아니면 10프레임/초로 똑같이 넘긴다.
-    private static readonly float[] AttackFrameTimes = { 0.08f, 0.06f, 0.14f, 0.10f };
-    private static readonly float HitDelay = AttackFrameTimes[0] + AttackFrameTimes[1];
+    // 공격 6장을 보여 줄 시간(초): 자세 잡기 → 준비 → 시작 → 최대 동작(타격) → 회수 → 복귀. 끝나면 다음 공격까지 6번 그림으로 서 있는다 (JobUnit.FieldSprite).
+    // 60프레임/초 기준 3·4·3·2·4·4프레임 (Design/PIXEL_RULES.md, 미리보기 unit-<id>-6f.html과 같은 값). 6장이 아니면 10프레임/초로 똑같이 넘긴다.
+    private static readonly float[] AttackFrameTimes = { 3f / 60f, 4f / 60f, 3f / 60f, 2f / 60f, 4f / 60f, 4f / 60f };
+    private static readonly float HitDelay = AttackFrameTimes[0] + AttackFrameTimes[1] + AttackFrameTimes[2];
 
     // 특수공격 (밸런스 시트 '특수공격' 열). 직업 id로 고른다. 수치는 JobData.effectValue·effectDuration.
     private const string FarmerId = "farmer";
@@ -462,7 +462,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         // ponytail: 특수공격은 농부 풍작 · 광부 곡괭이 깨기 · 과학자 부식 · 곤충학자 채집망 · 경호원 집중 경호 · 사업가 이자 · 지질학자 단층 · 보석상 감정 · 요리사 든든한 한 끼 · 종자 연구원 성장 촉진제 · 저격수 헤드샷 · 양봉가 벌떼 · 폭파 전문가 다이너마이트 · 킬러 타겟 지정 · 마술사 링 연결 마술만 구현. 나머지 직업은 데이터만 있다.
-        unit.Animator.PlayOnce(job.attackFrames, job.RestSprite, AttackFrameTimes);
+        unit.Animator.PlayOnce(job.attackFrames, unit.FieldSprite, AttackFrameTimes);
         attackTimer = 1f / (job.attackSpeed * AttackSpeedMultiplier);
 
         hitTarget = target;
@@ -470,7 +470,7 @@ public class JobAttack : MonoBehaviour
         hitTimer = HitDelay;
         hitPending = true;
 
-        // 공격 그림이 4장이 아니면 타격 장면이 없으므로 바로 때린다.
+        // 공격 그림이 6장이 아니면 타격 장면이 없으므로 바로 때린다.
         if (job.attackFrames == null || job.attackFrames.Length != AttackFrameTimes.Length)
             Hit(job);
     }

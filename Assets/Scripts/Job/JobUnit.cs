@@ -10,6 +10,8 @@ public class JobUnit : MonoBehaviour
     public JobData JobData => jobData;
     // 기본 이미지 (정보 팝업 등). 직업 이미지가 없으면 임시 이미지
     public Sprite Portrait => jobData.idleSprite != null ? jobData.idleSprite : placeholderSprite;
+    // 필드에서 공격하지 않을 때 서 있는 그림: 공격 마지막 장(6번). 공격 그림이 없으면 기본 이미지
+    public Sprite FieldSprite => jobData.attackFrames != null && jobData.attackFrames.Length > 0 ? jobData.attackFrames[jobData.attackFrames.Length - 1] : Portrait;
     public int SlotIndex { get; private set; } = -1;
     public FrameAnimator Animator { get; private set; }
 
@@ -21,7 +23,7 @@ public class JobUnit : MonoBehaviour
 
         // 프리팹에 없으면 붙인다. 직업 스프라이트가 없으면 임시 이미지를 쓴다.
         Animator = TryGetComponent(out FrameAnimator animator) ? animator : gameObject.AddComponent<FrameAnimator>();
-        Animator.SetSprite(job.RestSprite != null ? job.RestSprite : placeholderSprite);
+        Animator.SetSprite(FieldSprite);
     }
 
     // 꾹 눌러 끄는 동안 true. 공격하지 않고 원래 칸에 흐린 대기 그림으로 남는다 (JobAttack이 본다).
@@ -30,7 +32,7 @@ public class JobUnit : MonoBehaviour
     public void SetHeld(bool held)
     {
         Held = held;
-        Animator.SetSprite(held ? Portrait : jobData.RestSprite != null ? jobData.RestSprite : placeholderSprite);
+        Animator.SetSprite(held ? Portrait : FieldSprite);
         RefreshColor();
     }
 

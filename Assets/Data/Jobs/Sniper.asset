@@ -29,12 +29,14 @@ MonoBehaviour:
   armorPenetration: 0
   magicPenetration: 0
   idleSprite: {fileID: 21300000, guid: eb9595de0fdc4159b518a105a8254bc6, type: 3}
-  faceBottom: 44
+  faceBottom: 46
   attackFrames:
   - {fileID: 21300000, guid: 74e847ecd45c418eb45f3e64571009c0, type: 3}
   - {fileID: 21300000, guid: 0f9c12f1551048ee91d3031309004367, type: 3}
   - {fileID: 21300000, guid: 703a14e87e2142afb43bf00e39d01d4f, type: 3}
   - {fileID: 21300000, guid: 60387149f79c4cd092efc294dfd30918, type: 3}
+  - {fileID: 21300000, guid: ea6203a40cc343939a50bd1bce97c09c, type: 3}
+  - {fileID: 21300000, guid: a9ba3ba483aa40d09f9dcb5b05b06394, type: 3}
   skillName: "\ud5e4\ub4dc\uc0f7"
   skillDescription: "3\ubc88\uc9f8 \uacf5\uaca9\uc774 \ud53c\ud574\ub7c9\uc758 2\ubc30 \ud53c\ud574"
   skillIcon: {fileID: 21300000, guid: 62d9378564094f0daefe1cc18e5700f3, type: 3}
