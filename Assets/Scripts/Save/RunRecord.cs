@@ -3,6 +3,7 @@ using UnityEngine;
 
 // 지금 하는 판에서 일어난 일을 모아 Records에 남긴다. 각 관리자가 일이 생길 때 부른다.
 // 최고 웨이브는 웨이브가 시작될 때마다 저장하므로 도중에 그만두거나 앱이 꺼져도 남는다.
+// 싱글의 기록이다. 멀티에서는 최고 웨이브, 별, 업적, 처치 수를 아무것도 남기지 않는다.
 public static class RunRecord
 {
     private static DifficultyData difficulty;
@@ -19,6 +20,9 @@ public static class RunRecord
     // 1스테이지가 시작될 때 (StageManager)
     public static void Begin(DifficultyData data)
     {
+        if (MultiGame.IsOn)
+            return;
+
         Save(); // 앞 판에서 남은 처치 수
         difficulty = data;
         bestBefore = Records.BestStage(data);
@@ -30,6 +34,9 @@ public static class RunRecord
 
     public static void OnStage(int number)
     {
+        if (MultiGame.IsOn)
+            return;
+
         stage = number;
         Records.ReachStage(difficulty, number);
         Save();
@@ -37,6 +44,9 @@ public static class RunRecord
 
     public static void OnKill()
     {
+        if (MultiGame.IsOn)
+            return;
+
         kills++;
         if (Records.Kills + kills >= Records.KillGoal)
             Records.Unlock(Records.TotalKills);
@@ -49,14 +59,14 @@ public static class RunRecord
     public static void OnSummoned(JobData job)
     {
         if (job.grade == JobGrade.Rare)
-            Records.Unlock(Records.RareSummon);
+            Unlock(Records.RareSummon);
     }
 
     public static void OnCombined(JobData result)
     {
-        Records.Unlock(Records.FirstCombine);
+        Unlock(Records.FirstCombine);
         if (result.grade == JobGrade.Hidden)
-            Records.Unlock(Records.FirstHidden);
+            Unlock(Records.FirstHidden);
     }
 
     // 직업이 새로 놓일 때마다 필드의 희귀 직업 종류를 센다.
@@ -70,25 +80,28 @@ public static class RunRecord
         }
 
         if (rare.Count >= Records.RareCollectionGoal)
-            Records.Unlock(Records.RareCollection);
+            Unlock(Records.RareCollection);
     }
 
-    public static void OnUpgradeMaxed() => Records.Unlock(Records.MaxUpgrade);
+    public static void OnUpgradeMaxed() => Unlock(Records.MaxUpgrade);
 
     public static void OnIntruderStopped(int level)
     {
         if (level >= Records.IntrusionLevelGoal)
-            Records.Unlock(Records.IntrusionFour);
+            Unlock(Records.IntrusionFour);
     }
 
     public static void OnGambleWon(int multiplier)
     {
         if (multiplier >= Records.GambleMultiplierGoal)
-            Records.Unlock(Records.GambleDouble);
+            Unlock(Records.GambleDouble);
     }
 
     public static void OnClear()
     {
+        if (MultiGame.IsOn)
+            return;
+
         int stars = Records.StarClear;
         if (!stoneLost)
             stars |= Records.StarNoStoneLost;
@@ -103,6 +116,12 @@ public static class RunRecord
         else if (difficulty.name == "Normal")
             Records.Unlock(Records.ClearNormal);
         Save();
+    }
+
+    private static void Unlock(string achievement)
+    {
+        if (!MultiGame.IsOn)
+            Records.Unlock(achievement);
     }
 
     // 처치 수를 더하고 디스크에 쓴다. 웨이브마다, 판이 끝나거나 그만둘 때.

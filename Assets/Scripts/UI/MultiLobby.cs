@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 // 메인화면의 멀티 부분: 코드 입력 창, 들어가는 중 창, 대기방 (F-35, F-36). 시안: Design/Preview/multi-lobby-preview.html
 // 방 만들기·코드 입력 버튼을 보이고 숨기는 것과 난이도 고르기는 LobbyScreen이 하고, 고른 난이도를 CreateRoom으로 넘긴다.
+// 게임이 시작되면 GameStarted로 LobbyScreen에 알려 InGame 씬을 열고, 게임이 끝나 돌아오면 있던 방의 대기방을 바로 띄운다.
 // 방 정보는 RoomClient가 들고 있고, 여기서는 바뀔 때마다 통째로 다시 그린다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다.
 public class MultiLobby : MonoBehaviour
@@ -59,6 +60,9 @@ public class MultiLobby : MonoBehaviour
 
     private RoomClient client;
 
+    // 호스트가 게임을 시작했다. 방의 난이도를 넘긴다.
+    public event System.Action<DifficultyData> GameStarted;
+
     // 화면이 검을 때 미리 만들어 둘 글자 (LobbyScreen.PrepareFont)
     public string Letters
     {
@@ -95,6 +99,9 @@ public class MultiLobby : MonoBehaviour
         client.PlayerLeft += OnPlayerLeft;
         client.Rejected += OnRejected;
         client.Closed += OnClosed;
+
+        if (client.Room != null)
+            ShowRoom(true); // 게임이 끝나고 돌아왔다
     }
 
     private void OnDestroy()
@@ -182,15 +189,9 @@ public class MultiLobby : MonoBehaviour
 
     private void OnRoomChanged()
     {
-        // 멀티 게임 화면은 아직 없다. 다른 사람이 시작해 버리면 방에서 나온다.
-        if (client.Room.IsPlaying)
-        {
-            LeaveRoom();
-            GameMessage.Info("멀티 게임은 준비 중이라 방에서 나왔습니다");
-            return;
-        }
-
         Draw();
+        if (client.Room.IsPlaying)
+            GameStarted?.Invoke(RoomDifficulty);
     }
 
     private void OnPlayerLeft(RoomLeft left) => GameMessage.Info(left.Message);
@@ -215,10 +216,12 @@ public class MultiLobby : MonoBehaviour
             Draw();
     }
 
+    private DifficultyData RoomDifficulty => System.Array.Find(difficulties, d => d.name.ToLowerInvariant() == client.Room.Difficulty);
+
     private void Draw()
     {
         RoomInfo info = client.Room;
-        DifficultyData difficulty = System.Array.Find(difficulties, d => d.name.ToLowerInvariant() == info.Difficulty);
+        DifficultyData difficulty = RoomDifficulty;
         roomDifficulty.text = $"난이도 : {(difficulty != null ? difficulty.displayName : info.Difficulty)}";
         roomCode.text = info.Code;
 
@@ -330,6 +333,6 @@ public class MultiLobby : MonoBehaviour
         else if (ReadyCount() < guests)
             GameMessage.Info(ServerError.Text("not_ready"));
         else
-            GameMessage.Info("멀티 게임은 준비 중입니다"); // 게임 화면을 이으면 client.StartGame()을 부른다
+            client.StartGame();
     }
 }

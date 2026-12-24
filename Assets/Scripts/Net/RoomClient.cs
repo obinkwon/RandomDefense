@@ -103,6 +103,13 @@ public class RoomClient : MonoBehaviour
 
     public void Kick(int playerId) => Send("kick", new { playerId });
 
+    public void SetSpeed(bool fast) => Send("set_speed", new { speed = fast ? RoomGame.Fast : RoomGame.Slow });
+
+    public void SetLife(int life) => Send("progress", new { life });
+
+    // 내 판이 끝났다. stage는 결과가 나온 스테이지
+    public void Finish(bool cleared, int stage) => Send("finish", new { result = cleared ? RoomPlayer.Clear : RoomPlayer.Defeat, stage });
+
     // 방에서 나간다. 만들거나 들어가는 중이면 그만둔다. 방에 없을 때 불러도 된다.
     public void Leave()
     {

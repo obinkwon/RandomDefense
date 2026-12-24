@@ -109,14 +109,14 @@ UI는 **빈 패널 + 아이콘 + 숫자 텍스트**를 게임에서 조립한다
 | 맵 | 잔디, 길 11장, 나무, 덤불, 배치 칸 점선, 무너진 탑 | 모두 | 모두 |
 | 스토리·타이틀 | 스토리 4장, 타이틀 배경·로고 | 모두 | 모두 |
 | 메인화면 배경 | 1 (후보 3개, [LOBBY_BACKGROUND](LOBBY_BACKGROUND.md)) | 해 진 야영지 `lobby_bg_night`, 소환 제단 실내 `lobby_bg_altar` (2026-12-23). **기본은 야영지, 멀티 모드는 소환 제단으로 확정** | 그림·움직임 코드(`LobbySetup`, `LobbyBackground`) 준비됨, 메인화면 씬 만들기 전 |
-| 로딩 화면 장면 | 3 (나중에 농부·곤충학자·광부·과학자·경호원 후보) | 요리사·양봉가·마술사 `title/loading_chef`·`loading_beekeeper`·`loading_magician` (192×128 8장을 가로로, 검은 화면에 캐릭터 뒤만 은은한 베이지 빛·액자 없음, 2026-12-24 시안, `lobby-preview.html`) | – |
+| 로딩 화면 장면 | 4 (나중에 농부·과학자·경호원 후보) | 요리사·양봉가·광부·곤충학자 `title/loading_chef`·`loading_beekeeper`·`loading_miner`·`loading_entomologist` (192×128 8장을 가로로, 검은 화면에 캐릭터 뒤만 은은한 베이지 빛·액자 없음, 2026-12-24, `lobby-preview.html`) | 그림·코드(`LobbySetup`, `LoadingScreen`) 준비됨, 메인화면 씬 다시 만들기 전 |
 | 위쪽 HUD 개편 | 웨이브 깃발, 시간·몬스터 바 틀과 채움 3색, 결계석 3장, 거대한 탑 | 모두 (2026-12-18) | 모두 |
 
 ### 완료한 직업
 
 | 등급 | 직업 (id) | 메모 |
 | --- | --- | --- |
-| 일반 | 검사 `swordsman`, 궁수 `archer`, 농부 `farmer`, 광부 `miner`, 과학자 `scientist`, 사업가 `businessman` | 모두 새 기본 몸(2026-12-09). 농부는 2026-12-14 낫 → 삼지창(두 손 찌르기) |
+| 일반 | 검사 `swordsman`, 궁수 `archer`, 농부 `farmer`, 광부 `miner`, 과학자 `scientist`, 사업가 `businessman` | 모두 새 기본 몸(2026-12-09). 농부는 2026-12-14 낫 → 삼지창(두 손 찌르기). 검사는 공격 모션 6장 시안 있음(2026-12-24, 게임 적용 전, [PIXEL_RULES §3](PIXEL_RULES.md#3-캐릭터)) |
 | 고급 | 경호원 `bodyguard`, 곤충학자 `entomologist`, 지질학자 `geologist`, 보석상 `jeweler`, 요리사 `chef` | 보석상 앞머리로 눈 가리기는 PixelLab이 못 그려 뺌. 요리사 국자는 PixelLab 한 장을 장면마다 돌려 붙임 |
 | 고급 | 저격수 `sniper` | 2026-12-16, 12-17 머리 고침. 군용 느낌을 줄이려고 헬멧 대신 녹색 위장 후드와 이어진 한 벌 옷(주머니·벨트 없음), 야간 투시경이 눈을 가림(경호원 선글라스처럼 눈 예외). 대기는 총을 등 뒤에 세워 멤. 저격총은 직접 그린 모양(`tool.ps1` rifle)을 장면마다 각도만 바꿔 붙임 |
 | 희귀 | 양봉가 `beekeeper` | 2026-12-16 게임 반영 (`Units/beekeeper_*`, 얼굴 아래 48px). 흰 모자·망사·양봉복, 벌통을 가슴에 안음. 벌통·뚜껑·장갑·벌은 직접 그린 칸 그림(`weapons/beehive`·`beehive_open`·`hive_lid`·`glove`·`bee`). 공격1은 몸을 4px 숙인 준비 자세. 벌떼 이펙트·아이콘은 아래 완료한 특수공격 |

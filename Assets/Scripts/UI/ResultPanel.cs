@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // 클리어·게임 오버 화면 (F-10). 게임이 끝나면 화면을 어둡게 가리고 결과 창을 띄운다.
 // 문구는 Planning/04_스토리.md 기준. 난이도는 늘, 웨이브 진척도 바는 실패했을 때만 보인다.
 // 버튼은 "다시하기"(같은 난이도로 씬 다시 불러오기)와 "메인 화면으로"(Lobby 씬).
+// 멀티에서는 이 창 대신 MultiPanel이 뜬다.
 // 이 오브젝트는 켜 둔 채 두고, 안의 window만 켜고 끈다. 창은 HudSetup이 깐다.
 public class ResultPanel : MonoBehaviour
 {
@@ -37,7 +38,7 @@ public class ResultPanel : MonoBehaviour
 
     private void Update()
     {
-        if (shown || GameManager.Instance == null)
+        if (shown || GameManager.Instance == null || MultiGame.IsOn)
             return;
 
         GameState state = GameManager.Instance.CurrentState;

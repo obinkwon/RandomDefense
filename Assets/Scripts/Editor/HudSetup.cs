@@ -149,6 +149,7 @@ public static class HudSetup
 
         // 클리어·게임 오버 화면: 조합표보다도 위에 그린다.
         BuildResult(hud);
+        BuildMultiResult(hud);
 
         so.FindProperty("crystalText").objectReferenceValue = crystal;
         so.FindProperty("crystalCounter").objectReferenceValue = crystalRect;
@@ -781,6 +782,67 @@ public static class HudSetup
         so.FindProperty("recordText").objectReferenceValue = record;
         so.FindProperty("retryButton").objectReferenceValue = retry;
         so.FindProperty("homeButton").objectReferenceValue = home;
+        so.ApplyModifiedProperties();
+
+        window.gameObject.SetActive(false);
+    }
+
+    // 멀티 결과 화면. 결과 창과 같은 틀(어두운 막 + frame_panel)에 제목, 안내 한 줄, 참가자 4줄(이름과 상태), 버튼.
+    // 글자와 버튼 자리는 MultiPanel이 정한다. MultiResult는 켜 두고 안의 Window만 켜고 끈다.
+    private static void BuildMultiResult(RectTransform hud)
+    {
+        const int seats = 4;
+        RectTransform root = NewRect("MultiResult", hud);
+        Stretch(root);
+
+        RectTransform window = NewRect("Window", root);
+        Stretch(window);
+        window.gameObject.AddComponent<Image>().color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.7f);
+        window.gameObject.AddComponent<SafeAreaBleed>(); // 어둡게 가리기는 안전 영역 밖까지
+
+        RectTransform panel = NewRect("Panel", window);
+        panel.sizeDelta = new Vector2(672, 688);
+        Tiled(panel, "frame_panel", 3.2f);
+
+        TMP_Text title = ResultLine(panel, "Title", -54, 100, 72);
+        title.fontStyle = FontStyles.Bold;
+        title.outlineWidth = 0.2f;
+        title.outlineColor = new Color32(0x1d, 0x14, 0x0d, 0xff);
+        TMP_Text message = ResultLine(panel, "Message", -164, 46, 29);
+        message.color = new Color32(0xd9, 0xc7, 0xa8, 0xff);
+
+        MultiPanel multi = root.gameObject.AddComponent<MultiPanel>();
+        SerializedObject so = new SerializedObject(multi);
+        SerializedProperty rows = so.FindProperty("rows");
+        rows.arraySize = seats;
+        for (int i = 0; i < seats; i++)
+        {
+            // 한 줄 552×64: 왼쪽 이름, 오른쪽 상태
+            TMP_Text playerName = ResultLine(panel, "Player" + (i + 1), -232 - i * 68, 64, 28);
+            playerName.alignment = TextAlignmentOptions.Left;
+            RectTransform row = (RectTransform)playerName.transform.parent;
+            TMP_Text state = Label(row, "", 26);
+            state.alignment = TextAlignmentOptions.Right;
+            playerName.color = state.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+
+            SerializedProperty item = rows.GetArrayElementAtIndex(i);
+            item.FindPropertyRelative("root").objectReferenceValue = row.gameObject;
+            item.FindPropertyRelative("nameText").objectReferenceValue = playerName;
+            item.FindPropertyRelative("stateText").objectReferenceValue = state;
+        }
+
+        Button room = TextButton("Button_Room", "대기방으로", panel, 264, 90, 29);
+        Anchor((RectTransform)room.transform, new Vector2(0.5f, 0), new Vector2(-148, 64));
+        Button home = TextButton("Button_Home", "메인 화면으로", panel, 264, 90, 29);
+        Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(148, 64));
+
+        so.FindProperty("window").objectReferenceValue = window.gameObject;
+        so.FindProperty("titleText").objectReferenceValue = title;
+        so.FindProperty("messageText").objectReferenceValue = message;
+        so.FindProperty("roomButton").objectReferenceValue = room;
+        so.FindProperty("roomLabel").objectReferenceValue = room.GetComponentInChildren<TMP_Text>();
+        so.FindProperty("homeButton").objectReferenceValue = home;
+        so.FindProperty("homeLabel").objectReferenceValue = home.GetComponentInChildren<TMP_Text>();
         so.ApplyModifiedProperties();
 
         window.gameObject.SetActive(false);

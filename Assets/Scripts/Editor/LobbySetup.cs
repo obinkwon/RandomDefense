@@ -10,6 +10,7 @@ using UnityEngine.UI;
 // 위: 닉네임·칭호 칸, 설정(톱니), 소환문 위에 모드 변경. 왼쪽 천막 아래에 둥근 메뉴 3개, 아래 가운데에 게임 시작.
 // 그 위에 설정 창(TitleSetup.BuildSettings), 모드 창, 업적 창, 기록 창, 닉네임 창 (처음엔 꺼 둔다).
 // 멀티(MultiLobby)의 버튼 2개, 대기방, 코드 입력 창, 들어가는 중 창도 만든다 (Design/Preview/multi-lobby-preview.html, 게임 크기 그대로).
+// 맨 위에는 게임으로 넘어갈 때의 로딩 화면(LoadingScreen)을 꺼 둔 채로 둔다.
 public static class LobbySetup
 {
     private const string ScenePath = "Assets/Scenes/Lobby.unity";
@@ -81,6 +82,7 @@ public static class LobbySetup
         RectTransform messageArea = TitleSetup.NewRect("MessageArea", root);
         messageArea.gameObject.AddComponent<SafeArea>();
         TitleSetup.AddMessage(messageArea);
+        so.FindProperty("loading").objectReferenceValue = BuildLoading(root);
         so.FindProperty("fade").objectReferenceValue = TitleSetup.AddFade(root);
         so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -623,6 +625,61 @@ public static class LobbySetup
         RectTransform cancel = TitleSetup.StoneButton("Button_Cancel", panel, new Vector2(260, 90), new Vector2(0, 89), "취소");
         so.FindProperty("waitCancel").objectReferenceValue = cancel.GetComponent<Button>();
         panel.parent.gameObject.SetActive(false);
+    }
+
+    // 로딩 화면: 검은 화면 가운데에 은은한 빛(860×600)과 움직이는 장면(576×384, 그림의 3배), 그 아래 문구. 메인화면 전체를 덮는다.
+    private static LoadingScreen BuildLoading(RectTransform root)
+    {
+        Image black = TitleSetup.NewImage("Loading", root);
+        TitleSetup.Stretch(black.rectTransform);
+        black.color = new Color32(0x0a, 0x0a, 0x0f, 0xff); // 빛 그림의 가장자리 색
+        CanvasGroup group = black.gameObject.AddComponent<CanvasGroup>();
+
+        Image glow = TitleSetup.Pic("Title/loading_glow", black.rectTransform);
+        Center(glow.rectTransform, new Vector2(860, 600), 90);
+
+        RawImage act = TitleSetup.NewRect("Act", black.rectTransform).gameObject.AddComponent<RawImage>();
+        act.raycastTarget = false;
+        Center(act.rectTransform, new Vector2(576, 384), 94);
+
+        TMP_Text label = TitleSetup.NewText("Text", black.rectTransform, 34, new Color32(0xf5, 0xe6, 0xc8, 0xff));
+        Center(label.rectTransform, new Vector2(700, 50), -195);
+        label.fontStyle = FontStyles.Bold;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+
+        LoadingScreen loading = black.gameObject.AddComponent<LoadingScreen>();
+        SerializedObject so = new SerializedObject(loading);
+        so.FindProperty("group").objectReferenceValue = group;
+        so.FindProperty("label").objectReferenceValue = label;
+        SetSheet(so.FindProperty("sheet"), act, 8, 1, 0.12f, 0);
+
+        SerializedProperty acts = so.FindProperty("acts");
+        acts.arraySize = 4;
+        SetAct(acts.GetArrayElementAtIndex(0), "loading_chef", "요리사에게 계란후라이 부탁하는 중", 0.12f);
+        SetAct(acts.GetArrayElementAtIndex(1), "loading_beekeeper", "양봉가 몰래 꿀 찍어 먹는 중", 0.15f);
+        SetAct(acts.GetArrayElementAtIndex(2), "loading_miner", "광부에게 마나석 캐 달라고 시키는 중", 0.12f);
+        SetAct(acts.GetArrayElementAtIndex(3), "loading_entomologist", "곤충학자랑 반딧불이 구경하는 중", 0.2f);
+        so.ApplyModifiedPropertiesWithoutUndo();
+        black.gameObject.SetActive(false);
+        return loading;
+    }
+
+    private static void SetAct(SerializedProperty act, string texture, string text, float frameTime)
+    {
+        Texture2D image = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Sprites/Title/" + texture + ".png");
+        if (image == null)
+            Debug.LogWarning("그림 없음: Title/" + texture);
+        act.FindPropertyRelative("texture").objectReferenceValue = image;
+        act.FindPropertyRelative("text").stringValue = text;
+        act.FindPropertyRelative("frameTime").floatValue = frameTime;
+    }
+
+    // 화면 가운데에서 y만큼 위에 둔다.
+    private static void Center(RectTransform rt, Vector2 size, float y)
+    {
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = size;
+        rt.anchoredPosition = new Vector2(0, y);
     }
 
     // 어두운 막(누르면 닫힘) + 가운데 액자 + 제목 + 오른쪽 위 닫기. 돌려주는 것은 액자.

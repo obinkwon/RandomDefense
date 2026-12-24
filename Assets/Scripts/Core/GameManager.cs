@@ -34,6 +34,8 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         StartGame();
+        if (MultiGame.IsOn)
+            gameObject.AddComponent<MultiGame>();
     }
 
     public void StartGame()
@@ -51,10 +53,10 @@ public class GameManager : MonoBehaviour
             ApplyTimeScale();
     }
 
-    // ponytail: 멀티 미구현이라 일시정지를 항상 허용. 멀티 추가 시 싱글에서만 허용 (F-12).
+    // 일시정지는 싱글에서만 된다 (F-12).
     public void PauseGame()
     {
-        if (currentState != GameState.Playing)
+        if (currentState != GameState.Playing || MultiGame.IsOn)
             return;
 
         currentState = GameState.Paused;

@@ -103,7 +103,7 @@ public class GameUI : MonoBehaviour
 
     private void Start()
     {
-        fastButton.onClick.AddListener(() => GameManager.Instance.SetFast(!GameManager.Instance.IsFast));
+        fastButton.onClick.AddListener(PressFast);
         // 조합표·강화·난입 창은 하나만 연다.
         tableButton.onClick.AddListener(() =>
         {
@@ -175,6 +175,9 @@ public class GameUI : MonoBehaviour
 
         // 버튼은 누르면 바뀔 상태를 보여준다: 빨리 감기 중이면 일반 속도 아이콘
         fastButton.image.sprite = game.IsFast ? normalSprite : fastSprite;
+        // 멀티에서 호스트가 아니면 어둡게. 누르면 까닭을 알려 준다.
+        bool locked = MultiGame.Instance != null && !MultiGame.Instance.CanChangeSpeed;
+        fastButton.image.color = locked ? new Color(0.4f, 0.4f, 0.4f) : Color.white;
 
         UpdateInfo(SummonManager.Instance.Selected);
 
@@ -189,6 +192,14 @@ public class GameUI : MonoBehaviour
         bool raised = upgradeOpen || intrusionOpen;
         crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, raised ? 1f : 0f);
         crystalCounter.anchoredPosition = new Vector2(0f, raised ? 10f : CrystalBottom);
+    }
+
+    private static void PressFast()
+    {
+        if (MultiGame.Instance != null)
+            MultiGame.Instance.PressSpeed();
+        else
+            GameManager.Instance.SetFast(!GameManager.Instance.IsFast);
     }
 
     // 난입 버튼: 부를 수 없으면 어둡게, 대기 중이면 가운데에 남은 초. 어두워도 눌러서 창을 볼 수 있다.

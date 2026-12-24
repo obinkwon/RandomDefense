@@ -4,11 +4,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
-// "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 바로 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
+// "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
 // 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
 // 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
@@ -79,12 +78,14 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private TMP_InputField nicknameInput;
     [SerializeField] private Button nicknameSave;
 
+    [Tooltip("게임으로 넘어갈 때 뜨는 화면. 처음엔 꺼 둔다")]
+    [SerializeField] private LoadingScreen loading;
     [Tooltip("맨 위를 덮는 검은 판")]
     [SerializeField] private CanvasGroup fade;
     [SerializeField] private float fadeTime = 0.3f;
     [SerializeField] private string gameScene = "InGame";
 
-    private int mode;
+    private static int mode; // 게임을 하고 돌아와도 고른 모드가 남는다
 
     private const float LockedAlpha = 0.5f;
     private static readonly Color PickedLabel = new Color32(0xff, 0xe2, 0xa8, 0xff);
@@ -95,6 +96,7 @@ public class LobbyScreen : MonoBehaviour
     {
         if (FindFirstObjectByType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        multi.GameStarted += StartMulti;
     }
 
     private void Start()
@@ -136,7 +138,7 @@ public class LobbyScreen : MonoBehaviour
             modeButtons[i].onClick.AddListener(() => GameMessage.Info($"{ModeNames[picked]} 모드는 준비 중입니다"));
             SetLocked(modeButtons[i]);
         }
-        PickMode(Single);
+        PickMode(mode);
 
         for (int i = 0; i < difficultyButtons.Length; i++)
         {
@@ -157,7 +159,7 @@ public class LobbyScreen : MonoBehaviour
         ShowRecords();
         ShowTitles();
         PrepareFont();
-        StartCoroutine(Fade(0f, null));
+        StartCoroutine(Fade(0f, MultiGame.ShowNotice));
     }
 
     // 글꼴은 처음 보는 글자를 그때그때 만들어서, 창을 처음 열거나 안내가 처음 뜰 때 멈칫한다.
@@ -169,6 +171,7 @@ public class LobbyScreen : MonoBehaviour
             foreach (TMP_Text text in hidden.GetComponentsInChildren<TMP_Text>(true))
                 letters.Append(text.text);
         letters.Append(multi.Letters);
+        letters.Append(loading.Letters);
         modeName.font.TryAddCharacters(letters.ToString());
     }
 
@@ -318,14 +321,26 @@ public class LobbyScreen : MonoBehaviour
         }
 
         DifficultyData.Selected = data;
-        Leave(gameScene);
+        Leave(true);
     }
 
-    private void Leave(string scene)
+    // 방 정보가 올 때마다 불릴 수 있다. 씬은 한 번만 연다 (Leave).
+    private void StartMulti(DifficultyData data)
+    {
+        DifficultyData.Selected = data;
+        MultiGame.Open();
+        Leave(false);
+    }
+
+    // 로딩 화면을 띄우고 게임으로 간다. keep: 로딩 화면을 읽을 만큼 띄워 둘지
+    private void Leave(bool keep)
     {
         // 키보드·패드로 누르는 것은 검은 판이 못 막는다.
-        if (!fade.blocksRaycasts)
-            StartCoroutine(Fade(1f, () => SceneManager.LoadScene(scene)));
+        if (fade.blocksRaycasts)
+            return;
+
+        fade.blocksRaycasts = true; // 투명한 채로 맨 위에서 버튼을 막는다
+        loading.Open(gameScene, keep);
     }
 
     // 검은 판을 target 알파까지 바꾸고, 끝나면 done을 부른다. 도는 동안은 버튼이 눌리지 않는다.
