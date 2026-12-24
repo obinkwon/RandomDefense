@@ -149,7 +149,19 @@ public class LobbyScreen : MonoBehaviour
 
         ShowRecords();
         ShowTitles();
+        PrepareFont();
         StartCoroutine(Fade(0f, null));
+    }
+
+    // 글꼴은 처음 보는 글자를 그때그때 만들어서, 창을 처음 열거나 안내가 처음 뜰 때 멈칫한다.
+    // 화면이 아직 검을 때 꺼져 있는 창·난이도 버튼과 안내에 쓰는 글자를 미리 만들어 둔다.
+    private void PrepareFont()
+    {
+        StringBuilder letters = new StringBuilder("업적은 기록은 친구 추가는 모드는 준비 중입니다 난이도는 아직 미완성입니다 한글·영문·숫자 0123456789~자로 적어 주세요 닉네임을 바꿨습니다");
+        foreach (GameObject hidden in new[] { modeWindow.root, settingsWindow.root, nicknameWindow.root, difficultyGroup })
+            foreach (TMP_Text text in hidden.GetComponentsInChildren<TMP_Text>(true))
+                letters.Append(text.text);
+        modeName.font.TryAddCharacters(letters.ToString());
     }
 
     // 고른 모드를 버튼과 배경에 보여 주고 창을 닫는다. 이름은 게임 시작 버튼 위에 나온다. 멀티만 소환 제단, 나머지는 야영지.
@@ -310,7 +322,8 @@ public class LobbyScreen : MonoBehaviour
     {
         fade.blocksRaycasts = true;
         float start = fade.alpha;
-        for (float time = 0f; time < fadeTime; time += Time.unscaledDeltaTime)
+        // 씬을 여느라 오래 걸린 첫 프레임 때문에 한 번에 밝아지지 않게 한 프레임을 0.05초까지만 센다.
+        for (float time = 0f; time < fadeTime; time += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
         {
             fade.alpha = Mathf.Lerp(start, target, time / fadeTime);
             yield return null;

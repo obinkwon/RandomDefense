@@ -19,11 +19,16 @@ public class GameManager : MonoBehaviour
     public bool IsFast => isFast;
     public bool LostToBoss { get; private set; }
 
+    // 모바일은 정하지 않으면 30fps로 돈다. 홈 화면·메인화면도 60으로 돌게 앱을 켤 때 한 번 정한다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void SetFrameRate()
+    {
+        Application.targetFrameRate = 60;
+    }
+
     private void Awake()
     {
         Instance = this;
-        // 모바일은 정하지 않으면 30fps로 돈다.
-        Application.targetFrameRate = 60;
     }
 
     private void Start()

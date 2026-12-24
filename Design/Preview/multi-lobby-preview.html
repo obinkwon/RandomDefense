@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멀티 메인화면·대기방 미리보기 (세로형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:520px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0 6px;font-size:26px}
+p{margin:0;line-height:1.6}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.controls b{flex:none;width:72px}
+.controls button,.controls select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;cursor:pointer}
+.controls button:hover:not(:disabled){border-color:var(--accent)}
+.controls button:disabled{opacity:.45;cursor:not-allowed}
+
+/* 게임 화면: 게임 좌표(720×1560) 그대로 그리고 칸 너비에 맞게 줄인다. 배경·액자·버튼은 lobby-preview.html과 같다 */
+.frame{width:100%;max-width:450px;aspect-ratio:720/1560;position:relative;overflow:hidden;background:#0a0a0f;border-radius:8px}
+.screen{--n:0px;--b:0px;position:absolute;left:0;top:0;width:720px;height:1560px;transform-origin:0 0;overflow:hidden;color:#f3e6d0}
+.screen.notch{--n:108px;--b:62px}
+.hole{display:none;position:absolute;left:245px;top:22px;width:230px;height:66px;border-radius:33px;background:#000}
+.notch .hole{display:block}
+.scene{position:absolute;left:-27.55px;top:calc(84px + var(--n));width:944px;height:1900px;transform:scale(.82105);transform-origin:0 0}
+.scene img{position:absolute;left:0;top:0;display:block}
+.scene .altartop{top:-240px}
+.scene .crystal{top:460px;animation:pulse 4s ease-in-out infinite}
+.scene .circle{left:170px;top:630px;animation:pulse 5s ease-in-out -2s infinite}
+.torch{position:absolute;top:169px;width:96px;height:96px;background:url(assets/title/lobby_bg_altar_torch_move.png?v=1) 0 0 / 768px 96px no-repeat;image-rendering:pixelated;animation:torch .96s steps(8) infinite}
+.portal{position:absolute;left:382px;top:250px;width:176px;height:288px;background:url(assets/title/lobby_bg_altar_portal_move.png?v=1) 0 0 / 1408px 1152px;animation:swirlx 1.2s steps(8) infinite,swirly 4.8s steps(4) infinite}
+@keyframes torch{to{background-position:-768px 0}}
+@keyframes pulse{0%,100%{opacity:.05}50%{opacity:.8}}
+@keyframes swirlx{from{background-position-x:0}to{background-position-x:-1408px}}
+@keyframes swirly{from{background-position-y:0}to{background-position-y:-1152px}}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+
+.screen button{position:absolute;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.screen button:focus-visible,.screen input:focus-visible{outline:4px solid #ffe2a8}
+.gold{color:#f2c230}.sub{color:#d9c7a8}.good{color:#7dff8a}
+.fp,.st{position:absolute;inset:0;border:41.6px solid transparent;background:linear-gradient(#482a17,#482a17) center / calc(100% - 20px) calc(100% - 20px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
+.fp{border-image:url(assets/ui/ui_frame_panel.png?v=2) 13 fill / 41.6px round}
+.st{border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 41.6px round}
+.thin{border-width:20.8px;border-image-width:20.8px}
+.stone span{position:relative;font-weight:700;line-height:1.25;text-shadow:3px 3px 0 #1d140d}
+.stone small{display:block;font-size:20px}
+.stone.un .st{filter:brightness(.55)}
+.locked{opacity:.5}
+/* 높이가 낮은 돌 버튼(모드 변경·복사·강퇴): 테두리 한 칸 2.4, 글자 가운데 */
+.screen .low{display:flex;align-items:center;justify-content:center}
+.low .st{border-width:31.2px;border-image-width:31.2px}
+
+/* 메인화면 (멀티 모드) */
+.profile{left:13px;top:calc(13px + var(--n));width:360px;height:100px;text-align:left}
+.profile .t{position:absolute;left:26px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:19px;line-height:1.35}
+.profile .t b{font-size:30px}
+.profile .c{position:absolute;right:26px;top:0;line-height:100px;font-size:19px}
+.gear{right:13px;top:calc(10px + var(--n));width:100px;height:100px}
+.gear img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.side{left:20px;width:100px;height:100px}
+.side .ring{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.side .ic{position:absolute;left:26px;top:26px;width:48px;height:48px;image-rendering:pixelated}
+.side span,.line{font-weight:700;-webkit-text-stroke:5px #1d140d;paint-order:stroke fill}
+.side span{position:absolute;left:50%;top:102px;transform:translateX(-50%);line-height:30px;font-size:22px;color:#fff4dc;white-space:nowrap}
+/* 큰 버튼 줄 위 12: 메인화면은 모드 이름, 대기방은 지금 상태 */
+.line{position:absolute;left:0;right:0;bottom:calc(268px + var(--b));line-height:44px;text-align:center;font-size:28px;pointer-events:none}
+.line.mode{font-size:34px;color:#f2c230;-webkit-text-stroke-width:6px}
+
+/* 대기방 */
+#room{display:none}
+.inroom #menu{display:none}
+.inroom #room{display:block}
+.codebox{position:absolute;left:13px;top:calc(13px + var(--n));width:694px;height:180px}
+.codebox .top{position:absolute;left:36px;top:26px;line-height:36px;font-size:24px}
+.codebox .code{position:absolute;left:36px;top:66px;line-height:88px;font-size:72px;font-weight:700;letter-spacing:8px;color:#ffe2a8;text-shadow:3px 3px 0 #1d140d}
+/* 참가자 4칸: 694×118, 간격 8. 맨 아래 칸이 상태 글 위 14에 온다 */
+.seats{position:absolute;left:13px;width:694px;bottom:calc(326px + var(--b))}
+.seat{position:relative;height:118px;margin-top:8px}
+.seat .who{position:absolute;left:32px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;font-size:22px;line-height:1.4}
+.seat .who b{font-size:32px}
+.seat .state{position:absolute;right:32px;top:0;line-height:118px;font-size:28px;font-weight:700}
+.host .seat .state{right:166px}
+.seat.me .who b{color:#ffe2a8}
+.seat.empty{opacity:.5}
+.seat.empty .who{font-size:28px}
+
+/* 창 */
+.win{position:absolute;inset:0;display:none}
+.win.open{display:block}
+.win .dim{position:absolute;inset:0;background:rgba(10,8,6,.7)}
+.panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.panel h2{position:absolute;left:120px;right:120px;top:40px;height:70px;line-height:70px;margin:0;text-align:center;font-size:44px;color:#ffe2a8;text-shadow:3px 3px 0 #1d140d}
+.close{right:36px;top:36px;width:77px;height:77px}
+.close .ring{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.close .ic{position:absolute;left:22px;top:22px;width:32px;height:32px;image-rendering:pixelated}
+.hint{position:absolute;left:36px;right:36px;top:116px;height:36px;line-height:36px;text-align:center;font-size:22px}
+#input{position:absolute;left:60px;top:164px;width:520px;height:84px;border:0;border-radius:6px;background:#1d140d;color:#f3e6d0;font:700 44px 'Noto Sans KR',sans-serif;letter-spacing:8px;text-align:center;text-transform:uppercase}
+.wait{position:absolute;left:0;right:0;top:64px;text-align:center;font-size:32px;font-weight:700}
+.info{position:absolute;left:50%;top:calc(355px + var(--n));transform:translateX(-50%);height:58px;line-height:58px;padding:0 32px;background:rgba(29,20,13,.7);font-size:27px;font-weight:700;white-space:nowrap;visibility:hidden;pointer-events:none}
+.info.on{visibility:visible}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 멀티 (Lobby 씬, 세로형) · 2026-12-24 시안</p>
+<h1>멀티 메인화면·대기방 미리보기</h1>
+<p class="muted"><a href="lobby-preview.html">메인화면</a>에서 모드를 <b>멀티</b>로 바꾼 뒤의 화면이에요. 게임 시작 자리에 <b>방 만들기</b>와 <b>코드 입력</b>이 나와요. 방 만들기를 누르면 같은 자리에 난이도 3개가 나오고, 하나를 고르면 대기방으로 가요. 코드 입력은 코드 6자리를 적는 창이 열려요. 대기방에서는 호스트만 <b>게임 시작</b>을, 나머지는 <b>준비</b>를 눌러요. <b>강퇴</b>는 호스트에게만, 들어온 지 10초가 지난 사람 옆에 나와요. 새 그림은 없어요. 서버에는 연결하지 않고, 다른 사람의 행동은 아래 버튼으로 흉내 내요.</p>
+</header>
+
+<div class="controls"><b>화면</b>
+  <button type="button" id="asHost">호스트로 보기</button>
+  <button type="button" id="asGuest">참가자로 보기</button>
+  <button type="button" id="notch" aria-pressed="false">노치 화면 보기</button>
+</div>
+<div class="controls"><b>다른 사람</b>
+  <button type="button" id="add">들어옴</button>
+  <button type="button" id="ready">모두 준비</button>
+  <button type="button" id="drop">한 명 나감</button>
+  <button type="button" id="hostOut">호스트 나감</button>
+</div>
+<div class="controls"><b>나에게</b>
+  <button type="button" id="kicked">강퇴당함</button>
+  <button type="button" id="lost">연결 끊김</button>
+  <label>코드 입력 결과
+    <select id="result">
+      <option value="">들어감</option>
+      <option>방을 찾을 수 없습니다</option>
+      <option>방이 가득 찼습니다</option>
+      <option>이미 시작한 방입니다</option>
+      <option>서버에 연결하지 못했습니다</option>
+      <option>잠시 뒤 다시 시도해 주세요</option>
+    </select>
+  </label>
+</div>
+
+<div class="frame" id="frame">
+  <div class="screen" id="screen">
+    <div class="scene" aria-hidden="true">
+      <img class="altartop" src="assets/title/lobby_bg_altar_top.png?v=1" alt="">
+      <img src="assets/title/lobby_bg_altar_land.png?v=3" alt="">
+      <img class="crystal" src="assets/title/lobby_bg_altar_crystal_glow.png?v=1" alt="">
+      <img class="circle" src="assets/title/lobby_bg_altar_circle_glow.png?v=1" alt="">
+      <div class="portal"></div>
+      <div class="torch" style="left:95px"></div>
+      <div class="torch" style="left:753px;animation-delay:-.36s"></div>
+    </div>
+
+    <div id="menu">
+      <button type="button" class="profile" id="profile" aria-label="닉네임 변경"><div class="fp thin"></div><div class="t"><b>소환술사</b><span class="gold">방어선의 수호자</span></div><div class="c sub">변경</div></button>
+      <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
+      <div class="line mode">멀티 모드</div>
+    </div>
+
+    <div id="room">
+      <div class="codebox" id="codebox"><div class="fp"></div><div class="top" id="roomInfo"></div><div class="code" id="code"></div></div>
+      <div class="seats" id="seats"></div>
+      <div class="line" id="status" role="status"></div>
+    </div>
+
+    <div class="win" id="codeWindow"><div class="dim"></div><div class="panel" style="width:640px;height:410px;top:530px"><div class="fp"></div><h2>코드 입력</h2><div class="hint sub">친구에게 받은 방 코드 6자리</div><input id="input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="방 코드"></div></div>
+    <div class="win" id="waitWindow"><div class="dim"></div><div class="panel" style="width:520px;height:270px"><div class="fp"></div><div class="wait" id="waitText"></div></div></div>
+
+    <div class="info" id="info" role="status"></div>
+    <div class="hole"></div>
+  </div>
+</div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DIFF = [
+    { name: '쉬움', max: 30, ready: true },
+    { name: '보통', max: 40, ready: true },
+    { name: '어려움', max: 50, ready: false }
+  ];
+  var OTHERS = ['마검사', '소환술사', '궁수대장', '탑지기'];  // '소환술사'는 나와 겹쳐서 #번호가 붙는다
+  var KICK_AFTER = 10000, MAX = 4, ME = '소환술사';
+  // 방: 서버가 보내는 방 정보와 같은 뜻. players는 들어온 순서
+  var room = null;
+
+  var timer = 0;
+  function say(text) {
+    clearTimeout(timer);
+    $('info').textContent = text;
+    $('info').classList.add('on');
+    timer = setTimeout(function () { $('info').classList.remove('on'); }, 1250);
+  }
+
+  // 돌 버튼. css는 자리와 크기.
+  function stone(parent, css, size, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'stone';
+    b.style.cssText = css;
+    b.innerHTML = '<div class="st"></div><span style="font-size:' + size + 'px">' + label + '</span>';
+    b.addEventListener('click', onClick);
+    parent.appendChild(b);
+    return b;
+  }
+
+  // ---------- 메인화면 ----------
+  var ROW = 'height:112px;bottom:calc(144px + var(--b));';
+  stone($('menu'), 'width:180px;height:64px;left:268.5px;top:calc(129px + var(--n))', 24, '모드 변경', function () { say('모드 창은 메인화면 미리보기에 있어요'); }).classList.add('low');
+  var make = stone($('menu'), ROW + 'width:322px;left:30px', 38, '방 만들기', function () { pick(true); });
+  var enter = stone($('menu'), ROW + 'width:322px;left:368px', 38, '코드 입력', function () { $('input').value = ''; open('codeWindow'); });
+  // 방 만들기를 누르면 같은 줄에 난이도 3개 (싱글과 같은 자리와 크기)
+  var diffButtons = DIFF.map(function (d, i) {
+    var b = stone($('menu'), ROW + 'width:210px;left:' + (30 + i * 225) + 'px', 34, d.name + '<small class="sub">' + d.max + ' 웨이브</small>', function () {
+      if (!d.ready) { say(d.name + ' 난이도는 아직 미완성입니다'); return; }
+      join('방을 만드는 중', '', function () { enterRoom(true, d); });
+    });
+    if (!d.ready) b.classList.add('locked');
+    return b;
+  });
+  function pick(on) {
+    make.style.display = enter.style.display = on ? 'none' : '';
+    diffButtons.forEach(function (b) { b.style.display = on ? '' : 'none'; });
+  }
+  pick(false);
+  $('screen').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b !== make && diffButtons.indexOf(b) < 0) pick(false);
+  });
+  [['achievement', '업적', '업적은'], ['record', '기록', '기록은'], ['friend', '친구 추가', '친구 추가는']].forEach(function (m, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'side locked';
+    b.style.top = 'calc((1560px + var(--n) - var(--b)) / 2 + ' + (i * 150 - 115) + 'px)';
+    b.innerHTML = '<img class="ring" src="assets/ui/ui_round_button_empty.png?v=2" alt=""><img class="ic" src="assets/ui/icon_' + m[0] + '.png?v=1" alt=""><span>' + m[1] + '</span>';
+    b.addEventListener('click', function () { say(m[2] + ' 준비 중입니다'); });
+    $('menu').appendChild(b);
+  });
+  ['profile', 'gear'].forEach(function (id) { $(id).addEventListener('click', function () { say('이 창은 메인화면 미리보기에 있어요'); }); });
+
+  // ---------- 코드 입력, 들어가는 중 ----------
+  function open(id) { $(id).classList.add('open'); }
+  function shut(id) { $(id).classList.remove('open'); }
+
+  var codePanel = $('codeWindow').querySelector('.panel');
+  var close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'close';
+  close.innerHTML = '<img class="ring" src="assets/ui/ui_round_button_empty.png?v=2" alt=""><img class="ic" src="assets/ui/icon_close.png?v=2" alt="">';
+  close.setAttribute('aria-label', '창 닫기');
+  codePanel.appendChild(close);
+  [close, $('codeWindow').querySelector('.dim')].forEach(function (el) { el.addEventListener('click', function () { shut('codeWindow'); }); });
+  $('input').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  function submit() {
+    if ($('input').value.length < 6) { say('방 코드 6자리를 모두 적어 주세요'); return; }
+    var code = $('input').value;
+    join('방에 들어가는 중', $('result').value, function () { shut('codeWindow'); enterRoom(false, DIFF[0], code); });
+  }
+  $('input').addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  stone(codePanel, 'width:260px;height:90px;left:190px;bottom:40px', 32, '들어가기', submit);
+
+  // 기다리는 동안 뒤를 막고 취소만 누를 수 있다. 실패하면 창은 그대로 두고 까닭만 알린다 (코드를 고쳐 다시 넣을 수 있게).
+  var waiting = 0;
+  function join(text, error, done) {
+    $('waitText').textContent = text;
+    open('waitWindow');
+    waiting = setTimeout(function () {
+      shut('waitWindow');
+      if (error) say(error); else done();
+    }, 900);
+  }
+  stone($('waitWindow').querySelector('.panel'), 'width:260px;height:90px;left:130px;bottom:44px', 32, '취소', function () { clearTimeout(waiting); shut('waitWindow'); });
+
+  // ---------- 대기방 ----------
+  function newPlayer(name) { return { id: room.nextId++, name: name, ready: false, at: Date.now() }; }
+  function enterRoom(asHost, diff, code) {
+    room = { code: code || 'K7M2QX', diff: diff, nextId: 1, players: [] };
+    if (!asHost) { add(); add(); }
+    var me = newPlayer(ME);
+    room.me = me.id;
+    room.players.push(me);
+    render();
+  }
+  function goMain(message) {
+    room = null;
+    clearTimeout(waiting);
+    shut('waitWindow');
+    shut('codeWindow');
+    pick(false);
+    render();
+    if (message) say(message);
+  }
+  function add() {
+    var used = room.players.filter(function (p) { return p.id !== room.me; }).map(function (p) { return p.name; });
+    room.players.push(newPlayer(OTHERS.filter(function (n) { return used.indexOf(n) < 0; })[0]));
+  }
+  // 호스트는 늘 맨 앞사람이다. 새 호스트가 되면 준비가 꺼진다.
+  function host() { return room.players[0]; }
+  function mine() { return room.players.filter(function (p) { return p.id === room.me; })[0]; }
+  function isHost() { return host().id === room.me; }
+  function nameOf(p) {
+    var same = room.players.some(function (o) { return o !== p && o.name === p.name; });
+    return p.name + (same ? ' #' + p.id : '');
+  }
+  function remove(p, text) {
+    var name = p.name;
+    room.players.splice(room.players.indexOf(p), 1);
+    host().ready = false;
+    render();
+    say(name + ' ' + text);
+  }
+  function waitingCount() { return room.players.filter(function (p) { return p !== host() && !p.ready; }).length; }
+
+  stone($('codebox'), 'width:140px;height:80px;right:36px;top:64px', 28, '복사', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(room.code).catch(function () {});
+    say('방 코드를 복사했습니다');
+  }).classList.add('low');
+  stone($('room'), ROW + 'width:210px;left:30px', 34, '나가기', function () { goMain(); }).classList.add('un');
+  var main = stone($('room'), ROW + 'width:435px;left:255px', 40, '', function () {
+    if (!isHost()) { mine().ready = !mine().ready; render(); return; }
+    if (room.players.length < 2) say('2명 이상이어야 시작할 수 있습니다');
+    else if (waitingCount()) say('아직 준비하지 않은 사람이 있습니다');
+    else say('게임 시작 (미리보기는 여기까지)');
+  });
+
+  function render() {
+    $('screen').classList.toggle('inroom', !!room);
+    ['add', 'ready', 'drop', 'hostOut', 'kicked', 'lost'].forEach(function (id) { $(id).disabled = !room; });
+    if (!room) return;
+
+    $('add').disabled = room.players.length >= MAX;
+    $('ready').disabled = $('drop').disabled = room.players.length < 2;
+    $('hostOut').disabled = isHost();
+    $('roomInfo').innerHTML = '<span class="sub">방 코드 · </span>' + room.diff.name + ' ' + room.diff.max + ' 웨이브';
+    $('code').textContent = room.code;
+    $('seats').classList.toggle('host', isHost());
+    $('seats').innerHTML = '';
+    for (var i = 0; i < MAX; i++) seat(room.players[i]);
+
+    var left = waitingCount(), alone = room.players.length < 2;
+    var canStart = !alone && !left;
+    $('status').textContent = alone ? '방 코드를 친구에게 알려 주세요'
+      : left ? '준비를 기다리는 중 (' + (room.players.length - 1 - left) + '/' + (room.players.length - 1) + ')'
+      : isHost() ? '모두 준비했습니다' : '호스트가 시작하기를 기다리는 중';
+    main.querySelector('span').textContent = isHost() ? '게임 시작' : mine().ready ? '준비 취소' : '준비';
+    main.classList.toggle('locked', isHost() && !canStart);
+    main.classList.toggle('un', !isHost() && mine().ready);
+  }
+
+  function seat(p) {
+    var el = document.createElement('div');
+    el.className = 'seat' + (!p ? ' empty' : p.id === room.me ? ' me' : '');
+    $('seats').appendChild(el);
+    if (!p) { el.innerHTML = '<div class="fp thin"></div><div class="who sub">빈 자리</div>'; return; }
+
+    var isRoomHost = p === host();
+    el.innerHTML = '<div class="fp thin"></div><div class="who"><b>' + nameOf(p) + '</b>' + (p.id === room.me ? '<span class="sub">나</span>' : '') + '</div>'
+      + '<div class="state ' + (isRoomHost ? 'gold">호스트' : p.ready ? 'good">준비 완료' : 'sub">준비 중') + '</div>';
+    if (isHost() && p.id !== room.me) {
+      p.kick = stone(el, 'width:120px;height:80px;right:26px;top:19px', 26, '강퇴', function () { remove(p, '님이 강퇴되었습니다'); });
+      p.kick.classList.add('low');
+      showKick(p);
+    }
+  }
+  function showKick(p) { p.kick.style.visibility = Date.now() - p.at >= KICK_AFTER ? '' : 'hidden'; }
+  setInterval(function () { if (room && isHost()) room.players.forEach(function (p) { if (p.kick && p.id !== room.me) showKick(p); }); }, 250);
+
+  // ---------- 미리보기 조작 ----------
+  function reset(asHost) { goMain(); enterRoom(asHost, DIFF[0]); }
+  $('asHost').addEventListener('click', function () { reset(true); add(); render(); });
+  $('asGuest').addEventListener('click', function () { reset(false); });
+  $('add').addEventListener('click', function () { add(); render(); });
+  $('ready').addEventListener('click', function () { room.players.forEach(function (p) { if (p !== host() && p.id !== room.me) p.ready = true; }); render(); });
+  $('drop').addEventListener('click', function () {
+    var others = room.players.filter(function (p) { return p.id !== room.me; });
+    remove(others[others.length - 1], '님이 나갔습니다');
+  });
+  $('hostOut').addEventListener('click', function () { remove(host(), '님이 나갔습니다'); });
+  $('kicked').addEventListener('click', function () { goMain('방에서 강퇴되었습니다'); });
+  $('lost').addEventListener('click', function () { goMain('연결이 끊겨 방에서 나갔습니다'); });
+  $('notch').addEventListener('click', function () {
+    var on = $('screen').classList.toggle('notch');
+    this.setAttribute('aria-pressed', on);
+    this.textContent = on ? '노치 없는 화면 보기' : '노치 화면 보기';
+  });
+
+  function fit() { $('screen').style.transform = 'scale(' + ($('frame').clientWidth / 720) + ')'; }
+  window.addEventListener('resize', fit);
+  fit();
+  render();
+})();
+</script>
+</body>
+</html>

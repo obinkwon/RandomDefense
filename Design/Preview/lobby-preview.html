@@ -134,6 +134,19 @@ p{margin:0;line-height:1.6}
 #input{position:absolute;left:60px;top:164px;width:520px;height:84px;border:0;border-radius:6px;background:#1d140d;color:#f3e6d0;font:34px 'Noto Sans KR',sans-serif;text-align:center}
 .info{position:absolute;left:50%;top:calc(355px + var(--n));transform:translateX(-50%);height:58px;line-height:58px;padding:0 32px;background:rgba(29,20,13,.7);font-size:27px;font-weight:700;white-space:nowrap;visibility:hidden;pointer-events:none}
 .info.on{visibility:visible}
+/* 게임으로 넘어갈 때의 로딩 화면: 검은 바탕에 야영지 소환문 그림 1.5배(바닥에 비친 빛은 가림), 아래에 글자. 0.3초에 걸쳐 나타나고 사라진다 */
+.loading{position:absolute;inset:0;background:#0a0a0f;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;text-align:center}
+.loading.on{opacity:1;visibility:visible;transition:opacity .3s}
+.loading .portal{left:272px;top:556px;transform:scale(1.5);clip-path:inset(14px 0 20px 0);background-image:url(assets/title/lobby_bg_night_portal_move.png?v=1)}
+.loading b{position:absolute;left:0;right:0;top:930px;line-height:50px;font-size:34px}
+/* 점 3개는 자리를 늘 차지해서 글자가 흔들리지 않는다 */
+.loading i{font-style:normal;animation:dot 1.2s steps(1) infinite}
+.loading i:nth-child(2){animation-name:dot2}
+.loading i:nth-child(3){animation-name:dot3}
+@keyframes dot{0%{opacity:0}25%,100%{opacity:1}}
+@keyframes dot2{0%{opacity:0}50%,100%{opacity:1}}
+@keyframes dot3{0%{opacity:0}75%,100%{opacity:1}}
+.loading .sub{position:absolute;left:0;right:0;top:988px;line-height:36px;font-size:24px}
 </style>
 </head>
 <body>
@@ -141,7 +154,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 메인화면 (Lobby 씬, 세로형)</p>
 <h1>메인화면 미리보기</h1>
-<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 바로 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 실제 게임에서는 아직 싱글만 시작되고, 멀티는 고를 수만 있고, 무한 방어와 오늘의 차원문은 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
+<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 멀티의 방 만들기와 대기방 시안은 <a href="multi-lobby-preview.html">멀티 미리보기</a>에 있어요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 <b>로딩 화면</b>이 나온 뒤 게임으로 가요. 로딩 화면은 시안이라 아직 게임에는 없고, 아래 버튼으로 계속 띄워 볼 수 있어요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 실제 게임에서는 아직 싱글만 시작되고, 멀티는 고를 수만 있고, 무한 방어와 오늘의 차원문은 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
 </header>
 
 <div class="controls">
@@ -149,6 +162,7 @@ p{margin:0;line-height:1.6}
   <button type="button" id="fresh">처음 켰을 때 보기</button>
   <button type="button" id="showAch">업적 창 보기</button>
   <button type="button" id="showRec">기록 창 보기</button>
+  <button type="button" id="showLoading" aria-pressed="false">로딩 화면 보기</button>
   <button type="button" id="notch" aria-pressed="false">노치 화면 보기</button>
 </div>
 
@@ -187,6 +201,7 @@ p{margin:0;line-height:1.6}
     <div class="win" id="recordWindow"><div class="dim"></div><div class="panel" style="width:694px;height:820px"><div class="fp"></div><h2>기록</h2><div class="rsum" id="rsum"></div><div id="recs"></div></div></div>
     <div class="win" id="nicknameWindow"><div class="dim"></div><div class="panel" style="width:640px;height:410px;top:530px"><div class="fp"></div><h2>닉네임 변경</h2><div class="hint sub">한글·영문·숫자 2~8자</div><input id="input" maxlength="8" aria-label="닉네임"></div></div>
 
+    <div class="loading" id="loading"><div class="portal"></div><b>차원문을 여는 중<i>.</i><i>.</i><i>.</i></b><div class="sub" id="loadingText"></div></div>
     <div class="info" id="info" role="status"></div>
     <div class="hole"></div>
   </div>
@@ -256,11 +271,24 @@ p{margin:0;line-height:1.6}
     $('modeWindow').classList.remove('open');
   }
   pickMode(0);
+  // 로딩 화면. text가 비면 끈다 (사라지는 동안 글자는 그대로 둔다)
+  var loadTimer = 0;
+  function load(text) {
+    clearTimeout(loadTimer);
+    if (text) { $('loadingText').textContent = text; document.activeElement.blur(); }
+    $('loading').classList.toggle('on', !!text);
+    $('showLoading').setAttribute('aria-pressed', !!text);
+    $('showLoading').textContent = text ? '로딩 화면 끄기' : '로딩 화면 보기';
+  }
+  $('showLoading').addEventListener('click', function () { load($('loading').classList.contains('on') ? '' : MODES[mode] + ' · ' + DIFF[0].name); });
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () { pick(true); });
   var diffButtons = DIFF.map(function (d, i) {
     var b = stone($('menu'), 'width:210px;height:112px;left:' + (30 + i * 225) + 'px;bottom:calc(144px + var(--b))', 34, d.name + '<small class="sub">' + d.max + ' 웨이브</small>', function () {
-      say(d.ready ? MODES[mode] + ' · ' + d.name + ' 게임 시작 (미리보기는 여기까지)' : d.name + ' 난이도는 아직 미완성입니다');
+      if (!d.ready) { say(d.name + ' 난이도는 아직 미완성입니다'); return; }
+      // 게임은 다 불러오면 넘어간다 (최소 0.5초). 미리보기는 2.5초 보여 주고 메인화면으로 돌아온다
+      load(MODES[mode] + ' · ' + d.name);
+      loadTimer = setTimeout(function () { load(''); pick(false); say('여기서 게임 화면이 나와요 (미리보기는 여기까지)'); }, 2500);
     });
     if (!d.ready) b.classList.add('locked');
     return b;
