@@ -120,6 +120,8 @@
 - 확정: 요리사 (2026-12-24, 게임 적용 전, `Preview/unit-chef-6f.html`, 그림 `unit_chef_6f_idle`, `_1~6`).
 - 확정: 저격수 (2026-12-24, 게임 적용 전, `Preview/unit-sniper-6f.html`, 그림 `unit_sniper_6f_idle`, `_1~6`).
 - 확정: 양봉가 (2026-12-24, 게임 적용 전, `Preview/unit-beekeeper-6f.html`, 그림 `unit_beekeeper_6f_idle`, `_1~6`).
+- 확정: 폭파 전문가 (2026-12-24, 게임 적용 전, `Preview/unit-demolition-expert-6f.html`, 그림 `unit_demolition_expert_6f_idle`, `_1~6`).
+- 시안: 킬러 (2026-12-24, 게임 적용 전, `Preview/unit-killer-6f.html`, 그림 `unit_killer_6f_idle`, `_1~6`).
 
 ## 4. 아이콘
 
