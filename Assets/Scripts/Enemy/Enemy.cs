@@ -206,6 +206,19 @@ public class Enemy : MonoBehaviour
         UpdateHpBar();
     }
 
+    // Init 바로 뒤에 불러 멀티에서 저장한 체력으로 되돌린다. 지나간 분열은 다시 하지 않고, 분노·철벽은 다시 켠다.
+    public void Restore(float hp)
+    {
+        currentHp = hp;
+        UpdateHpBar();
+        if (enemyData.splitEveryHpPercent > 0f)
+            splitsDone = SplitsAt(enemyData, hp, maxHp);
+        if (enemyData.rageAtHalfHp && hp <= maxHp * 0.5f)
+            Rage();
+        if (enemyData.guardAtHalfHp && hp <= maxHp * 0.5f)
+            Guard();
+    }
+
     // Init 바로 뒤에 불러 난입 몬스터로 바꾼다: 크게, 옅은 붉은빛, 몸 뒤에 붉은 기운. 다음 Init에서 원래대로 돌아가고, 기운은 Remove에서 거둔다.
     public void MakeIntruder(float scale, Color tint)
     {
@@ -571,13 +584,18 @@ public class Enemy : MonoBehaviour
         if (step <= 0f || enemyData.splitEnemy == null)
             return;
 
-        float lostPercent = (1f - currentHp / maxHp) * 100f;
-        int due = Mathf.FloorToInt(lostPercent / step + 0.0001f);
+        int due = SplitsAt(enemyData, currentHp, maxHp);
         if (due > splitsDone)
         {
             Split(due - splitsDone);
             splitsDone = due;
         }
+    }
+
+    // 체력이 hp까지 줄면 모두 몇 번 분열하는지. splitEveryHpPercent가 있는 적만
+    public static int SplitsAt(EnemyData data, float hp, float maxHp)
+    {
+        return Mathf.FloorToInt((1f - hp / maxHp) * 100f / data.splitEveryHpPercent + 0.0001f);
     }
 
     // 분열: 가는 쪽 앞 발밑에 분열 이펙트(왼쪽으로 가면 좌우 반전), 웅덩이가 남는 4번째 장에서 그 자리에 적이 나온다.

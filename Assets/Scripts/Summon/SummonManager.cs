@@ -88,7 +88,7 @@ public class SummonManager : MonoBehaviour
             ClearSelection();
 
         Pointer pointer = Pointer.current;
-        if (pointer == null || Camera.main == null || GameManager.Instance.CurrentState != GameState.Playing || MultiView.IsViewing)
+        if (pointer == null || Camera.main == null || GameManager.Instance.CurrentState != GameState.Playing || MultiView.IsViewing || MultiGame.IsOffline)
         {
             CancelPress();
             return;
@@ -487,12 +487,38 @@ public class SummonManager : MonoBehaviour
         return unit;
     }
 
+    // 모르는 직업이면 null
+    private JobData FindJob(string jobId)
+    {
+        JobData job = System.Array.Find(jobs, j => j.id == jobId);
+        return job != null ? job : System.Array.Find(combinations.recipes, r => r.result != null && r.result.id == jobId)?.result;
+    }
+
+    // 멀티에서 배치한 직업을 저장한다. 소환 이펙트가 도는 중이라 아직 안 나온 직업은 비용을 돌려준다.
+    public void Capture(MultiSave save)
+    {
+        save.crystals += summoning.Count * SummonCost;
+        foreach (JobUnit unit in occupants)
+        {
+            if (unit != null)
+                save.jobs.Add(new MultiSave.Job { slot = unit.SlotIndex, id = unit.JobData.id, harvest = unit.GetComponent<JobAttack>().HarvestPercent });
+        }
+    }
+
+    public void Restore(MultiSave save)
+    {
+        foreach (MultiSave.Job saved in save.jobs)
+        {
+            JobData job = FindJob(saved.id);
+            if (job != null && saved.slot >= 0 && saved.slot < slots.Length && occupants[saved.slot] == null)
+                Place(job, saved.slot).GetComponent<JobAttack>().HarvestPercent = saved.harvest;
+        }
+    }
+
     // 다른 사람 화면에 그릴 직업 (MultiView). 서 있는 그림과 그림자뿐이라 공격하지 않는다.
     public void AddCopy(string jobId, int slot, Transform parent)
     {
-        JobData job = System.Array.Find(jobs, j => j.id == jobId);
-        if (job == null)
-            job = System.Array.Find(combinations.recipes, r => r.result != null && r.result.id == jobId)?.result;
+        JobData job = FindJob(jobId);
         if (job == null || slot < 0 || slot >= slots.Length)
             return; // 모르는 직업
 

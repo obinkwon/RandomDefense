@@ -332,7 +332,7 @@ pixel art game VFX, 4 frames of the same size, bold black outline (2px on main s
 | 마른 나무 | `dead_tree` | `D` | 만들 것 | 잎 없는 나무 |
 | 마나 결정 | `crystal` | `C` | 만들 것 | 파란 결정 |
 | 잔해 | `rubble_1~2` | `r`, `u` | 만들 것 | 무너진 돌 조각 |
-| 무너진 탑 (예전) | `tower` (Objects) | – | 안 씀 (2026-12-18 거대한 탑으로 교체) | 2칸 폭, 오른쪽 아래에 보라 균열 |
+| 무너진 탑 (예전) | `tower` (Objects) | – | 안 씀 (2026-12-18 거대한 탑으로 교체, 2026-12-24 게임 파일 삭제) | 2칸 폭, 오른쪽 아래에 보라 균열 |
 | 거대한 무너진 탑 | `tower_colossal` (Objects) | – | 게임 반영 (2026-12-18) | 약 2.3칸 폭, 큰 아치문, 오른쪽이 크게 무너진 구멍 안에 보라 균열 빛, 담쟁이, 왼쪽 끝·위는 화면 밖. Canva 그림을 도트로 정리함 |
 | 결계석 | `ward_stone_ok`, `_crack`, `_gone` (Objects) | – | 게임 반영 (2026-12-18) | 길 바로 위에 5개. 온전·금 감·잔해 |
 

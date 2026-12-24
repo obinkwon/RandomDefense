@@ -40,7 +40,7 @@
 | 표시 | `Design/Preview/assets/ui/ui_unit_select.png`, `ui_boss_band.png` | `Assets/Art/Sprites/UI/unit_select.png`, `boss_band.png` |
 | 이펙트 | `Design/Preview/assets/effects/fx_<이름>.png` | `Assets/Art/Sprites/Effects/fx_<이름>.png` |
 | 바닥 타일·소품 | `Design/Preview/assets/maps/map_<이름>.png` | `Assets/Art/Sprites/Maps/Tiles/<이름>.png` |
-| 무너진 탑 | – | `Assets/Art/Sprites/Maps/Objects/tower.png` |
+| 무너진 탑 | – | `Assets/Art/Sprites/Maps/Objects/tower_colossal.png` |
 
 - 게임 파일을 바꿀 때는 기존 파일을 덮어쓰고 `.meta`는 그대로 둔다. 새 파일은 같은 설정의 `.meta`를 새 GUID로 만든다.
 - 미리보기 이름 `map_path_<방향>`은 게임에서 `path_*` 이름을 쓴다.

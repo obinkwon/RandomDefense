@@ -53,6 +53,11 @@ public class UpgradeManager : MonoBehaviour
     // 그 등급 직업이 받는 강화 % (강화 매니저가 없거나 히든이면 0)
     public static float DamagePercent(JobGrade grade) => Instance != null ? Instance.Level(grade) * Instance.DamageStep : 0f;
 
+    // 멀티에서 저장하고 되돌린다.
+    public int[] Capture() => (int[])levels.Clone();
+
+    public void Restore(int[] saved) => System.Array.Copy(saved, levels, Mathf.Min(saved.Length, levels.Length));
+
     public Result TryUpgrade(JobGrade grade)
     {
         if (!CanUpgrade(grade) || IsMax(grade))

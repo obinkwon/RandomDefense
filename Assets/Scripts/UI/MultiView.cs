@@ -57,6 +57,7 @@ public class MultiView : MonoBehaviour
         multi = MultiGame.Instance;
         client = RoomClient.Instance;
         client.FieldReceived += OnField;
+        client.Joined += OnJoined;
 
         root = new GameObject("OtherField").transform;
         jobRoot = new GameObject("Jobs").transform;
@@ -69,6 +70,7 @@ public class MultiView : MonoBehaviour
     private void OnDestroy()
     {
         client.FieldReceived -= OnField;
+        client.Joined -= OnJoined;
         Instance = null;
     }
 
@@ -144,6 +146,13 @@ public class MultiView : MonoBehaviour
         Camera.main.cullingMask = id != 0 ? 1 << ViewLayer : ~0;
     }
 
+    // 재접속하면 서버는 누구를 보고 있었는지 모른다.
+    private void OnJoined()
+    {
+        if (target != 0 && Order().Contains(target))
+            client.Watch(target);
+    }
+
     // ---------- 필드 ----------
 
     private void OnField(int playerId, FieldInfo info)
@@ -180,10 +189,10 @@ public class MultiView : MonoBehaviour
         used = 0;
         bossAlive = false;
         distances.Clear();
-        IntrusionTable intrusion = IntrusionManager.Instance != null ? IntrusionManager.Instance.Table : null;
+        IntrusionTable intrusion = Intrusion;
         foreach (FieldEnemies group in info.Enemies)
         {
-            EnemyData data = FindEnemy(group.Id, intrusion);
+            EnemyData data = FindEnemy(group.Id);
             if (data == null)
                 continue; // 모르는 적
 
@@ -231,8 +240,12 @@ public class MultiView : MonoBehaviour
         }
     }
 
-    private static EnemyData FindEnemy(string id, IntrusionTable intrusion)
+    private static IntrusionTable Intrusion => IntrusionManager.Instance != null ? IntrusionManager.Instance.Table : null;
+
+    // 모르는 적이면 null
+    public static EnemyData FindEnemy(string id)
     {
+        IntrusionTable intrusion = Intrusion;
         foreach (StageTable.Band band in StageManager.Instance.Table.bands)
         {
             foreach (EnemyData data in new[] { band.enemy, band.boss, band.boss != null ? band.boss.splitEnemy : null })
@@ -308,7 +321,7 @@ public class MultiView : MonoBehaviour
         return image.gameObject;
     }
 
-    private static GameObject NewButton(Button template, RectTransform parent, string label, float fontSize, Vector2 anchor, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction press)
+    public static GameObject NewButton(Button template, RectTransform parent, string label, float fontSize, Vector2 anchor, Vector2 position, Vector2 size, UnityEngine.Events.UnityAction press)
     {
         Button button = Instantiate(template, parent);
         button.name = "Button_View";
@@ -322,7 +335,7 @@ public class MultiView : MonoBehaviour
     }
 
     // anchor는 붙는 곳이면서 기준점이다.
-    private static void Place(RectTransform rect, RectTransform parent, Vector2 anchor, Vector2 position, Vector2 size)
+    public static void Place(RectTransform rect, RectTransform parent, Vector2 anchor, Vector2 position, Vector2 size)
     {
         rect.SetParent(parent, false);
         rect.anchorMin = rect.anchorMax = rect.pivot = anchor;

@@ -16,6 +16,16 @@ public class EnemySpawner : MonoBehaviour
     // 죽은 적을 지우지 않고 꺼 두었다가 다음 적으로 다시 쓴다 (생성·파괴 끊김 방지).
     private readonly Stack<Enemy> pool = new Stack<Enemy>();
 
+    // 아직 나오지 않은 적. 멀티에서 필드를 저장할 때 본다 (MultiGame).
+    public class Pending
+    {
+        public EnemyData data;
+        public int count;
+        public float hp;
+    }
+
+    public readonly List<Pending> pending = new List<Pending>();
+
     private int runningSpawns;
     // 균열이 벌어져 첫 적이 나올 수 있는 시각. 같이 시작한 생성(보스 등)도 이때까지 기다린다.
     private float riftReadyTime;
@@ -55,13 +65,23 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // 순환 경로 반 바퀴 지점과 거기서 향할 지점 번호 (난입 문 자리: 균열의 길 반대편).
-    public Vector3 HalfwayPoint(out int nextWaypoint)
-    {
-        float total = 0f;
-        for (int i = 0; i < waypoints.Length; i++)
-            total += Vector2.Distance(waypoints[i].position, waypoints[(i + 1) % waypoints.Length].position);
+    public Vector3 HalfwayPoint(out int nextWaypoint) => PathPoint(PathLength * 0.5f, out nextWaypoint);
 
-        float left = total * 0.5f;
+    // 순환 경로 한 바퀴 길이(칸)
+    public float PathLength
+    {
+        get
+        {
+            float total = 0f;
+            for (int i = 0; i < waypoints.Length; i++)
+                total += Vector2.Distance(waypoints[i].position, waypoints[(i + 1) % waypoints.Length].position);
+            return total;
+        }
+    }
+
+    // 출발점에서 길을 따라 left칸 간 자리와 거기서 향할 지점 번호
+    public Vector3 PathPoint(float left, out int nextWaypoint)
+    {
         for (int i = 0; i < waypoints.Length; i++)
         {
             nextWaypoint = (i + 1) % waypoints.Length;
@@ -74,6 +94,16 @@ public class EnemySpawner : MonoBehaviour
 
         nextWaypoint = 0;
         return waypoints[0].position;
+    }
+
+    // 멀티에서 저장한 적 한 마리를 있던 자리에 되돌린다.
+    public Enemy SpawnSaved(EnemyData data, float maxHp, float hp, float distance)
+    {
+        Vector3 position = PathPoint(distance, out int nextWaypoint);
+        Enemy enemy = Get(position);
+        enemy.Init(data, waypoints, maxHp, StageManager.Instance.SpeedMultiplier, nextWaypoint);
+        enemy.Restore(hp);
+        return enemy;
     }
 
     // 난입 몬스터 1마리. 균열은 열지 않는다.
@@ -116,6 +146,8 @@ public class EnemySpawner : MonoBehaviour
         }
 
         runningSpawns++;
+        Pending waiting = new Pending { data = data, count = count, hp = hp };
+        pending.Add(waiting);
         if (Time.time < riftReadyTime)
             yield return new WaitForSeconds(riftReadyTime - Time.time);
 
@@ -127,10 +159,12 @@ public class EnemySpawner : MonoBehaviour
         {
             Enemy enemy = Get(waypoints[0].position);
             enemy.Init(data, waypoints, hp, speedMultiplier);
+            waiting.count--;
 
             yield return new WaitForSeconds(interval);
         }
 
+        pending.Remove(waiting);
         runningSpawns--;
         if (runningSpawns == 0 && rift != null)
             rift.Close();

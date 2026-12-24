@@ -20,20 +20,20 @@ public class JobAttack : MonoBehaviour
     private static readonly float HitDelay = AttackFrameTimes[0] + AttackFrameTimes[1] + AttackFrameTimes[2];
 
     // 특수공격 (밸런스 시트 '특수공격' 열). 직업 id로 고른다. 수치는 JobData.effectValue·effectDuration.
-    private const string FarmerId = "farmer";
-    private const string MinerId = "miner";
-    private const string ScientistId = "scientist";
+    public const string FarmerId = "farmer";
+    public const string MinerId = "miner";
+    public const string ScientistId = "scientist";
     private const string EntomologistId = "entomologist";
     private const string BodyguardId = "bodyguard";
-    private const string BusinessmanId = "businessman";
-    private const string GeologistId = "geologist";
+    public const string BusinessmanId = "businessman";
+    public const string GeologistId = "geologist";
     private const string JewelerId = "jeweler";
     private const string ChefId = "chef";
     private const string SeedResearcherId = "seed_researcher";
-    private const string SniperId = "sniper";
-    private const string BeekeeperId = "beekeeper";
-    private const string DemolitionExpertId = "demolition_expert";
-    private const string KillerId = "killer";
+    public const string SniperId = "sniper";
+    public const string BeekeeperId = "beekeeper";
+    public const string DemolitionExpertId = "demolition_expert";
+    public const string KillerId = "killer";
     private const string MagicianId = "magician";
     private const string GamblerId = "gambler";
 
@@ -104,6 +104,17 @@ public class JobAttack : MonoBehaviour
     // 이펙트 아래 가운데: 발밑에서 90.5px 위 (job-skill-motion.html: 128 그림 위쪽 114.5 - 32 + 8)
     private const float HarvestRise = 90.5f / 109f;
     private float harvestPercent;
+    // 멀티에서 이어 할 때 되돌린다 (SummonManager.Restore).
+    public float HarvestPercent { get => harvestPercent; set => harvestPercent = value; }
+
+    // stages번 스테이지가 지난 뒤의 풍작 %. 농부가 아니면 그대로
+    public static float Harvest(JobData job, float percent, int stages)
+    {
+        if (job.id != FarmerId)
+            return percent;
+        float grown = percent + job.effectValue * stages;
+        return job.effectMax > 0f ? Mathf.Min(grown, job.effectMax) : grown;
+    }
 
     // 든든한 한 끼 (요리사): 둘레 specialRange칸(네모) 안 다른 아군의 피해량 +effectValue%, 계속 유지.
     // 요리사가 여럿이면 둘레 안 요리사 수만큼 더한다. 공격과 상관없이 놓이자마자 한 번, 그 뒤 10초마다 머리 위에 국그릇 4장.
@@ -285,11 +296,11 @@ public class JobAttack : MonoBehaviour
         if (job.id != FarmerId)
             return;
 
-        float add = job.effectMax > 0f ? Mathf.Min(job.effectValue, job.effectMax - harvestPercent) : job.effectValue;
-        if (add <= 0f)
+        float grown = Harvest(job, harvestPercent, 1);
+        if (grown <= harvestPercent)
             return;
 
-        harvestPercent += add;
+        harvestPercent = grown;
         Vector3 at = transform.position + new Vector3(0f, HarvestRise, 0f);
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)

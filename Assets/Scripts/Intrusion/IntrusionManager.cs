@@ -63,6 +63,31 @@ public class IntrusionManager : MonoBehaviour
         return Mathf.Round(level.hp * multiplier);
     }
 
+    public int RewardOf(int level) => level > 0 && level <= table.levels.Length ? table.levels[level - 1].reward : 0;
+
+    // 멀티에서 저장한다. 문이 열리는 중이었으면 부르지 않은 것으로 친다.
+    public void Capture(MultiSave save)
+    {
+        save.intrusionCooldown = opening ? 0f : cooldownLeft;
+        save.intruderLevel = calledLevel;
+        save.intruderLeft = HasIntruder ? timeLeft : 0f;
+    }
+
+    // enemy: 되돌린 난입 몬스터. 없으면 null
+    public void Restore(MultiSave save, Enemy enemy)
+    {
+        cooldownLeft = save.intrusionCooldown;
+        if (enemy == null)
+            return;
+
+        enemy.MakeIntruder(table.bodyScale, table.bodyTint);
+        intruder = enemy;
+        intruderId = enemy.SpawnId;
+        calledLevel = save.intruderLevel;
+        timeLeft = save.intruderLeft;
+        reward = RewardOf(calledLevel);
+    }
+
     // index: 0 = 1단계. 불렀으면 true.
     public bool TryCall(int index)
     {

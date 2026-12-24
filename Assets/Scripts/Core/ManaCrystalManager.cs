@@ -20,6 +20,9 @@ public class ManaCrystalManager : MonoBehaviour
         currentCrystals = GameManager.Instance.Rules.startCrystals;
     }
 
+    // 멀티에서 저장한 값으로 되돌린다.
+    public void Restore(int crystals) => currentCrystals = crystals;
+
     public void AddCrystals(int amount)
     {
         if (amount <= 0)

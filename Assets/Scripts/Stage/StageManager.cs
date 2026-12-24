@@ -92,9 +92,57 @@ public class StageManager : MonoBehaviour
             StartNextStage();
     }
 
+    // 멀티에서 저장한다. 판이 시작됐을 때만 부른다.
+    public void Capture(MultiSave save)
+    {
+        save.stage = currentStage;
+        save.left = stageTimer;
+        save.lifeLoss = lifeLossTimer;
+        foreach (EnemySpawner.Pending pending in enemySpawner.pending)
+        {
+            if (pending.count > 0)
+                save.spawns.Add(new MultiSave.Spawn { id = pending.data.id, count = pending.count, hp = pending.hp });
+        }
+        foreach (Enemy enemy in Enemy.Alive)
+        {
+            if (enemy.IsAlive)
+                save.foes.Add(new MultiSave.Foe { id = enemy.Data.id, distance = enemy.PathDistance, hp = enemy.CurrentHp, maxHp = enemy.MaxHp, intruder = enemy.IsIntruder });
+        }
+    }
+
+    // 저장한 스테이지와 적으로 되돌린다. 난입 몬스터가 있었으면 돌려준다.
+    public Enemy Restore(MultiSave save)
+    {
+        currentStage = save.stage;
+        stageTimer = save.left;
+        lifeLossTimer = save.lifeLoss;
+
+        Enemy intruder = null;
+        foreach (MultiSave.Foe foe in save.foes)
+        {
+            EnemyData data = MultiView.FindEnemy(foe.id);
+            if (data == null)
+                continue;
+            Enemy enemy = enemySpawner.SpawnSaved(data, foe.maxHp, foe.hp, foe.distance);
+            if (foe.intruder)
+                intruder = enemy;
+        }
+        foreach (MultiSave.Spawn spawn in save.spawns)
+        {
+            EnemyData data = MultiView.FindEnemy(spawn.id);
+            if (data != null)
+                enemySpawner.Spawn(data, spawn.count, spawn.hp, SpeedMultiplier, table.spawnInterval);
+        }
+        return intruder;
+    }
+
     // 다음 스테이지로 스스로 넘기지 않고 서버가 넘길 때를 기다린다.
     private void UpdateMulti(MultiGame multi)
     {
+        // 앱이 멈췄다 돌아와 필드를 되돌리기를 기다리거나, 방금 되돌렸다.
+        if (multi.IsFrozen || multi.TryRestore())
+            return;
+
         int serverStage = multi.Stage;
         if (serverStage == 0)
             return;
@@ -113,7 +161,8 @@ public class StageManager : MonoBehaviour
             }
 
             // 기기의 시계보다 서버의 다음 스테이지가 먼저 올 수도 있다.
-            if ((serverStage > currentStage || left <= 0f) && IsBossAlive())
+            // 재접속한 직후에는 기기의 스테이지가 앞설 수도 있다. 그때는 서버가 따라올 때까지 기다린다.
+            if ((serverStage > currentStage || (serverStage == currentStage && left <= 0f)) && IsBossAlive())
             {
                 stageTimer = 0f;
                 GameManager.Instance.GameOver(true);

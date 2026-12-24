@@ -73,6 +73,9 @@ public class GameManager : MonoBehaviour
         ApplyTimeScale();
     }
 
+    // 멀티에서 저장한 값으로 되돌린다.
+    public void RestoreLife(int saved) => life = saved;
+
     public void LoseLife()
     {
         if (currentState != GameState.Playing)

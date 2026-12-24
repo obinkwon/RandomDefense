@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -58,7 +59,10 @@ public class MultiLobby : MonoBehaviour
     [SerializeField] private TMP_Text mainLabel;
     [SerializeField] private Seat[] seats;
 
+    private const float RetrySeconds = 2f; // 하던 게임으로 돌아가려는데 서버에 닿지 않을 때
+
     private RoomClient client;
+    private MultiSave resume; // 앱이 꺼지기 전에 하던 판. 돌아가는 중이 아니면 null
 
     // 호스트가 게임을 시작했다. 방의 난이도를 넘긴다.
     public event System.Action<DifficultyData> GameStarted;
@@ -68,7 +72,7 @@ public class MultiLobby : MonoBehaviour
     {
         get
         {
-            StringBuilder letters = new StringBuilder("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/()… 난이도 : 방 코드를 친구에게 알려 주세요 준비를 기다리는 중 모두 준비했습니다 호스트가 시작하기를 완료 취소 게임 시작 빈 자리 방을 만드는 중 방에 들어가는 중 복사했습니다 님이 나갔습니다");
+            StringBuilder letters = new StringBuilder("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/()… 난이도 : 방 코드를 친구에게 알려 주세요 준비를 기다리는 중 모두 준비했습니다 호스트가 시작하기를 완료 취소 게임 시작 빈 자리 방을 만드는 중 방에 들어가는 중 복사했습니다 님이 나갔습니다 하던 게임에 다시 돌아왔습니다");
             foreach (GameObject hidden in new[] { codeWindow.root, waitWindow, room })
                 foreach (TMP_Text text in hidden.GetComponentsInChildren<TMP_Text>(true))
                     letters.Append(text.text);
@@ -102,6 +106,8 @@ public class MultiLobby : MonoBehaviour
 
         if (client.Room != null)
             ShowRoom(true); // 게임이 끝나고 돌아왔다
+        else if (ServerConfig.IsSet)
+            TryResume();
     }
 
     private void OnDestroy()
@@ -122,6 +128,10 @@ public class MultiLobby : MonoBehaviour
         // 한 번 올리면 창을 닫을 때까지 그대로 둔다. 버튼을 누르는 순간 키보드가 내려가며 창이 움직이면 눌리지 않는다.
         if (codeWindow.root.activeSelf && TouchScreenKeyboard.visible)
             codePanel.anchoredPosition = new Vector2(0f, KeyboardLift);
+
+        // 화면이 밝아지는 중에는 게임을 열지 못하므로 열릴 때까지 알린다. LobbyScreen이 한 번만 연다.
+        if (client.Room != null && client.Room.IsPlaying)
+            GameStarted?.Invoke(RoomDifficulty);
 
         if (room.activeSelf)
             ShowKickButtons();
@@ -172,8 +182,43 @@ public class MultiLobby : MonoBehaviour
         waitWindow.SetActive(true);
     }
 
+    // 앱이 꺼지기 전에 하던 판이 있으면 자리로 돌아간다.
+    private void TryResume()
+    {
+        bool again = resume != null;
+        resume = MultiSave.Load();
+        if (resume == null)
+        {
+            waitWindow.SetActive(false);
+            if (again)
+                GameMessage.Info(ServerError.Text(ServerError.Disconnected)); // 너무 늦었다
+            return;
+        }
+
+        ShowWait("하던 게임에 다시 들어가는 중");
+        client.Resume(resume.code, resume.token, PlayerProfile.Nickname, MyTitle);
+    }
+
+    private IEnumerator RetryResume()
+    {
+        yield return new WaitForSecondsRealtime(RetrySeconds);
+        if (resume != null)
+            TryResume();
+    }
+
+    private void StopResume()
+    {
+        if (resume == null)
+            return;
+
+        resume = null;
+        MultiGame.Resume = null;
+        MultiSave.Delete();
+    }
+
     private void CancelWait()
     {
+        StopResume();
         client.Leave();
         waitWindow.SetActive(false);
     }
@@ -182,6 +227,15 @@ public class MultiLobby : MonoBehaviour
 
     private void OnJoined()
     {
+        if (client.Room.IsPlaying)
+        {
+            MultiGame.Resume = resume; // 하던 판으로 돌아왔다. Update가 게임을 연다
+            return;
+        }
+
+        if (resume != null)
+            GameMessage.Info("게임이 끝나 대기방으로 돌아왔습니다");
+        StopResume();
         waitWindow.SetActive(false);
         codeWindow.root.SetActive(false);
         ShowRoom(true);
@@ -189,9 +243,7 @@ public class MultiLobby : MonoBehaviour
 
     private void OnRoomChanged()
     {
-        Draw();
-        if (client.Room.IsPlaying)
-            GameStarted?.Invoke(RoomDifficulty);
+        Draw(); // 게임이 시작됐으면 Update가 연다
     }
 
     private void OnPlayerLeft(RoomLeft left) => GameMessage.Info(left.Message);
@@ -201,6 +253,13 @@ public class MultiLobby : MonoBehaviour
     // 들어가지 못했을 때는 코드 창을 그대로 둔다. 코드를 고쳐 다시 넣을 수 있다.
     private void OnClosed(string code)
     {
+        if (resume != null && code == ServerError.CannotConnect)
+        {
+            StartCoroutine(RetryResume());
+            return;
+        }
+
+        StopResume();
         waitWindow.SetActive(false);
         ShowRoom(false);
         GameMessage.Info(ServerError.Text(code));

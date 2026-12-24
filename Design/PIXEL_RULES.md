@@ -105,7 +105,7 @@
 - 팔과 무기만 돌리지 않는다. 몸 기울기, 내딛는 발, 망토도 같이 움직여 장마다 실루엣이 달라야 한다.
 - 얼굴 생김새, 머리 크기, 무기 모양과 길이는 6장이 같다. 가장 낮은 발바닥 높이도 같다.
 - 2등신 비율을 지킨다. 다리 길이는 원래 그림과 같게 두고, 내딛는 장은 보폭만 조금 벌린다. 다리를 길게 뻗지 않는다. 팔도 서 있을 때의 길이 그대로 쓰고, 짧아서 무기나 활시위에 손이 닿지 않아도 늘리지 않는다.
-- 보드는 `Preview/index.html`의 "직업 공격 모션 6장" 그룹에 있다.
+- 보드는 `Preview/index.html`의 "직업 캐릭터" 그룹에 있다 (`unit-<id>.html`: 기본, 공격 6장, 특수공격). 장마다 재생을 확인하는 `unit-<id>-6f.html`은 목록에 없고 주소로 연다.
 - 게임: `togame.ps1 <id>`로 `Units/<id>_idle`, `_attack1~6`을 만들고 `JobData`의 `idleSprite`·`attackFrames`에 연결한다. 장별 시간은 `JobAttack.cs`의 `AttackFrameTimes`, 타격은 4번 그림이 나올 때(공격 시작 뒤 10프레임 = 약 0.17초). 공격하지 않을 때는 적이 없어도 6번 그림으로 서 있고(`JobUnit.FieldSprite`), 꾹 눌러 옮기는 동안만 대기 그림이다. 대기 그림 높이가 바뀌면 `faceBottom`(조합표 얼굴)도 그만큼 고친다.
 - 확정: 검사 (2026-12-24, 게임 반영, `Preview/unit-swordsman-6f.html`, 그림 `unit_swordsman_6f_idle`, `_1~6`).
 - 확정: 궁수 (2026-12-24, 게임 반영, `Preview/unit-archer-6f.html`, 그림 `unit_archer_6f_idle`, `_1~6`).

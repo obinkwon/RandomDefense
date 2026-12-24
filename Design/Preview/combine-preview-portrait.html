@@ -242,6 +242,8 @@ const NAME = { swordsman: '검사', archer: '궁수', farmer: '농부', miner: '
 // 조합표 얼굴: 게임 idle 그림 위쪽 가운데 48×48(머리)을 잘라 둔 그림. 없으면 이름 첫 글자.
 const FACE = { swordsman: 1, archer: 1, farmer: 1, miner: 1, bodyguard: 1, entomologist: 1, scientist: 1, businessman: 1, geologist: 1, jeweler: 1, chef: 1, sniper: 1, beekeeper: 1, demolition_expert: 1, killer: 1, seed_researcher: 1, magician: 1, gambler: 1 };
 const faceBg = (id) => FACE[id] ? ' url(assets/units/unit_' + id + '_face.png?v=1) center / 100% 100% no-repeat' : '';
+// 한 장이 0.03~0.07초라 미리 불러 둬야 처음 재생 때 장이 빠지지 않는다.
+Object.keys(FACE).forEach((id) => ['idle', 1, 2, 3, 4, 5, 6].forEach((f) => { new Image().src = 'assets/units/unit_' + id + '_6f_' + f + '.png'; }));
 const COLOR = { swordsman: '#8a8f86', archer: '#8a8f86', farmer: '#8a8f86', miner: '#8a8f86', scientist: '#8a8f86', businessman: '#8a8f86', bodyguard: '#3f9a3a', entomologist: '#3f9a3a', geologist: '#3f9a3a', jeweler: '#3f9a3a', chef: '#3f9a3a', sniper: '#3f9a3a', beekeeper: '#3a6fd0', demolition_expert: '#3a6fd0', killer: '#3a6fd0', seed_researcher: '#3a6fd0', magician: '#3a6fd0', gambler: '#6b6b78' };
 // 조합법은 밸런스 시트 '조합표' 시트, 게임 CombinationTable.asset과 같다. 영웅 조합은 아직 없다. 히든 재료는 조합표에 개수만 보여 준다.
 const RECIPES = [
@@ -497,11 +499,11 @@ class Component extends DCLogic {
     this.mvT = setTimeout(() => this.setState({ moved: null }), 500);
     this.playAttack(swap ? [from, to] : [to]);
   }
-  // 배치되면 대기 그림에서 공격 1~4로 한 번 (0.08·0.06·0.14초, 마지막 장은 이 화면의 평소 그림)
+  // 배치되면 대기 그림에서 공격 1~6으로 한 번 (초당 60프레임에서 3·4·3·2·4·4프레임, 마지막 장은 이 화면의 평소 그림)
   playAttack(slots) {
     (this.atkT || []).forEach(clearTimeout);
     this.setState({ atk: { slots, f: 1 } });
-    this.atkT = [[80, 2], [140, 3], [280, 0]].map(([ms, f]) => setTimeout(() => this.setState({ atk: f ? { slots, f } : null }), ms));
+    this.atkT = [[50, 2], [117, 3], [167, 4], [200, 5], [267, 0]].map(([ms, f]) => setTimeout(() => this.setState({ atk: f ? { slots, f } : null }), ms));
   }
   // ---- 난입. s.cd: 남은 대기(ms), s.it: { lv, ms: 문을 누른 뒤, left: 남은 시간, p: 길 위치(칸), flip }, s.itc: 닫히는 문 { x, y, ms }
   // 배속이면 두 배로 흐르고, 멈추면 같이 멈춘다. 전체를 매번 다시 그리지 않고 자리·숫자만 바꾼다.
@@ -670,7 +672,7 @@ class Component extends DCLogic {
     // dg: 꾹 눌러 드래그 중인 유닛 { from: 원래 칸, x·y: 맵 격자 좌표, over: 놓을 칸 또는 null }. 놓을 때까지 공격하지 않는 대기 상태
     const dg = s.drag && !blocked && units.includes(s.drag.from) ? s.drag : null;
     const lines = outlines(units, jobOf);
-    const unitImg = (si) => 'assets/units/unit_' + jobOf(si) + (dg && dg.from === si ? '_idle' : (s.atk && s.atk.slots.includes(si) ? '_attack' + s.atk.f : '_attack4')) + '.png';
+    const unitImg = (si) => 'assets/units/unit_' + jobOf(si) + (dg && dg.from === si ? '_6f_idle' : (s.atk && s.atk.slots.includes(si) ? '_6f_' + s.atk.f : '_6f_6')) + '.png';
     const occupied = {};
     let count = 0;
     // 적은 '몬스터 나오기' 버튼을 누른 뒤부터 7마리가 3칸 간격으로 차례로 나옴 (누르기 전에는 없음)
@@ -985,7 +987,7 @@ class Component extends DCLogic {
       closeSettings: () => this.setState({ setOpen: false, paused: s.setPaused ? false : s.paused }),
       pMiner, pSci, pFarm: pId === 'farmer', pName: pJ.name,
       // 이름 폭 어림: 한글 1칸, 그 밖 0.6칸 (굵은 글씨 + 그림자 2px 여유로 84px 기준)
-      pNameSize: Math.max(10, Math.min(20, Math.floor(84 / Math.max(1, [...pJ.name].reduce((w, ch) => w + (/[\u3131-\uD7A3\u4E00-\u9FFF]/.test(ch) ? 1 : 0.6), 0))))), pArt: !pJ.noArt, pNoArt: !!pJ.noArt, pColor: COLOR[pId], pLetter: pJ.name.charAt(0), pImg: 'unit_' + pId + '_idle.png', pImgX: Math.round(44 - pJ.cx * 138 / 256), pType: pJ.sp > pJ.atk ? '마법' : '물리', pTypeBg: pJ.sp > pJ.atk ? '#5a4ac0' : '#8a6a3a', pGrade: GRADE_TAG[pJ.grade].label, pGradeBg: GRADE_TAG[pJ.grade].bg, pRole: ROLE_TAG[pJ.role].label, pRoleBg: ROLE_TAG[pJ.role].bg, pPrice: pJ.price, pAtk: pJ.atk > 0 ? pJ.atk : pJ.sp, pSpd: pJ.spd, pRng: pJ.rng, hasSk: !!pSk, noSk: !pSk, pSkHasIcon: !!(pSk && pSk.icon), pSkNoIcon: !!(pSk && !pSk.icon), pSkIcon: pSk && pSk.icon ? pSk.icon : '', pSkLetter: pSk ? pSk.name.charAt(0) : '', pSkName: pSk ? pSk.name : '', pSkDesc: pSk ? pSk.desc : '', pSkVal: !pSk ? '' : pSk.val ? pSk.val : '지금 +' + ((s.hv ?? 3) * 10) + '%', jobOpts: Object.keys(PJOB).map(id => ({ id, label: PJOB[id].name + (PJOB[id].sk ? '' : ' (특수공격 없음)'), sel: id === pId })), pickJob: (e) => { const id = e.target.value; const at = sel !== null ? sel : (units.length ? Math.min(...units) : 0); this.setState({ panel: id, skOpen: false, bfOpen: null, units: units.includes(at) ? units : units.concat(at), jobs: Object.assign({}, jobs, { [at]: id }), sel: at }); }, skOpen: !!s.skOpen, skOpenStr: s.skOpen ? 'true' : 'false', skTap: () => this.setState({ skOpen: !s.skOpen, bfOpen: null }), pBuffs: ['up', 'down'].map(k => bfGroups.find(g => g.k === k) || null).map(g => !g ? { on: false, off: true } : ({ on: true, off: false, tap: () => this.setState({ bfOpen: s.bfOpen === g.k ? null : g.k, skOpen: false }), exp: s.bfOpen === g.k ? 'true' : 'false', aria: (g.up ? '받은 버프 ' : '받은 디버프 ') + g.list.map(x => x.name).join(', ') + ', 눌러서 자세히 보기', tip: g.list.map(x => x.name + ' · ' + x.val).join(' / '), glyph: g.up ? '▲' : '▼', glyphStyle: 'font-size: 20px; color: ' + g.color })), hasBf: true, bfOpen: !!bfSel, bfList: bfSel ? bfSel.list : [], bfColor: bfSel ? bfSel.color : '#7dff8a', bfGlyph: bfSel && !bfSel.up ? '▼' : '▲', bfTag: bfSel && !bfSel.up ? '받은 디버프' : '받은 버프', bfTagBg: bfSel && !bfSel.up ? '#7a3a3a' : '#3f7a3a', bfValColor: bfSel && !bfSel.up ? '#ff8a8a' : '#7dff8a',
+      pNameSize: Math.max(10, Math.min(20, Math.floor(84 / Math.max(1, [...pJ.name].reduce((w, ch) => w + (/[\u3131-\uD7A3\u4E00-\u9FFF]/.test(ch) ? 1 : 0.6), 0))))), pArt: !pJ.noArt, pNoArt: !!pJ.noArt, pColor: COLOR[pId], pLetter: pJ.name.charAt(0), pImg: 'unit_' + pId + '_6f_idle.png', pImgX: Math.round(44 - pJ.cx * 138 / 256), pType: pJ.sp > pJ.atk ? '마법' : '물리', pTypeBg: pJ.sp > pJ.atk ? '#5a4ac0' : '#8a6a3a', pGrade: GRADE_TAG[pJ.grade].label, pGradeBg: GRADE_TAG[pJ.grade].bg, pRole: ROLE_TAG[pJ.role].label, pRoleBg: ROLE_TAG[pJ.role].bg, pPrice: pJ.price, pAtk: pJ.atk > 0 ? pJ.atk : pJ.sp, pSpd: pJ.spd, pRng: pJ.rng, hasSk: !!pSk, noSk: !pSk, pSkHasIcon: !!(pSk && pSk.icon), pSkNoIcon: !!(pSk && !pSk.icon), pSkIcon: pSk && pSk.icon ? pSk.icon : '', pSkLetter: pSk ? pSk.name.charAt(0) : '', pSkName: pSk ? pSk.name : '', pSkDesc: pSk ? pSk.desc : '', pSkVal: !pSk ? '' : pSk.val ? pSk.val : '지금 +' + ((s.hv ?? 3) * 10) + '%', jobOpts: Object.keys(PJOB).map(id => ({ id, label: PJOB[id].name + (PJOB[id].sk ? '' : ' (특수공격 없음)'), sel: id === pId })), pickJob: (e) => { const id = e.target.value; const at = sel !== null ? sel : (units.length ? Math.min(...units) : 0); this.setState({ panel: id, skOpen: false, bfOpen: null, units: units.includes(at) ? units : units.concat(at), jobs: Object.assign({}, jobs, { [at]: id }), sel: at }); }, skOpen: !!s.skOpen, skOpenStr: s.skOpen ? 'true' : 'false', skTap: () => this.setState({ skOpen: !s.skOpen, bfOpen: null }), pBuffs: ['up', 'down'].map(k => bfGroups.find(g => g.k === k) || null).map(g => !g ? { on: false, off: true } : ({ on: true, off: false, tap: () => this.setState({ bfOpen: s.bfOpen === g.k ? null : g.k, skOpen: false }), exp: s.bfOpen === g.k ? 'true' : 'false', aria: (g.up ? '받은 버프 ' : '받은 디버프 ') + g.list.map(x => x.name).join(', ') + ', 눌러서 자세히 보기', tip: g.list.map(x => x.name + ' · ' + x.val).join(' / '), glyph: g.up ? '▲' : '▼', glyphStyle: 'font-size: 20px; color: ' + g.color })), hasBf: true, bfOpen: !!bfSel, bfList: bfSel ? bfSel.list : [], bfColor: bfSel ? bfSel.color : '#7dff8a', bfGlyph: bfSel && !bfSel.up ? '▼' : '▲', bfTag: bfSel && !bfSel.up ? '받은 디버프' : '받은 버프', bfTagBg: bfSel && !bfSel.up ? '#7a3a3a' : '#3f7a3a', bfValColor: bfSel && !bfSel.up ? '#ff8a8a' : '#7dff8a',
       cells, fills, showRange, rl, rt, rd, rdy, hint, enemyCount: mobN, mana,
       waveNo: s.wave || 3,
       timeR: timeR.toFixed(3), timeTxt: Math.floor(timeLeft / 60) + ':' + String(timeLeft % 60).padStart(2, '0'),

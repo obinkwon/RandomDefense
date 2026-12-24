@@ -16,12 +16,16 @@ using UnityEngine.Networking;
 //   방 만들기: HTTP로 코드를 받은 뒤 그 코드로 바로 들어간다 (맨 처음 들어온 사람이 호스트).
 //   들어가기: 웹소켓을 열고 join → 서버가 joined → 그 뒤로 방이 바뀔 때마다 room_state.
 // await 뒤도 유니티 메인 스레드에서 이어지므로 이벤트 안에서 화면을 바로 바꿔도 된다. 그래서 ConfigureAwait(false)를 쓰지 않는다.
-// 재접속(rejoin)은 아직 없다. 지금은 게임 중에 끊겨도 방에서 나간 것으로 처리한다.
+//   재접속: 게임 중에 끊기면 Room을 그대로 둔 채(IsReconnecting) 1, 2, 4, 8초, 그다음은 10초마다 rejoin을 보낸다. 되면 Joined가 다시 온다.
+//     그사이 게임이 끝났으면(cannot_rejoin) 같은 코드로 새로 들어가고, 그것도 안 되면 Closed. 대기 중에 끊기면 바로 Closed.
 public class RoomClient : MonoBehaviour
 {
     private const int ProtocolVersion = 1;
     private const int ConnectSeconds = 10; // 연결해서 joined를 받을 때까지. 서버도 join을 10초만 기다린다
     private const int LeaveSeconds = 5;    // leave를 보낸 뒤 서버가 닫기를 기다리는 시간
+
+    private const float KeepAliveSeconds = 5f; // 죽은 연결에는 이 신호가 실패해서 끊긴 것을 안다
+    private static readonly float[] RetrySeconds = { 1f, 2f, 4f, 8f, 10f };
 
     private static RoomClient instance;
 
@@ -50,12 +54,21 @@ public class RoomClient : MonoBehaviour
         public readonly CancellationTokenSource cancel = new CancellationTokenSource();
         public readonly Queue<string> outbox = new Queue<string>();
         public bool sending;
+        public bool joined; // joined를 받았다
+
+        public Connection() => socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(KeepAliveSeconds);
     }
 
     private Connection current;
+    private string myNickname, myTitle; // 다시 들어갈 때 쓴다
+    private int retries;
+    private float nextRetry;
+    private float nextNetworkCheck;
+    private NetworkReachability network; // 방에 들어왔을 때 쓰던 인터넷
+    private string resumeCode; // 앱이 꺼졌다 켜져서 다시 들어가는 중인 방. 아니면 null
     private int attempt; // 방 만들기 응답을 기다리는 사이 취소했는지 확인하는 번호
 
-    // 방에 들어갔다. Room과 PlayerId가 채워져 있다.
+    // 방에 들어갔거나 재접속했다. Room과 PlayerId가 채워져 있다.
     public event Action Joined;
     // 방 정보가 바뀌었다. 게임 시작과 끝도 이것으로 안다 (Room.Status).
     public event Action RoomChanged;
@@ -77,6 +90,8 @@ public class RoomClient : MonoBehaviour
     public string Token { get; private set; }
     // 누가 내 화면을 보고 있어 필드를 보내야 한다
     public bool FieldWanted { get; private set; }
+    // 게임 중에 끊겨 다시 연결하는 중. Room은 끊기기 전의 것이고, 보내는 것은 모두 버린다.
+    public bool IsReconnecting { get; private set; }
     // 방을 만들거나 들어가는 중
     public bool IsJoining { get; private set; }
 
@@ -98,8 +113,26 @@ public class RoomClient : MonoBehaviour
     {
         Leave();
         IsJoining = true;
+        myNickname = nickname;
+        myTitle = title;
+        Connect("join", new { code, nickname, title });
+    }
+
+    // 앱이 꺼지기 전에 하던 게임으로 돌아간다. 결과는 Joined나 Closed로 온다. 그사이 게임이 끝났으면 대기방으로 들어간다.
+    public void Resume(string code, string token, string nickname, string title)
+    {
+        Leave();
+        IsJoining = true;
+        myNickname = nickname;
+        myTitle = title;
+        resumeCode = code;
+        Connect("rejoin", new { code, token });
+    }
+
+    private void Connect(string type, object data)
+    {
         current = new Connection();
-        Run(current, Message("join", new { code, nickname, title }));
+        Run(current, Message(type, data));
     }
 
     public void SetReady(bool ready) => Send("set_ready", new { ready });
@@ -123,12 +156,15 @@ public class RoomClient : MonoBehaviour
     // 내 판이 끝났다. stage는 결과가 나온 스테이지
     public void Finish(bool cleared, int stage) => Send("finish", new { result = cleared ? RoomPlayer.Clear : RoomPlayer.Defeat, stage });
 
+    // 지금부터 아무 조작도 하지 않으면 지는 때. 지지 않을 것 같으면 0, 0. 서버는 내가 끊긴 동안에만 쓴다.
+    public void SendForecast(int stage, int leftMs) => Send("forecast", new { stage, leftMs });
+
     // 방에서 나간다. 만들거나 들어가는 중이면 그만둔다. 방에 없을 때 불러도 된다.
     public void Leave()
     {
         attempt++;
         Connection connection = current;
-        bool joined = Room != null;
+        bool joined = connection != null && connection.joined;
         Forget();
         if (connection == null)
             return;
@@ -144,11 +180,84 @@ public class RoomClient : MonoBehaviour
         }
     }
 
-    // 방에 있을 때만 보낸다.
+    // 방에 연결되어 있을 때만 보낸다.
     private void Send(string type, object data)
     {
-        if (current != null && Room != null)
+        if (current != null && current.joined)
             Enqueue(current, Message(type, data));
+    }
+
+    // ---------- 재접속 ----------
+
+    // 게임 중이면 지금 연결을 버리고 다시 연결한다. 연결이 살아 있는지 믿을 수 없을 때 부른다.
+    public void Reconnect()
+    {
+        Connection old = current;
+        if (old == null || !old.joined || !Room.IsPlaying)
+            return;
+
+        Lose();
+        old.cancel.Cancel();
+    }
+
+    // 게임 중에 끊겼거나, 다시 연결하지 못했다. 잠시 뒤 Update가 다시 시도한다.
+    private void Lose()
+    {
+        if (!IsReconnecting)
+            retries = 0;
+        current = null;
+        FieldWanted = false;
+        IsReconnecting = true;
+        nextRetry = Time.realtimeSinceStartup + RetrySeconds[Mathf.Min(retries++, RetrySeconds.Length - 1)];
+    }
+
+    private void Update()
+    {
+        float now = Time.realtimeSinceStartup;
+        if (IsReconnecting)
+        {
+            if (current == null && now >= nextRetry)
+                Connect("rejoin", new { code = Room.Code, token = Token });
+            return;
+        }
+
+        // 와이파이가 꺼지거나 데이터로 바뀌면 예전 연결은 죽지만 바로 오류가 나지 않는다.
+        if (current == null || !current.joined || now < nextNetworkCheck)
+            return;
+        nextNetworkCheck = now + 1f;
+        if (Application.internetReachability != network)
+        {
+            network = Application.internetReachability; // 대기 중이면 Reconnect가 아무것도 하지 않는다
+            Reconnect();
+        }
+    }
+
+    // 전화나 홈 버튼으로 앱이 멈추면 연결을 닫고, 돌아오면 바로 다시 연결한다.
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+        {
+            Reconnect();
+        }
+        else if (IsReconnecting)
+        {
+            retries = 0;
+            nextRetry = 0f;
+        }
+    }
+
+    // 테스트용: 플레이 중 Hierarchy의 RoomClient에서 컴포넌트 오른쪽 클릭. 다시 누를 때까지 끊어 둔다.
+    [ContextMenu("연결 끊기 / 다시 연결")]
+    private void ToggleConnection()
+    {
+        if (IsReconnecting)
+        {
+            nextRetry = 0f;
+            return;
+        }
+
+        Reconnect();
+        nextRetry = float.PositiveInfinity;
     }
 
     // ---------- 연결 ----------
@@ -203,12 +312,17 @@ public class RoomClient : MonoBehaviour
         catch (Exception e)
         {
             // 스스로 취소한 것은 알릴 필요가 없다.
-            if (connection == current)
+            if (connection == current && !IsReconnecting)
                 Debug.LogWarning($"멀티 서버 연결이 끊겼습니다: {e.Message}");
         }
 
         if (connection == current)
-            Close(Room != null ? ServerError.Disconnected : ServerError.CannotConnect);
+        {
+            if (Room != null && Room.IsPlaying)
+                Lose();
+            else
+                Close(Room != null ? ServerError.Disconnected : ServerError.CannotConnect);
+        }
         connection.cancel.Cancel(); // 보내던 것도 멈춘다
         connection.socket.Dispose();
     }
@@ -297,6 +411,10 @@ public class RoomClient : MonoBehaviour
         {
             case "joined":
                 connection.cancel.CancelAfter(Timeout.InfiniteTimeSpan); // 연결 제한 시간을 푼다
+                connection.joined = true;
+                network = Application.internetReachability;
+                IsReconnecting = false;
+                resumeCode = null;
                 PlayerId = (int)data["playerId"];
                 Token = (string)data["token"];
                 SetRoom(data["room"].ToObject<RoomInfo>());
@@ -324,8 +442,20 @@ public class RoomClient : MonoBehaviour
                 break;
             case "error":
                 string code = (string)data["code"];
-                if (Room != null)
+                if (connection.joined)
+                {
                     Rejected?.Invoke(code);
+                }
+                else if ((IsReconnecting || resumeCode != null) && code == "cannot_rejoin")
+                {
+                    // 그사이 게임이 끝났으면 방은 대기 중이다. 처음처럼 들어간다.
+                    connection.cancel.CancelAfter(TimeSpan.FromSeconds(LeaveSeconds));
+                    Connect("join", new { code = Room?.Code ?? resumeCode, nickname = myNickname, title = myTitle });
+                }
+                else if (IsReconnecting || resumeCode != null)
+                {
+                    Close(ServerError.Disconnected); // 탈락했거나 방이 없어졌다
+                }
                 else
                     Close(code); // 들어가지 못했다. 서버가 곧 연결을 닫는다
                 break;
@@ -354,6 +484,8 @@ public class RoomClient : MonoBehaviour
         PlayerId = 0;
         Token = null;
         IsJoining = false;
+        IsReconnecting = false;
+        resumeCode = null;
         FieldWanted = false;
     }
 
