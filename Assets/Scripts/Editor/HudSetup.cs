@@ -760,7 +760,7 @@ public static class HudSetup
         Anchor(wave, new Vector2(0.5f, 1), new Vector2(0, -288));
         (Image waveFill, TMP_Text stage) = BuildGauge(wave, "WaveBar", "icon_stage", "gauge_fill_time", 0);
 
-        // 진척도 바와 버튼 사이 한 줄: 클리어하면 별, 지면 최고 기록
+        // 진척도 바와 버튼 사이 한 줄: 졌을 때만 최고 기록
         TMP_Text record = ResultLine(panel, "Record", -330, 44, 26);
         record.color = new Color32(0xd9, 0xc7, 0xa8, 0xff);
 

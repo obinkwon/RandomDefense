@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // 메인화면에서 게임으로 넘어갈 때의 로딩 화면. 소환술사가 직업과 함께 있는 장면 중 하나가 움직이고, 아래에 그 문구가 나온다.
 // 뒤에서 씬을 읽는 동안 떠 있고, 새 씬이 열리면 메인화면과 함께 없어진다.
-// 화면 구성은 Editor/LobbySetup.cs가 만든다 (미리보기 lobby-preview.html). 처음엔 꺼 둔다.
+// 화면 구성은 Editor/LobbySetup.cs가 만든다 (미리보기 loading-preview.html). 처음엔 꺼 둔다.
 public class LoadingScreen : MonoBehaviour
 {
     [System.Serializable]

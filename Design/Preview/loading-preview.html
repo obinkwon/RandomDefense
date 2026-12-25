@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로딩 화면 (세로형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--fg:#1f2328;--muted:#4b5563}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:800px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 6px;font-size:26px}
+p{margin:0;line-height:1.6}
+.muted,figcaption{color:var(--muted);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,360px);justify-content:center;gap:24px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+
+/* 게임 좌표(720×1560) 그대로 그리고 절반으로 줄인다 */
+.frame{width:360px;height:780px;position:relative;overflow:hidden;border-radius:8px}
+/* 크기와 자리는 Editor/LobbySetup.cs의 BuildLoading과 같게 둔다 */
+.loading{position:absolute;left:0;top:0;width:720px;height:1560px;transform:scale(.5);transform-origin:0 0;background:#0a0a0f radial-gradient(ellipse 358px 250px at 360px 690px,#dccdab 0%,#c4b38f 35%,#8b7c62 62%,#3a342c 84%,#0a0a0f 100%);color:#f5e6c8;text-align:center}
+.loading .act{position:absolute;left:120px;top:526px;width:480px;height:320px;background:0 0 / 3840px 320px no-repeat;image-rendering:pixelated;animation:act .96s steps(8) infinite}
+@keyframes act{to{background-position:-3840px 0}}
+.loading b{position:absolute;left:0;right:0;top:905px;line-height:50px;font-size:30px}
+/* 점 3개는 자리를 늘 차지해서 글자가 흔들리지 않는다 */
+.loading i{font-style:normal;animation:dot 1.2s steps(1) infinite}
+.loading i:nth-of-type(2){animation-name:dot2}
+.loading i:nth-of-type(3){animation-name:dot3}
+@keyframes dot{0%{opacity:0}25%,100%{opacity:1}}
+@keyframes dot2{0%{opacity:0}50%,100%{opacity:1}}
+@keyframes dot3{0%{opacity:0}75%,100%{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 로딩 화면 (메인화면 → 게임, 세로형)</p>
+<h1>로딩 화면</h1>
+<p class="muted">게임을 시작하면 장면 4개 중 하나가 무작위로 나와요. 바로 전에 나온 장면은 빠져요. 장면은 480×320(그림의 2.5배), 문구는 30 굵게예요.</p>
+</header>
+
+<div class="list">
+<figure>
+<div class="frame"><div class="loading"><div class="act" style="background-image:url(assets/title/loading_chef.png?v=5);animation-duration:.96s"></div><b>요리사에게 계란후라이 부탁하는 중<i>.</i><i>.</i><i>.</i></b></div></div>
+<figcaption><b>요리사</b> 한 바퀴 0.96초</figcaption>
+</figure>
+<figure>
+<div class="frame"><div class="loading"><div class="act" style="background-image:url(assets/title/loading_beekeeper.png?v=5);animation-duration:1.2s"></div><b>양봉가 몰래 꿀 찍어 먹는 중<i>.</i><i>.</i><i>.</i></b></div></div>
+<figcaption><b>양봉가</b> 한 바퀴 1.2초</figcaption>
+</figure>
+<figure>
+<div class="frame"><div class="loading"><div class="act" style="background-image:url(assets/title/loading_miner.png?v=5);animation-duration:.96s"></div><b>광부에게 마나석 캐 달라고 시키는 중<i>.</i><i>.</i><i>.</i></b></div></div>
+<figcaption><b>광부</b> 한 바퀴 0.96초</figcaption>
+</figure>
+<figure>
+<div class="frame"><div class="loading"><div class="act" style="background-image:url(assets/title/loading_entomologist.png?v=5);animation-duration:1.6s"></div><b>곤충학자랑 반딧불이 구경하는 중<i>.</i><i>.</i><i>.</i></b></div></div>
+<figcaption><b>곤충학자</b> 한 바퀴 1.6초</figcaption>
+</figure>
+</div>
+</main>
+</body>
+</html>

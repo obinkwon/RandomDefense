@@ -134,20 +134,6 @@ p{margin:0;line-height:1.6}
 #input{position:absolute;left:60px;top:164px;width:520px;height:84px;border:0;border-radius:6px;background:#1d140d;color:#f3e6d0;font:34px 'Noto Sans KR',sans-serif;text-align:center}
 .info{position:absolute;left:50%;top:calc(355px + var(--n));transform:translateX(-50%);height:58px;line-height:58px;padding:0 32px;background:rgba(29,20,13,.7);font-size:27px;font-weight:700;white-space:nowrap;visibility:hidden;pointer-events:none}
 .info.on{visibility:visible}
-/* 게임으로 넘어갈 때의 로딩 화면: 소환술사가 직업에게 일을 시키는 장면 4개 중 하나 (한 장 192×128을 3배, 8장), 아래에 글자. 바탕은 검은색이고 캐릭터 뒤만 은은한 베이지 빛이 둥글게 퍼진다 (검은 모자·옷이 묻히지 않게), 액자 없음. 0.3초에 걸쳐 나타나고 사라진다 */
-.loading{position:absolute;inset:0;background:#0a0a0f radial-gradient(ellipse 430px 300px at 360px 690px,#dccdab 0%,#c4b38f 35%,#8b7c62 62%,#3a342c 84%,#0a0a0f 100%);color:#f5e6c8;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;text-align:center}
-.loading.on{opacity:1;visibility:visible;transition:opacity .3s}
-.loading .pic{position:absolute;left:40px;top:470px;width:640px;height:450px}
-.loading .act{position:absolute;left:32px;top:24px;width:576px;height:384px;background:0 0 / 4608px 384px no-repeat;image-rendering:pixelated;animation:act .96s steps(8) infinite}
-@keyframes act{to{background-position:-4608px 0}}
-.loading b{position:absolute;left:0;right:0;top:950px;line-height:50px;font-size:34px}
-/* 점 3개는 자리를 늘 차지해서 글자가 흔들리지 않는다 */
-.loading i{font-style:normal;animation:dot 1.2s steps(1) infinite}
-.loading i:nth-of-type(2){animation-name:dot2}
-.loading i:nth-of-type(3){animation-name:dot3}
-@keyframes dot{0%{opacity:0}25%,100%{opacity:1}}
-@keyframes dot2{0%{opacity:0}50%,100%{opacity:1}}
-@keyframes dot3{0%{opacity:0}75%,100%{opacity:1}}
 </style>
 </head>
 <body>
@@ -155,7 +141,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 메인화면 (Lobby 씬, 세로형)</p>
 <h1>메인화면 미리보기</h1>
-<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 멀티의 방 만들기와 대기방 시안은 <a href="multi-lobby-preview.html">멀티 미리보기</a>에 있어요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 <b>로딩 화면</b>이 나온 뒤 게임으로 가요. 로딩 화면은 요리사, 양봉가, 광부, 곤충학자 장면 중 하나가 무작위로 나와요. 아래 <b>로딩</b> 버튼을 누르면 그 장면이 계속 떠 있고 한 번 더 누르면 꺼져요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 실제 게임에서는 아직 싱글만 시작되고, 멀티는 고를 수만 있고, 무한 방어와 오늘의 차원문은 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
+<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 멀티의 방 만들기와 대기방 시안은 <a href="multi-lobby-preview.html">멀티 미리보기</a>에 있어요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 <a href="loading-preview.html">로딩 화면</a>이 나온 뒤 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 실제 게임에서는 아직 싱글만 시작되고, 멀티는 고를 수만 있고, 무한 방어와 오늘의 차원문은 준비 중 안내만 떠요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
 </header>
 
 <div class="controls">
@@ -163,10 +149,6 @@ p{margin:0;line-height:1.6}
   <button type="button" id="fresh">처음 켰을 때 보기</button>
   <button type="button" id="showAch">업적 창 보기</button>
   <button type="button" id="showRec">기록 창 보기</button>
-  <button type="button" data-act="0" aria-pressed="false">로딩: 요리사</button>
-  <button type="button" data-act="1" aria-pressed="false">로딩: 양봉가</button>
-  <button type="button" data-act="2" aria-pressed="false">로딩: 광부</button>
-  <button type="button" data-act="3" aria-pressed="false">로딩: 곤충학자</button>
   <button type="button" id="notch" aria-pressed="false">노치 화면 보기</button>
 </div>
 
@@ -205,7 +187,6 @@ p{margin:0;line-height:1.6}
     <div class="win" id="recordWindow"><div class="dim"></div><div class="panel" style="width:694px;height:820px"><div class="fp"></div><h2>기록</h2><div class="rsum" id="rsum"></div><div id="recs"></div></div></div>
     <div class="win" id="nicknameWindow"><div class="dim"></div><div class="panel" style="width:640px;height:410px;top:530px"><div class="fp"></div><h2>닉네임 변경</h2><div class="hint sub">한글·영문·숫자 2~8자</div><input id="input" maxlength="8" aria-label="닉네임"></div></div>
 
-    <div class="loading" id="loading"><div class="pic"><div class="act" id="act"></div></div><b><span id="actText"></span><i>.</i><i>.</i><i>.</i></b></div>
     <div class="info" id="info" role="status"></div>
     <div class="hole"></div>
   </div>
@@ -275,44 +256,13 @@ p{margin:0;line-height:1.6}
     $('modeWindow').classList.remove('open');
   }
   pickMode(0);
-  // 로딩 장면: 그림, 문구, 한 바퀴 시간(초). 곤충학자는 천천히 구경하는 장면이라 느리게 돌린다
-  var ACTS = [
-    ['chef', '요리사에게 계란후라이 부탁하는 중', .96],
-    ['beekeeper', '양봉가 몰래 꿀 찍어 먹는 중', 1.2],
-    ['miner', '광부에게 마나석 캐 달라고 시키는 중', .96],
-    ['entomologist', '곤충학자랑 반딧불이 구경하는 중', 1.6]
-  ];
-  ACTS.forEach(function (a) { new Image().src = 'assets/title/loading_' + a[0] + '.png?v=5'; });
-  var loadTimer = 0, act = -1;
-  // scene(장면 번호)이 -1이면 끈다 (사라지는 동안 그림과 글자는 그대로 둔다)
-  function load(scene) {
-    clearTimeout(loadTimer);
-    if (scene >= 0) {
-      act = scene;
-      $('act').style.backgroundImage = 'url(assets/title/loading_' + ACTS[act][0] + '.png?v=5)';
-      $('act').style.animationDuration = ACTS[act][2] + 's';
-      $('actText').textContent = ACTS[act][1];
-    }
-    $('loading').classList.toggle('on', scene >= 0);
-    actButtons.forEach(function (b, i) { b.setAttribute('aria-pressed', i === scene); });
-  }
-  // 무작위로 고르되 바로 전에 나온 장면은 뺀다
-  function nextAct() {
-    var others = ACTS.map(function (a, i) { return i; }).filter(function (i) { return i !== act; });
-    return others[Math.floor(Math.random() * others.length)];
-  }
-  var actButtons = Array.prototype.slice.call(document.querySelectorAll('[data-act]'));
-  actButtons.forEach(function (b, i) {
-    b.addEventListener('click', function () { load(b.getAttribute('aria-pressed') === 'true' ? -1 : i); });
-  });
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () { pick(true); });
   var diffButtons = DIFF.map(function (d, i) {
     var b = stone($('menu'), 'width:210px;height:112px;left:' + (30 + i * 225) + 'px;bottom:calc(144px + var(--b))', 34, d.name + '<small class="sub">' + d.max + ' 웨이브</small>', function () {
       if (!d.ready) { say(d.name + ' 난이도는 아직 미완성입니다'); return; }
-      // 게임은 다 불러오면 넘어간다 (싱글은 최소 1.5초). 미리보기는 2.5초 보여 주고 메인화면으로 돌아온다
-      load(nextAct());
-      loadTimer = setTimeout(function () { load(-1); pick(false); say('여기서 게임 화면이 나와요 (미리보기는 여기까지)'); }, 2500);
+      pick(false);
+      say('여기서 로딩 화면을 거쳐 게임으로 가요 (미리보기는 여기까지)');
     });
     if (!d.ready) b.classList.add('locked');
     return b;

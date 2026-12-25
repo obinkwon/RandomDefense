@@ -630,7 +630,7 @@ public static class LobbySetup
         panel.parent.gameObject.SetActive(false);
     }
 
-    // 로딩 화면: 검은 화면 가운데에 은은한 빛(860×600)과 움직이는 장면(576×384, 그림의 3배), 그 아래 문구. 메인화면 전체를 덮는다.
+    // 로딩 화면: 검은 화면 가운데에 은은한 빛(716×500)과 움직이는 장면(480×320, 그림의 2.5배), 그 아래 문구. 메인화면 전체를 덮는다.
     private static LoadingScreen BuildLoading(RectTransform root)
     {
         Image black = TitleSetup.NewImage("Loading", root);
@@ -639,14 +639,14 @@ public static class LobbySetup
         CanvasGroup group = black.gameObject.AddComponent<CanvasGroup>();
 
         Image glow = TitleSetup.Pic("Title/loading_glow", black.rectTransform);
-        Center(glow.rectTransform, new Vector2(860, 600), 90);
+        Center(glow.rectTransform, new Vector2(716, 500), 90);
 
         RawImage act = TitleSetup.NewRect("Act", black.rectTransform).gameObject.AddComponent<RawImage>();
         act.raycastTarget = false;
-        Center(act.rectTransform, new Vector2(576, 384), 94);
+        Center(act.rectTransform, new Vector2(480, 320), 94);
 
-        TMP_Text label = TitleSetup.NewText("Text", black.rectTransform, 34, new Color32(0xf5, 0xe6, 0xc8, 0xff));
-        Center(label.rectTransform, new Vector2(700, 50), -195);
+        TMP_Text label = TitleSetup.NewText("Text", black.rectTransform, 30, new Color32(0xf5, 0xe6, 0xc8, 0xff));
+        Center(label.rectTransform, new Vector2(700, 50), -150);
         label.fontStyle = FontStyles.Bold;
         label.textWrappingMode = TextWrappingModes.NoWrap;
 

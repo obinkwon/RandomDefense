@@ -15,7 +15,6 @@ public static class RunRecord
 
     // 결과 창에 보이는 값
     public static bool IsNewBest => stage > bestBefore;
-    public static int NewStars { get; private set; } // 이번 판에 새로 얻은 별 수
 
     // 1스테이지가 시작될 때 (StageManager)
     public static void Begin(DifficultyData data)
@@ -29,7 +28,6 @@ public static class RunRecord
         stage = 0;
         stoneLost = false;
         sold = false;
-        NewStars = 0;
     }
 
     public static void OnStage(int number)
@@ -108,7 +106,6 @@ public static class RunRecord
         if (!sold)
             stars |= Records.StarNoSell;
 
-        NewStars = Records.StarCount(stars & ~Records.Stars(difficulty));
         Records.AddStars(difficulty, stars);
 
         if (difficulty.name == "Easy")

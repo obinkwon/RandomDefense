@@ -17,7 +17,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private GameObject waveBar;
     [SerializeField] private Image waveFill;
     [SerializeField] private TMP_Text stageText;
-    [Tooltip("클리어하면 별, 지면 최고 기록 한 줄")]
+    [Tooltip("졌을 때만 최고 기록 한 줄")]
     [SerializeField] private TMP_Text recordText;
     [SerializeField] private Button retryButton;
     [SerializeField] private Button homeButton;
@@ -73,19 +73,9 @@ public class ResultPanel : MonoBehaviour
 
         // 예전에 깐 창에는 이 줄이 없다 (HUD 배치를 다시 하면 생긴다).
         if (recordText != null)
-            recordText.text = cleared ? StarLine(stage.Difficulty) : BestLine(stage.Difficulty);
+            recordText.text = cleared ? "" : BestLine(stage.Difficulty);
 
         window.SetActive(true);
-    }
-
-    private static string StarLine(DifficultyData difficulty)
-    {
-        int stars = Records.Stars(difficulty);
-        string line = "";
-        for (int i = 0; i < Records.StarNames.Length; i++)
-            line += Records.StarMark(stars, i);
-        line = $"<size=44>{line}</size>";
-        return RunRecord.NewStars > 0 ? $"{line}  새 별 +{RunRecord.NewStars}" : line;
     }
 
     private static string BestLine(DifficultyData difficulty)
