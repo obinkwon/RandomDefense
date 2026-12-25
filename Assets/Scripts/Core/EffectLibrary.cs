@@ -23,6 +23,14 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] sell;
     [Tooltip("combine_pick: 조합 모드에서 고른 직업 발판과 빛 오오라 (반복)")]
     public Sprite[] combinePick;
+    [Tooltip("upgrade_aura_normal: 일반 등급을 강화하는 순간 그 등급 직업마다 발밑에서 한 번. 발판 → 빛줄기 → 솟구침 → 흩어짐 (128×128, 발판 가운데 = 발밑, 몸 뒤, 한 장 0.1초)")]
+    public Sprite[] upgradeNormal;
+    [Tooltip("upgrade_aura_advanced: 고급 등급 색")]
+    public Sprite[] upgradeAdvanced;
+    [Tooltip("upgrade_aura_rare: 희귀 등급 색")]
+    public Sprite[] upgradeRare;
+    [Tooltip("upgrade_aura_hero: 영웅 등급 색")]
+    public Sprite[] upgradeHero;
     [Tooltip("rift_open: 적 출발점 균열이 열림. 갈라짐 → 벌어짐 → 소용돌이 → 균열 (한 장 0.15초, 마지막 장 유지)")]
     public Sprite[] riftOpen;
     [Tooltip("rift_loop: 적이 다 나올 때까지 균열이 일렁임 (반복)")]
@@ -109,6 +117,16 @@ public class EffectLibrary : ScriptableObject
     private static EffectLibrary instance;
 
     public static EffectLibrary Instance => instance != null ? instance : instance = Resources.Load<EffectLibrary>("EffectLibrary");
+
+    // 등급 강화 이펙트. 히든은 강화가 없어 null.
+    public Sprite[] UpgradeAura(JobGrade grade) => grade switch
+    {
+        JobGrade.Normal => upgradeNormal,
+        JobGrade.Advanced => upgradeAdvanced,
+        JobGrade.Rare => upgradeRare,
+        JobGrade.Hero => upgradeHero,
+        _ => null
+    };
 
     // 한 번 재생하고 사라지는 이펙트. 프레임이 없으면 아무것도 하지 않고 null. framesPerSecond가 0이면 기본 속도.
     // 이펙트 오브젝트는 PooledEffect로 돌려 쓴다: 직접 지울 때는 Destroy 대신 Release.

@@ -9,8 +9,8 @@ public class GambleTable : ScriptableObject
     public int bet = 10;
 
     [Header("확률(%)")]
-    public float samePercent = 9.5f;
-    public float doublePercent = 0.09f;
+    public float samePercent = 30f;
+    public float doublePercent = 10f;
     public float triplePercent = 0.01f;
 
     // roll(0~1)이 어느 배수인지. 낮을수록 큰 배수.

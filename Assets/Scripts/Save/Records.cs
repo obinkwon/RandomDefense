@@ -107,10 +107,13 @@ public static class Records
 
     public static bool IsUnlocked(string id) => PlayerPrefs.GetInt(AchievementKey(id), 0) == 1;
 
+    // 업적 콘텐츠를 열기 전이라 달성도 알림도 막아 둔다. 업적 창을 열 때(LobbyScreen) true로 바꾼다.
+    private static readonly bool AchievementsOpen = false;
+
     // 새로 달성했으면 알리고 바로 저장한다. 이미 달성한 업적이면 아무 일도 없다.
     public static void Unlock(string id)
     {
-        if (IsUnlocked(id))
+        if (!AchievementsOpen || IsUnlocked(id))
             return;
 
         PlayerPrefs.SetInt(AchievementKey(id), 1);

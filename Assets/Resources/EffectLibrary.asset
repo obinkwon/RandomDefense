@@ -49,6 +49,26 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 052e24d6a2c44862a1f0163cbf9c1afa, type: 3}
   - {fileID: 21300000, guid: 0a61e86ef3924e19b884938b6524e97d, type: 3}
   - {fileID: 21300000, guid: f458f45f49614ca8aee7624cc5b2a66d, type: 3}
+  upgradeNormal:
+  - {fileID: 21300000, guid: af73935998a347bc9d0a2a03ed0a1a04, type: 3}
+  - {fileID: 21300000, guid: 09ea01cfd6524f0d9f839f513cac86d7, type: 3}
+  - {fileID: 21300000, guid: d5df52a6365543a3bac4ca0471af2021, type: 3}
+  - {fileID: 21300000, guid: 5c88b5536df549cea7a464bb9c32ce2c, type: 3}
+  upgradeAdvanced:
+  - {fileID: 21300000, guid: 8fb29005c1d240d5843e7b60eabf4956, type: 3}
+  - {fileID: 21300000, guid: 8f7c7f3e78ba4dda8da6fbaba15cc81e, type: 3}
+  - {fileID: 21300000, guid: 8cd2297d3d77403e87d7b7eaaea4264c, type: 3}
+  - {fileID: 21300000, guid: ca0ee7038dc544adbe61e45e27cb2542, type: 3}
+  upgradeRare:
+  - {fileID: 21300000, guid: 1063e3dd57d845e0a821f3e2bbb17482, type: 3}
+  - {fileID: 21300000, guid: 48719e568c984414bb09d14ede9d464d, type: 3}
+  - {fileID: 21300000, guid: 3b8cdf4f4f624ef088a60602b3d25975, type: 3}
+  - {fileID: 21300000, guid: 76c0bc86ca2047a684b7b4a7bbb33ef9, type: 3}
+  upgradeHero:
+  - {fileID: 21300000, guid: 9a1569a67ea74f5eb18c6bc43524ea74, type: 3}
+  - {fileID: 21300000, guid: 355b8c95bebe4b9eaba81297bf3f3150, type: 3}
+  - {fileID: 21300000, guid: aa2182328c5841259e4cbf5a6796e567, type: 3}
+  - {fileID: 21300000, guid: ba7f74e1dbce4f01a2e158760d1263d4, type: 3}
   riftOpen:
   - {fileID: 21300000, guid: 1b9d728c243d49db80743918cecc3a4a, type: 3}
   - {fileID: 21300000, guid: bcafd5229de3460caf7970162efe2298, type: 3}

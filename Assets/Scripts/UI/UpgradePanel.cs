@@ -82,7 +82,10 @@ public class UpgradePanel : MonoBehaviour
             return;
 
         if (upgrades.TryUpgrade(grade) == UpgradeManager.Result.Done)
+        {
             Flash(System.Array.IndexOf(UpgradeManager.Grades, grade));
+            SummonManager.Instance.PlayUpgrade(grade);
+        }
         Refresh();
     }
 

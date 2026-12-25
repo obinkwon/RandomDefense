@@ -356,7 +356,6 @@ public class JobAttack : MonoBehaviour
 
     // 올인 (도박사): 공격과 상관없이, 도박사를 고르면 뜨는 도박 버튼(UnitActions)을 누를 때마다 한 번.
     // 마나 결정 GambleBet개를 걸고 그 0~3배를 받는다. 배팅과 확률은 GambleTable (JobData.gamble).
-    // 시트 확률(0배 90%, 1배 9.5%, 2배 0.09%, 3배 0.01%)을 더하면 99.6%라 남는 0.4%는 0배로 친다.
     public int GambleBet => unit.JobData.gamble.bet; // CanGamble일 때만 쓴다
 
     // 이펙트 가운데 = 몸 가운데: 이펙트 아래 끝이 발밑에서 22px 위 (머리 위는 판매 버튼에 가린다. job-skill-motion.html)

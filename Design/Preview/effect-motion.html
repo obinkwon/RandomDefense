@@ -111,6 +111,30 @@ p{margin:0;line-height:1.6}
       ["마나 결정", "연기에서 마나 결정이 나옴"],
       ["결정이 위로", "결정이 위로 떠오름"]
     ] },
+    { id: "upgrade_aura_normal", name: "등급 강화 (일반)", time: 0.1, ver: 1, unit: "swordsman", steps: [
+      ["발판", "강화한 등급의 직업마다 발밑에 일반 등급 색 소용돌이 발판이 켜짐"],
+      ["빛줄기", "발판 둘레에서 빛줄기가 솟음"],
+      ["솟구침", "빛줄기가 머리 위까지 솟아 몸을 감쌈. 가장 큼"],
+      ["흩어짐", "발판은 테두리만, 빛은 토막만 위에 남고 사라짐"]
+    ] },
+    { id: "upgrade_aura_advanced", name: "등급 강화 (고급)", time: 0.1, ver: 1, unit: "chef", steps: [
+      ["발판", "강화한 등급의 직업마다 발밑에 고급 등급 색 소용돌이 발판이 켜짐"],
+      ["빛줄기", "발판 둘레에서 빛줄기가 솟음"],
+      ["솟구침", "빛줄기가 머리 위까지 솟아 몸을 감쌈. 가장 큼"],
+      ["흩어짐", "발판은 테두리만, 빛은 토막만 위에 남고 사라짐"]
+    ] },
+    { id: "upgrade_aura_rare", name: "등급 강화 (희귀)", time: 0.1, ver: 1, unit: "killer", steps: [
+      ["발판", "강화한 등급의 직업마다 발밑에 희귀 등급 색 소용돌이 발판이 켜짐"],
+      ["빛줄기", "발판 둘레에서 빛줄기가 솟음"],
+      ["솟구침", "빛줄기가 머리 위까지 솟아 몸을 감쌈. 가장 큼"],
+      ["흩어짐", "발판은 테두리만, 빛은 토막만 위에 남고 사라짐"]
+    ] },
+    { id: "upgrade_aura_hero", name: "등급 강화 (영웅)", time: 0.1, ver: 1, unit: "magician", steps: [
+      ["발판", "강화한 등급의 직업마다 발밑에 영웅 등급 색 소용돌이 발판이 켜짐"],
+      ["빛줄기", "발판 둘레에서 빛줄기가 솟음"],
+      ["솟구침", "빛줄기가 머리 위까지 솟아 몸을 감쌈. 가장 큼"],
+      ["흩어짐", "발판은 테두리만, 빛은 토막만 위에 남고 사라짐"]
+    ] },
     { id: "combine_pick", name: "조합 재료 선택", time: 0.15, loop: true, ver: 2, steps: [
       ["오오라 1", "발판은 그대로, 가운데 빛이 높음"],
       ["오오라 2", "양옆 빛이 머리 위까지 솟음"],
@@ -143,6 +167,14 @@ p{margin:0;line-height:1.6}
       img.src = 'assets/effects/fx_' + e.id + '_' + (i + 1) + '.png' + (e.ver ? '?v=' + e.ver : '');
       return img;
     });
+
+    // 몸 뒤에 나오는 이펙트는 직업 그림을 앞에 겹쳐 크기를 보여 준다 (발이 발판 가운데 오게).
+    if (e.unit) {
+      var unit = make('img', 'on', stage);
+      unit.alt = '';
+      unit.src = 'assets/units/unit_' + e.unit + '_6f_idle.png';
+      unit.style.cssText = 'inset:auto;left:0;top:-30px;width:256px;height:256px';
+    }
 
     var list = make('ol', '', cell);
     p.items = e.steps.map(function (s, i) {

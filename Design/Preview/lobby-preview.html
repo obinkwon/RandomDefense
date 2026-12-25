@@ -149,6 +149,7 @@ p{margin:0;line-height:1.6}
   <button type="button" id="fresh">처음 켰을 때 보기</button>
   <button type="button" id="showAch">업적 창 보기</button>
   <button type="button" id="showRec">기록 창 보기</button>
+  <button type="button" id="bgm">배경음 켜기</button>
   <button type="button" id="notch" aria-pressed="false">노치 화면 보기</button>
 </div>
 
@@ -193,6 +194,7 @@ p{margin:0;line-height:1.6}
 </div>
 </main>
 
+<script src="bgm.js?v=1"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -309,10 +311,11 @@ p{margin:0;line-height:1.6}
     say('닉네임을 바꿨습니다');
   });
 
+  var bgm = previewBgm('assets/bgm/bgm_lobby.wav?v=6', $('bgm'));
   // 아이콘을 누르면 꺼지고(0), 다시 누르면 전에 맞춘 음량으로 켜진다.
   document.querySelectorAll('.volrow:not(.fxrow)').forEach(function (row) {
     var icon = row.querySelector('button'), vol = row.querySelector('.vol'), num = row.querySelector('.volnum'), last = 100;
-    function show() { vol.style.setProperty('--v', vol.value); num.style.setProperty('--v', vol.value); num.textContent = vol.value; icon.classList.toggle('off', +vol.value === 0); }
+    function show() { vol.style.setProperty('--v', vol.value); num.style.setProperty('--v', vol.value); num.textContent = vol.value; icon.classList.toggle('off', +vol.value === 0); if (vol.getAttribute('aria-label') === '배경음 음량') bgm.volume = vol.value / 100; }
     vol.addEventListener('input', show);
     vol.addEventListener('change', function () { if (+vol.value > 0) last = vol.value; });
     icon.addEventListener('click', function () { vol.value = +vol.value > 0 ? 0 : last; show(); });

@@ -541,6 +541,20 @@ public class SummonManager : MonoBehaviour
         sr.sortingOrder = order;
     }
 
+    // 등급 강화: 필드에 있는 그 등급 직업마다 발밑(몸 뒤)에서 등급 색 이펙트를 한 번 낸다.
+    public void PlayUpgrade(JobGrade grade)
+    {
+        if (!EffectToggle.On)
+            return;
+
+        Sprite[] frames = EffectLibrary.Instance.UpgradeAura(grade);
+        foreach (JobUnit unit in occupants)
+        {
+            if (unit != null && unit.JobData.grade == grade)
+                EffectLibrary.Play(frames, unit.transform.position, -1);
+        }
+    }
+
     // 되팔기: 판매 가격만큼 마나 결정을 돌려받고 칸을 비운다 (F-16).
     public void Sell(JobUnit unit)
     {

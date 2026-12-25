@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: GambleTable
   m_EditorClassIdentifier: Assembly-CSharp::GambleTable
   bet: 10
-  samePercent: 9.5
-  doublePercent: 0.09
+  samePercent: 30
+  doublePercent: 10
   triplePercent: 0.01
