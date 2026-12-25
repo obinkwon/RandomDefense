@@ -259,6 +259,7 @@ UI 프리팹은 손으로 만들지 않고 메뉴로 만든다. 손으로 고치
 | `LobbySetup.cs`, 메인화면 배경·로딩 화면 그림, 업적 목록(`Records.Achievements`) | RandomDefense › 메인화면 씬 만들기 |
 | 결계석 수(`GameRules.asset`의 `wardStones`) | RandomDefense › 맵 배치 |
 | 그 밖의 밸런스 수치 (`Assets/Data/`) | 없음. 에셋 값만 고치면 된다 |
+| 메인화면 배경 소리 | 없음. `make_bgm.py`로 만든 `Design/Preview/assets/bgm/bgm_lobby.wav`를 `Assets/Audio/`에 덮어쓴다 |
 | 앱 아이콘 | RandomDefense › 앱 아이콘 적용 |
 | 이펙트 장 수 | `Assets/Resources/EffectLibrary.asset` 수정 |
 

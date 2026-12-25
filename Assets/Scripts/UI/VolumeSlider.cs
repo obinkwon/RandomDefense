@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 아이콘을 누르면 꺼지고(0), 다시 누르면 전에 맞춘 음량으로 돌아온다. 0이면 아이콘이 어둡다.
 // 손잡이 위에 지금 음량을 0~100으로 보인다.
 // 값(0~1)은 기기에 저장해서 메인화면과 게임 중 설정 창이 같이 쓴다. 처음 값은 1.
-// 아직 게임에 소리가 없다. 소리를 넣을 때 VolumeSlider.Get(키)를 음량으로 쓴다.
+// 배경음은 BgmPlayer가 VolumeSlider.Get(BgmKey)를 음량으로 쓴다. 효과음은 아직 없다. 넣을 때 Get(SfxKey)를 쓴다.
 public class VolumeSlider : MonoBehaviour, IPointerUpHandler
 {
     public const string BgmKey = "volume_bgm";

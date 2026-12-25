@@ -109,6 +109,10 @@ public static class LobbySetup
         AddCamp(so, scenes.GetArrayElementAtIndex(0), area);
         AddAltar(scenes.GetArrayElementAtIndex(1), area);
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        SerializedObject bgm = new SerializedObject(area.gameObject.AddComponent<BgmPlayer>());
+        bgm.FindProperty("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby.wav");
+        bgm.ApplyModifiedPropertiesWithoutUndo();
         return motion;
     }
 

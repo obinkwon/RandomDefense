@@ -18490,6 +18490,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1806629636}
   - component: {fileID: 1806629635}
+  - component: {fileID: 1806629637}
   m_Layer: 0
   m_Name: BackgroundArea
   m_TagString: Untagged
@@ -18497,6 +18498,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1806629637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806629634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 579eb68f85de48cead4dabdd75c0da4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BgmPlayer
+  clip: {fileID: 8300000, guid: 505ee7c9378d403cbd4721d53b7e7753, type: 3}
 --- !u!114 &1806629635
 MonoBehaviour:
   m_ObjectHideFlags: 0
