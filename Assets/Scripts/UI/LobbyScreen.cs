@@ -212,6 +212,7 @@ public class LobbyScreen : MonoBehaviour
             difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = $"{data.displayName}\n<size=20><color=#d9c7a8>{detail}</color></size>";
         }
         background.Show(mode);
+        background.GetComponent<BgmPlayer>().enabled = mode == Single; // 배경음은 싱글 모드에서만
         modeWindow.root.SetActive(false);
         ShowDifficulties(false);
     }

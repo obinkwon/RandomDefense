@@ -177,7 +177,7 @@ public static class LobbySetup
     // 닉네임 칸이 결계석을 가리지 않게 배경을 84 내린다. 버튼은 오른쪽 횃불에 닿지 않게 너비를 160으로 줄인다.
     private static void AddRampart(SerializedProperty scene, RectTransform area)
     {
-        RectTransform rampart = AddScene("Rampart", scene, area, RampartSize, 553, 246, 84, 160);
+        RectTransform rampart = AddScene("Rampart", scene, area, RampartSize, 553, 120, 84, 160, 247);
         AddLayer("lobby_bg_rampart_top", rampart, new Rect(0, -240, RampartSize.x, 240), RampartSize);
         AddLayer("lobby_bg_rampart_land", rampart, new Rect(Vector2.zero, RampartSize), RampartSize);
 
@@ -197,10 +197,10 @@ public static class LobbySetup
     }
 
     // 달의 천문대 (오늘의 차원문 모드). 뒤에서부터 천문대(소환술사 포함, 달과 수정은 빛을 낮춰 둠) → 소용돌이 → 수정 불빛 → 달빛.
-    // 달 고리 위에 버튼 자리가 나게 배경을 40 내린다.
+    // 배경을 40 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
     private static void AddObservatory(SerializedProperty scene, RectTransform area)
     {
-        RectTransform observatory = AddScene("Observatory", scene, area, ObservatorySize, 461, 129, 40);
+        RectTransform observatory = AddScene("Observatory", scene, area, ObservatorySize, 461.5f, 129, 40, 180, 699);
         AddLayer("lobby_bg_observatory_top", observatory, new Rect(0, -210, ObservatorySize.x, 210), ObservatorySize);
         AddLayer("lobby_bg_observatory_land", observatory, new Rect(Vector2.zero, ObservatorySize), ObservatorySize);
 
@@ -239,8 +239,8 @@ public static class LobbySetup
         new Vector2(555, 266), new Vector2(620, 366), new Vector2(632, 488), new Vector2(588, 596)
     };
 
-    // gateX: 배경 그림에서 소환문 가운데의 가로 자리. gateTop·drop·gateWidth는 LobbyBackground.Scene 설명 참고.
-    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateX, float gateTop, float drop, float gateWidth = 180)
+    // gateX: 배경 그림에서 버튼 가운데의 가로 자리. gateBottom: 버튼 아래쪽 끝의 세로 자리(그림 픽셀). gateTop·drop·gateWidth는 LobbyBackground.Scene 설명 참고.
+    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateX, float gateTop, float drop, float gateWidth = 180, float gateBottom = 0)
     {
         RectTransform background = TitleSetup.NewRect(name, area);
         AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
@@ -252,6 +252,7 @@ public static class LobbySetup
         scene.FindPropertyRelative("root").objectReferenceValue = background;
         scene.FindPropertyRelative("gateOffset").floatValue = (gateX - size.x * 0.5f) / size.x;
         scene.FindPropertyRelative("gateTop").floatValue = gateTop;
+        scene.FindPropertyRelative("gateBottom").floatValue = gateBottom / size.y;
         scene.FindPropertyRelative("drop").floatValue = drop;
         scene.FindPropertyRelative("gateWidth").floatValue = gateWidth;
         return background;

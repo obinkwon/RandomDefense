@@ -69,6 +69,8 @@ public class LobbyBackground : MonoBehaviour
         public float gateOffset;
         [Tooltip("모드 변경 버튼 위쪽 끝까지, 안전 영역 위에서부터")]
         public float gateTop;
+        [Tooltip("모드 변경 버튼 아래쪽 끝이 닿을 배경 그림의 세로 자리 (위에서부터, 배경 높이에 대한 비율). 화면 비율이 달라도 그림을 따라가고, gateTop보다 위로는 안 간다. 0이면 gateTop 그대로")]
+        public float gateBottom;
         [Tooltip("모드 변경 버튼 너비")]
         public float gateWidth = 180f;
         [Tooltip("소환문 위에 버튼 자리가 나게 배경을 내리는 높이. 드러난 위쪽은 _top 그림이 채운다")]
@@ -127,7 +129,10 @@ public class LobbyBackground : MonoBehaviour
         if (gateButton.sizeDelta.x != scene.gateWidth)
             gateButton.sizeDelta = new Vector2(scene.gateWidth, gateButton.sizeDelta.y);
         float limit = (((RectTransform)gateButton.parent).rect.width - gateButton.rect.width) * 0.5f - screenMargin;
-        Vector2 position = new Vector2(Mathf.Min(scene.root.rect.width * scene.gateOffset, limit), -scene.gateTop);
+        float height = scene.root.rect.height;
+        float bottom = scene.drop + (area.rect.height - height) * 0.5f + height * scene.gateBottom;
+        float top = Mathf.Max(scene.gateTop, bottom - gateButton.rect.height);
+        Vector2 position = new Vector2(Mathf.Min(scene.root.rect.width * scene.gateOffset, limit), -top);
         if (gateButton.anchoredPosition != position)
             gateButton.anchoredPosition = position;
     }
