@@ -240,9 +240,9 @@ p{margin:0;line-height:1.6}
   var MODES = ['싱글', '멀티', '무한 방어', '오늘의 차원문'];
   var STARS = ['클리어', '결계석을 잃지 않고 클리어', '직업을 팔지 않고 클리어'];
   var DIFF = [
-    { name: '쉬움', max: 30, ready: true, best: 30, stars: [1, 0, 1] },
-    { name: '보통', max: 40, ready: true, best: 23, stars: [0, 0, 0] },
-    { name: '어려움', max: 50, ready: false, best: 0, stars: [0, 0, 0] }
+    { name: '쉬움', max: 30, hp: 1, ready: true, best: 30, stars: [1, 0, 1] },
+    { name: '보통', max: 40, hp: 1.5, ready: true, best: 23, stars: [0, 0, 0] },
+    { name: '어려움', max: 50, hp: 2, ready: true, best: 0, stars: [0, 0, 0] }
   ];
   // 이름, 조건, 칭호, 예시에서 달성했는지 (게임: Records.Achievements)
   var ACH = [
@@ -279,7 +279,7 @@ p{margin:0;line-height:1.6}
     return b;
   }
 
-  // 소환문 위. 미리보기에서는 네 모드를 모두 골라 볼 수 있다 (게임은 아직 싱글과 멀티만 골라지고, 싱글만 시작된다). 멀티(1)면 배경이 소환 제단으로, 무한 방어(2)면 성벽으로, 오늘의 차원문(3)이면 천문대로 바뀐다.
+  // 소환문 위. 미리보기에서는 네 모드를 모두 골라 볼 수 있다 (게임에서 오늘의 차원문은 아직 배경만 바뀌고 시작되지 않는다). 멀티(1)면 배경이 소환 제단으로, 무한 방어(2)면 성벽으로, 오늘의 차원문(3)이면 천문대로 바뀐다.
   var mode = 0;
   var modeButton = stone($('menu'), 'width:180px;height:64px', 24, '모드 변경', function () { open('modeWindow'); });
   modeButton.classList.add('modebtn');
@@ -293,12 +293,14 @@ p{margin:0;line-height:1.6}
     mode = picked;
     modeButtons.forEach(function (b, i) { b.classList.toggle('on', i === mode); b.classList.toggle('un', i !== mode); });
     $('modeName').textContent = MODES[mode] + (mode < 2 ? ' 모드' : '');
+    // 무한 방어: 이름 밑에 난이도별 최고 웨이브(예시), 난이도 버튼에는 웨이브 수 대신 체력 배율
+    if (mode === 2) $('modeName').innerHTML += '<div style="font-size:24px;line-height:35px;color:#f3e6d0">최고 웨이브&nbsp; 쉬움 57 · 보통 43</div>';
+    diffButtons.forEach(function (b, i) { b.querySelector('small').textContent = mode === 2 ? '체력 ' + DIFF[i].hp + '배' : DIFF[i].max + ' 웨이브'; });
     $('screen').classList.toggle('multi', mode === 1);
     $('screen').classList.toggle('endless', mode === 2);
     $('screen').classList.toggle('daily', mode === 3);
     $('modeWindow').classList.remove('open');
   }
-  pickMode(0);
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () { pick(true); });
   var diffButtons = DIFF.map(function (d, i) {
@@ -315,6 +317,7 @@ p{margin:0;line-height:1.6}
     diffButtons.forEach(function (b) { b.style.display = on ? '' : 'none'; });
   }
   pick(false);
+  pickMode(0);
   // 난이도 버튼 바깥(빈 곳이나 다른 버튼)을 누르면 게임 시작으로 돌아간다
   $('screen').addEventListener('click', function (e) {
     var b = e.target.closest('button');

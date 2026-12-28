@@ -51,6 +51,11 @@ public class EnemyData : ScriptableObject
     [Tooltip("보호막이 흡수하는 피해 = 최대 체력의 이 % (5 = 5%). 밸런스 시트 '보스 기믹' 시트 리치 줄의 값")]
     public float shieldHpPercent = 5f;
 
+    [Tooltip("이 초마다 포효해 맵의 모든 직업 특수공격을 sealDuration초 동안 봉인한다. 0이면 안 함 (고대 드래곤). 밸런스 시트 '보스 기믹' 시트의 주기(초)")]
+    public float roarInterval;
+    [Tooltip("포효에 특수공격이 봉인되는 시간(초). 밸런스 시트 '보스 기믹' 시트의 지속(초)")]
+    public float sealDuration = 1.5f;
+
     [Tooltip("체력이 이 %만큼 줄 때마다 분열: 분열 이펙트를 내고 웅덩이 자리에서 splitEnemy를 splitCount마리 소환한다. 0이면 안 함 (슬라임 킹). 밸런스 시트 '보스 기믹' 시트의 발동 체력(%)")]
     public float splitEveryHpPercent;
     [Tooltip("한 번 분열할 때 소환하는 수 (시트 '보스 기믹'의 소환 수)")]

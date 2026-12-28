@@ -139,6 +139,13 @@ public class Enemy : MonoBehaviour
     private float shieldHp;    // 남은 흡수량
     private GameObject shield;
 
+    // 포효 (고대 드래곤): roarInterval초마다 맵 가운데(적이 도는 길의 가운데)에 용 머리 이펙트, 3번째 장(포효)에서 맵의 모든 직업 특수공격을 봉인한다.
+    // 화면을 덮는 이펙트라 맵이 비치도록 살짝 투명하게 그린다. 미리보기는 boss-effect-motion.html.
+    private static readonly float[] RoarFrameTimes = { 0.12f, 0.12f, 0.3f, 0.12f };
+    private const float RoarAlpha = 0.75f;
+    private const int RoarOrder = 60; // 다른 이펙트(50)보다 앞
+    private float roarTimer; // 다음 포효까지 남은 시간
+
     // 분열 (슬라임 킹). 미리보기: 한 장 0.12초, 이펙트 아래 가운데가 보스 발밑에서 앞으로 24px, 4번째 장(웅덩이)에서 작은 슬라임이 나옴.
     private const float SplitFrameTime = 0.12f;
     private const float SplitAhead = 24f / 109f;
@@ -182,6 +189,7 @@ public class Enemy : MonoBehaviour
         shieldLeft = 0f;
         shieldHp = 0f;
         shield = null;
+        roarTimer = data.roarInterval;
         splitsDone = 0;
         splitEffects.Clear();
         enemyData = data;
@@ -355,6 +363,7 @@ public class Enemy : MonoBehaviour
         }
 
         UpdateShield(); // 속박 중에도 보호막 시간은 간다
+        UpdateRoar();   // 포효도 마찬가지
 
         if (IsBound)
         {
@@ -562,6 +571,42 @@ public class Enemy : MonoBehaviour
         shieldHp = 0f;
         EffectLibrary.Release(shield);
         shield = null;
+    }
+
+    private void UpdateRoar()
+    {
+        if (enemyData.roarInterval <= 0f || !IsAlive)
+            return;
+
+        roarTimer -= Time.deltaTime;
+        if (roarTimer > 0f)
+            return;
+
+        roarTimer += enemyData.roarInterval;
+        EffectLibrary lib = EffectLibrary.Instance;
+        if (lib != null)
+        {
+            GameObject fx = EffectLibrary.Play(lib.ancientDragonRoar, PathCenter(), RoarOrder, RoarFrameTimes);
+            if (fx != null)
+                fx.GetComponent<PooledEffect>().Renderer.color = new Color(1f, 1f, 1f, RoarAlpha);
+        }
+        StartCoroutine(SealJobs(enemyData.sealDuration));
+    }
+
+    // 입을 끝까지 벌리는 3번째 장에서 봉인한다. 그 전에 보스가 죽으면 봉인하지 않는다 (Remove가 코루틴을 멈춤).
+    private System.Collections.IEnumerator SealJobs(float duration)
+    {
+        yield return new WaitForSeconds(RoarFrameTimes[0] + RoarFrameTimes[1]);
+        JobAttack.SealAll(duration);
+    }
+
+    // 적이 도는 길을 둘러싼 네모의 가운데 = 맵 가운데
+    private Vector3 PathCenter()
+    {
+        Bounds bounds = new Bounds(waypoints[0].position, Vector3.zero);
+        foreach (Transform point in waypoints)
+            bounds.Encapsulate(point.position);
+        return bounds.center;
     }
 
     // 보호막이 먼저 피해를 받고, 넘친 만큼만 돌려준다. 다 닳으면 이펙트를 거둔다.

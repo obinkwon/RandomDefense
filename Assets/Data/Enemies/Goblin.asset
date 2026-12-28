@@ -16,7 +16,7 @@ MonoBehaviour:
   enemyName: "\uace0\ube14\ub9b0"
   isBoss: 0
   moveSpeed: 1.3
-  defense: 2
+  defense: 0
   magicResist: 0
   crystalReward: 2
   hopMovement: 0

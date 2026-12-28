@@ -65,6 +65,10 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] orcChiefGuardAura;
     [Tooltip("lich_shield: 보호막이 켜진 동안(최대 5초) 리치를 감싸고 도는 보라 마력 고리 (128 그림을 1.5배, 발밑에서 31px 아래 기준, 몸 뒤, 한 장 0.1초 반복)")]
     public Sprite[] lichShield;
+    [Tooltip("ancient_dragon_roar: 포효할 때마다 맵 가운데에서 한 번, 살짝 투명하게. 기 모음 → 입 벌림 → 포효 → 흩어짐 (256 그림을 4배, 가운데 기준, 맨 앞, 0.12·0.12·0.3·0.12초)")]
+    public Sprite[] ancientDragonRoar;
+    [Tooltip("ancient_dragon_seal: 특수공격이 봉인된 직업 머리 위에서 풀릴 때까지 반복하는 사슬 자물쇠 (32×32, 아래 가운데 기준, 한 장 0.15초)")]
+    public Sprite[] ancientDragonSeal;
 
     [Header("Job Skill")]
     [Tooltip("farmer_harvest: 스테이지가 바뀔 때 농부 머리 위. 싹 → 떡잎 → 잎 → 꽃 (32×32, 아래 가운데 기준, 0.15·0.15·0.15·0.3초)")]

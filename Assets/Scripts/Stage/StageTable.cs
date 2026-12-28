@@ -17,7 +17,7 @@ public class StageTable : ScriptableObject
         public EnemyData boss;
     }
 
-    [Tooltip("스테이지 구간. 앞에서부터 순서대로. 마지막 구간을 넘으면 마지막 구간을 계속 쓴다")]
+    [Tooltip("스테이지 구간. 앞에서부터 순서대로. 마지막 구간을 넘으면 첫 구간부터 되풀이한다 (무한 방어)")]
     public Band[] bands;
     [Tooltip("몇 스테이지마다 보스가 나오는지")]
     public int bossEvery = 10;
@@ -37,6 +37,9 @@ public class StageTable : ScriptableObject
 
     public Band BandOf(int stage)
     {
+        // 51 → 1, 100 → 50, 101 → 1
+        stage = (stage - 1) % bands[bands.Length - 1].lastStage + 1;
+
         foreach (Band band in bands)
         {
             if (stage <= band.lastStage)

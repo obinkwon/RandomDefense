@@ -24,8 +24,9 @@ public class StageManager : MonoBehaviour
     public float HpMultiplier => difficulty != null ? difficulty.hpMultiplier : 1f;
     public float SpeedMultiplier => difficulty != null ? difficulty.speedMultiplier : 1f;
     // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
-    // ponytail: 오크 대장(30) 다음 스테이지(31~)부터 적은 이미지가 없어 Enemy 프리팹의 기본 그림(슬라임)으로 나온다. 적 이미지가 생기면 데이터에 넣기만 하면 된다.
-    public int MaxStage => difficulty.maxStage;
+    // 무한 방어는 마지막 스테이지가 없다 (IsLastStage가 늘 false라 클리어도 없고 난입도 막히지 않는다).
+    public int MaxStage => IsEndless ? int.MaxValue : difficulty.maxStage;
+    public bool IsEndless { get; private set; }
     public DifficultyData Difficulty => difficulty;
     public string DifficultyName => difficulty.displayName;
     public float RemainingTime => stageTimer;
@@ -40,6 +41,7 @@ public class StageManager : MonoBehaviour
 
         if (DifficultyData.Selected != null)
             difficulty = DifficultyData.Selected;
+        IsEndless = DifficultyData.EndlessSelected;
     }
 
     public void SetDifficulty(DifficultyData data)
@@ -194,7 +196,7 @@ public class StageManager : MonoBehaviour
             enemySpawner.Spawn(band.boss, 1, table.HpFor(currentStage, true) * hpMul, speedMul, table.spawnInterval);
 
         if (currentStage == 1)
-            RunRecord.Begin(difficulty);
+            RunRecord.Begin(difficulty, IsEndless);
         RunRecord.OnStage(currentStage);
         StageStarted?.Invoke(currentStage);
     }

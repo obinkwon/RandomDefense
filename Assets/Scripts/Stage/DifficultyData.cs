@@ -8,6 +8,8 @@ public class DifficultyData : ScriptableObject
 {
     // 메인화면(LobbyScreen)에서 고른 난이도 (F-02). 씬을 넘어가도 남는다. 비어 있으면(InGame 씬을 바로 실행) StageManager에 넣어 둔 값을 쓴다.
     public static DifficultyData Selected;
+    // 메인화면에서 무한 방어를 골랐는지 (F-63). 켜져 있으면 난이도의 배율만 쓰고 maxStage는 쓰지 않는다.
+    public static bool EndlessSelected;
 
     public string displayName;
     public int maxStage = 40;

@@ -7,6 +7,7 @@ using UnityEngine;
 public static class RunRecord
 {
     private static DifficultyData difficulty;
+    private static bool endless;     // 무한 방어
     private static int bestBefore;   // 이 판을 시작할 때의 최고 웨이브
     private static int stage;
     private static int kills;        // 아직 Records에 더하지 않은 처치 수
@@ -17,14 +18,15 @@ public static class RunRecord
     public static bool IsNewBest => stage > bestBefore;
 
     // 1스테이지가 시작될 때 (StageManager)
-    public static void Begin(DifficultyData data)
+    public static void Begin(DifficultyData data, bool isEndless)
     {
         if (MultiGame.IsOn)
             return;
 
         Save(); // 앞 판에서 남은 처치 수
         difficulty = data;
-        bestBefore = Records.BestStage(data);
+        endless = isEndless;
+        bestBefore = Records.BestStage(data, endless);
         stage = 0;
         stoneLost = false;
         sold = false;
@@ -36,7 +38,7 @@ public static class RunRecord
             return;
 
         stage = number;
-        Records.ReachStage(difficulty, number);
+        Records.ReachStage(difficulty, number, endless);
         Save();
     }
 

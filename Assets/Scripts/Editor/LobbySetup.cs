@@ -363,7 +363,7 @@ public static class LobbySetup
         Button[] modes = new Button[LobbyScreen.ModeNames.Length];
         for (int i = 0; i < modes.Length; i++)
         {
-            string label = LobbyScreen.ModeNames[i] + (i == LobbyScreen.Single ? "" : "\n<size=20>준비 중</size>");
+            string label = LobbyScreen.ModeNames[i] + (i == LobbyScreen.Single || i == LobbyScreen.Endless ? "" : "\n<size=20>준비 중</size>");
             modes[i] = PanelButton("Button_Mode" + i, panel, new Vector2(306, 110),
                 new Vector2(Pad + i % 2 * 316, 130 + i / 2 * 120), label, 32);
         }
@@ -377,10 +377,12 @@ public static class LobbySetup
         start.GetComponentInChildren<TMP_Text>().fontSize = 40;
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
 
-        // 고른 모드 이름: 게임 시작 버튼 위 12. 난이도가 나와 있을 때도 보인다
+        // 고른 모드 이름: 게임 시작 버튼 위. 난이도가 나와 있을 때도 보인다.
+        // 무한 방어는 밑에 최고 웨이브 한 줄이 더 붙어서, 아래쪽에 맞춰 위로 늘어나게 한다.
         TMP_Text modeName = TitleSetup.NewText("ModeName", safe, 34, new Color32(0xf2, 0xc2, 0x30, 0xff));
-        modeName.rectTransform.sizeDelta = new Vector2(500, 44);
-        TitleSetup.Anchor(modeName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 268));
+        modeName.rectTransform.sizeDelta = new Vector2(500, 90);
+        TitleSetup.Anchor(modeName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 265));
+        modeName.alignment = TextAlignmentOptions.Bottom;
         modeName.fontStyle = FontStyles.Bold;
         modeName.textWrappingMode = TextWrappingModes.NoWrap;
         modeName.outlineWidth = 0.2f;

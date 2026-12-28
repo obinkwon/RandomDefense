@@ -59,16 +59,17 @@ public static class Records
     private const string KillsKey = "kills";
 
     // 난이도는 에셋 파일 이름(Easy·Normal·Hard)으로 구분한다. 파일 이름을 바꾸면 기록이 끊긴다.
-    private static string BestKey(DifficultyData difficulty) => "best_" + difficulty.name;
+    // 무한 방어의 최고 웨이브는 난이도 기록과 따로 둔다.
+    private static string BestKey(DifficultyData difficulty, bool endless) => (endless ? "best_endless_" : "best_") + difficulty.name;
     private static string StarsKey(DifficultyData difficulty) => "stars_" + difficulty.name;
     private static string AchievementKey(string id) => "achievement_" + id;
 
-    public static int BestStage(DifficultyData difficulty) => PlayerPrefs.GetInt(BestKey(difficulty), 0);
+    public static int BestStage(DifficultyData difficulty, bool endless = false) => PlayerPrefs.GetInt(BestKey(difficulty, endless), 0);
 
-    public static void ReachStage(DifficultyData difficulty, int stage)
+    public static void ReachStage(DifficultyData difficulty, int stage, bool endless)
     {
-        if (stage > BestStage(difficulty))
-            PlayerPrefs.SetInt(BestKey(difficulty), stage);
+        if (stage > BestStage(difficulty, endless))
+            PlayerPrefs.SetInt(BestKey(difficulty, endless), stage);
     }
 
     // 얻은 별 (StarClear 등을 더한 값)

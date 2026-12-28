@@ -121,6 +121,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 4598c94c8b8a4cfb9ddfa253bb9334f2, type: 3}
   - {fileID: 21300000, guid: bb0cd8fe39a7439ea94e20121d6c6840, type: 3}
   - {fileID: 21300000, guid: faf220bf7d1348a5a4cae5cff8a63d5e, type: 3}
+  ancientDragonRoar:
+  - {fileID: 21300000, guid: d194aa3cf98040869393ac8b5ffc1ca8, type: 3}
+  - {fileID: 21300000, guid: 44237a9453b34340a2dabd1981f8fa96, type: 3}
+  - {fileID: 21300000, guid: 412b0fc54df4494eb503bd726d16133e, type: 3}
+  - {fileID: 21300000, guid: 93c5ca42692549d7917a43afaa09f095, type: 3}
+  ancientDragonSeal:
+  - {fileID: 21300000, guid: a6e52e251ebe4de9a8fe018a027bce1d, type: 3}
+  - {fileID: 21300000, guid: 464438ef2a894b7a8714e7097a53c9cf, type: 3}
+  - {fileID: 21300000, guid: d941b87b619946ad9d8d9e65f6e92950, type: 3}
+  - {fileID: 21300000, guid: 4d24ca346b6f4973a6892fc3d0f074f7, type: 3}
   farmerHarvest:
   - {fileID: 21300000, guid: e56bb30bc1d64895930aeca39a8c66b6, type: 3}
   - {fileID: 21300000, guid: d12fb50a0c8743f39611c08964b357fb, type: 3}

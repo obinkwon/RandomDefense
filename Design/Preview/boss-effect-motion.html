@@ -66,6 +66,7 @@ p{margin:0;line-height:1.6}
   // dx·dy: 보스 발밑 가운데를 0으로 본 이펙트 아래 가운데 위치 (게임 px, 오른쪽·위가 +), scale: 보이는 배율
   // behind: 보스 몸 뒤에 그림 (몸을 가리면 안 되는 이펙트)
   // ground: 무대 아래에서 발밑까지 (화면 px, 없으면 GROUND. 발밑보다 아래로 내려가는 큰 이펙트용)
+  // alpha: 불투명도 (0~1, 없으면 1)
   // tint·tintFrom: tintFrom 번째(0부터) 장부터 쉬는 동안까지 보스 몸에 tint 필터 (버프·분노 중 몸 색)
   var EFFECTS = [
     { id: "slime_king_split", name: "슬라임 킹 분열", time: 0.12, ver: 2,
@@ -122,9 +123,9 @@ p{margin:0;line-height:1.6}
       ["돎 3", "9도 더 돎. 왼쪽 위 흰 빛은 제자리"],
       ["돎 4", "9도 더 돎. 다음이 1번 그림과 이어짐"]
     ] },
-    { id: "ancient_dragon_roar", name: "고대 드래곤 포효", time: 0.12, ver: 5, ground: 135,
-      run: "enemy_ancient_dragon_move", ew: 1280, eh: 1280, dx: 0, dy: -575, scale: 0.234,
-      note: "포효하는 순간 한 번. 화면 전체로 퍼지는 이펙트라 이 칸만 작게 줄여 보여 줌 (칸 높이가 게임 화면 세로 13칸의 약 9/10). 256 그림을 5배(1280×1280)로 키워 드래곤 몸 가운데에 맞춤. 용 얼굴이 보이게 다른 보스 이펙트와 달리 몸 앞에 그림. 포효가 지나간 뒤 직업 머리 위에 봉인 표시가 나옴. 주기·봉인 시간·범위는 밸런스 시트에서 미정",
+    { id: "ancient_dragon_roar", name: "고대 드래곤 포효", time: 0.12, ver: 5, ground: 73, alpha: 0.75,
+      run: "enemy_ancient_dragon_move", ew: 1024, eh: 1024, dx: 0, dy: -185, scale: 0.234,
+      note: "포효하는 순간 한 번. 화면 전체로 퍼지는 이펙트라 이 칸만 작게 줄여 보여 줌 (칸 높이가 게임 화면 세로 13칸의 약 9/10). 10초마다 포효하고, 3번째 장에서 맵의 모든 직업 특수공격을 1.5초 봉인 (밸런스 시트 '보스 기믹'). 256 그림을 4배(1024×1024)로 키워 드래곤이 어디에 있든 맵 가운데에 그림. 여기서는 드래곤이 아래쪽 길 가운데를 지날 때의 자리. 맵이 비치도록 불투명도 75%, 다른 이펙트보다 앞",
       steps: [
       ["기 모음", "눈만 빛나는 용 머리 실루엣과 마법진이 작게 나타남"],
       ["입 벌림", "머리와 마법진이 커지며 입을 벌리고, 입 안이 빛남"],
@@ -132,8 +133,8 @@ p{margin:0;line-height:1.6}
       ["흩어짐", "머리가 사라지고 고리가 화면 끝에서 조각 8개로 나뉨"]
     ] },
     { id: "ancient_dragon_seal", name: "고대 드래곤 봉인 표시", time: 0.15, ver: 1, loop: true, ground: 8,
-      boss: "unit_swordsman_idle.png", bw: 128, bh: 128, ew: 32, eh: 32, dx: 0, dy: 95, scale: 2,
-      note: "특수공격이 봉인된 직업 머리 위에서 풀릴 때까지 반복. 여기서는 검사 위에 겹쳐 보여 줌. 자물쇠와 사슬은 그대로 있고 열쇠 구멍의 빛만 바뀜",
+      boss: "unit_swordsman_idle.png", bw: 128, bh: 128, ew: 32, eh: 32, dx: 0, dy: 104, scale: 2,
+      note: "특수공격이 봉인된 직업 머리 위에서 풀릴 때까지(1.5초) 반복. 특수공격이 없는 직업(검사·궁수)에는 게임에서 나오지 않음. 여기서는 검사 위에 겹쳐 보여 줌. 자물쇠와 사슬은 그대로 있고 열쇠 구멍의 빛만 바뀜",
       steps: [
       ["어두움", "열쇠 구멍이 어두운 빨강"],
       ["켜짐", "빨갛게 빛남"],
@@ -192,6 +193,7 @@ p{margin:0;line-height:1.6}
       img.alt = e.name + ' ' + (i + 1) + '번째 그림';
       img.src = 'assets/effects/fx_' + e.id + '_' + (i + 1) + '.png' + (e.ver ? '?v=' + e.ver : '');
       place(img, e.ew * s, e.eh * s, e.dx * s, ground + e.dy * s);
+      if (e.alpha) img.style.opacity = e.alpha;
       return img;
     });
 

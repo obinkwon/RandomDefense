@@ -55,6 +55,15 @@ public class JobAttack : MonoBehaviour
     private static readonly System.Collections.Generic.List<Enemy> TargetMarkDrops = new System.Collections.Generic.List<Enemy>();
     private static int targetMarkFrame = -1;
 
+    // 봉인 (고대 드래곤 포효): 봉인된 동안 특수공격이 나가지 않고 일반 공격만 한다. 다시 걸리면 시간만 처음부터. 포효 뒤에 놓인 직업은 걸리지 않는다.
+    // 주변 버프(집중 경호·든든한 한 끼·성장 촉진제)는 주는 쪽이 봉인되면 꺼지고, N번째 공격은 세지 않는다. 이미 부른 벌떼와 이미 걸린 디버프는 남는다.
+    // 스테이지가 넘어갈 때 한 번 나오는 풍작·이자는 막지 않는다. 머리 위(풍작과 같은 자리)에 사슬 자물쇠 4장 반복, 한 장 0.15초.
+    private const float SealFramesPerSecond = 1f / 0.15f;
+    private float sealTimer;
+    private PooledEffect sealFx;
+    private int sealFxUse;
+    public bool IsSealed => sealTimer > 0f;
+
     // 배치된 모든 직업 (집중 경호가 둘레 아군을 찾을 때)
     private static readonly System.Collections.Generic.List<JobAttack> All = new System.Collections.Generic.List<JobAttack>();
 
@@ -145,7 +154,7 @@ public class JobAttack : MonoBehaviour
         foreach (JobAttack other in All)
         {
             JobData source = other.unit.JobData;
-            if (other == this || source == null || source.id != sourceId)
+            if (other == this || source == null || source.id != sourceId || other.IsSealed)
                 continue;
 
             Vector2 d = other.transform.position - transform.position;
@@ -238,9 +247,55 @@ public class JobAttack : MonoBehaviour
     {
         All.Remove(this);
         EndSwarms();
+        EndSeal();
         if (unit.JobData != null && unit.JobData.id == KillerId)
             UpdateTargetMarks(true); // 마지막 킬러가 빠져도 표식이 남지 않게
         StageManager.StageStarted -= OnStageStarted;
+    }
+
+    // 맵의 모든 직업을 봉인한다 (Enemy의 포효가 부른다).
+    public static void SealAll(float duration)
+    {
+        foreach (JobAttack attack in All)
+            attack.Seal(duration);
+    }
+
+    private void Seal(float duration)
+    {
+        if (duration <= 0f || unit.JobData == null)
+            return;
+
+        sealTimer = duration;
+        EffectLibrary lib = EffectLibrary.Instance;
+        // 특수공격이 없는 직업(검사·궁수)은 막을 것이 없으므로 표시하지 않는다.
+        if (sealFx != null || string.IsNullOrEmpty(unit.JobData.skillName) || lib == null || lib.ancientDragonSeal == null || lib.ancientDragonSeal.Length == 0)
+            return;
+
+        sealFx = EffectLibrary.Loop(lib.ancientDragonSeal, SealPosition, 50).GetComponent<PooledEffect>();
+        sealFx.Animator.FramesPerSecond = SealFramesPerSecond;
+        sealFxUse = sealFx.UseId;
+    }
+
+    private Vector3 SealPosition => transform.position + new Vector3(0f, HarvestRise, 0f);
+
+    private void UpdateSeal()
+    {
+        if (!IsSealed)
+            return;
+
+        sealTimer -= Time.deltaTime;
+        if (!IsSealed)
+            EndSeal();
+        else if (sealFx != null)
+            sealFx.transform.position = SealPosition; // 봉인 중에 칸을 옮겨도 따라간다
+    }
+
+    private void EndSeal()
+    {
+        sealTimer = 0f;
+        if (sealFx != null && sealFx.UseId == sealFxUse)
+            sealFx.Release();
+        sealFx = null;
     }
 
     // 집중 경호 고리 파동: 놓이자마자 한 번, 그 뒤 10초마다. 가운데 = 발밑, 몸 뒤(정렬 -1), 한 장 0.1초.
@@ -329,7 +384,7 @@ public class JobAttack : MonoBehaviour
         foreach (JobAttack jeweler in All)
         {
             JobData job = jeweler.unit.JobData;
-            if (job == null || job.id != JewelerId)
+            if (job == null || job.id != JewelerId || jeweler.IsSealed)
                 continue;
 
             Vector2 d = position - jeweler.transform.position;
@@ -371,6 +426,12 @@ public class JobAttack : MonoBehaviour
         ManaCrystalManager mana = ManaCrystalManager.Instance;
         if (!CanGamble || mana == null || GameManager.Instance.CurrentState != GameState.Playing)
             return;
+
+        if (IsSealed)
+        {
+            GameMessage.Info("특수공격이 봉인되었습니다");
+            return;
+        }
 
         if (mana.CurrentCrystals < GambleBet)
         {
@@ -440,9 +501,13 @@ public class JobAttack : MonoBehaviour
 
         if (!unit.Held)
             Face(targeting.CurrentTarget);
+        UpdateSeal();
         UpdateTargetMarks(false);
-        UpdateGuardPulse(job);
-        UpdateMeal(job);
+        if (!IsSealed)
+        {
+            UpdateGuardPulse(job);
+            UpdateMeal(job);
+        }
         UpdateSwarms();
         swarmCooldown -= Time.deltaTime;
         attackTimer -= Time.deltaTime;
@@ -499,16 +564,17 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || (!sameSwing && !targeting.InRange(target)))
             return;
 
-        bool fault = (job.id == GeologistId || job.id == DemolitionExpertId) && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
-        bool headshot = job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;
+        bool canSkill = !IsSealed;
+        bool fault = canSkill && (job.id == GeologistId || job.id == DemolitionExpertId) && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
+        bool headshot = canSkill && job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;
         float multiplier = fault || headshot ? DamageMultiplier * job.specialMultiplier : DamageMultiplier;
         // 타겟 지정 (킬러): 보스에게 주는 피해 specialMultiplier배.
-        if (job.id == KillerId && target.Data.isBoss)
+        if (canSkill && job.id == KillerId && target.Data.isBoss)
             multiplier *= job.specialMultiplier;
         Damage damage = DamageCalculator.Calculate(job, multiplier);
 
         // 벌떼 자리는 때리기 전에 잡는다 (이번 타격에 처치되면 적이 풀로 돌아가므로).
-        if (job.id == BeekeeperId && swarmCooldown <= 0f)
+        if (canSkill && job.id == BeekeeperId && swarmCooldown <= 0f)
         {
             swarmCooldown = job.triggerValue;
             StartSwarm(job, target, damage);
@@ -574,13 +640,13 @@ public class JobAttack : MonoBehaviour
         foreach (JobAttack attack in All)
         {
             JobData job = attack.unit.JobData;
-            if (job != null && job.id == KillerId && attack.targeting.InRange(enemy))
+            if (job != null && job.id == KillerId && !attack.IsSealed && attack.targeting.InRange(enemy))
                 return true;
         }
         return false;
     }
 
-    private static void HitHeadshot(JobData job, Enemy target, Damage damage)
+    private void HitHeadshot(JobData job, Enemy target, Damage damage)
     {
         EffectLibrary lib = EffectLibrary.Instance;
         GameObject fx = lib != null
@@ -593,7 +659,7 @@ public class JobAttack : MonoBehaviour
             fx.transform.SetParent(target.transform, true);
     }
 
-    private static void HitFault(JobData job, Enemy target, Damage damage)
+    private void HitFault(JobData job, Enemy target, Damage damage)
     {
         int cells = Mathf.RoundToInt(job.specialRange * 2f);
         float start = Mathf.Round(target.PathDistance - job.specialRange);
@@ -737,8 +803,15 @@ public class JobAttack : MonoBehaviour
 
     // 곡괭이 깨기 (광부) / 부식 (과학자): 때릴 때마다 맞은 적이 받는 물리 / 마법 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.
     // 곤충 채집 (곤충학자): 맞은 적 이동속도 감소. 링 연결 마술 (마술사): 맞은 적을 effectDuration초 속박(제자리에 멈춤).
-    private static void Strike(JobData job, Enemy enemy, Damage damage)
+    // 봉인된 동안에는 피해만 준다.
+    private void Strike(JobData job, Enemy enemy, Damage damage)
     {
+        if (IsSealed)
+        {
+            enemy.TakeDamage(damage);
+            return;
+        }
+
         if (job.id == MinerId)
             enemy.ApplyBreak(job.effectValue, job.effectDuration);
         else if (job.id == ScientistId)
@@ -758,7 +831,7 @@ public class JobAttack : MonoBehaviour
             spriteRenderer.flipX = target.transform.position.x <= transform.position.x + 0.2f;
     }
 
-    private static void HitArea(JobData job, Vector2 center, float radius, Damage damage)
+    private void HitArea(JobData job, Vector2 center, float radius, Damage damage)
     {
         // 처치되면 Alive에서 빠지므로 뒤에서부터 돈다.
         for (int i = Enemy.Alive.Count - 1; i >= 0; i--)
