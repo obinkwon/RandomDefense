@@ -20,7 +20,7 @@ public static class LobbySetup
     private const float Side = 13f;    // 화면 좌우 여백
     private const float Pad = 36f;     // 액자 안쪽 여백
     private const float RowHeight = 104f, RowGap = 8f;
-    private static readonly Vector2 CampSize = new Vector2(1072, 2000), AltarSize = new Vector2(944, 1900);
+    private static readonly Vector2 CampSize = new Vector2(1072, 2000), AltarSize = new Vector2(944, 1900), RampartSize = new Vector2(720, 1560), ObservatorySize = new Vector2(923, 2000);
 
     private static readonly Color TextColor = new Color32(0xf3, 0xe6, 0xd0, 0xff);
     private static readonly Color HeadColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
@@ -95,7 +95,7 @@ public static class LobbySetup
         Debug.Log($"메인화면 씬을 {ScenePath}에 만들었습니다.");
     }
 
-    // 배경 두 장면을 겹쳐 두고 LobbyBackground가 하나만 켠다 (Design/LOBBY_BACKGROUND.md). 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
+    // 배경 네 장면을 겹쳐 두고 LobbyBackground가 하나만 켠다 (Design/LOBBY_BACKGROUND.md). 비율을 지키며 화면을 꽉 채운다 (남는 쪽은 잘린다).
     // 노치가 있으면 LobbyBackground가 BackgroundArea를 그만큼 내린다. 드러나는 위쪽은 _top 그림이 채운다.
     private static LobbyBackground AddBackground(RectTransform root)
     {
@@ -105,9 +105,11 @@ public static class LobbySetup
         so.FindProperty("area").objectReferenceValue = area;
         so.FindProperty("screenMargin").floatValue = Side;
         SerializedProperty scenes = so.FindProperty("scenes");
-        scenes.arraySize = 2;
+        scenes.arraySize = 4;
         AddCamp(so, scenes.GetArrayElementAtIndex(0), area);
         AddAltar(scenes.GetArrayElementAtIndex(1), area);
+        AddRampart(scenes.GetArrayElementAtIndex(2), area);
+        AddObservatory(scenes.GetArrayElementAtIndex(3), area);
         so.ApplyModifiedPropertiesWithoutUndo();
 
         SerializedObject bgm = new SerializedObject(area.gameObject.AddComponent<BgmPlayer>());
@@ -162,8 +164,74 @@ public static class LobbySetup
         altar.gameObject.SetActive(false);
     }
 
-    // gateX: 배경 그림에서 소환문 가운데의 가로 자리. gateTop·drop은 LobbyBackground.Scene 설명 참고.
-    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateX, float gateTop, float drop)
+    // 끝없는 성벽 (무한 방어 모드). 뒤에서부터 성벽(소환술사 포함, 결계석 빛은 낮춰 둠) → 결계석 빛 → 소환문 → 횃불.
+    // 닉네임 칸이 결계석을 가리지 않게 배경을 84 내린다. 버튼은 오른쪽 횃불에 닿지 않게 너비를 160으로 줄인다.
+    private static void AddRampart(SerializedProperty scene, RectTransform area)
+    {
+        RectTransform rampart = AddScene("Rampart", scene, area, RampartSize, 553, 246, 84, 160);
+        AddLayer("lobby_bg_rampart_top", rampart, new Rect(0, -240, RampartSize.x, 240), RampartSize);
+        AddLayer("lobby_bg_rampart_land", rampart, new Rect(Vector2.zero, RampartSize), RampartSize);
+
+        // 위쪽 _top에 이어지는 빛기둥까지 한 장이라 배경 위로 240 올라간다.
+        SerializedProperty glows = scene.FindPropertyRelative("glows");
+        glows.arraySize = 1;
+        SetGlow(glows.GetArrayElementAtIndex(0), AddLayer("lobby_bg_rampart_stone_glow", rampart, new Rect(90, -240, 360, 840), RampartSize), 5f, 0f,
+            Curve(0f, 0.3f, 0.5f, 1f, 1f, 0.3f));
+
+        // 횃불은 제단 그림을 제단 화면에서 보이는 크기(96 × 0.821)로 쓴다.
+        SerializedProperty sheets = scene.FindPropertyRelative("sheets");
+        sheets.arraySize = 3;
+        SetSheet(sheets.GetArrayElementAtIndex(0), AddSheet("lobby_bg_rampart_portal_move", rampart, new Rect(505, 281, 96, 160), RampartSize), 8, 4, 0.15f, 0);
+        SetSheet(sheets.GetArrayElementAtIndex(1), AddSheet("lobby_bg_altar_torch_move", rampart, new Rect(20, 109, 78.8f, 78.8f), RampartSize), 8, 1, 0.12f, 0);
+        SetSheet(sheets.GetArrayElementAtIndex(2), AddSheet("lobby_bg_altar_torch_move", rampart, new Rect(621, 109, 78.8f, 78.8f), RampartSize), 8, 1, 0.12f, 3);
+        rampart.gameObject.SetActive(false);
+    }
+
+    // 달의 천문대 (오늘의 차원문 모드). 뒤에서부터 천문대(소환술사 포함, 달과 수정은 빛을 낮춰 둠) → 소용돌이 → 수정 불빛 → 달빛.
+    // 달 고리 위에 버튼 자리가 나게 배경을 40 내린다.
+    private static void AddObservatory(SerializedProperty scene, RectTransform area)
+    {
+        RectTransform observatory = AddScene("Observatory", scene, area, ObservatorySize, 461, 129, 40);
+        AddLayer("lobby_bg_observatory_top", observatory, new Rect(0, -210, ObservatorySize.x, 210), ObservatorySize);
+        AddLayer("lobby_bg_observatory_land", observatory, new Rect(Vector2.zero, ObservatorySize), ObservatorySize);
+
+        // 문이 세로로 조금 길어서, 둥근 그림을 돌린 다음 바깥 칸에서 세로로 늘린다.
+        RectTransform gate = TitleSetup.NewRect("Gate", observatory);
+        Place(gate, new Rect(289, 334, 344, 344), ObservatorySize);
+        gate.localScale = new Vector3(1f, 180f / 172f, 1f);
+        Image swirl = TitleSetup.Pic("Title/lobby_bg_observatory_portal_spin", gate);
+        TitleSetup.Stretch(swirl.rectTransform);
+        SerializedProperty spins = scene.FindPropertyRelative("spins");
+        spins.arraySize = 1;
+        spins.GetArrayElementAtIndex(0).FindPropertyRelative("image").objectReferenceValue = swirl.rectTransform;
+        spins.GetArrayElementAtIndex(0).FindPropertyRelative("turnTime").floatValue = 12f;
+
+        SerializedProperty glows = scene.FindPropertyRelative("glows");
+        glows.arraySize = 2 + MoonSpots.Length;
+        AnimationCurve gem = Curve(0f, 0.25f, 0.5f, 1f, 1f, 0.25f);
+        SetGlow(glows.GetArrayElementAtIndex(0), AddLayer("lobby_bg_observatory_gold_glow", observatory, new Rect(112, 500, 120, 170), ObservatorySize), 5f, 0f, gem);
+        SetGlow(glows.GetArrayElementAtIndex(1), AddLayer("lobby_bg_observatory_red_glow", observatory, new Rect(686, 500, 120, 170), ObservatorySize), 5f, 2.5f, gem);
+
+        // 달은 왼쪽 아래부터 시계 방향으로 하나씩 켜지고, 74~88%에 함께 꺼진다.
+        for (int i = 0; i < MoonSpots.Length; i++)
+        {
+            float on = 0.02f + 0.06f * i;
+            Image moon = AddLayer($"lobby_bg_observatory_moon_{i + 1}_glow", observatory, new Rect(MoonSpots[i], new Vector2(110, 110)), ObservatorySize);
+            SetGlow(glows.GetArrayElementAtIndex(2 + i), moon, 10f, 0f, Curve(0f, 0f, on, 0f, on + 0.07f, 1f, 0.74f, 1f, 0.88f, 0f, 1f, 0f));
+        }
+
+        observatory.gameObject.SetActive(false);
+    }
+
+    // 달빛 그림(110×110)의 왼쪽 위 자리
+    private static readonly Vector2[] MoonSpots =
+    {
+        new Vector2(222, 596), new Vector2(179, 489), new Vector2(190, 366), new Vector2(257, 267), new Vector2(406, 212),
+        new Vector2(555, 266), new Vector2(620, 366), new Vector2(632, 488), new Vector2(588, 596)
+    };
+
+    // gateX: 배경 그림에서 소환문 가운데의 가로 자리. gateTop·drop·gateWidth는 LobbyBackground.Scene 설명 참고.
+    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateX, float gateTop, float drop, float gateWidth = 180)
     {
         RectTransform background = TitleSetup.NewRect(name, area);
         AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
@@ -176,6 +244,7 @@ public static class LobbySetup
         scene.FindPropertyRelative("gateOffset").floatValue = (gateX - size.x * 0.5f) / size.x;
         scene.FindPropertyRelative("gateTop").floatValue = gateTop;
         scene.FindPropertyRelative("drop").floatValue = drop;
+        scene.FindPropertyRelative("gateWidth").floatValue = gateWidth;
         return background;
     }
 

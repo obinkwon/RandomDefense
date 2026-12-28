@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 메인화면 배경의 움직임. 장면은 두 개이고 고른 모드에 따라 하나만 보인다 (LobbyScreen이 Show를 부른다).
-// 해 진 야영지: 흐르는 구름, 모닥불, 소환문, 깜박이는 천막 등불. 소환 제단: 횃불 2개, 소환문, 깜박이는 마나 결정과 마법진.
+// 메인화면 배경의 움직임. 장면은 네 개이고 고른 모드에 따라 하나만 보인다 (LobbyScreen이 Show를 부른다).
+// 해 진 야영지: 흐르는 구름, 모닥불, 소환문, 깜박이는 천막 등불. 소환 제단: 횃불 2개, 소환문, 깜박이는 마나 결정과 마법진. 끝없는 성벽: 횃불 2개, 소환문, 깜박이는 결계석. 달의 천문대: 차례로 켜지는 달 9개, 번갈아 밝아지는 수정 2개, 도는 소환문.
 // 노치가 있으면 배경도 안전 영역 위쪽 끝까지 내려서, 안전 영역 안의 버튼과 배경 그림의 자리가 늘 맞게 한다.
 // 자리는 Editor/LobbySetup.cs가 깐다. 숫자의 기준은 Design/LOBBY_BACKGROUND.md (미리보기 lobby-preview.html).
 public class LobbyBackground : MonoBehaviour
@@ -47,6 +47,20 @@ public class LobbyBackground : MonoBehaviour
         }
     }
 
+    // 한 장을 통째로 돌리는 그림 (큰 소환문의 소용돌이)
+    [System.Serializable]
+    public class Spin
+    {
+        public RectTransform image;
+        [Tooltip("오른쪽으로 한 바퀴 도는 시간(초)")]
+        public float turnTime = 12f;
+
+        public void Show(float time)
+        {
+            image.localRotation = Quaternion.Euler(0f, 0f, -360f * Mathf.Repeat(time / turnTime, 1f));
+        }
+    }
+
     [System.Serializable]
     public class Scene
     {
@@ -55,10 +69,13 @@ public class LobbyBackground : MonoBehaviour
         public float gateOffset;
         [Tooltip("모드 변경 버튼 위쪽 끝까지, 안전 영역 위에서부터")]
         public float gateTop;
+        [Tooltip("모드 변경 버튼 너비")]
+        public float gateWidth = 180f;
         [Tooltip("소환문 위에 버튼 자리가 나게 배경을 내리는 높이. 드러난 위쪽은 _top 그림이 채운다")]
         public float drop;
         public Sheet[] sheets;
         public Glow[] glows;
+        public Spin[] spins;
     }
 
     [Tooltip("배경을 담은 칸. 화면과 같은 크기로 두고 노치 높이만큼 내린다")]
@@ -66,7 +83,7 @@ public class LobbyBackground : MonoBehaviour
     [Tooltip("소환문 위 모드 변경 버튼. 자리를 소환문에 맞춘다")]
     [SerializeField] private RectTransform gateButton;
     [SerializeField] private float screenMargin = 13f;
-    [Tooltip("0 해 진 야영지, 1 소환 제단")]
+    [Tooltip("0 해 진 야영지, 1 소환 제단, 2 끝없는 성벽, 3 달의 천문대. LobbyScreen.ModeNames와 같은 순서")]
     [SerializeField] private Scene[] scenes;
 
     [Header("야영지 구름")]
@@ -107,6 +124,8 @@ public class LobbyBackground : MonoBehaviour
         if (area.offsetMax != down)
             area.offsetMin = area.offsetMax = down;
 
+        if (gateButton.sizeDelta.x != scene.gateWidth)
+            gateButton.sizeDelta = new Vector2(scene.gateWidth, gateButton.sizeDelta.y);
         float limit = (((RectTransform)gateButton.parent).rect.width - gateButton.rect.width) * 0.5f - screenMargin;
         Vector2 position = new Vector2(Mathf.Min(scene.root.rect.width * scene.gateOffset, limit), -scene.gateTop);
         if (gateButton.anchoredPosition != position)
@@ -123,5 +142,7 @@ public class LobbyBackground : MonoBehaviour
             sheet.Show(time);
         foreach (Glow glow in scenes[current].glows)
             glow.Show(time);
+        foreach (Spin spin in scenes[current].spins)
+            spin.Show(time);
     }
 }

@@ -52,7 +52,7 @@ p{margin:0;line-height:1.6}
 <script>
 (function () {
   // 새 적은 여기에 추가한다. 그림은 assets/units/enemy_<id>_move1~4.png, _left.png
-  // old: 새 규칙(Design/STYLE_GUIDE §2)으로 다시 만들기 전 그림, hop: 도약·공중 장에서만 앞으로 감
+  // old: 새 규칙(Design/STYLE_GUIDE §2)으로 다시 만들기 전 그림, hop: 도약·공중 장에서만 앞으로 감, wide: 날개가 카드 폭에 꽉 참
   var ENEMIES = [
     { id: "slime", name: "슬라임", move: "통통 튀기", hop: true, steps: [
       ["눌림", "뛰기 직전 납작하게"],
@@ -96,11 +96,23 @@ p{margin:0;line-height:1.6}
       ["반대 디딤", "가까운 쪽 발이 앞으로 엇갈려 뒤꿈치부터 디딤"],
       ["지나감", "먼 쪽 무릎을 들어 이동 1로 이어짐"]
     ] },
+    { id: "golem", name: "골렘", move: "느린 쿵쿵 걸음", steps: [
+      ["디딤", "먼 쪽 발을 크게 앞으로 디디며 몸이 낮아짐"],
+      ["지나감", "가까운 쪽 발을 앞으로 옮기며 몸이 올라옴"],
+      ["반대 디딤", "가까운 쪽 발을 앞에 무겁게 디딤"],
+      ["지나감", "먼 쪽 발을 들어 앞으로 옮겨 이동 1로 이어짐"]
+    ] },
     { id: "lich", name: "리치 (보스)", move: "떠서 미끄러지기", boss: true, steps: [
       ["낮게", "가장 낮은 자리, 소매와 옷자락이 처짐"],
       ["떠오름", "살짝 떠오르며 소매가 뒤로 날림"],
       ["가장 높이", "소매가 뒤로 크게 날림"],
       ["내려옴", "내려오며 이동 1로 이어짐"]
+    ] },
+    { id: "ancient_dragon", name: "고대 드래곤 (보스)", move: "날개를 펄럭이며 낮게 날기", wide: true, steps: [
+      ["날개 올림", "날개를 활짝 올림, 몸이 가장 낮은 자리"],
+      ["내려침", "날개를 내려치며 몸이 떠오름"],
+      ["날개 내림", "날개가 몸 옆까지 내려오고 몸이 가장 높은 자리"],
+      ["다시 올림", "날개를 올리며 내려와 이동 1로 이어짐"]
     ] }
   ];
   var FRAME = 0.1;
@@ -161,7 +173,7 @@ p{margin:0;line-height:1.6}
       if ($('walk').checked) {
         var factor = p.e.hop ? (frame === 2 || frame === 3 ? 2 : 0) : 1;
         p.x += dt * Number($('speed').value) * factor;
-        var range = p.e.boss ? 20 : RANGE; // 보스는 커서 카드 밖으로 잘리지 않게 조금만
+        var range = p.e.wide ? 6 : p.e.boss ? 20 : RANGE; // 보스는 커서 카드 밖으로 잘리지 않게 조금만
         if (p.x > range) p.x = -range;
       } else {
         p.x = 0;

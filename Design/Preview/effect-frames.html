@@ -12,6 +12,8 @@ body{margin:0}
 .fx-row{background:#ffffff;border-radius:12px;padding:16px;display:flex;gap:20px;align-items:center;border:1px solid #d8dbe0}
 .fx-cell{position:relative;height:200px;border-radius:8px;background:#20242e;display:flex;align-items:center;justify-content:center}
 .fx-img{max-width:90%;max-height:184px;object-fit:contain;image-rendering:pixelated}
+.fx-death{position:relative;width:184px;height:184px}
+.fx-death img{position:absolute;left:0;top:0;width:184px;height:184px;image-rendering:pixelated}
 .fx-n{position:absolute;left:8px;top:6px;font-size:12px;font-weight:700;color:#c9cfdb}
 </style>
 </head>
@@ -96,12 +98,20 @@ body{margin:0}
 <div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_sell_1.png?v=3" alt="판매 · sell 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_sell_2.png?v=3" alt="판매 · sell 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_sell_3.png?v=3" alt="판매 · sell 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_sell_4.png?v=3" alt="판매 · sell 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
 </div>
 <div class="fx-row">
+<!-- 새 그림 없이 적 몸과 결정 아이콘으로 만든다. 네 칸은 죽은 뒤 0.04, 0.14, 0.29, 0.44초의 모습 (값은 enemy-hit-motion.html과 같음) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="death-flash" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB">
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8.504 28.608 2.888 0 0" result="mask"></feColorMatrix>
+<feComposite in="mask" in2="SourceGraphic" operator="in" result="flash"></feComposite>
+<feMerge><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="flash"></feMergeNode></feMerge>
+</filter>
+</svg>
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-size: 18px; font-weight: 700">적 처치 · enemy_death (예전, 게임에서 안 씀)</h3>
-<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">흰 섬광 → 회색 연기 → 마나 결정 → 결정이 위로. 적이 죽은 자리</p>
-<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">fx_enemy_death_1~4.png</p>
+<h3 style="margin: 0; font-size: 18px; font-weight: 700">적 처치 · 적·보스 공통</h3>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #374151">하얗게 번쩍임(0.08초) → 제자리에서 투명해짐(0.3초) → 작은 마나 결정 → 결정이 머리 위로. 결정은 0.2초부터 0.3초 동안. 그림은 고블린 예시</p>
+<p style="margin: 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; color: #4b5563">새 그림 없음 (적 몸 + icon_crystal)</p>
 </div>
-<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><img src="assets/effects/fx_enemy_death_1.png?v=1" alt="적 처치 · enemy_death 1프레임" class="fx-img"><span class="fx-n">1</span></div><div class="fx-cell"><img src="assets/effects/fx_enemy_death_2.png?v=1" alt="적 처치 · enemy_death 2프레임" class="fx-img"><span class="fx-n">2</span></div><div class="fx-cell"><img src="assets/effects/fx_enemy_death_3.png?v=1" alt="적 처치 · enemy_death 3프레임" class="fx-img"><span class="fx-n">3</span></div><div class="fx-cell"><img src="assets/effects/fx_enemy_death_4.png?v=1" alt="적 처치 · enemy_death 4프레임" class="fx-img"><span class="fx-n">4</span></div></div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div class="fx-cell"><div class="fx-death"><img src="assets/units/enemy_goblin_move1.png" alt="적 처치 1 · 하얗게 번쩍임" style="filter:url(#death-flash)"></div><span class="fx-n">1</span></div><div class="fx-cell"><div class="fx-death"><img src="assets/units/enemy_goblin_move1.png" alt="적 처치 2 · 투명해짐" style="opacity:.8"></div><span class="fx-n">2</span></div><div class="fx-cell"><div class="fx-death"><img src="assets/units/enemy_goblin_move1.png" alt="적 처치 3 · 마나 결정이 나옴" style="opacity:.3"><img src="assets/ui/icon_crystal.png" alt="" style="left:71px;top:59px;width:42px;height:42px"></div><span class="fx-n">3</span></div><div class="fx-cell"><div class="fx-death"><img src="assets/ui/icon_crystal.png" alt="적 처치 4 · 결정이 머리 위로" style="left:74px;top:32px;width:36px;height:36px"></div><span class="fx-n">4</span></div></div>
 </div>
 <div class="fx-row">
 <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">

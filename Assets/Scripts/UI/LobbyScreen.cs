@@ -9,7 +9,8 @@ using UnityEngine.UI;
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
 // 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
-// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가와 무한 방어·오늘의 차원문은 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
+// 무한 방어와 오늘의 차원문은 고르면 배경만 성벽·천문대로 바뀌고, 게임 시작을 누르면 준비 중 안내가 뜬다.
+// 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
 {
@@ -23,7 +24,7 @@ public class LobbyScreen : MonoBehaviour
     }
 
     public static readonly string[] ModeNames = { "싱글", "멀티", "무한 방어", "오늘의 차원문" };
-    public const int Single = 0, Multi = 1;
+    public const int Single = 0, Multi = 1, Endless = 2, Daily = 3;
 
     [Header("위쪽")]
     [Tooltip("닉네임과 칭호. 누르면 닉네임 변경 창")]
@@ -104,7 +105,13 @@ public class LobbyScreen : MonoBehaviour
         // 검은 판이 클릭을 받아야 화면이 바뀌는 동안 뒤 버튼이 눌리지 않는다.
         fade.GetComponent<Image>().raycastTarget = true;
 
-        startButton.onClick.AddListener(() => ShowDifficulties(true));
+        startButton.onClick.AddListener(() =>
+        {
+            if (mode == Endless || mode == Daily)
+                GameMessage.Info($"{ModeNames[mode]} 모드는 준비 중입니다");
+            else
+                ShowDifficulties(true);
+        });
         createRoomButton.onClick.AddListener(() => ShowDifficulties(true));
         // 난이도 버튼 바깥(빈 곳이나 다른 버튼)을 누르면 게임 시작으로 돌아간다.
         foreach (Button outside in new[] { difficultyOutside, modeButton, profileButton, settingsButton, achievementMenu, recordMenu, friendMenu })
@@ -127,6 +134,12 @@ public class LobbyScreen : MonoBehaviour
         for (int i = 0; i < modeButtons.Length; i++)
         {
             int picked = i;
+            if (i == Endless || i == Daily) // 배경만 볼 수 있다. 버튼의 "준비 중"은 그대로 둔다
+            {
+                modeButtons[i].onClick.AddListener(() => PickMode(picked));
+                continue;
+            }
+
             // 출시 빌드에 서버 주소가 없으면 멀티도 막아 둔다.
             if (i == Single || i == Multi && ServerConfig.IsSet)
             {
@@ -175,14 +188,14 @@ public class LobbyScreen : MonoBehaviour
         modeName.font.TryAddCharacters(letters.ToString());
     }
 
-    // 고른 모드를 버튼과 배경에 보여 주고 창을 닫는다. 이름은 게임 시작 버튼 위에 나온다. 멀티만 소환 제단, 나머지는 야영지.
+    // 고른 모드를 버튼과 배경에 보여 주고 창을 닫는다. 이름은 게임 시작 버튼 위에 나온다. 배경 장면은 모드와 같은 순서다 (싱글 야영지, 멀티 소환 제단, 무한 방어 성벽, 오늘의 차원문 천문대).
     private void PickMode(int picked)
     {
         mode = picked;
         for (int i = 0; i < modeButtons.Length; i++)
             SetPicked(modeButtons[i], i == mode);
         modeName.text = mode == Single || mode == Multi ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
-        background.Show(mode == Multi ? 1 : 0);
+        background.Show(mode);
         modeWindow.root.SetActive(false);
         ShowDifficulties(false);
     }

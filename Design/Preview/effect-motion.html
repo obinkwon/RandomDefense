@@ -30,6 +30,14 @@ p{margin:0;line-height:1.6}
 </style>
 </head>
 <body>
+<!-- 적 처치: 검은 외곽선만 남기고 몸을 하얗게 (enemy-hit-motion.html과 같은 필터) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="death-flash" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB">
+<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8.504 28.608 2.888 0 0" result="mask"></feColorMatrix>
+<feComposite in="mask" in2="SourceGraphic" operator="in" result="flash"></feComposite>
+<feMerge><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="flash"></feMergeNode></feMerge>
+</filter>
+</svg>
 <main>
 <header>
 <p class="muted">랜덤직업디펜스 · 공통 이펙트 · 움직임</p>
@@ -105,11 +113,12 @@ p{margin:0;line-height:1.6}
       ["마나 결정", "연기에서 마나 결정이 나옴"],
       ["결정이 위로", "결정이 위로 떠오름"]
     ] },
-    { id: "enemy_death", name: "적 처치 (예전, 게임에서 안 씀)", time: 0.1, ver: 1, steps: [
-      ["흰 섬광", "적이 있던 자리가 번쩍이고 연기가 튀어나옴"],
-      ["회색 연기", "연기가 피어남"],
-      ["마나 결정", "연기에서 마나 결정이 나옴"],
-      ["결정이 위로", "결정이 위로 떠오름"]
+    // 새 그림이 없는 이펙트: 적 몸(고블린)과 결정 아이콘을 deathDrawer가 게임처럼 부드럽게 움직인다
+    { id: "enemy_death", name: "적 처치", draw: deathDrawer, steps: [
+      ["하얗게 번쩍임", "죽는 순간 검은 외곽선만 두고 몸이 하얗게 번쩍임", 0.08],
+      ["투명해짐", "제자리에서 서서히 투명해짐", 0.12],
+      ["마나 결정", "몸이 마저 사라지는 동안 작은 마나 결정이 나와 떠오름", 0.18],
+      ["결정이 위로", "결정이 머리 위까지 올라가 작아지며 사라짐", 0.12]
     ] },
     { id: "upgrade_aura_normal", name: "등급 강화 (일반)", time: 0.1, ver: 1, unit: "swordsman", steps: [
       ["발판", "강화한 등급의 직업마다 발밑에 일반 등급 색 소용돌이 발판이 켜짐"],
@@ -152,6 +161,31 @@ p{margin:0;line-height:1.6}
     return el;
   }
 
+  // 적 처치: 값은 enemy-hit-motion.html(게임 값)과 같다. draw(t, end): t = 죽은 뒤 시간, end = 쉬는 시간까지 더한 한 바퀴
+  function deathDrawer(stage) {
+    var FLASH = 0.08, FADE = 0.3, GEM_AT = 0.2, GEM_TIME = 0.3, ALIVE = 0.3; // ALIVE: 다시 죽기 전에 살아 있는 모습을 보여 주는 시간
+    var HEAD = 87, FOOT = 230, ZOOM = 1 / 0.55; // 고블린 그림(256px)의 머리 끝·발밑 높이, 게임 크기 대비 배율
+    var body = make('img', 'on', stage), gem = make('img', '', stage);
+    body.alt = '적 처치';
+    body.src = 'assets/units/enemy_goblin_move1.png';
+    gem.alt = '';
+    gem.src = 'assets/ui/icon_crystal.png';
+    gem.style.inset = 'auto';
+    return function (t, end) {
+      var alive = t >= end - ALIVE && t >= GEM_AT + GEM_TIME;
+      body.style.opacity = alive ? 1 : Math.min(1, Math.max(0, 1 - (t - FLASH) / FADE));
+      body.style.filter = t < FLASH ? 'url(#death-flash)' : '';
+      var g = (t - GEM_AT) / GEM_TIME, on = g >= 0 && g < 1;
+      gem.classList.toggle('on', on);
+      if (!on) return;
+      var size = 32 * ZOOM * (g < 0.2 ? 0.5 + 2.5 * g : g > 0.75 ? 1 - 2.8 * (g - 0.75) : 1);
+      var from = (HEAD + FOOT) / 2, to = HEAD - 12 * ZOOM; // 몸 가운데 → 머리 끝에서 12px 위
+      gem.style.width = gem.style.height = size + 'px';
+      gem.style.left = 128 - size / 2 + 'px';
+      gem.style.top = from + (to - from) * (1 - (1 - g) * (1 - g)) - size / 2 + 'px';
+    };
+  }
+
   var players = EFFECTS.map(function (e) {
     var cell = make('div', 'cell', $('grid'));
     make('h2', '', cell).textContent = e.name + (e.loop ? ' · 반복' : ' · 한 번');
@@ -161,7 +195,8 @@ p{margin:0;line-height:1.6}
     var p = { e: e, times: times, total: total, t: 0, frame: -2, imgs: [] };
 
     // 모든 장을 겹쳐 두고 한 장만 보여 줘서 깜빡이지 않게 한다.
-    p.imgs = e.steps.map(function (s, i) {
+    if (e.draw) p.draw = e.draw(stage);
+    else p.imgs = e.steps.map(function (s, i) {
       var img = make('img', '', stage);
       img.alt = e.name + ' ' + (i + 1) + '번째 그림';
       img.src = 'assets/effects/fx_' + e.id + '_' + (i + 1) + '.png' + (e.ver ? '?v=' + e.ver : '');
@@ -206,6 +241,7 @@ p{margin:0;line-height:1.6}
         if (p.t < acc) { frame = i; break; }
       }
 
+      if (p.draw) p.draw(p.t, p.total + rest);
       if (frame === p.frame) return;
       p.frame = frame;
       p.imgs.forEach(function (img, i) { img.classList.toggle('on', i === frame); });

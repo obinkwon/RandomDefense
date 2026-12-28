@@ -19,4 +19,11 @@ MonoBehaviour:
   defense: 15
   magicResist: 10
   crystalReward: 2
+  hopMovement: 0
+  idleSprite: {fileID: 21300000, guid: c2d7c14d766048dfa7d044760b3bcc76, type: 3}
+  moveFrames:
+  - {fileID: 21300000, guid: 917101a260ab4b62a4f6a86b6e93e0a1, type: 3}
+  - {fileID: 21300000, guid: a364e2fd27314a77a130a340fe522a3e, type: 3}
+  - {fileID: 21300000, guid: 57ee8f70ea014887bf612c0184dd2258, type: 3}
+  - {fileID: 21300000, guid: 45b7cdd0844a4e2fbbb21b2cb82c2dac, type: 3}
   gimmick: ""

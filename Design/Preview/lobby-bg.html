@@ -19,6 +19,38 @@ img{display:block;max-width:100%}
 .scene img{position:absolute;left:0;top:0;max-width:none}
 .camp{left:-29px;width:1072px;height:2000px;transform:scale(.39)}
 .altar{left:-14px;width:944px;height:1900px;transform:scale(.4106)}
+.rampart{left:0;width:720px;height:1560px;transform:scale(.5)}
+.rampart.down{top:96px}
+.scene .ramparttop{top:-240px}
+.scene .ward{left:90px;top:-240px;animation:ward 5s ease-in-out infinite}
+@keyframes ward{0%,100%{opacity:.3}50%{opacity:1}}
+.rampgate{position:absolute;left:505px;top:281px;width:96px;height:160px;background:url(assets/title/lobby_bg_rampart_portal_move.png?v=1) 0 0 / 768px 640px;animation:rampx 1.2s steps(8) infinite,rampy 4.8s steps(4) infinite}
+@keyframes rampx{from{background-position-x:0}to{background-position-x:-768px}}
+@keyframes rampy{from{background-position-y:0}to{background-position-y:-640px}}
+/* 제단 횃불을 제단 화면과 같은 크기(0.821배)로 */
+.rampart .torch{top:109px;transform:scale(.82105);transform-origin:0 0}
+.observatory{left:0;width:923px;height:2000px;transform:scale(.39)}
+.observatory.down{top:74px}
+/* 오늘의 차원문: 천문대. 달 9개는 왼쪽 아래부터 차례로 켜지고 함께 꺼진다 (10초). 수정 둘은 번갈아 밝아진다 */
+.scene .obstop{top:-210px}
+.scene .moon{animation:10s linear infinite}
+@keyframes moon1{0%,2%{opacity:0}9%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon2{0%,8%{opacity:0}15%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon3{0%,14%{opacity:0}21%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon4{0%,20%{opacity:0}27%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon5{0%,26%{opacity:0}33%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon6{0%,32%{opacity:0}39%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon7{0%,38%{opacity:0}45%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon8{0%,44%{opacity:0}51%,74%{opacity:1}88%,100%{opacity:0}}
+@keyframes moon9{0%,50%{opacity:0}57%,74%{opacity:1}88%,100%{opacity:0}}
+.scene .gold{left:112px;top:500px;animation:gem 5s ease-in-out infinite}
+.scene .red{left:686px;top:500px;animation:gem 5s ease-in-out -2.5s infinite}
+@keyframes gem{0%,100%{opacity:.25}50%{opacity:1}}
+/* 소용돌이 344×344 한 장을 돌린 뒤 문 모양에 맞춰 세로로 조금(180/172) 늘린다 */
+.spin{position:absolute;left:289px;top:334px;width:344px;height:344px;transform:scaleY(1.0465)}
+.scene .spin img{animation:spin 12s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hole{position:absolute;left:122px;top:11px;width:115px;height:33px;border-radius:17px;background:#000}
 .cloud{position:absolute;left:0;top:36px;width:1072px;height:256px;overflow:hidden}
 .cloud i{position:absolute;left:0;top:0;width:2032px;height:256px;background:url(assets/title/lobby_bg_night_cloud.png?v=2) 110px 0 repeat-x;animation:drift 120s linear infinite}
 .fire{position:absolute;width:128px;height:128px;background-size:1024px 128px;background-repeat:no-repeat;image-rendering:pixelated;animation:burn .96s steps(8) infinite}
@@ -47,6 +79,10 @@ figcaption{margin-top:8px;font-size:15px}
 <div class="list">
   <figure><div class="phone view" role="img" aria-label="밤의 숲속 야영지. 큰 나무와 천막, 타오르는 모닥불, 작은 소환술사, 돌기둥 사이의 파란 소환문, 흐르는 구름"><div class="scene camp"><img src="assets/title/lobby_bg_night_sky.png?v=1" alt=""><div class="cloud"><i></i></div><img src="assets/title/lobby_bg_night_land.png?v=2" alt=""><img class="lantern" src="assets/title/lobby_bg_night_lantern_glow.png?v=1" alt=""><div class="portal campgate"></div><div class="fire campfire"></div></div></div><figcaption>A. 해 진 야영지 (확정, 구름·모닥불·소환문 움직임, 천막 등불 깜박임)</figcaption></figure>
   <figure><div class="phone view" role="img" aria-label="푸른 밤빛 돌 신전. 양쪽 기둥의 횃불, 뾰족한 돌 아치 속 파란 소환문, 마법진 위에 선 작은 소환술사"><div class="scene altar"><img src="assets/title/lobby_bg_altar_land.png?v=3" alt=""><img class="crystal" src="assets/title/lobby_bg_altar_crystal_glow.png?v=1" alt=""><img class="circle" src="assets/title/lobby_bg_altar_circle_glow.png?v=1" alt=""><div class="portal altargate"></div><div class="fire torch" style="left:95px"></div><div class="fire torch" style="left:753px;animation-delay:-.36s"></div></div></div><figcaption>B. 소환 제단 실내 (멀티 모드로 확정, 횃불·소환문 움직임, 마나 결정·마법진 깜박임)</figcaption></figure>
+  <figure><div class="phone view" role="img" aria-label="새벽 성벽 위. 하늘로 빛을 쏘는 거대한 비석 모양 결계석, 오른쪽의 파란 소환문, 작은 소환술사 뒷모습"><div class="scene rampart"><img class="ramparttop" src="assets/title/lobby_bg_rampart_top.png?v=1" alt=""><img src="assets/title/lobby_bg_rampart_land.png?v=2" alt=""><img class="ward" src="assets/title/lobby_bg_rampart_stone_glow.png?v=1" alt=""><div class="rampgate"></div><div class="fire torch" style="left:20px"></div><div class="fire torch" style="left:621px;animation-delay:-.36s"></div></div></div><figcaption>D. 끝없는 성벽 (무한 방어 모드로 확정, 결계석 깜박임, 소환문·횃불 움직임)</figcaption></figure>
+  <figure><div class="phone view" role="img" aria-label="노치 화면에 맞춰 내린 끝없는 성벽"><div class="scene rampart down"><img class="ramparttop" src="assets/title/lobby_bg_rampart_top.png?v=1" alt=""><img src="assets/title/lobby_bg_rampart_land.png?v=2" alt=""><img class="ward" src="assets/title/lobby_bg_rampart_stone_glow.png?v=1" alt=""><div class="rampgate"></div><div class="fire torch" style="left:20px"></div><div class="fire torch" style="left:621px;animation-delay:-.36s"></div></div><div class="hole"></div></div><figcaption>D. 노치 화면 (메인화면처럼 84 + 노치 108 내림)</figcaption></figure>
+  <figure><div class="phone view" role="img" aria-label="별이 가득한 밤의 천문대. 달이 새겨진 거대한 돌 고리 속 파란 소환문, 양옆의 금빛·붉은 수정, 작은 소환술사 뒷모습"><div class="scene observatory"><img class="obstop" src="assets/title/lobby_bg_observatory_top.png?v=1" alt=""><img src="assets/title/lobby_bg_observatory_land.png?v=1" alt=""><div class="spin"><img src="assets/title/lobby_bg_observatory_portal_spin.png?v=1" alt=""></div><img class="gold" src="assets/title/lobby_bg_observatory_gold_glow.png?v=1" alt=""><img class="red" src="assets/title/lobby_bg_observatory_red_glow.png?v=1" alt=""><img class="moon" style="left:222px;top:596px;animation-name:moon1" src="assets/title/lobby_bg_observatory_moon_1_glow.png?v=1" alt=""><img class="moon" style="left:179px;top:489px;animation-name:moon2" src="assets/title/lobby_bg_observatory_moon_2_glow.png?v=1" alt=""><img class="moon" style="left:190px;top:366px;animation-name:moon3" src="assets/title/lobby_bg_observatory_moon_3_glow.png?v=1" alt=""><img class="moon" style="left:257px;top:267px;animation-name:moon4" src="assets/title/lobby_bg_observatory_moon_4_glow.png?v=1" alt=""><img class="moon" style="left:406px;top:212px;animation-name:moon5" src="assets/title/lobby_bg_observatory_moon_5_glow.png?v=1" alt=""><img class="moon" style="left:555px;top:266px;animation-name:moon6" src="assets/title/lobby_bg_observatory_moon_6_glow.png?v=1" alt=""><img class="moon" style="left:620px;top:366px;animation-name:moon7" src="assets/title/lobby_bg_observatory_moon_7_glow.png?v=1" alt=""><img class="moon" style="left:632px;top:488px;animation-name:moon8" src="assets/title/lobby_bg_observatory_moon_8_glow.png?v=1" alt=""><img class="moon" style="left:588px;top:596px;animation-name:moon9" src="assets/title/lobby_bg_observatory_moon_9_glow.png?v=1" alt=""></div></div><figcaption>E. 달의 천문대 (오늘의 차원문 모드로 확정, 달이 차례로 켜짐, 소용돌이, 수정 깜박임)</figcaption></figure>
+  <figure><div class="phone view" role="img" aria-label="별이 가득한 밤의 천문대. 달이 새겨진 거대한 돌 고리 속 파란 소환문, 양옆의 금빛·붉은 수정, 작은 소환술사 뒷모습"><div class="scene observatory down"><img class="obstop" src="assets/title/lobby_bg_observatory_top.png?v=1" alt=""><img src="assets/title/lobby_bg_observatory_land.png?v=1" alt=""><div class="spin"><img src="assets/title/lobby_bg_observatory_portal_spin.png?v=1" alt=""></div><img class="gold" src="assets/title/lobby_bg_observatory_gold_glow.png?v=1" alt=""><img class="red" src="assets/title/lobby_bg_observatory_red_glow.png?v=1" alt=""><img class="moon" style="left:222px;top:596px;animation-name:moon1" src="assets/title/lobby_bg_observatory_moon_1_glow.png?v=1" alt=""><img class="moon" style="left:179px;top:489px;animation-name:moon2" src="assets/title/lobby_bg_observatory_moon_2_glow.png?v=1" alt=""><img class="moon" style="left:190px;top:366px;animation-name:moon3" src="assets/title/lobby_bg_observatory_moon_3_glow.png?v=1" alt=""><img class="moon" style="left:257px;top:267px;animation-name:moon4" src="assets/title/lobby_bg_observatory_moon_4_glow.png?v=1" alt=""><img class="moon" style="left:406px;top:212px;animation-name:moon5" src="assets/title/lobby_bg_observatory_moon_5_glow.png?v=1" alt=""><img class="moon" style="left:555px;top:266px;animation-name:moon6" src="assets/title/lobby_bg_observatory_moon_6_glow.png?v=1" alt=""><img class="moon" style="left:620px;top:366px;animation-name:moon7" src="assets/title/lobby_bg_observatory_moon_7_glow.png?v=1" alt=""><img class="moon" style="left:632px;top:488px;animation-name:moon8" src="assets/title/lobby_bg_observatory_moon_8_glow.png?v=1" alt=""><img class="moon" style="left:588px;top:596px;animation-name:moon9" src="assets/title/lobby_bg_observatory_moon_9_glow.png?v=1" alt=""></div><div class="hole"></div></div><figcaption>E. 노치 화면 (메인화면처럼 40 + 노치 108 내림)</figcaption></figure>
 </div>
 
 <h2>A 따로 떼어 둔 그림 (뒤에서 앞 순서)</h2>
@@ -66,6 +102,14 @@ figcaption{margin-top:8px;font-size:15px}
   <figure><img src="assets/title/lobby_bg_altar_portal_move.png?v=1" width="704" height="576" alt="제단 소환문 소용돌이 32장"><figcaption>3. 소환문 소용돌이 32장 (176×288씩)</figcaption></figure>
   <figure><img src="assets/title/lobby_bg_altar_crystal_glow.png?v=1" width="944" height="260" alt="마나 결정 불빛"><figcaption>4. 마나 결정 불빛 (진하기만 바뀜)</figcaption></figure>
   <figure><img src="assets/title/lobby_bg_altar_circle_glow.png?v=1" width="590" height="180" alt="마법진 불빛"><figcaption>5. 마법진 불빛 (진하기만 바뀜)</figcaption></figure>
+</div>
+
+<h2>D 따로 떼어 둔 그림 (뒤에서 앞 순서)</h2>
+<div class="list part">
+  <figure><img src="assets/title/lobby_bg_rampart_top.png?v=1" width="360" height="120" alt="위쪽을 채우는 하늘과 기둥"><figcaption>1. 위쪽 채움 (노치만큼 내릴 때 보임)</figcaption></figure>
+  <figure><img src="assets/title/lobby_bg_rampart_land.png?v=2" width="180" height="390" alt="결계석 빛을 낮춘 성벽"><figcaption>2. 성벽 (결계석 빛을 낮춘 바탕)</figcaption></figure>
+  <figure><img src="assets/title/lobby_bg_rampart_stone_glow.png?v=1" width="180" height="420" alt="결계석과 빛기둥, 바닥에 비친 빛"><figcaption>3. 결계석 빛 (진하기만 바뀜)</figcaption></figure>
+  <figure><img src="assets/title/lobby_bg_rampart_portal_move.png?v=1" width="768" height="640" alt="성벽 소환문 소용돌이 32장"><figcaption>4. 소환문 소용돌이 32장 (96×160씩). 횃불은 B의 그림을 같이 씀</figcaption></figure>
 </div>
 </body>
 </html>

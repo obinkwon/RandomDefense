@@ -47,7 +47,7 @@ public class Enemy : MonoBehaviour
     private float hitFlashWait;
 
     // 처치 연출 (적·보스 공통): 몸이 하얗게 번쩍인 뒤 그 자리에서 투명해지고, 작은 마나 결정이 머리 위로 떠오른다.
-    // 폭발 같은 특수공격 이펙트에 묻히지 않게 섬광·연기 그림은 쓰지 않는다. 미리보기는 enemy-death-motion.html.
+    // 폭발 같은 특수공격 이펙트에 묻히지 않게 섬광·연기 그림은 쓰지 않는다. 미리보기는 enemy-hit-motion.html.
     private const float DeathFlashTime = 0.08f;
     private const float DeathFadeTime = 0.3f;
     private const float DeathCrystalDelay = 0.2f;
