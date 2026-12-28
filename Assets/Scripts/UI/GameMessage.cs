@@ -58,15 +58,15 @@ public class GameMessage : MonoBehaviour
     private TMP_Text celebrateText;
     private Coroutine celebrateRoutine;
 
-    // 일반 메시지
-    public static void Info(string message)
+    // 일반 메시지. seconds: 사라지기 시작할 때까지의 시간. 여러 줄이면 꼬리표가 그만큼 높아진다.
+    public static void Info(string message, float seconds = 1f)
     {
         if (instance == null)
             return;
 
         if (instance.infoRoutine != null)
             instance.StopCoroutine(instance.infoRoutine);
-        instance.infoRoutine = instance.StartCoroutine(instance.RunInfo(message));
+        instance.infoRoutine = instance.StartCoroutine(instance.RunInfo(message, seconds));
     }
 
     // 일반 메시지가 떠 있으면 그것이 사라진 뒤에 띄운다 (업적 달성이 방금 뜬 안내를 덮지 않게).
@@ -165,12 +165,14 @@ public class GameMessage : MonoBehaviour
         return warning.Visible;
     }
 
-    private IEnumerator RunInfo(string message)
+    private IEnumerator RunInfo(string message, float fadeOutAt)
     {
-        const float fadeIn = 0.12f, fadeOutAt = 1f, end = 1.25f;
+        const float fadeIn = 0.12f;
+        float end = fadeOutAt + 0.25f;
 
         infoText.text = message;
-        infoTag.sizeDelta = new Vector2(infoText.GetPreferredValues(message).x + SidePadding * 2f, InfoHeight);
+        Vector2 size = infoText.GetPreferredValues(message);
+        infoTag.sizeDelta = new Vector2(size.x + SidePadding * 2f, message.Contains("\n") ? size.y + 20f : InfoHeight);
 
         // 이미 떠 있으면 다시 나타나지 않고 시간만 새로 잰다.
         float start = infoGroup.gameObject.activeSelf ? fadeIn : 0f;

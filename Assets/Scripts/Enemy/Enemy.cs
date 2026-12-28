@@ -975,7 +975,7 @@ public class Enemy : MonoBehaviour
                 IntrusionManager.Instance.OnIntruderKilled(this);
         }
         else if (ManaCrystalManager.Instance != null)
-            ManaCrystalManager.Instance.AddCrystals(enemyData.crystalReward);
+            ManaCrystalManager.Instance.AddCrystals(enemyData.isBoss ? enemyData.crystalReward : DailyTable.Pick(DailyTable.Now.killReward, enemyData.crystalReward));
         JobAttack.OnEnemyKilled(transform.position); // 감정 (보석상)
         RunRecord.OnKill();
 

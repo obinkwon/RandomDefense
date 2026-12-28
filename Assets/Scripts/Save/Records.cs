@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 판 밖에 남는 기록: 난이도별 최고 웨이브와 별, 업적, 고른 칭호, 누적 처치 수 (Planning/07_기록_업적_명세서.md).
+// 판 밖에 남는 기록: 난이도별 최고 웨이브와 별, 오늘의 차원문 기록, 업적, 고른 칭호, 누적 처치 수 (Planning/07_기록_업적_명세서.md).
 // PlayerPrefs에 저장한다. 한 판 동안의 조건은 RunRecord가 재고, 보는 화면은 메인화면(LobbyScreen)이다.
 public static class Records
 {
@@ -70,6 +70,44 @@ public static class Records
     {
         if (stage > BestStage(difficulty, endless))
             PlayerPrefs.SetInt(BestKey(difficulty, endless), stage);
+    }
+
+    // 오늘의 차원문 (F-64): 마지막으로 한 날의 기록만 남는다. day는 DailyTable.Today와 같은 날 번호. 다른 날이면 기록이 없는 것이다.
+    private const string DailyDayKey = "daily_day";
+    private const string DailyBestKey = "daily_best";
+    private const string DailyClearKey = "daily_clear";
+    private const string DailyClearDaysKey = "daily_clear_days";
+
+    private static bool IsDailyDay(int day) => PlayerPrefs.GetInt(DailyDayKey, int.MinValue) == day;
+
+    public static int DailyBest(int day) => IsDailyDay(day) ? PlayerPrefs.GetInt(DailyBestKey, 0) : 0;
+
+    public static bool DailyCleared(int day) => IsDailyDay(day) && PlayerPrefs.GetInt(DailyClearKey, 0) == 1;
+
+    // 클리어한 날 수. 기록 창을 열 때 거기에 보여 준다.
+    public static int DailyClearDays => PlayerPrefs.GetInt(DailyClearDaysKey, 0);
+
+    public static void ReachDaily(int day, int stage)
+    {
+        if (!IsDailyDay(day))
+        {
+            PlayerPrefs.SetInt(DailyDayKey, day);
+            PlayerPrefs.SetInt(DailyBestKey, 0);
+            PlayerPrefs.SetInt(DailyClearKey, 0);
+        }
+
+        if (stage > DailyBest(day))
+            PlayerPrefs.SetInt(DailyBestKey, stage);
+    }
+
+    // 하루에 여러 번 깨도 1일로 센다. ReachDaily 뒤에 부른다.
+    public static void ClearDaily(int day)
+    {
+        if (DailyCleared(day))
+            return;
+
+        PlayerPrefs.SetInt(DailyClearKey, 1);
+        PlayerPrefs.SetInt(DailyClearDaysKey, DailyClearDays + 1);
     }
 
     // 얻은 별 (StarClear 등을 더한 값)

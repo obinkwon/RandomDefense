@@ -54,7 +54,7 @@ public class UnitActions : MonoBehaviour
 
         JobUnit unit = summon.Selected;
         bool show = unit != null && !tablePanel.IsOpen && GameManager.Instance.CurrentState == GameState.Playing;
-        sellButton.gameObject.SetActive(show);
+        sellButton.gameObject.SetActive(show && !DailyTable.Now.noSell);
         combineRoot.gameObject.SetActive(show);
         if (!show)
             return;

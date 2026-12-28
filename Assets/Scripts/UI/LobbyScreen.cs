@@ -10,7 +10,7 @@ using UnityEngine.UI;
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
 // 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
 // 무한 방어(F-63)는 배경이 성벽으로 바뀌고, 난이도는 체력 배율만 바꾼다. 난이도 버튼에도 웨이브 수 대신 체력 배율이 나온다.
-// 오늘의 차원문은 고르면 배경만 천문대로 바뀌고, 게임 시작을 누르면 준비 중 안내가 뜬다.
+// 오늘의 차원문(F-64)은 배경이 천문대로 바뀌고, 게임 시작 위에 오늘의 규칙과 기록이 나온다. 난이도 없이 바로 시작한다.
 // 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
 public class LobbyScreen : MonoBehaviour
@@ -52,6 +52,8 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private Button difficultyOutside;
     [SerializeField] private DifficultyData[] difficulties;
     [SerializeField] private Button[] difficultyButtons;
+    [Tooltip("오늘의 차원문의 규칙 목록 (Assets/Data/Rules/DailyTable.asset)")]
+    [SerializeField] private DailyTable dailyTable;
 
     [Header("멀티")]
     [SerializeField] private MultiLobby multi;
@@ -88,6 +90,7 @@ public class LobbyScreen : MonoBehaviour
     [SerializeField] private string gameScene = "InGame";
 
     private static int mode; // 게임을 하고 돌아와도 고른 모드가 남는다
+    private int shownDay;    // 오늘의 차원문에서 화면에 보여 준 규칙의 날
 
     private const float LockedAlpha = 0.5f;
     private static readonly Color PickedLabel = new Color32(0xff, 0xe2, 0xa8, 0xff);
@@ -109,7 +112,7 @@ public class LobbyScreen : MonoBehaviour
         startButton.onClick.AddListener(() =>
         {
             if (mode == Daily)
-                GameMessage.Info($"{ModeNames[mode]} 모드는 준비 중입니다");
+                StartDaily();
             else
                 ShowDifficulties(true);
         });
@@ -135,14 +138,8 @@ public class LobbyScreen : MonoBehaviour
         for (int i = 0; i < modeButtons.Length; i++)
         {
             int picked = i;
-            if (i == Daily) // 배경만 볼 수 있다. 버튼의 "준비 중"은 그대로 둔다
-            {
-                modeButtons[i].onClick.AddListener(() => PickMode(picked));
-                continue;
-            }
-
-            // 출시 빌드에 서버 주소가 없으면 멀티도 막아 둔다.
-            if (i == Single || i == Endless || i == Multi && ServerConfig.IsSet)
+            // 출시 빌드에 서버 주소가 없으면 멀티는 막아 둔다.
+            if (i != Multi || ServerConfig.IsSet)
             {
                 modeButtons[i].GetComponentInChildren<TMP_Text>(true).text = ModeNames[i]; // "준비 중"을 뗀다
                 modeButtons[i].onClick.AddListener(() => PickMode(picked));
@@ -184,6 +181,10 @@ public class LobbyScreen : MonoBehaviour
         foreach (GameObject hidden in new[] { modeWindow.root, settingsWindow.root, nicknameWindow.root, difficultyGroup })
             foreach (TMP_Text text in hidden.GetComponentsInChildren<TMP_Text>(true))
                 letters.Append(text.text);
+        letters.Append("오늘의 차원문 규칙이 바뀌었습니다 오늘 클리어 /");
+        if (dailyTable != null) // 예전에 만든 씬에는 없다 (메인화면 씬을 다시 만들면 생긴다)
+            foreach (DailyTable.Rule rule in dailyTable.rules)
+                letters.Append(rule.name).Append(rule.good).Append(rule.bad);
         letters.Append(multi.Letters);
         letters.Append(loading.Letters);
         modeName.font.TryAddCharacters(letters.ToString());
@@ -198,6 +199,12 @@ public class LobbyScreen : MonoBehaviour
         modeName.text = mode == Single || mode == Multi ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
         if (mode == Endless)
             modeName.text += $"\n<size=24><color=#f3e6d0>{EndlessBestLine()}</color></size>";
+        if (mode == Daily)
+        {
+            shownDay = DailyTable.Today;
+            DailyTable.Rule rule = dailyTable.RuleOf(shownDay);
+            modeName.text = $"{rule.Title}\n<size=24>{rule.Describe("\n")}\n<color=#f3e6d0>{DailyBestLine()}</color></size>";
+        }
         for (int i = 0; i < difficultyButtons.Length; i++)
         {
             DifficultyData data = difficulties[i];
@@ -221,6 +228,15 @@ public class LobbyScreen : MonoBehaviour
         }
 
         return line.Length > 0 ? line.ToString() : "기록 없음";
+    }
+
+    private string DailyBestLine()
+    {
+        if (Records.DailyCleared(shownDay))
+            return "오늘 클리어";
+
+        int best = Records.DailyBest(shownDay);
+        return best > 0 ? $"최고 웨이브 {best} / {dailyTable.difficulty.maxStage}" : "오늘 기록 없음";
     }
 
     // 난이도 3개를 보이거나, 원래 버튼(싱글은 게임 시작, 멀티는 방 만들기·코드 입력)으로 돌아간다.
@@ -358,6 +374,26 @@ public class LobbyScreen : MonoBehaviour
 
         DifficultyData.Selected = data;
         DifficultyData.EndlessSelected = mode == Endless;
+        DailyTable.End();
+        Leave(true);
+    }
+
+    // 화면을 켜 둔 채 자정이 지났으면 시작하지 않고 새 규칙부터 보여 준다.
+    private void StartDaily()
+    {
+        if (fade.blocksRaycasts)
+            return;
+
+        if (shownDay != DailyTable.Today)
+        {
+            PickMode(Daily);
+            GameMessage.Info("오늘의 규칙이 바뀌었습니다");
+            return;
+        }
+
+        DifficultyData.Selected = dailyTable.difficulty;
+        DifficultyData.EndlessSelected = false;
+        dailyTable.Begin(shownDay);
         Leave(true);
     }
 
@@ -366,6 +402,7 @@ public class LobbyScreen : MonoBehaviour
     {
         DifficultyData.Selected = data;
         DifficultyData.EndlessSelected = false;
+        DailyTable.End();
         MultiGame.Open();
         Leave(false);
     }

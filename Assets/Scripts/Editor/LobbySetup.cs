@@ -44,6 +44,12 @@ public static class LobbySetup
             Debug.LogError("Assets/Data/Stages에서 난이도 데이터를 찾지 못해 메인화면 씬을 만들지 않았습니다.");
             return;
         }
+        DailyTable dailyTable = AssetDatabase.LoadAssetAtPath<DailyTable>("Assets/Data/Rules/DailyTable.asset");
+        if (dailyTable == null || dailyTable.difficulty == null || dailyTable.rules.Length == 0)
+        {
+            Debug.LogError("Assets/Data/Rules/DailyTable.asset(오늘의 차원문 규칙)이 없거나 비어 있어 메인화면 씬을 만들지 않았습니다.");
+            return;
+        }
 
         RectTransform root = TitleSetup.NewCanvas();
         LobbyBackground motion = AddBackground(root);
@@ -64,6 +70,7 @@ public static class LobbySetup
 
         SerializedObject so = new SerializedObject(root.gameObject.AddComponent<LobbyScreen>());
         TitleSetup.SetArray(so.FindProperty("difficulties"), difficulties);
+        so.FindProperty("dailyTable").objectReferenceValue = dailyTable;
         so.FindProperty("difficultyOutside").objectReferenceValue = outsideButton;
         so.FindProperty("background").objectReferenceValue = motion;
 
@@ -89,6 +96,8 @@ public static class LobbySetup
         TMP_FontAsset font = root.GetComponentInChildren<TMP_Text>().font;
         if (!font.HasCharacter('★', false, true) || !font.HasCharacter('☆', false, true))
             Debug.LogWarning("글꼴에 별(★☆) 글자가 없어 네모로 보일 수 있습니다: " + font.name);
+        if (!font.HasCharacter('→', false, true))
+            Debug.LogWarning("글꼴에 화살표(→) 글자가 없어 오늘의 차원문 규칙에 네모로 보일 수 있습니다: " + font.name);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         TitleSetup.AddToBuild(ScenePath, 1); // 홈 화면 다음
@@ -363,7 +372,7 @@ public static class LobbySetup
         Button[] modes = new Button[LobbyScreen.ModeNames.Length];
         for (int i = 0; i < modes.Length; i++)
         {
-            string label = LobbyScreen.ModeNames[i] + (i == LobbyScreen.Single || i == LobbyScreen.Endless ? "" : "\n<size=20>준비 중</size>");
+            string label = LobbyScreen.ModeNames[i] + (i == LobbyScreen.Multi ? "\n<size=20>준비 중</size>" : "");
             modes[i] = PanelButton("Button_Mode" + i, panel, new Vector2(306, 110),
                 new Vector2(Pad + i % 2 * 316, 130 + i / 2 * 120), label, 32);
         }
@@ -378,9 +387,9 @@ public static class LobbySetup
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
 
         // 고른 모드 이름: 게임 시작 버튼 위. 난이도가 나와 있을 때도 보인다.
-        // 무한 방어는 밑에 최고 웨이브 한 줄이 더 붙어서, 아래쪽에 맞춰 위로 늘어나게 한다.
+        // 무한 방어는 밑에 최고 웨이브 한 줄, 오늘의 차원문은 좋은 점·나쁜 점·오늘의 기록 세 줄이 더 붙어서, 아래쪽에 맞춰 위로 늘어나게 한다.
         TMP_Text modeName = TitleSetup.NewText("ModeName", safe, 34, new Color32(0xf2, 0xc2, 0x30, 0xff));
-        modeName.rectTransform.sizeDelta = new Vector2(500, 90);
+        modeName.rectTransform.sizeDelta = new Vector2(600, 170);
         TitleSetup.Anchor(modeName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 265));
         modeName.alignment = TextAlignmentOptions.Bottom;
         modeName.fontStyle = FontStyles.Bold;

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,11 @@ public class SettingsPanel : MonoBehaviour
     [Tooltip("창 뒤를 어둡게 가리는 막. 누르면 창이 닫힌다.")]
     [SerializeField] private Button overlay;
     [SerializeField] private Button homeButton;
+    [Tooltip("오늘의 차원문의 규칙 (이펙트 줄과 아래 버튼 사이). 다른 모드에서는 비어 있다")]
+    [SerializeField] private TMP_Text dailyText;
     [SerializeField] private string homeScene = "Lobby";
+
+    private const float DailyHeight = 120f; // 규칙 세 줄이 들어가게 창을 이만큼 높인다
 
     private bool pausedByPanel;
 
@@ -25,6 +30,13 @@ public class SettingsPanel : MonoBehaviour
         closeButton.onClick.AddListener(Close);
         overlay.onClick.AddListener(Close);
         homeButton.onClick.AddListener(GoHome);
+
+        // 예전에 깐 창에는 이 글자가 없다 (HUD 배치를 다시 하면 생긴다).
+        if (DailyTable.IsOn && dailyText != null)
+        {
+            dailyText.text = $"{DailyTable.Now.Title}\n{DailyTable.Now.Describe("\n")}";
+            ((RectTransform)dailyText.transform.parent.parent).sizeDelta += new Vector2(0f, DailyHeight);
+        }
     }
 
     public void Open()

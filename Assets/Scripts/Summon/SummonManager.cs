@@ -70,7 +70,7 @@ public class SummonManager : MonoBehaviour
 
     public CombinationTable Combinations => combinations;
 
-    public int SummonCost => GameManager.Instance.Rules.summonCost;
+    public int SummonCost => DailyTable.Pick(DailyTable.Now.summonCost, GameManager.Instance.Rules.summonCost);
     public IReadOnlyList<JobUnit> Occupants => occupants;
 
     private void Awake()
@@ -597,7 +597,7 @@ public class SummonManager : MonoBehaviour
     public bool SellSelected()
     {
         JobUnit unit = Selected;
-        if (GameManager.Instance.CurrentState != GameState.Playing || unit == null)
+        if (GameManager.Instance.CurrentState != GameState.Playing || unit == null || DailyTable.Now.noSell)
             return false;
 
         ClearSelection();
@@ -753,9 +753,10 @@ public class SummonManager : MonoBehaviour
         }
 
         // 뽑힌 등급에 나올 직업이 없으면 다시 뽑는다. 남은 등급끼리 확률 비율이 그대로 유지된다.
+        Vector3 daily = DailyTable.Now.summonRates; // 오늘의 규칙이 정한 확률. 없으면 0
         for (int attempt = 0; attempt < 100; attempt++)
         {
-            JobGrade grade = rates.RollGrade(Random.value);
+            JobGrade grade = daily == Vector3.zero ? rates.RollGrade(Random.value) : SummonRates.RollGrade(Random.value, daily.x, daily.y, daily.z);
             List<JobData> pool = ready.FindAll(job => job.grade == grade);
 
             if (pool.Count > 0)

@@ -132,8 +132,8 @@ public class JobAttack : MonoBehaviour
     private static readonly float[] MealFrameTimes = { 0.12f, 0.12f, 0.12f, 0.3f };
     private float mealTimer;
 
-    // 풍작 · 받은 든든한 한 끼 · 받은 성장 촉진제 · 등급 강화로 늘어난 피해 배율 (모두 기본 피해의 %를 더한 뒤 한 번 곱함). 정보 창에도 보인다.
-    public float DamageMultiplier => 1f + (harvestPercent + MealBonusPercent + GrowthBonusPercent + UpgradeDamagePercent) / 100f;
+    // 풍작 · 받은 든든한 한 끼 · 받은 성장 촉진제 · 등급 강화 · 오늘의 규칙으로 늘어난 피해 배율 (모두 기본 피해의 %를 더한 뒤 한 번 곱함). 정보 창에도 보인다.
+    public float DamageMultiplier => 1f + (harvestPercent + MealBonusPercent + GrowthBonusPercent + UpgradeDamagePercent + DailyTable.Now.damagePercent) / 100f;
 
     // 이 직업 등급의 강화 % (히든은 0). Planning/05_등급_강화_명세서.md
     public float UpgradeDamagePercent => unit != null && unit.JobData != null ? UpgradeManager.DamagePercent(unit.JobData.grade) : 0f;

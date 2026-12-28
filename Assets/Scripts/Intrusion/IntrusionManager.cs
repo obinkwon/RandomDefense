@@ -63,7 +63,8 @@ public class IntrusionManager : MonoBehaviour
         return Mathf.Round(level.hp * multiplier);
     }
 
-    public int RewardOf(int level) => level > 0 && level <= table.levels.Length ? table.levels[level - 1].reward : 0;
+    // level: 1부터. 오늘의 규칙 배율을 곱한 실제 보상
+    public int RewardOf(int level) => level > 0 && level <= table.levels.Length ? table.levels[level - 1].reward * DailyTable.Now.intrusionRewardMultiplier : 0;
 
     // 멀티에서 저장한다. 문이 열리는 중이었으면 부르지 않은 것으로 친다.
     public void Capture(MultiSave save)
@@ -94,7 +95,7 @@ public class IntrusionManager : MonoBehaviour
         if (!CanCall || EnemySpawner.Instance == null || index < 0 || index >= table.levels.Length || !table.levels[index].IsReady)
             return false;
 
-        cooldownLeft = table.cooldown;
+        cooldownLeft = DailyTable.Pick(DailyTable.Now.intrusionCooldown, table.cooldown);
         opening = true;
         calledLevel = index + 1;
         StartCoroutine(Open(table.levels[index]));
@@ -117,8 +118,8 @@ public class IntrusionManager : MonoBehaviour
 
         intruder.MakeIntruder(table.bodyScale, table.bodyTint);
         intruderId = intruder.SpawnId;
-        timeLeft = table.timeLimit;
-        reward = level.reward;
+        timeLeft = DailyTable.Pick(DailyTable.Now.intrusionTimeLimit, table.timeLimit);
+        reward = RewardOf(calledLevel);
         GameMessage.Info($"{level.enemy.enemyName} 난입!");
     }
 

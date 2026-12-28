@@ -47,8 +47,8 @@ public class UpgradeManager : MonoBehaviour
         return 10 + 5 * i;
     }
 
-    // 다음 단계로 올리는 비용 = 기본 비용 × 다음 단계
-    public int NextCost(JobGrade grade) => BaseCost(grade) * (Level(grade) + 1);
+    // 다음 단계로 올리는 비용 = 기본 비용 × 다음 단계 (오늘의 규칙 배율을 곱하고 소수점은 올린다)
+    public int NextCost(JobGrade grade) => Mathf.CeilToInt(BaseCost(grade) * (Level(grade) + 1) * DailyTable.Now.upgradeCostMultiplier);
 
     // 그 등급 직업이 받는 강화 % (강화 매니저가 없거나 히든이면 0)
     public static float DamagePercent(JobGrade grade) => Instance != null ? Instance.Level(grade) * Instance.DamageStep : 0f;

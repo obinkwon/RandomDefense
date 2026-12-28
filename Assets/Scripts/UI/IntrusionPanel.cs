@@ -110,7 +110,7 @@ public class IntrusionPanel : MonoBehaviour
                 portraits[i].sprite = level.enemy.idleSprite;
             nameTexts[i].text = ready ? level.enemy.enemyName : "준비 중";
             hpTexts[i].text = $"체력 {intrusion.HpOf(level):N0}";
-            rewardTexts[i].text = level.reward.ToString();
+            rewardTexts[i].text = intrusion.RewardOf(i + 1).ToString();
         }
     }
 }

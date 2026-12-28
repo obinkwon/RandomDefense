@@ -119,6 +119,11 @@ public class GameUI : MonoBehaviour
                 tablePanel.Close();
                 if (intrusionPanel != null)
                     intrusionPanel.Close();
+                if (DailyTable.Now.noUpgrade)
+                {
+                    GameMessage.Info("오늘은 강화할 수 없습니다");
+                    return;
+                }
                 upgradePanel.Toggle();
             });
         if (intrusionButton != null && intrusionPanel != null)
@@ -201,7 +206,7 @@ public class GameUI : MonoBehaviour
         Color open = new Color(1f, 0.85f, 0.4f);
         bool upgradeOpen = upgradePanel.IsOpen;
         tableButton.image.color = tablePanel.IsOpen ? open : Color.white;
-        upgradeButton.image.color = upgradeOpen ? open : Color.white;
+        upgradeButton.image.color = DailyTable.Now.noUpgrade ? new Color(0.4f, 0.4f, 0.4f) : upgradeOpen ? open : Color.white;
         bool intrusionOpen = intrusionPanel != null && intrusionPanel.IsOpen;
         UpdateIntrusionButton(intrusionOpen, open);
 
@@ -346,12 +351,14 @@ public class GameUI : MonoBehaviour
             }
         }
 
-        // 받은 버프▲ 칸: 경호원 집중 경호, 요리사 든든한 한 끼, 종자 연구원 성장 촉진제. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
+        // 받은 버프▲ 칸: 오늘의 규칙, 경호원 집중 경호, 요리사 든든한 한 끼, 종자 연구원 성장 촉진제. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
         if (infoBuffButton != null)
         {
             float meal = hasAttack ? attack.MealBonusPercent : 0f;
             float growth = hasAttack ? attack.GrowthBonusPercent : 0f;
             rows.Clear();
+            if (hasAttack && DailyTable.Now.damagePercent > 0f)
+                rows.Add((DailyTable.Now.name, $"피해량 +{DailyTable.Now.damagePercent:0.##}%"));
             if (growth > 0f)
                 rows.Add(("성장 촉진제", $"피해량 +{growth:0.##}%"));
             if (meal > 0f)

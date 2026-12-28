@@ -11,15 +11,17 @@ public class SummonRates : ScriptableObject
     public float advanced = 4f;
     public float rare = 1f;
 
-    // roll: 0 이상 1 미만.
-    public JobGrade RollGrade(float roll)
+    public JobGrade RollGrade(float roll) => RollGrade(roll, normal, advanced, rare);
+
+    // roll: 0 이상 1 이하 (Random.value는 1도 나온다). 확률이 0인 뒤쪽 등급은 1이 나와도 뽑히지 않는다.
+    public static JobGrade RollGrade(float roll, float normal, float advanced, float rare)
     {
         float r = roll * (normal + advanced + rare);
 
-        if (r < normal)
+        if (r <= normal)
             return JobGrade.Normal;
 
-        if (r < normal + advanced)
+        if (r <= normal + advanced)
             return JobGrade.Advanced;
 
         return JobGrade.Rare;

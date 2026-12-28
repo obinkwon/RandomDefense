@@ -21,7 +21,7 @@ public class StageManager : MonoBehaviour
 
     public StageTable Table => table;
     public int CurrentStage => currentStage;
-    public float HpMultiplier => difficulty != null ? difficulty.hpMultiplier : 1f;
+    public float HpMultiplier => (difficulty != null ? difficulty.hpMultiplier : 1f) * DailyTable.Now.hpMultiplier;
     public float SpeedMultiplier => difficulty != null ? difficulty.speedMultiplier : 1f;
     // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
     // 무한 방어는 마지막 스테이지가 없다 (IsLastStage가 늘 false라 클리어도 없고 난입도 막히지 않는다).
@@ -32,7 +32,7 @@ public class StageManager : MonoBehaviour
     public float RemainingTime => stageTimer;
     // 지금 스테이지 시간이 흐른 만큼 (0~1). 위쪽 시간 바
     public float Progress => currentStage == 0 ? 0f : Mathf.Clamp01(1f - stageTimer / table.SecondsOf(currentStage));
-    public int EnemyLimit => GameManager.Instance.Rules.enemyLimit;
+    public int EnemyLimit => DailyTable.Pick(DailyTable.Now.enemyLimit, GameManager.Instance.Rules.enemyLimit);
     public bool IsLastStage => currentStage >= MaxStage;
 
     private void Awake()
@@ -187,7 +187,7 @@ public class StageManager : MonoBehaviour
         stageTimer = table.SecondsOf(currentStage);
 
         StageTable.Band band = table.BandOf(currentStage);
-        float hpMul = difficulty.hpMultiplier;
+        float hpMul = HpMultiplier;
         float speedMul = difficulty.speedMultiplier;
 
         enemySpawner.Spawn(band.enemy, band.enemyCount, table.HpFor(currentStage, false) * hpMul, speedMul, table.spawnInterval);
@@ -196,7 +196,12 @@ public class StageManager : MonoBehaviour
             enemySpawner.Spawn(band.boss, 1, table.HpFor(currentStage, true) * hpMul, speedMul, table.spawnInterval);
 
         if (currentStage == 1)
+        {
             RunRecord.Begin(difficulty, IsEndless);
+            // 두 줄을 읽을 수 있게 다른 안내보다 오래 띄운다.
+            if (DailyTable.IsOn)
+                GameMessage.Info($"{DailyTable.Now.Title}\n{DailyTable.Now.Describe("   ")}", 3.5f);
+        }
         RunRecord.OnStage(currentStage);
         StageStarted?.Invoke(currentStage);
     }

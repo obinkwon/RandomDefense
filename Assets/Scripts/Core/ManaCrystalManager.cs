@@ -17,7 +17,7 @@ public class ManaCrystalManager : MonoBehaviour
     // GameManager.Awake 뒤여야 규칙을 읽을 수 있다.
     private void Start()
     {
-        currentCrystals = GameManager.Instance.Rules.startCrystals;
+        currentCrystals = DailyTable.Pick(DailyTable.Now.startCrystals, GameManager.Instance.Rules.startCrystals);
     }
 
     // 멀티에서 저장한 값으로 되돌린다.

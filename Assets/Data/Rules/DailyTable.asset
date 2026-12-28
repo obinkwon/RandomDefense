@@ -1,0 +1,152 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4d1a8e27b3f4960a5de71b0c93f6a21, type: 3}
+  m_Name: DailyTable
+  m_EditorClassIdentifier: Assembly-CSharp::DailyTable
+  difficulty: {fileID: 11400000, guid: e19a6c3d5f8047b2a0d7b4c81e2f9635, type: 2}
+  rules:
+  - name: "귀한 손님"
+    good: "고급 25%, 희귀 5%로 소환"
+    bad: "소환 비용 6 → 8"
+    summonCost: 8
+    summonRates: {x: 70, y: 25, z: 5}
+    startCrystals: 0
+    killReward: 0
+    noSell: 0
+    hpMultiplier: 1
+    enemyLimit: 0
+    wardStones: 0
+    upgradeCostMultiplier: 1
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 0
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "열린 틈"
+    good: "난입 대기 시간 절반"
+    bad: "적 체력 1.2배"
+    summonCost: 0
+    summonRates: {x: 0, y: 0, z: 0}
+    startCrystals: 0
+    killReward: 0
+    noSell: 0
+    hpMultiplier: 1.2
+    enemyLimit: 0
+    wardStones: 0
+    upgradeCostMultiplier: 1
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 45
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "돌아갈 수 없는 문"
+    good: "강화 비용 절반"
+    bad: "직업 판매 불가"
+    summonCost: 0
+    summonRates: {x: 0, y: 0, z: 0}
+    startCrystals: 0
+    killReward: 0
+    noSell: 1
+    hpMultiplier: 1
+    enemyLimit: 0
+    wardStones: 0
+    upgradeCostMultiplier: 0.5
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 0
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "넘치는 결정"
+    good: "일반 적 처치 보상 2 → 3"
+    bad: "적 한계 수 100 → 60마리"
+    summonCost: 0
+    summonRates: {x: 0, y: 0, z: 0}
+    startCrystals: 0
+    killReward: 3
+    noSell: 0
+    hpMultiplier: 1
+    enemyLimit: 60
+    wardStones: 0
+    upgradeCostMultiplier: 1
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 0
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "금 간 결계"
+    good: "시작 마나 결정 18 → 60"
+    bad: "결계석 5 → 2개"
+    summonCost: 0
+    summonRates: {x: 0, y: 0, z: 0}
+    startCrystals: 60
+    killReward: 0
+    noSell: 0
+    hpMultiplier: 1
+    enemyLimit: 0
+    wardStones: 2
+    upgradeCostMultiplier: 1
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 0
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "평범한 하루"
+    good: "소환 비용 6 → 4"
+    bad: "일반 직업만 소환"
+    summonCost: 4
+    summonRates: {x: 100, y: 0, z: 0}
+    startCrystals: 0
+    killReward: 0
+    noSell: 0
+    hpMultiplier: 1
+    enemyLimit: 0
+    wardStones: 0
+    upgradeCostMultiplier: 1
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 0
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "타고난 힘"
+    good: "모든 직업 피해량 +40%"
+    bad: "등급 강화 불가"
+    summonCost: 0
+    summonRates: {x: 0, y: 0, z: 0}
+    startCrystals: 0
+    killReward: 0
+    noSell: 0
+    hpMultiplier: 1
+    enemyLimit: 0
+    wardStones: 0
+    upgradeCostMultiplier: 1
+    noUpgrade: 1
+    damagePercent: 40
+    intrusionCooldown: 0
+    intrusionTimeLimit: 0
+    intrusionRewardMultiplier: 1
+  - name: "위험한 거래"
+    good: "난입 보상 2배"
+    bad: "난입 제한 시간 40 → 25초"
+    summonCost: 0
+    summonRates: {x: 0, y: 0, z: 0}
+    startCrystals: 0
+    killReward: 0
+    noSell: 0
+    hpMultiplier: 1
+    enemyLimit: 0
+    wardStones: 0
+    upgradeCostMultiplier: 1
+    noUpgrade: 0
+    damagePercent: 0
+    intrusionCooldown: 0
+    intrusionTimeLimit: 25
+    intrusionRewardMultiplier: 2

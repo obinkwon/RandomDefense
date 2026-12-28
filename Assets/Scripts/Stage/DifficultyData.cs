@@ -10,6 +10,7 @@ public class DifficultyData : ScriptableObject
     public static DifficultyData Selected;
     // 메인화면에서 무한 방어를 골랐는지 (F-63). 켜져 있으면 난이도의 배율만 쓰고 maxStage는 쓰지 않는다.
     public static bool EndlessSelected;
+    // 오늘의 차원문을 골랐는지는 DailyTable.IsOn이다 (F-64). 그때 Selected는 Daily.asset이다.
 
     public string displayName;
     public int maxStage = 40;

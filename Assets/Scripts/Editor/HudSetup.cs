@@ -1508,6 +1508,10 @@ public static class HudSetup
 
         SettingRows(panel);
 
+        // 오늘의 차원문의 규칙 세 줄. 그 모드에서만 SettingsPanel이 채우고 창을 120 높인다.
+        TMP_Text daily = ResultLine(panel, "Daily", -450, 120, 26);
+        daily.color = new Color32(0xf3, 0xe6, 0xd0, 0xff);
+
         Button home = TextButton("Button_Home", "메인 화면으로", panel, 360, 90, 29);
         Anchor((RectTransform)home.transform, new Vector2(0.5f, 0), new Vector2(0, 80));
 
@@ -1518,6 +1522,7 @@ public static class HudSetup
         so.FindProperty("closeButton").objectReferenceValue = close;
         so.FindProperty("overlay").objectReferenceValue = overlay;
         so.FindProperty("homeButton").objectReferenceValue = home;
+        so.FindProperty("dailyText").objectReferenceValue = daily;
         so.ApplyModifiedProperties();
 
         window.gameObject.SetActive(false);

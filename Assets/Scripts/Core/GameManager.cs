@@ -15,7 +15,7 @@ public class GameManager : MonoBehaviour
     public GameRules Rules => rules;
     public GameState CurrentState => currentState;
     public int Life => life;
-    public int MaxLife => rules.wardStones;
+    public int MaxLife => DailyTable.Pick(DailyTable.Now.wardStones, rules.wardStones);
     public bool IsFast => isFast;
     public bool LostToBoss { get; private set; }
 
@@ -41,7 +41,7 @@ public class GameManager : MonoBehaviour
 
     public void StartGame()
     {
-        life = rules.wardStones;
+        life = MaxLife;
         currentState = GameState.Playing;
         ApplyTimeScale();
     }
