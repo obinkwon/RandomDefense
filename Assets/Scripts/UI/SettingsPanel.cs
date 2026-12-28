@@ -39,6 +39,14 @@ public class SettingsPanel : MonoBehaviour
         }
     }
 
+    // 전화나 홈 버튼으로 앱이 멈추면 싱글에서는 이 창을 열어 둔다. 돌아와서 창을 닫으면 이어진다 (F-59).
+    // 멀티는 MultiGame과 RoomClient가 따로 처리한다. 이미 열려 있으면 다시 열지 않는다 (다시 열면 닫아도 멈춘 채로 남는다).
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused && !IsOpen && !MultiGame.IsOn)
+            Open();
+    }
+
     public void Open()
     {
         GameManager game = GameManager.Instance;
