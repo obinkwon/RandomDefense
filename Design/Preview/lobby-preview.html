@@ -370,7 +370,7 @@ p{margin:0;line-height:1.6}
     vol.addEventListener('change', function () { if (+vol.value > 0) last = vol.value; });
     icon.addEventListener('click', function () { vol.value = +vol.value > 0 ? 0 : last; show(); });
   });
-  // 이펙트 ON/OFF. OFF면 게임에서 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨긴다.
+  // 이펙트 ON/OFF. OFF면 게임에서 기본공격, 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨긴다.
   document.querySelectorAll('.fxrow').forEach(function (row) {
     var icon = row.querySelector('button'), sw = row.querySelector('.fxsw');
     function toggle() { var on = sw.classList.toggle('on'); sw.setAttribute('aria-checked', on); sw.lastElementChild.textContent = on ? 'ON' : 'OFF'; icon.classList.toggle('off', !on); }

@@ -870,7 +870,7 @@ class Component extends DCLogic {
     if (itOpen && !s.msg && !s.paused) hint = '난입: 강화 창과 같은 자리에 붉은 문이 한 화면에 4개씩 열리고, 좌우로 밀면 나머지가 보임. 게임은 멈추지 않음. 문을 누르면 창이 닫히고 그 단계 몬스터가 나옴. 대기 중에는 문이 모두 흐리고, 남은 초는 난입 버튼에만 나옴. 5단계는 골렘 그림이 없어 준비 중. X나 필드를 누르면 닫힘';
     // 결과 화면 (게임 ResultPanel과 같은 문구). res: 0 없음, 1 클리어, 2 게임 오버(라이프 0), 3 게임 오버(보스 시간 초과)
     if (res) hint = '결과 화면: 게임이 끝나면 화면을 어둡게 가리고 결과 창. 다시 하기를 누르면 처음 상태로';
-    if (s.setOpen) hint = '설정 창: 열린 동안 게임이 멈춤. 배경음·효과음 막대로 음량 조절, 아이콘을 누르면 끄기·켜기. 이펙트 OFF는 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨김. 메인 화면으로를 누르면 메인화면, X나 바깥을 누르면 닫히고 원래대로';
+    if (s.setOpen) hint = '설정 창: 열린 동안 게임이 멈춤. 배경음·효과음 막대로 음량 조절, 아이콘을 누르면 끄기·켜기. 이펙트 OFF는 기본공격, 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨김. 메인 화면으로를 누르면 메인화면, X나 바깥을 누르면 닫히고 원래대로';
     // 직업 정보 창 (F-23): 고른 유닛 정보를 위쪽 카운터 자리에 띄운다.
     const infoOn = sel !== null && !res && !s.setOpen;
     const clear = { sel: null };
@@ -954,7 +954,7 @@ class Component extends DCLogic {
       fastLabel: s.fast ? '일반 속도' : '빨리 감기',
       toggleFast: () => this.setState({ fast: !s.fast, msg: s.fast ? '일반 속도: 적이 원래 속도로 움직임' : '빨리 감기: 적이 2배로 움직임' }),
       volBgm: s.volBgm == null ? 100 : s.volBgm, volSfx: s.volSfx == null ? 100 : s.volSfx,
-      // 이펙트 ON/OFF. OFF면 게임에서 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨긴다 (미리보기 필드는 그대로)
+      // 이펙트 ON/OFF. OFF면 게임에서 기본공격, 처치·피격, 판매·소환·조합, 균열 일렁임, 난입 이펙트만 숨긴다 (미리보기 필드는 그대로)
       fxTog: () => this.setState({ fxOff: !s.fxOff }), fxDim: s.fxOff ? 'brightness(.4)' : 'none', fxCls: s.fxOff ? 'fxsw' : 'fxsw on', fxOn: s.fxOff ? 'false' : 'true', fxLabel: s.fxOff ? 'OFF' : 'ON',
       // 아이콘을 누르면 꺼지고(0), 다시 누르면 전에 맞춘 음량(Last)으로 켜진다
       ...Object.fromEntries(['volBgm', 'volSfx'].flatMap((k) => {

@@ -666,6 +666,7 @@ public class JobAttack : MonoBehaviour
             at = shot.from + way.normalized * Mathf.Lerp(Mathf.Min(TrailStart, end), end, t);
         }
 
+        shot.fx.Renderer.enabled = EffectToggle.On; // OFF면 그림만 숨긴다. 맞는 때와 피해는 그대로
         shot.fx.transform.position = at;
         shot.fx.Renderer.sprite = job.shotFrames[Mathf.Min((int)(t * job.shotFrames.Length), job.shotFrames.Length - 1)];
         // 그림은 오른쪽을 본다.
