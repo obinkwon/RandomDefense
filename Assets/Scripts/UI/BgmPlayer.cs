@@ -1,34 +1,68 @@
 using UnityEngine;
 
-// 씬이 열려 있는 동안 배경음 하나를 끊김 없이 반복한다. 음량은 설정 창의 배경음 슬라이더(VolumeSlider)를 바로 따른다.
-// 씬마다 하나씩 둔다. 지금은 메인화면(Lobby)에만 있다 (LobbySetup.AddBackground). 이 컴포넌트를 끄면 멈추고, 켜면 처음부터 튼다 (LobbyScreen이 싱글 모드에서만 켠다).
+// 배경음 하나를 끊김 없이 반복한다. 음량은 설정 창의 배경음 슬라이더(VolumeSlider)를 바로 따른다.
+// 씬마다 하나씩 둔다. 지금은 메인화면(Lobby)에만 있다 (LobbySetup.AddBackground). LobbyScreen이 모드를 고를 때 Play를 부른다.
 public class BgmPlayer : MonoBehaviour
 {
-    [SerializeField] private AudioClip clip;
+    [System.Serializable]
+    public class Song
+    {
+        [Tooltip("처음에 한 번만 트는 앞부분. 없으면 비워 둔다")]
+        public AudioClip intro;
+        [Tooltip("앞부분 뒤로 계속 반복할 곡. 비우면 소리가 없다")]
+        public AudioClip loop;
+    }
 
-    private AudioSource source;
+    [Tooltip("LobbyScreen.ModeNames와 같은 순서")]
+    [SerializeField] private Song[] songs;
+
+    private AudioSource introSource, loopSource;
+    private int current = -1;
 
     private void Awake()
     {
-        source = gameObject.AddComponent<AudioSource>();
-        source.clip = clip;
-        source.loop = true;
-        source.playOnAwake = false;
+        introSource = AddSource(false);
+        loopSource = AddSource(true);
     }
 
-    private void OnEnable()
+    // 같은 곡을 다시 부르면 끊지 않고 이어서 튼다.
+    public void Play(int index)
     {
+        if (index == current)
+            return;
+
+        current = index;
+        introSource.Stop();
+        loopSource.Stop();
+        Song song = songs[index];
+        if (song.loop == null)
+            return;
+
         Update(); // 저장된 음량을 먼저 맞추고 튼다
-        source.Play();
+        loopSource.clip = song.loop;
+        if (song.intro == null)
+        {
+            loopSource.Play();
+            return;
+        }
+
+        // 두 곡을 소리 장치의 시계로 예약해야 이어지는 곳에 틈이 없다. 0.1초는 예약할 여유.
+        double start = AudioSettings.dspTime + 0.1;
+        introSource.clip = song.intro;
+        introSource.PlayScheduled(start);
+        loopSource.PlayScheduled(start + (double)song.intro.samples / song.intro.frequency);
     }
 
-    private void OnDisable()
+    private AudioSource AddSource(bool loop)
     {
-        source.Stop();
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.loop = loop;
+        source.playOnAwake = false;
+        return source;
     }
 
     private void Update()
     {
-        source.volume = VolumeSlider.Get(VolumeSlider.BgmKey);
+        introSource.volume = loopSource.volume = VolumeSlider.Get(VolumeSlider.BgmKey);
     }
 }

@@ -28,6 +28,8 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] private CanvasGroup fade;
     [SerializeField] private string lobbyScene = "Lobby";
     [SerializeField] private float fadeTime = 0.8f;
+    [Tooltip("홈 화면 배경음. 타이틀이 보일 때만 튼다 (스토리 중에는 멈춤)")]
+    [SerializeField] private AudioSource bgm;
 
     [Header("오프닝 스토리 (첫 실행만)")]
     [Tooltip("스토리 화면 전체. 검은 판이고, 누르면 다음 컷으로 넘어간다.")]
@@ -92,6 +94,7 @@ public class TitleScreen : MonoBehaviour
         }
         else
         {
+            PlayBgm();
             StartCoroutine(Fade(0f, null));
         }
     }
@@ -110,6 +113,8 @@ public class TitleScreen : MonoBehaviour
 
         StartCoroutine(Fade(1f, () =>
         {
+            if (bgm != null)
+                bgm.Stop();
             storyPanel.gameObject.SetActive(true);
             storyEnding = false;
             storyRoutine = StartCoroutine(PlayStory());
@@ -175,8 +180,24 @@ public class TitleScreen : MonoBehaviour
         StartCoroutine(Fade(1f, () =>
         {
             storyPanel.gameObject.SetActive(false);
+            PlayBgm();
             StartCoroutine(Fade(0f, null));
         }));
+    }
+
+    // 밝아지기 시작할 때 처음부터 제 크기로 튼다. 서서히 키우면 첫 팡파르가 묻힌다.
+    private void PlayBgm()
+    {
+        if (bgm == null)
+            return;
+        SetBgmVolume(1f);
+        bgm.Play();
+    }
+
+    private void SetBgmVolume(float scale)
+    {
+        if (bgm != null)
+            bgm.volume = VolumeSlider.Get(VolumeSlider.BgmKey) * scale;
     }
 
     private void OpenLobby()
@@ -195,10 +216,14 @@ public class TitleScreen : MonoBehaviour
         for (float time = 0f; time < duration; time += Time.unscaledDeltaTime)
         {
             fade.alpha = Mathf.Lerp(start, target, time / duration);
+            if (target > 0f)
+                SetBgmVolume(1f - fade.alpha); // 어두워질 때만 소리도 함께 줄인다
             yield return null;
         }
 
         fade.alpha = target;
+        if (target > 0f)
+            SetBgmVolume(0f);
         fade.blocksRaycasts = target > 0f;
         done?.Invoke();
     }

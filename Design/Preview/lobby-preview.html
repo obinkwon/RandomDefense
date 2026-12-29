@@ -234,7 +234,7 @@ p{margin:0;line-height:1.6}
 </div>
 </main>
 
-<script src="bgm.js?v=2"></script>
+<script src="bgm.js?v=3"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -303,7 +303,7 @@ p{margin:0;line-height:1.6}
     $('screen').classList.toggle('endless', mode === 2);
     $('screen').classList.toggle('daily', mode === 3);
     $('modeWindow').classList.remove('open');
-    if (bgm) pickSongs(); // 배경음은 싱글과 멀티 모드에서만 (게임은 아직 싱글만)
+    if (bgm) pickSongs(); // 무한 방어는 아직 배경음이 없다 (게임은 아직 싱글만)
   }
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () {
@@ -363,15 +363,18 @@ p{margin:0;line-height:1.6}
   });
 
   var bgm = previewBgm('assets/bgm/bgm_lobby_single.ogg?v=1', $('bgm'));
-  // 싱글은 정한 곡 하나, 멀티는 시안 비교. 멀티 곡을 고르면 이 버튼은 지운다.
+  // 싱글과 멀티는 정한 곡 하나, 오늘의 차원문은 시안 비교. 고르면 이 버튼은 지운다.
   var SONGS = [
     [['싱글 곡', 'bgm_lobby_single.ogg']],
-    [['멀티 곡 5', 'bgm_lobby_multi_5.mp3'], ['멀티 곡 6', 'bgm_lobby_multi_6.mp3'], ['멀티 곡 3 (예전)', 'bgm_lobby_multi_3.mp3'], ['멀티 곡 4 (예전)', 'bgm_lobby_multi_4.mp3'], ['멀티 곡 1 (예전)', 'bgm_lobby_multi_1.mp3'], ['멀티 곡 2 (예전)', 'bgm_lobby_multi_2.mp3']]
+    [['멀티 곡', 'bgm_lobby_multi_full.ogg', 42.67827]],
+    null, // 무한 방어는 아직 곡이 없다
+    [['차원문 곡 3', 'bgm_lobby_daily_3.ogg'], ['차원문 곡 4', 'bgm_lobby_daily_4.ogg']]
   ];
   var songs = SONGS[0], song = 0;
   function setSong(i) {
     song = i;
     $('song').textContent = songs[song][0] + ' (누르면 바꾸기)';
+    bgm.loopStart = songs[song][2] || 0; // 앞부분은 한 번만, 그 뒤로는 여기부터 반복
     bgm.src = 'assets/bgm/' + songs[song][1];
   }
   function pickSongs() {

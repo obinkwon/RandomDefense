@@ -50,8 +50,7 @@ p{margin:0;line-height:1.6}
 
 <div class="controls">
   <button type="button" id="restart">처음부터 (검은 화면에서 밝아지기)</button>
-  <button type="button" id="hit1">두둥 1 듣기</button>
-  <button type="button" id="hit2">두둥 2 듣기</button>
+  <button type="button" id="bgm">배경음 듣기·끄기</button>
 </div>
 
 <div class="frame" id="frame">
@@ -68,16 +67,15 @@ p{margin:0;line-height:1.6}
 <script>
 (function () {
   var W = 720;
-  // 화면이 밝아지기 시작할 때 "두둥" 한 번만 울린다. 브라우저가 처음에 소리를 막으면 버튼으로 듣는다.
-  // 시안 비교: 하나를 고르면 버튼을 지운다. '처음부터'는 마지막에 들은 것을 튼다.
-  var hits = [1, 2].map(function (n) { return new Audio('assets/bgm/bgm_title_' + n + '.ogg?v=1'); }), hit = hits[0];
+  // 화면이 밝아지기 시작할 때 팡파르로 바로 시작하고, 29초 뒤 끝나면 처음부터 다시 튼다. 브라우저가 처음에 소리를 막으면 버튼으로 듣는다.
+  var bgm = new Audio('assets/bgm/bgm_title.ogg?v=1');
+  bgm.loop = true;
   function ring() {
-    hits.forEach(function (h) { h.pause(); h.currentTime = 0; });
-    hit.play().catch(function () {});
+    bgm.currentTime = 0;
+    bgm.volume = 1; // 첫 소리가 묻히지 않게 서서히 키우지 않는다
+    bgm.play().catch(function () {});
   }
-  hits.forEach(function (h, i) {
-    document.getElementById('hit' + (i + 1)).addEventListener('click', function () { hit = h; restart(); });
-  });
+  document.getElementById('bgm').addEventListener('click', function () { if (bgm.paused) restart(); else bgm.pause(); });
   var screen = document.getElementById('screen');
 
   // 입장하기: 누르면 메인화면으로.
@@ -98,6 +96,7 @@ p{margin:0;line-height:1.6}
     function step(now) {
       var k = Math.min(1, (now - t0) / 800);
       fade.style.opacity = String(start + (target - start) * k);
+      if (target) bgm.volume = 1 - k; // 화면이 어두워질 때 함께 작아진다
       if (k < 1) { anim = requestAnimationFrame(step); return; }
       anim = null;
       fade.style.pointerEvents = target > 0 ? 'auto' : 'none';

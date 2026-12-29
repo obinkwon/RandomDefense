@@ -63,11 +63,18 @@ public static class TitleSetup
         // 처음엔 검은 화면에서 밝아진다 (TitleScreen)
         CanvasGroup fade = AddFade(root);
 
+        // 배경음은 TitleScreen이 타이틀이 보일 때 튼다 (스토리 중에는 안 나옴)
+        AudioSource bgm = root.gameObject.AddComponent<AudioSource>();
+        bgm.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_title.ogg");
+        bgm.loop = true;
+        bgm.playOnAwake = false;
+
         TitleScreen screen = root.gameObject.AddComponent<TitleScreen>();
         SerializedObject so = new SerializedObject(screen);
         so.FindProperty("startButton").objectReferenceValue = enter;
         so.FindProperty("startBlink").objectReferenceValue = enter.gameObject.AddComponent<CanvasGroup>();
         so.FindProperty("fade").objectReferenceValue = fade;
+        so.FindProperty("bgm").objectReferenceValue = bgm;
         so.FindProperty("storyPanel").objectReferenceValue = story.panel;
         so.FindProperty("storyCut").objectReferenceValue = story.cut;
         so.FindProperty("storyImage").objectReferenceValue = story.image;

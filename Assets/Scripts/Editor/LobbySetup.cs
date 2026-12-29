@@ -122,7 +122,12 @@ public static class LobbySetup
         so.ApplyModifiedPropertiesWithoutUndo();
 
         SerializedObject bgm = new SerializedObject(area.gameObject.AddComponent<BgmPlayer>());
-        bgm.FindProperty("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_single.ogg");
+        SerializedProperty songs = bgm.FindProperty("songs");
+        songs.arraySize = LobbyScreen.ModeNames.Length; // 무한 방어와 오늘의 차원문은 아직 곡이 없다
+        songs.GetArrayElementAtIndex(LobbyScreen.Single).FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_single.ogg");
+        SerializedProperty multi = songs.GetArrayElementAtIndex(LobbyScreen.Multi);
+        multi.FindPropertyRelative("intro").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_multi_intro.ogg");
+        multi.FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_multi.ogg");
         bgm.ApplyModifiedPropertiesWithoutUndo();
         return motion;
     }

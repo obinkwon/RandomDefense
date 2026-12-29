@@ -12376,7 +12376,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 579eb68f85de48cead4dabdd75c0da4a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BgmPlayer
-  clip: {fileID: 8300000, guid: 505ee7c9378d403cbd4721d53b7e7753, type: 3}
+  songs:
+  - intro: {fileID: 0}
+    loop: {fileID: 8300000, guid: 505ee7c9378d403cbd4721d53b7e7753, type: 3}
+  - intro: {fileID: 8300000, guid: fcb9a7107b544b389706d1ab211d79dd, type: 3}
+    loop: {fileID: 8300000, guid: f7d9a75f81e841719b4408d0c982a9a6, type: 3}
+  - intro: {fileID: 0}
+    loop: {fileID: 0}
+  - intro: {fileID: 0}
+    loop: {fileID: 0}
 --- !u!1 &1087755857
 GameObject:
   m_ObjectHideFlags: 0

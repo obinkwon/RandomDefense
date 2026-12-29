@@ -26,6 +26,7 @@ function loopPlayer(first) {
   function level() { gain.gain.value = muted ? 0 : volume; }
   function set(value) { paused = value; events.dispatchEvent(new Event(value ? 'pause' : 'play')); }
   var player = {
+    loopStart: 0, // 되돌아갈 자리(초). 앞부분을 한 번만 틀 곡은 src보다 먼저 정한다
     get src() { return url; },
     set src(next) {
       url = next;
@@ -36,6 +37,8 @@ function loopPlayer(first) {
         node = ctx.createBufferSource();
         node.buffer = sound;
         node.loop = true;
+        node.loopStart = player.loopStart;
+        node.loopEnd = sound.duration; // 0으로 두면 loopStart가 무시된다
         node.connect(gain);
         node.start();
       });

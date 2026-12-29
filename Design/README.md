@@ -12,6 +12,7 @@
 | [PUBLISHING_GUIDE.md](PUBLISHING_GUIDE.md) | Unity 작업자 | 폴더·이름, 임포트 설정, 9-slice, 프리팹, 세로형 HUD, 폰트 |
 | [REFERENCE_INDEX.md](REFERENCE_INDEX.md) | 둘 다 | 기준 이미지, 미리보기 페이지, 파일 위치, 맵 글자 |
 | [BGM_GUIDE.md](BGM_GUIDE.md) | 둘 다 | 배경음 분위기, 파일 규칙, PixelLab으로 만드는 순서, 게임에 넣기 |
+| [SFX_GUIDE.md](SFX_GUIDE.md) | 둘 다 | 효과음 규칙: 소리 목록, 파일 규칙, 겹침 제한, 만드는 순서 |
 | [LOBBY_BACKGROUND.md](LOBBY_BACKGROUND.md) | 디자인 | 메인화면 배경 후보와 조건 |
 | [Preview/](Preview/README.md) | 둘 다 | 시안·움직이는 미리보기 (로컬 서버로 연다) |
 
