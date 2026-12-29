@@ -88,6 +88,7 @@ public class MultiLobby : MonoBehaviour
 
         codeButton.onClick.AddListener(OpenCode);
         codeInput.onValidateInput = (text, index, letter) => CodeLetter(letter);
+        codeInput.textComponent.fontStyle |= FontStyles.UpperCase;
         codeInput.onSubmit.AddListener(_ => EnterCode());
         codeEnter.onClick.AddListener(EnterCode);
         waitCancel.onClick.AddListener(CancelWait);
@@ -154,11 +155,10 @@ public class MultiLobby : MonoBehaviour
         codeWindow.root.SetActive(true);
     }
 
-    // 소문자는 대문자로 바꾸고, 영문·숫자가 아니면 받지 않는다.
+    // 영문·숫자가 아니면 받지 않는다. 여기서 대문자로 바꾸면 휴대폰 키보드에 글자를 되써서 입력이 꼬이므로, 대문자는 보이기만 하고 보낼 때 바꾼다.
     private static char CodeLetter(char letter)
     {
-        letter = char.ToUpperInvariant(letter);
-        return letter >= 'A' && letter <= 'Z' || letter >= '0' && letter <= '9' ? letter : '\0';
+        return letter >= 'A' && letter <= 'Z' || letter >= 'a' && letter <= 'z' || letter >= '0' && letter <= '9' ? letter : '\0';
     }
 
     private void EnterCode()
@@ -173,7 +173,7 @@ public class MultiLobby : MonoBehaviour
         }
 
         ShowWait("방에 들어가는 중");
-        client.Join(codeInput.text, PlayerProfile.Nickname, MyTitle);
+        client.Join(codeInput.text.ToUpperInvariant(), PlayerProfile.Nickname, MyTitle);
     }
 
     private void ShowWait(string text)
