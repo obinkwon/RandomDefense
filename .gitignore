@@ -122,3 +122,5 @@ fastlane/report.xml
 *.keystore
 *.jks
 local.properties
+# 빌드할 때 local.properties의 서버 주소로 만들어지는 파일
+/[Aa]ssets/Resources/ServerUrl.txt*
