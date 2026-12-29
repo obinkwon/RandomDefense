@@ -215,17 +215,17 @@ body{margin:0}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="itr-tint" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 .82 0 0 0  0 0 .8 0 0  0 0 0 1 0"/></filter></svg>
-<div style="padding:16px 48px 0;display:flex;gap:8px"><button type="button" id="bgm">배경음 켜기</button><button type="button" id="song">전투 곡 1 (누르면 바꾸기)</button></div>
+<div style="padding:16px 48px 0;display:flex;gap:8px"><button type="button" id="bgm">배경음 켜기</button><button type="button" id="song">전투 곡 1-1 (누르면 바꾸기)</button></div>
 <div class="board" id="root"></div>
 <script src="bgm.js?v=2"></script>
 <script>
 // 게임 플레이 배경음 시안 비교. 곡을 고르면 song 버튼은 지운다. 설정 창 음량과는 이어져 있지 않다.
 (function () {
-  var n = 1, bgm = previewBgm('assets/bgm/bgm_game_1.mp3?v=1', document.getElementById('bgm'));
+  var n = 1, bgm = previewBgm('assets/bgm/bgm_game_1_1.ogg?v=1', document.getElementById('bgm'));
   document.getElementById('song').addEventListener('click', function () {
     n = 3 - n;
-    this.textContent = '전투 곡 ' + n + ' (누르면 바꾸기)';
-    bgm.src = 'assets/bgm/bgm_game_' + n + '.mp3?v=1';
+    this.textContent = '전투 곡 1-' + n + ' (누르면 바꾸기)';
+    bgm.src = 'assets/bgm/bgm_game_1_' + n + '.ogg?v=1';
     bgm.play();
   });
 })();

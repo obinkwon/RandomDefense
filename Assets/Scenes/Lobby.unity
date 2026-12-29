@@ -12384,7 +12384,7 @@ MonoBehaviour:
   - intro: {fileID: 0}
     loop: {fileID: 0}
   - intro: {fileID: 0}
-    loop: {fileID: 0}
+    loop: {fileID: 8300000, guid: 68a72b83d07f4961a5e9a24c42db5122, type: 3}
 --- !u!1 &1087755857
 GameObject:
   m_ObjectHideFlags: 0

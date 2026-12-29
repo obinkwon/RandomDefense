@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>효과음 듣기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1f2328;font-family:'Noto Sans KR',sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1{margin:4px 0 8px;font-size:28px}
+h2{margin:0;font-size:16px}
+p{margin:0;line-height:1.6}
+.muted{color:#4b5563;font-size:14px}
+.box{padding:16px;background:#fff;border:1px solid #d8dbe0;border-radius:12px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.controls label{display:flex;align-items:center;gap:6px}
+#list{display:flex;flex-direction:column;gap:12px}
+.take{display:flex;gap:12px;align-items:center;margin-top:10px}
+button{font:inherit;min-width:88px;min-height:44px;border:1px solid #d8dbe0;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
+button:hover{background:#eef0f3}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 효과음 1차 시안</p>
+<h1>효과음 듣기</h1>
+<p class="muted">번호를 누르면 소리가 나요. 배경음을 켜고 연속으로도 들어 보세요. 규칙은 Design/SFX_GUIDE.md에 있어요.</p>
+</header>
+<div class="box controls">
+<label><input id="bgm" type="checkbox"> 배경음 같이 듣기 (메인화면 싱글)</label>
+<label><input id="many" type="checkbox"> 연속 8번 (0.25초마다)</label>
+</div>
+<div id="list"></div>
+<audio id="song" src="assets/bgm/bgm_lobby_single.ogg" loop></audio>
+</main>
+<script>
+// [파일, 이름, {번호: 설명}]. 고르고 나면 고른 파일 하나만 남긴다.
+const sounds = [
+  ['attack_swing', '휘두르기 (검사·광부·사업가·경호원·곤충학자·도박사)', {1: '0.20초, 휙 하고 낮은 툭'}],
+  ['attack_thrust', '찌르기 (농부·킬러)', {1: '0.25초, 낮고 짧게 콕', 2: '0.23초, 조금 더 밝고 고른 슉 (추천)'}],
+  ['attack_arrow', '화살 (궁수)', {1: '0.40초, 끝까지 소리가 이어짐', 2: '0.18초, 짧고 깔끔 (추천)'}],
+  ['attack_gun', '총 (저격수)', {1: '0.19초, 둥근 탕 (추천)', 2: '0.18초, 높은 소리가 많아 날카로움'}],
+  ['attack_seed', '씨앗 (종자 연구원)', {1: '0.11초, 짧고 둥근 퐁 (추천)', 2: '0.29초, 바람 소리 위주로 높음'}],
+  ['attack_throw', '던지기 (양봉가·요리사·폭파 전문가·지질학자·보석상·마술사·과학자)', {2: '0.35초, 휙 하고 서서히 작아짐'}],
+  ['enemy_die', '적 처치', {1: '0.43초, 퍽 뒤에 높은 반짝 (추천)', 2: '0.43초, 한 음이 고르게 이어짐'}],
+  ['summon', '소환', {1: '0.77초, 낮은 우웅이 점점 커짐. 폰에서는 작게 들릴 수 있음', 2: '0.76초, 바람과 유리 반짝, 더 밝음 (추천)'}],
+  ['combine', '조합', {1: '1.02초, 낮고 따뜻한 종, 레 화음 (추천)', 2: '0.95초, 높고 밝은 유리, 레가 아닌 미 쪽'}],
+  ['button', '버튼', {1: '0.08초, 톡 한 번 (추천)', 2: '0.27초, 톡톡 두 번'}],
+];
+const many = document.getElementById('many');
+const song = document.getElementById('song');
+document.getElementById('bgm').onchange = (e) => e.target.checked ? song.play() : song.pause();
+
+function play(file) {
+  for (let i = 0; i < (many.checked ? 8 : 1); i++)
+    setTimeout(() => new Audio(file).play(), i * 250);
+}
+
+for (const [id, name, takes] of sounds) {
+  const box = document.createElement('div');
+  box.className = 'box';
+  const title = document.createElement('h2');
+  title.textContent = name;
+  box.append(title);
+  for (const [number, note] of Object.entries(takes)) {
+    const row = document.createElement('div');
+    row.className = 'take';
+    const button = document.createElement('button');
+    button.textContent = `▶ ${number}번`;
+    button.setAttribute('aria-label', `${name} ${number}번 듣기`);
+    button.onclick = () => play(`assets/sfx/sfx_${id}_${number}.wav`);
+    const text = document.createElement('span');
+    text.textContent = note;
+    row.append(button, text);
+    box.append(row);
+  }
+  document.getElementById('list').append(box);
+}
+</script>
+</body>
+</html>
