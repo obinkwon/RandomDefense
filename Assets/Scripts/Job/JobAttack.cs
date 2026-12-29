@@ -593,6 +593,9 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || (!sameSwing && !targeting.InRange(target)))
             return;
 
+        // 투사체(1장)면 원거리, 나머지는 근거리 소리
+        Sfx.Play(job.shotFrames != null && job.shotFrames.Length == 1 ? Sfx.AttackRanged : Sfx.AttackMelee, true);
+
         if (job.shotFrames == null || job.shotFrames.Length == 0)
         {
             Hit(job, target);

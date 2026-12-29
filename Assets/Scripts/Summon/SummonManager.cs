@@ -447,6 +447,7 @@ public class SummonManager : MonoBehaviour
     private IEnumerator SummonAt(JobData job, int slot)
     {
         summoning.Add(slot);
+        Sfx.Play(Sfx.Summon);
         if (EffectToggle.On)
             EffectLibrary.Play(EffectLibrary.Instance.summonPortal, slots[slot].position + new Vector3(0f, 0.36f, 0f), -5, 1f / 0.15f);
 
@@ -684,6 +685,7 @@ public class SummonManager : MonoBehaviour
         CombinationTable.MarkFound(recipe.result);
         bool hidden = recipe.result.grade == JobGrade.Hidden;
         EffectLibrary lib = EffectLibrary.Instance;
+        Sfx.Play(Sfx.Combine);
         if (EffectToggle.On)
             EffectLibrary.Play(hidden ? lib.combineHidden : lib.combineResonance, slots[target].position + new Vector3(0f, 0.36f, 0f));
         if (hidden)

@@ -16,7 +16,7 @@ Assets/
     Title/                 타이틀 배경, 로고
   Prefabs/UI/              UI 프리팹 (UiPrefabBuilder가 생성)
   Fonts/                   NotoSansKR + TMP SDF 에셋
-  Resources/               EffectLibrary.asset
+  Resources/               EffectLibrary.asset, Sfx/ 효과음 (SFX_GUIDE)
   Data/Maps/               DefaultMap.asset
   Scripts/Editor/          HudSetup, MapSetup, TitleSetup, LobbySetup, UiPrefabBuilder, AppIconSetup
 ```

@@ -992,6 +992,7 @@ public class Enemy : MonoBehaviour
         JobAttack.OnEnemyKilled(transform.position); // 감정 (보석상)
         RunRecord.OnKill();
 
+        Sfx.Play(Sfx.EnemyDie, true);
         PlayDeath();
         Remove();
     }
