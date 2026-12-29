@@ -37,6 +37,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e11f3bef638b4cd1a96462e7585d39d1, type: 3}
   - {fileID: 21300000, guid: 2fdad184a03140808214177b7cec5ac3, type: 3}
   - {fileID: 21300000, guid: 0a6b79a757db40159bd37b2cf41f72a0, type: 3}
+  shotFrames:
+  - {fileID: 21300000, guid: b2c11590c1684d00bc2acebcf3416dac, type: 3}
+  shotOrigin: {x: 52, y: 34.5}
+  shotTip: 0
+  shotTurns: 1
   skillName: ""
   skillDescription: ""
   trigger: 0

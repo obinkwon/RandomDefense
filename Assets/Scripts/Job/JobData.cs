@@ -74,6 +74,16 @@ public class JobData : ScriptableObject
     [Tooltip("공격 1~6. 4가 타격 장면. 필드에서는 이 6장만 보이고, 공격하지 않을 때는 6으로 서 있는다")]
     public Sprite[] attackFrames;
 
+    [Header("Attack Shot (px는 109px = 1칸)")]
+    [Tooltip("타격 장면에서 적에게 날아가는 그림. 1장이면 투사체(원거리), 여러 장이면 궤적(근거리, 날아가며 차례로 얇아짐). 비우면 바로 맞는다")]
+    public Sprite[] shotFrames;
+    [Tooltip("투사체가 떠나는 자리: 발밑에서 앞으로 x, 위로 y px (오른쪽을 볼 때)")]
+    public Vector2 shotOrigin;
+    [Tooltip("궤적: 그림 가운데에서 앞쪽 끝까지 px. 앞쪽 끝이 적 몸에 닿으면 멈춘다")]
+    public float shotTip;
+    [Tooltip("날아가는 쪽으로 그림을 돌린다 (화살·빛줄기·씨앗·궤적). 끄면 좌우만 뒤집는다")]
+    public bool shotTurns;
+
     [Header("Special Attack")]
     public string skillName;
     [Tooltip("밸런스 시트 '직업 스탯'의 '특수공격 설명' 열 문구를 그대로 넣는다. 게임에 이 글이 그대로 보인다")]

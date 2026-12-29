@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '플라스크를 어깨 높이로 올림' },
     { name: '공격 준비', hold: 4, text: '몸을 젖히며 플라스크를 머리 옆까지 올림' },
     { name: '공격 시작', hold: 3, text: '보폭을 벌리며 플라스크를 앞으로 넘김' },
-    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 던짐, 플라스크가 손을 떠남 (타격 장면)', hit: true },
+    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 던짐, 플라스크는 투사체로 따로 (타격 장면)', hit: true },
     { name: '공격 후 회수', hold: 4, text: '빈손을 배 앞으로 내림' },
     { name: '복귀', hold: 4, text: '허리 옆에서 새 플라스크를 꺼내 듦, 대기 직전' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_scientist_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png'; }
+  function src(i, left) { return 'assets/units/unit_scientist_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

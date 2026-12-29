@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기본공격 궤적·투사체 모션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#1f2328;font-family:'Noto Sans KR',sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:20px}
+h1{margin:4px 0 8px;font-size:28px}
+p{margin:0;line-height:1.6}
+.muted{color:#4b5563;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:16px;background:#fff;border:1px solid #d8dbe0;border-radius:12px;font-size:14px}
+.controls label{display:flex;align-items:center;gap:6px}
+.wrap{overflow-x:auto}
+.stage{position:relative;width:640px;height:640px;margin:0 auto;border-radius:12px;overflow:hidden;background:#fff url(assets/maps/map_grass_1.png) center/218px 218px;image-rendering:pixelated}
+.stage img{position:absolute;image-rendering:pixelated}
+.stage .fx{width:128px;height:128px;visibility:hidden;z-index:3}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted">랜덤직업디펜스 · 기본공격 이펙트</p>
+<h1>기본공격 궤적·투사체 모션</h1>
+<p class="muted">근거리 직업 8명은 휘두르기·찌르기 궤적을 같이 쓰고, 원거리 직업 10명은 저마다 투사체를 날려요. 공격 4번째 장에서 떠나 적 몸에 닿으면 사라지고, 닿는 순간 적이 번쩍여요. 게임 크기의 2배로 보여 줘요.</p>
+</header>
+<div class="controls">
+<label>직업 <select id="job"></select></label>
+<label>적 방향 <select id="dir"><option value="0">오른쪽</option><option value="180">왼쪽</option><option value="-90">위</option><option value="90">아래</option></select></label>
+<label>날아가는 시간 <input id="fly" type="range" min="0.04" max="0.24" step="0.01" value="0.08"> <span id="flyText">0.08</span>초</label>
+<label><input id="slow" type="checkbox"> 느리게 보기 (0.2배)</label>
+</div>
+<div class="wrap"><div class="stage" id="stage"></div></div>
+<p class="muted" id="info"></p>
+</main>
+<script>
+(function () {
+  // kind: 궤적 그림, speed: 공격속도(회/초, 밸런스 시트)
+  var JOBS = [
+    ['swordsman', '검사', 'swing', 1], ['miner', '광부', 'swing', 0.9], ['businessman', '사업가', 'swing', 0.9],
+    ['bodyguard', '경호원', 'swing', 0.9], ['entomologist', '곤충학자', 'swing', 0.8], ['gambler', '도박사', 'swing', 1],
+    ['farmer', '농부', 'thrust', 1], ['killer', '킬러', 'thrust', 0.6],
+    // 투사체: 뒤의 두 값은 손을 떠나는 자리(256 그림 좌표), 마지막은 날아가는 쪽으로 돌릴지
+    ['archer', '궁수', 'shot', 1, 232, 160, true], ['sniper', '저격수', 'shot', 0.5, 236, 149, true],
+    ['demolition_expert', '폭파 전문가', 'shot', 0.5, 224, 122, false], ['scientist', '과학자', 'shot', 0.9, 228, 149, false],
+    ['jeweler', '보석상', 'shot', 0.8, 235, 168, false], ['chef', '요리사', 'shot', 0.8, 244, 128, false],
+    ['beekeeper', '양봉가', 'shot', 0.8, 226, 148, false], ['geologist', '지질학자', 'shot', 0.6, 212, 200, false],
+    ['seed_researcher', '종자 연구원', 'shot', 0.7, 239, 159, true], ['magician', '마술사', 'shot', 1, 224, 168, false]
+  ];
+  var KIND = { swing: '휘두르기', thrust: '찌르기', shot: '투사체' };
+  var FRAMES = [3 / 60, 4 / 60, 3 / 60, 2 / 60, 4 / 60, 4 / 60]; // JobAttack.AttackFrameTimes와 같은 값
+  var LAUNCH = 10 / 60; // 4번째 장이 시작되는 때
+  var CELL = 218, X = 320, FEET = 390, BODY = 76; // 화면 px (게임 px의 2배): 한 칸, 직업 자리, 발밑에서 몸 가운데까지
+  var START = 88;                    // 몸 가운데에서 궤적이 나오는 곳까지
+  var LEAD = { swing: 26, thrust: 48 }; // 그림 가운데에서 앞쪽 끝까지
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+
+  function img(cls, size) {
+    var el = document.createElement('img');
+    el.className = cls; el.alt = '';
+    if (size) { el.style.width = el.style.height = size + 'px'; }
+    stage.appendChild(el);
+    return el;
+  }
+  function stand(el, x, feet) { el.style.left = (x - 128) + 'px'; el.style.top = (feet - 229) + 'px'; }
+
+  var enemy = img('', 256), unit = img('', 256);
+  enemy.src = 'assets/units/enemy_goblin_idle.png';
+  function shotSize(id) { return id === 'demolition_expert' ? 96 : 64; } // 48×48, 32×32의 2배
+  var units = {}, trails = {}, shots = {};
+  ['swing', 'thrust'].forEach(function (k) {
+    trails[k] = [1, 2, 3].map(function (n) { var el = img('fx'); el.src = 'assets/effects/fx_melee_' + k + '_' + n + '.png?v=1'; return el; });
+  });
+  JOBS.forEach(function (j) {
+    $('job').add(new Option(j[1] + ' · ' + KIND[j[2]], j[0]));
+    if (j[2] === 'shot') {
+      var s = img('fx'); s.src = 'assets/effects/fx_' + j[0] + '_shot.png?v=1';
+      s.style.width = s.style.height = shotSize(j[0]) + 'px';
+      shots[j[0]] = s;
+    }
+    units[j[0]] = [1, 2, 3, 4, 5, 6].map(function (n) { var i = new Image(); i.src = 'assets/units/unit_' + j[0] + '_6f_' + n + '.png?v=2'; return i.src; });
+  });
+
+  var job, angle, dx, dy, ux, uy, dist, t = 0; // ux·uy: 직업 발 자리, dist: 적까지 거리
+  function setup() {
+    job = JOBS.filter(function (j) { return j[0] === $('job').value; })[0];
+    angle = Number($('dir').value);
+    dx = Math.round(Math.cos(angle * Math.PI / 180)); dy = Math.round(Math.sin(angle * Math.PI / 180));
+    var shot = job[2] === 'shot';
+    dist = shot ? CELL * 2 : CELL; // 투사체는 두 칸 떨어진 적에게
+    ux = shot ? X - dx * CELL : X; uy = shot ? FEET + (dy ? 30 : 0) - dy * CELL : FEET;
+    stand(unit, ux, uy); stand(enemy, ux + dx * dist, uy + dy * dist);
+    unit.style.transform = dx > 0 ? '' : 'scaleX(-1)'; // 게임처럼 적이 오른쪽에 있을 때만 오른쪽을 봄
+    unit.style.zIndex = dy < 0 ? 2 : 1; enemy.style.zIndex = dy < 0 ? 1 : 2;
+    $('info').textContent = job[1] + ': 공격속도 ' + job[3] + '회/초, 그림 ' + (shot ? 'fx_' + job[0] + '_shot.png (' + shotSize(job[0]) / 2 + '×' + shotSize(job[0]) / 2 + '), 적까지 두 칸' : 'fx_melee_' + job[2] + '_1~3.png (64×64)');
+    t = 0;
+  }
+  function setFly(v) { $('fly').value = v; $('flyText').textContent = v.toFixed(2); }
+  $('job').addEventListener('change', function () { setup(); setFly(job[2] === 'shot' ? 0.12 : 0.08); });
+  $('dir').addEventListener('change', setup);
+  $('fly').addEventListener('input', function () { $('flyText').textContent = Number(this.value).toFixed(2); });
+
+  var last = performance.now();
+  function tick(now) {
+    t = (t + Math.min(0.1, (now - last) / 1000) * ($('slow').checked ? 0.2 : 1)) % (1 / job[3]);
+    last = now;
+    var acc = 0, f = 5;
+    for (var i = 0; i < 6; i++) { acc += FRAMES[i]; if (t < acc) { f = i; break; } }
+    if (unit.getAttribute('data-f') !== job[0] + f) { unit.src = units[job[0]][f]; unit.setAttribute('data-f', job[0] + f); }
+
+    var fly = Number($('fly').value), p = (t - LAUNCH) / fly, on = p >= 0 && p < 1;
+    Object.keys(trails).forEach(function (k) {
+      trails[k].forEach(function (el, n) {
+        var show = on && k === job[2] && n === Math.floor(p * 3);
+        el.style.visibility = show ? 'visible' : 'hidden';
+        if (!show) return;
+        var d = START + (CELL - LEAD[k] - START) * p;
+        el.style.left = Math.round(X + dx * d - 64) + 'px';
+        el.style.top = Math.round(FEET - BODY + dy * d - 64) + 'px';
+        el.style.transform = 'rotate(' + angle + 'deg)';
+      });
+    });
+    Object.keys(shots).forEach(function (id) {
+      var el = shots[id], show = on && id === job[0];
+      el.style.visibility = show ? 'visible' : 'hidden';
+      if (!show) return;
+      var face = dx > 0 ? 1 : -1, half = shotSize(id) / 2;
+      var sx = ux + face * (job[4] - 128), sy = uy + job[5] - 229, ex = ux + dx * dist, ey = uy + dy * dist - BODY;
+      el.style.left = Math.round(sx + (ex - sx) * p - half) + 'px';
+      el.style.top = Math.round(sy + (ey - sy) * p - half) + 'px';
+      el.style.transform = job[6] ? 'rotate(' + Math.atan2(ey - sy, ex - sx) + 'rad)' : 'scaleX(' + face + ')';
+    });
+    var hit = t >= LAUNCH + fly && t < LAUNCH + fly + 0.06;
+    enemy.style.filter = hit ? 'sepia(1) saturate(6) hue-rotate(-45deg)' : '';
+    requestAnimationFrame(tick);
+  }
+  setup();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

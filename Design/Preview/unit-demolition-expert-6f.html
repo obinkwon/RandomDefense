@@ -63,7 +63,7 @@ img{image-rendering:pixelated;display:block}
 </div>
 
 <section class="play">
-<div class="stage"><img id="view" src="assets/units/unit_demolition_expert_6f_idle.png?v=2" alt="폭파 전문가 공격 모션 재생"></div>
+<div class="stage"><img id="view" src="assets/units/unit_demolition_expert_6f_idle.png?v=3" alt="폭파 전문가 공격 모션 재생"></div>
 <div class="side">
 <p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
@@ -73,7 +73,7 @@ img{image-rendering:pixelated;display:block}
 
 <section>
 <h2>대기 (공격에 들지 않는 따로 1장)</h2>
-<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_demolition_expert_6f_idle.png?v=2" alt="폭파 전문가 대기"></div><h3>대기</h3><p>두 손으로 불 없는 다이너마이트 묶음을 배 앞에 들고 있음 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_demolition_expert_6f_idle.png?v=3" alt="폭파 전문가 대기"></div><h3>대기</h3><p>두 손으로 불 없는 다이너마이트 묶음을 배 앞에 들고 있음 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
 </section>
 
 <section>
@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '앞손으로 묶음을 감싸 쥐고, 뒷손을 심지에 대어 불을 붙임' },
     { name: '공격 준비', hold: 4, text: '몸을 숙이며 묶음을 허리 뒤쪽으로 당김' },
     { name: '공격 시작', hold: 3, text: '앞으로 나가며 묶음을 낮은 곳에서 앞으로 휘두름, 뒷팔은 뒤로 빠짐' },
-    { name: '공격 최대 동작', hold: 2, text: '손을 펴서 놓음, 불 붙은 묶음이 앞쪽 위로 날아감 (타격 장면, 폭발은 이펙트로 따로)', hit: true },
+    { name: '공격 최대 동작', hold: 2, text: '손을 펴서 놓음, 묶음은 투사체로, 폭발은 이펙트로 따로 (타격 장면)', hit: true },
     { name: '공격 후 회수', hold: 4, text: '빈 앞팔을 몸 옆으로 내리고, 뒷손은 허리 뒤에서 새 묶음을 꺼냄' },
     { name: '복귀', hold: 4, text: '불 없는 새 묶음을 배 앞으로 가져와 앞손으로 받아 쥠' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_demolition_expert_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
+  function src(i, left) { return 'assets/units/unit_demolition_expert_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=3'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

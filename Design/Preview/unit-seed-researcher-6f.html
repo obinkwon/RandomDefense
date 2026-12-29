@@ -63,7 +63,7 @@ img{image-rendering:pixelated;display:block}
 </div>
 
 <section class="play">
-<div class="stage"><img id="view" src="assets/units/unit_seed_researcher_6f_idle.png?v=2" alt="종자 연구원 공격 모션 재생"></div>
+<div class="stage"><img id="view" src="assets/units/unit_seed_researcher_6f_idle.png?v=3" alt="종자 연구원 공격 모션 재생"></div>
 <div class="side">
 <p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
@@ -73,7 +73,7 @@ img{image-rendering:pixelated;display:block}
 
 <section>
 <h2>대기 (공격에 들지 않는 따로 1장)</h2>
-<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_seed_researcher_6f_idle.png?v=2" alt="종자 연구원 대기"></div><h3>대기</h3><p>종자 발사기를 아래 45°로 내리고 뒷손은 파우치 옆에 둠 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_seed_researcher_6f_idle.png?v=3" alt="종자 연구원 대기"></div><h3>대기</h3><p>종자 발사기를 아래 45°로 내리고 뒷손은 파우치 옆에 둠 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
 </section>
 
 <section>
@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '몸을 조금 낮추고 뒷손을 파우치에서 떼며 발사기를 허리 앞에서 아래 20°로 듦' },
     { name: '공격 준비', hold: 4, text: '몸을 더 낮추고 뒤로 기울이며 발사기를 가슴 앞으로 당겨 수평으로 겨눔, 뒷손은 옆에 둠' },
     { name: '공격 시작', hold: 3, text: '앞발을 내딛기 시작하며 팔을 반쯤 내밂, 뒷손은 뒤로 빠짐' },
-    { name: '공격 최대 동작', hold: 2, text: '앞발을 디디고 팔을 뻗어 발사, 총구 앞에 씨앗 3알 (타격 장면)', hit: true },
-    { name: '공격 후 회수', hold: 4, text: '반동으로 총구가 위로 20° 들리고 몸이 뒤로 밀림, 앞발을 거두고 씨앗은 더 멀리 날아감' },
+    { name: '공격 최대 동작', hold: 2, text: '앞발을 디디고 팔을 뻗어 발사, 씨앗은 투사체로 따로 (타격 장면)', hit: true },
+    { name: '공격 후 회수', hold: 4, text: '반동으로 총구가 위로 20° 들리고 몸이 뒤로 밀림, 앞발을 거둠' },
     { name: '복귀', hold: 4, text: '똑바로 서서 발사기를 허리 앞 아래 35°로 내림, 뒷손은 파우치 옆으로 돌아옴' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_seed_researcher_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
+  function src(i, left) { return 'assets/units/unit_seed_researcher_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=3'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

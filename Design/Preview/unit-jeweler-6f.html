@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '조끼 안에 손을 넣어 보석을 꺼내려 함' },
     { name: '공격 준비', hold: 4, text: '몸을 살짝 젖히며 가슴 앞 손바닥에 보석 한 줌을 올림' },
     { name: '공격 시작', hold: 3, text: '보폭을 벌리며 손을 펼쳐 앞으로 내밈, 보석은 손 안에 뭉쳐 있음' },
-    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 팔을 뻗고, 보석 4개가 손에서 멀리 흩어져 날아감 (타격 장면)', hit: true },
+    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 팔을 뻗고, 보석 4개는 투사체로 따로 (타격 장면)', hit: true },
     { name: '공격 후 회수', hold: 4, text: '빈손이 힘을 빼며 아래로 내려옴' },
     { name: '복귀', hold: 4, text: '뒷손으로 새 붉은 보석을 가슴 앞까지 올림, 대기 직전' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_jeweler_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png'; }
+  function src(i, left) { return 'assets/units/unit_jeweler_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

@@ -63,7 +63,7 @@ img{image-rendering:pixelated;display:block}
 </div>
 
 <section class="play">
-<div class="stage"><img id="view" src="assets/units/unit_beekeeper_6f_idle.png?v=4" alt="양봉가 공격 모션 재생"></div>
+<div class="stage"><img id="view" src="assets/units/unit_beekeeper_6f_idle.png?v=5" alt="양봉가 공격 모션 재생"></div>
 <div class="side">
 <p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
@@ -73,7 +73,7 @@ img{image-rendering:pixelated;display:block}
 
 <section>
 <h2>대기 (공격에 들지 않는 따로 1장)</h2>
-<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_beekeeper_6f_idle.png?v=4" alt="양봉가 대기"></div><h3>대기</h3><p>두 손으로 벌통을 가슴에 안고 벌 3마리가 주변에 있음 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_beekeeper_6f_idle.png?v=5" alt="양봉가 대기"></div><h3>대기</h3><p>두 손으로 벌통을 가슴에 안고 벌 3마리가 주변에 있음 (원래 그림 그대로, 바깥 테두리만 4px로 맞춤)</p></div></div>
 </section>
 
 <section>
@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '앞손으로 벌통 아래 모서리를 받치고 뒷손을 뚜껑에 얹음, 뚜껑은 닫힘' },
     { name: '공격 준비', hold: 4, text: '몸을 4px 숙여 벌통을 배 쪽으로 당기고 뚜껑을 살짝 열음, 벌 1마리가 나옴' },
     { name: '공격 시작', hold: 3, text: '뚜껑을 활짝 열어 뒤로 젖히고 벌통을 앞으로 옮기기 시작함, 벌 2마리' },
-    { name: '공격 최대 동작', hold: 2, text: '앞팔을 뻗어 벌통을 손 위에 얹고 열린 윗면을 적 쪽으로 기울임, 벌 4마리가 앞으로 흩어져 나감 (타격 장면)', hit: true },
-    { name: '공격 후 회수', hold: 4, text: '벌통을 가슴 쪽으로 되돌리며 세우고 뚜껑을 벌통 위로 가져옴, 벌 1마리가 멀어짐' },
+    { name: '공격 최대 동작', hold: 2, text: '앞팔을 뻗어 벌통을 손 위에 얹고 열린 윗면을 적 쪽으로 기울임, 벌은 투사체로 따로 (타격 장면)', hit: true },
+    { name: '공격 후 회수', hold: 4, text: '벌통을 가슴 쪽으로 되돌리며 세우고 뚜껑을 벌통 위로 가져옴' },
     { name: '복귀', hold: 4, text: '벌통을 가슴 앞에 똑바로 세우고 뚜껑을 거의 닫음' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_beekeeper_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=4'; }
+  function src(i, left) { return 'assets/units/unit_beekeeper_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=5'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '뒷손을 어깨 뒤로 올려 화살통의 화살을 잡고 활을 들기 시작' },
     { name: '공격 준비', hold: 4, text: '앞으로 살짝 숙이며 화살을 시위에 걺' },
     { name: '공격 시작', hold: 3, text: '발을 벌려 딛고 시위를 턱 아래까지 당김' },
-    { name: '공격 최대 동작', hold: 2, text: '화살이 활을 떠나고 뒷손과 머리카락이 뒤로 날림 (타격 장면)', hit: true },
+    { name: '공격 최대 동작', hold: 2, text: '화살을 놓고(화살은 투사체로 따로) 뒷손과 머리카락이 뒤로 날림 (타격 장면)', hit: true },
     { name: '공격 후 회수', hold: 4, text: '활 윗부분이 앞으로 숙고 뒷손이 허리 옆으로 내려옴' },
     { name: '복귀', hold: 4, text: '두 발이 제자리로 오고 활을 허리 앞으로 내림' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_archer_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png'; }
+  function src(i, left) { return 'assets/units/unit_archer_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

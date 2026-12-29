@@ -301,6 +301,16 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    // 몸 가운데 (궤적·투사체가 닿는 자리). 난입 몬스터는 커진 만큼 곱한다.
+    public Vector3 BodyCenter
+    {
+        get
+        {
+            float y = enemyData != null && enemyData.idleSprite != null ? enemyData.idleSprite.bounds.center.y : 0.35f;
+            return transform.position + new Vector3(0f, y * transform.localScale.y, 0f);
+        }
+    }
+
     private void UpdateHpBar()
     {
         if (hpFill != null)

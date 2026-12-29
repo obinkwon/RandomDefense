@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '살짝 낮추며 국자를 냄비에 넣어 뜸, 뒷손은 냄비를 안음' },
     { name: '공격 준비', hold: 4, text: '몸을 젖히며 미트볼이 담긴 국자를 뺨 옆에 세워 듦' },
     { name: '공격 시작', hold: 3, text: '보폭을 벌리며 국자가 앞쪽 위로 넘어옴, 미트볼은 아직 국자 안' },
-    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 국자를 앞으로 뻗고, 미트볼이 국자에서 떨어져 날아감 (타격 장면)', hit: true },
+    { name: '공격 최대 동작', hold: 2, text: '몸을 숙이며 국자를 앞으로 뻗고, 미트볼은 투사체로 따로 (타격 장면)', hit: true },
     { name: '공격 후 회수', hold: 4, text: '빈 국자가 앞쪽 아래로 내려감' },
     { name: '복귀', hold: 4, text: '국자를 냄비 위로 가져와 다시 담그려 함, 대기 직전' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_chef_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png'; }
+  function src(i, left) { return 'assets/units/unit_chef_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {

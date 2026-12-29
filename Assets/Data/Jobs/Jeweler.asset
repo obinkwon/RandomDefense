@@ -37,6 +37,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 45fcf9c0b7af487097aede5df4f8af3a, type: 3}
   - {fileID: 21300000, guid: a10d6f651bbf49ca8a0e71398b29712d, type: 3}
   - {fileID: 21300000, guid: 9d9030afce3a43e281fbad875e31663f, type: 3}
+  shotFrames:
+  - {fileID: 21300000, guid: 594257d5a13748a4bd63447ee95e6ad2, type: 3}
+  shotOrigin: {x: 53.5, y: 30.5}
+  shotTip: 0
+  shotTurns: 0
   skillName: "\uac10\uc815"
   skillDescription: "\uc8fc\ubcc0 \uc801\uc774 \ucc98\uce58\ub418\uba74 20% \ud655\ub960\ub85c \ub9c8\ub098 \uacb0\uc815 1\uac1c \uc99d\uac00"
   skillIcon: {fileID: 21300000, guid: e45b6909ab9c402e95c82ea913335c2c, type: 3}

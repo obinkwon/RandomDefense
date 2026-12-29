@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 투사체 없이 공격 모션의 타격 장면(공격 4)에서 피해를 주는 공격 (요구사항 F-21).
+// 공격 모션의 타격 장면(공격 4)에서 궤적(근거리)이나 투사체(원거리)가 적에게 날아가고, 닿을 때 피해를 주는 공격 (요구사항 F-21).
 [RequireComponent(typeof(JobUnit), typeof(JobTargeting))]
 public class JobAttack : MonoBehaviour
 {
@@ -18,6 +18,32 @@ public class JobAttack : MonoBehaviour
     // 60프레임/초 기준 3·4·3·2·4·4프레임 (Design/PIXEL_RULES.md, 미리보기 unit-<id>-6f.html과 같은 값). 6장이 아니면 10프레임/초로 똑같이 넘긴다.
     private static readonly float[] AttackFrameTimes = { 3f / 60f, 4f / 60f, 3f / 60f, 2f / 60f, 4f / 60f, 4f / 60f };
     private static readonly float HitDelay = AttackFrameTimes[0] + AttackFrameTimes[1] + AttackFrameTimes[2];
+
+    // 날아가는 중인 궤적·투사체. 그림·떠나는 자리는 JobData.shot*, 미리보기는 attack-trail-motion.html (화면 px의 절반 = 게임 px).
+    // 노린 적을 따라간다. 도중에 그 적이 죽으면 단일 공격은 사라지고, 범위 공격은 죽은 자리까지 날아가 범위 피해를 준다.
+    private const float TrailTime = 0.08f;
+    private const float ShotTime = 0.12f;
+    private const float PixelsPerCell = 109f;
+    private const float TrailBodyRise = 38f / PixelsPerCell; // 궤적이 지나는 높이: 발밑에서 몸 가운데까지
+    private const float TrailStart = 44f / PixelsPerCell;    // 몸 가운데에서 궤적이 나오는 곳까지 (무기 끝)
+    private const int ShotOrder = 25; // 적 몸·벌떼(20) 위, 체력바(30) 아래
+
+    private class Shot
+    {
+        public JobData job;
+        public PooledEffect fx;
+        public Vector3 from;
+        public bool left;
+        public float age;
+        public Enemy target;
+        public int targetId;
+        public Vector3 aim;  // 적 몸 가운데 (죽었으면 마지막 자리)
+        public Vector3 feet; // 적 발밑 (범위 피해의 가운데)
+
+        public bool TargetAlive => target != null && target.IsAlive && target.SpawnId == targetId;
+    }
+
+    private readonly System.Collections.Generic.List<Shot> shots = new System.Collections.Generic.List<Shot>();
 
     // 특수공격 (밸런스 시트 '특수공격' 열). 직업 id로 고른다. 수치는 JobData.effectValue·effectDuration.
     public const string FarmerId = "farmer";
@@ -247,6 +273,7 @@ public class JobAttack : MonoBehaviour
     {
         All.Remove(this);
         EndSwarms();
+        EndShots();
         EndSeal();
         if (unit.JobData != null && unit.JobData.id == KillerId)
             UpdateTargetMarks(true); // 마지막 킬러가 빠져도 표식이 남지 않게
@@ -509,10 +536,11 @@ public class JobAttack : MonoBehaviour
             UpdateMeal(job);
         }
         UpdateSwarms();
+        UpdateShots();
         swarmCooldown -= Time.deltaTime;
         attackTimer -= Time.deltaTime;
 
-        // 꾹 눌러 옮기는 동안은 대기. 휘두르던 공격은 취소하고, 놓으면 다시 공격한다.
+        // 꾹 눌러 옮기는 동안은 대기. 휘두르던 공격은 취소하고(이미 날아간 것은 그대로), 놓으면 다시 공격한다.
         if (unit.Held)
         {
             hitPending = false;
@@ -523,9 +551,9 @@ public class JobAttack : MonoBehaviour
         {
             hitTimer -= Time.deltaTime;
 
-            // 다음 공격이 먼저 준비되면 그 전에 때린다 (공격 속도가 아주 빠를 때 피해가 사라지지 않게).
+            // 다음 공격이 먼저 준비되면 그 전에 날린다 (공격 속도가 아주 빠를 때 피해가 사라지지 않게).
             if (hitTimer <= 0f || attackTimer <= 0f)
-                Hit(job);
+                Launch(job);
         }
 
         if (attackTimer > 0f)
@@ -545,16 +573,17 @@ public class JobAttack : MonoBehaviour
         hitTimer = HitDelay;
         hitPending = true;
 
-        // 공격 그림이 6장이 아니면 타격 장면이 없으므로 바로 때린다.
+        // 공격 그림이 6장이 아니면 타격 장면이 없으므로 바로 날린다.
         if (job.attackFrames == null || job.attackFrames.Length != AttackFrameTimes.Length)
-            Hit(job);
+            Launch(job);
     }
 
-    private void Hit(JobData job)
+    // 타격 장면: 궤적이나 투사체를 날린다. 그림이 없는 직업은 바로 맞는다.
+    private void Launch(JobData job)
     {
         hitPending = false;
 
-        // 휘두르는 사이 노린 적이 죽었으면 사거리 안의 다음 적을 때린다. 없으면 빗나간다.
+        // 휘두르는 사이 노린 적이 죽었으면 사거리 안의 다음 적에게 날린다. 없으면 빗나간다.
         Enemy target = hitTarget;
         bool sameSwing = target != null && target.IsAlive && target.SpawnId == hitTargetId;
 
@@ -564,6 +593,102 @@ public class JobAttack : MonoBehaviour
         if (target == null || !target.IsAlive || (!sameSwing && !targeting.InRange(target)))
             return;
 
+        if (job.shotFrames == null || job.shotFrames.Length == 0)
+        {
+            Hit(job, target);
+            return;
+        }
+
+        bool left = spriteRenderer.flipX;
+        Vector2 origin = job.shotOrigin / PixelsPerCell;
+        Shot shot = new Shot
+        {
+            job = job,
+            fx = PooledEffect.Get(transform.position, ShotOrder),
+            from = transform.position + (IsTrail(job) ? new Vector3(0f, TrailBodyRise, 0f) : new Vector3(left ? -origin.x : origin.x, origin.y, 0f)),
+            left = left,
+            target = target,
+            targetId = target.SpawnId,
+            aim = target.BodyCenter,
+            feet = target.transform.position,
+        };
+        shots.Add(shot);
+        DrawShot(shot);
+    }
+
+    private static bool IsTrail(JobData job) => job.shotFrames.Length > 1;
+    private static float FlyTime(JobData job) => IsTrail(job) ? TrailTime : ShotTime;
+
+    private void UpdateShots()
+    {
+        for (int i = shots.Count - 1; i >= 0; i--)
+        {
+            Shot shot = shots[i];
+            bool alive = shot.TargetAlive;
+            if (alive)
+            {
+                shot.aim = shot.target.BodyCenter;
+                shot.feet = shot.target.transform.position;
+            }
+
+            bool area = shot.job.areaRadius > 0f;
+            shot.age += Time.deltaTime;
+            if ((alive || area) && shot.age < FlyTime(shot.job))
+            {
+                DrawShot(shot);
+                continue;
+            }
+
+            shots.RemoveAt(i);
+            if (shot.fx != null)
+                shot.fx.Release();
+
+            if (alive)
+                Hit(shot.job, shot.target);
+            else if (area) // 특수공격은 맞은 적이 있어야 하므로 세지 않고 범위 피해만 준다
+                HitArea(shot.job, shot.feet, shot.job.areaRadius, DamageCalculator.Calculate(shot.job, DamageMultiplier));
+        }
+    }
+
+    private static void DrawShot(Shot shot)
+    {
+        if (shot.fx == null)
+            return;
+
+        JobData job = shot.job;
+        float t = Mathf.Clamp01(shot.age / FlyTime(job));
+        Vector3 way = shot.aim - shot.from;
+        Vector3 at = Vector3.Lerp(shot.from, shot.aim, t);
+        if (IsTrail(job))
+        {
+            // 무기 끝에서 나와, 앞쪽 끝이 적 몸 가운데에 닿는 곳까지
+            float end = Mathf.Max(0f, way.magnitude - job.shotTip / PixelsPerCell);
+            at = shot.from + way.normalized * Mathf.Lerp(Mathf.Min(TrailStart, end), end, t);
+        }
+
+        shot.fx.transform.position = at;
+        shot.fx.Renderer.sprite = job.shotFrames[Mathf.Min((int)(t * job.shotFrames.Length), job.shotFrames.Length - 1)];
+        // 그림은 오른쪽을 본다.
+        if (job.shotTurns)
+            shot.fx.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
+        else
+            shot.fx.Renderer.flipX = shot.left;
+    }
+
+    // 유닛이 사라질 때(판매·조합) 날아가던 것도 거둔다.
+    private void EndShots()
+    {
+        foreach (Shot shot in shots)
+        {
+            if (shot.fx != null)
+                shot.fx.Release();
+        }
+        shots.Clear();
+    }
+
+    // 닿는 순간: 피해와, 공격할 때 나가는 특수공격
+    private void Hit(JobData job, Enemy target)
+    {
         bool canSkill = !IsSealed;
         bool fault = canSkill && (job.id == GeologistId || job.id == DemolitionExpertId) && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
         bool headshot = canSkill && job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;

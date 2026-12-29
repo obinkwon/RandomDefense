@@ -63,7 +63,7 @@ img{image-rendering:pixelated;display:block}
 </div>
 
 <section class="play">
-<div class="stage"><img id="view" src="assets/units/unit_magician_6f_idle.png?v=1" alt="마술사 공격 모션 재생"></div>
+<div class="stage"><img id="view" src="assets/units/unit_magician_6f_idle.png?v=2" alt="마술사 공격 모션 재생"></div>
 <div class="side">
 <p class="now" id="now">대기</p>
 <div class="bar" id="bar"></div>
@@ -73,7 +73,7 @@ img{image-rendering:pixelated;display:block}
 
 <section>
 <h2>대기 (공격에 들지 않는 따로 1장)</h2>
-<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_magician_6f_idle.png?v=1" alt="마술사 대기"></div><h3>대기</h3><p>카드 5장 부채를 가슴 앞에 45°로 듦 (원래 그림에서 코 점을 지우고 바깥 테두리만 4px로 맞춤)</p></div></div>
+<div class="cards"><div class="card"><div class="pic"><img id="idle" src="assets/units/unit_magician_6f_idle.png?v=2" alt="마술사 대기"></div><h3>대기</h3><p>카드 5장 부채를 가슴 앞에 45°로 듦 (원래 그림에서 코 점을 지우고 바깥 테두리만 4px로 맞춤)</p></div></div>
 </section>
 
 <section>
@@ -87,14 +87,14 @@ img{image-rendering:pixelated;display:block}
     { name: '자세 잡기', hold: 3, text: '부채를 접어 카드 1장만 가슴 앞에 앞 20°로 세움, 몸을 조금 낮춤' },
     { name: '공격 준비', hold: 4, text: '몸을 더 낮추고 뒤로 기울이며 카드를 얼굴 옆으로 들어 뒤로 30° 젖힘' },
     { name: '공격 시작', hold: 3, text: '앞발을 내딛기 시작하며 팔을 반쯤 내밂, 카드는 앞 45°, 뒷손은 뒤로 빠짐' },
-    { name: '공격 최대 동작', hold: 2, text: '앞발을 디디고 팔을 뻗어 카드를 놓음, 카드는 손끝 바로 앞에서 수평 (타격 장면)', hit: true },
-    { name: '공격 후 회수', hold: 4, text: '빈손을 가슴 높이로 당기고 앞발을 거둠, 카드는 더 멀리 날아감' },
+    { name: '공격 최대 동작', hold: 2, text: '앞발을 디디고 팔을 뻗어 카드를 놓음, 카드는 투사체로 따로 (타격 장면)', hit: true },
+    { name: '공격 후 회수', hold: 4, text: '빈손을 가슴 높이로 당기고 앞발을 거둠' },
     { name: '복귀', hold: 4, text: '똑바로 서서 허리 앞에 카드 부채를 다시 펴 듦' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var total = 0, segs = [], pics = [], shown = null, clock = 0, last = 0, playing = true;
 
-  function src(i, left) { return 'assets/units/unit_magician_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=1'; }
+  function src(i, left) { return 'assets/units/unit_magician_6f_' + (i < 0 ? 'idle' : i + 1) + (left ? '_left' : '') + '.png?v=2'; }
 
   new Image().src = src(-1, true);
   FRAMES.forEach(function (f, i) {
