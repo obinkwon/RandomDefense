@@ -9,6 +9,7 @@
 | [PIXEL_RULES.md](PIXEL_RULES.md) | 캔버스 크기, PPU, 피벗, 외곽선, 투명도, 프레임 |
 | [ASSET_WORKFLOW.md](ASSET_WORKFLOW.md) | 에셋 하나를 만들어 미리보기에 넣기까지의 순서, PixelLab 사용 규칙 |
 | [PUBLISHING_GUIDE.md](PUBLISHING_GUIDE.md) | Unity에 넣기: 폴더·이름, 임포트 설정, 9-slice, 프리팹, 세로형 HUD 배치 |
+| [BGM_GUIDE.md](BGM_GUIDE.md) | 배경음 규칙: 화면별 분위기, 파일 규칙, 만드는 순서 |
 | [REFERENCE_INDEX.md](REFERENCE_INDEX.md) | 기준 이미지, 파일 위치, 원본 문서 목록 |
 
 **이 폴더가 아트·Unity 적용 규칙의 유일한 기준**이다. 규칙을 바꿀 때는 이 폴더를 고친다. 무엇을 그릴지(얼굴·의상·무기·자세·이펙트 연출)는 밸런스 시트의 '이미지'·'이펙트' 시트가 기준이다. 폴더 안내와 원본 아티팩트는 [README](README.md).

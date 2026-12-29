@@ -187,6 +187,7 @@ p{margin:0;line-height:1.6}
   <button type="button" id="showAch">업적 창 보기</button>
   <button type="button" id="showRec">기록 창 보기</button>
   <button type="button" id="bgm">배경음 켜기</button>
+  <button type="button" id="song">싱글 곡 (누르면 바꾸기)</button>
   <button type="button" id="notch" aria-pressed="false">노치 화면 보기</button>
 </div>
 
@@ -233,7 +234,7 @@ p{margin:0;line-height:1.6}
 </div>
 </main>
 
-<script src="bgm.js?v=1"></script>
+<script src="bgm.js?v=2"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -302,7 +303,7 @@ p{margin:0;line-height:1.6}
     $('screen').classList.toggle('endless', mode === 2);
     $('screen').classList.toggle('daily', mode === 3);
     $('modeWindow').classList.remove('open');
-    if (bgm) bgm.muted = mode !== 0; // 배경음은 싱글 모드에서만
+    if (bgm) pickSongs(); // 배경음은 싱글과 멀티 모드에서만 (게임은 아직 싱글만)
   }
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () {
@@ -361,7 +362,30 @@ p{margin:0;line-height:1.6}
     say('닉네임을 바꿨습니다');
   });
 
-  var bgm = previewBgm('assets/bgm/bgm_lobby.wav?v=6', $('bgm'));
+  var bgm = previewBgm('assets/bgm/bgm_lobby_single.ogg?v=1', $('bgm'));
+  // 싱글은 정한 곡 하나, 멀티는 시안 비교. 멀티 곡을 고르면 이 버튼은 지운다.
+  var SONGS = [
+    [['싱글 곡', 'bgm_lobby_single.ogg']],
+    [['멀티 곡 5', 'bgm_lobby_multi_5.mp3'], ['멀티 곡 6', 'bgm_lobby_multi_6.mp3'], ['멀티 곡 3 (예전)', 'bgm_lobby_multi_3.mp3'], ['멀티 곡 4 (예전)', 'bgm_lobby_multi_4.mp3'], ['멀티 곡 1 (예전)', 'bgm_lobby_multi_1.mp3'], ['멀티 곡 2 (예전)', 'bgm_lobby_multi_2.mp3']]
+  ];
+  var songs = SONGS[0], song = 0;
+  function setSong(i) {
+    song = i;
+    $('song').textContent = songs[song][0] + ' (누르면 바꾸기)';
+    bgm.src = 'assets/bgm/' + songs[song][1];
+  }
+  function pickSongs() {
+    var next = SONGS[mode], off = bgm.paused;
+    $('song').disabled = bgm.muted = !next;
+    if (!next || next === songs) return;
+    songs = next;
+    setSong(0);
+    if (!off) bgm.play(); // 꺼 둔 배경음은 모드를 바꿔도 꺼진 채로
+  }
+  $('song').addEventListener('click', function () {
+    setSong((song + 1) % songs.length);
+    bgm.play();
+  });
   // 아이콘을 누르면 꺼지고(0), 다시 누르면 전에 맞춘 음량으로 켜진다.
   document.querySelectorAll('.volrow:not(.fxrow)').forEach(function (row) {
     var icon = row.querySelector('button'), vol = row.querySelector('.vol'), num = row.querySelector('.volnum'), last = 100;

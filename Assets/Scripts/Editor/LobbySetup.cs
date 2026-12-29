@@ -122,7 +122,7 @@ public static class LobbySetup
         so.ApplyModifiedPropertiesWithoutUndo();
 
         SerializedObject bgm = new SerializedObject(area.gameObject.AddComponent<BgmPlayer>());
-        bgm.FindProperty("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby.wav");
+        bgm.FindProperty("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_single.ogg");
         bgm.ApplyModifiedPropertiesWithoutUndo();
         return motion;
     }

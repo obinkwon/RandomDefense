@@ -50,7 +50,8 @@ p{margin:0;line-height:1.6}
 
 <div class="controls">
   <button type="button" id="restart">처음부터 (검은 화면에서 밝아지기)</button>
-  <button type="button" id="bgm">배경음 켜기</button>
+  <button type="button" id="hit1">두둥 1 듣기</button>
+  <button type="button" id="hit2">두둥 2 듣기</button>
 </div>
 
 <div class="frame" id="frame">
@@ -64,11 +65,19 @@ p{margin:0;line-height:1.6}
 </div>
 </main>
 
-<script src="bgm.js?v=1"></script>
 <script>
 (function () {
   var W = 720;
-  var bgm = previewBgm('assets/bgm/bgm_title.wav?v=2', document.getElementById('bgm'));
+  // 화면이 밝아지기 시작할 때 "두둥" 한 번만 울린다. 브라우저가 처음에 소리를 막으면 버튼으로 듣는다.
+  // 시안 비교: 하나를 고르면 버튼을 지운다. '처음부터'는 마지막에 들은 것을 튼다.
+  var hits = [1, 2].map(function (n) { return new Audio('assets/bgm/bgm_title_' + n + '.ogg?v=1'); }), hit = hits[0];
+  function ring() {
+    hits.forEach(function (h) { h.pause(); h.currentTime = 0; });
+    hit.play().catch(function () {});
+  }
+  hits.forEach(function (h, i) {
+    document.getElementById('hit' + (i + 1)).addEventListener('click', function () { hit = h; restart(); });
+  });
   var screen = document.getElementById('screen');
 
   // 입장하기: 누르면 메인화면으로.
@@ -89,7 +98,6 @@ p{margin:0;line-height:1.6}
     function step(now) {
       var k = Math.min(1, (now - t0) / 800);
       fade.style.opacity = String(start + (target - start) * k);
-      bgm.volume = Math.min(1, Math.max(0, 1 - (start + (target - start) * k))); // 화면과 함께 커지고 작아진다
       if (k < 1) { anim = requestAnimationFrame(step); return; }
       anim = null;
       fade.style.pointerEvents = target > 0 ? 'auto' : 'none';
@@ -101,6 +109,7 @@ p{margin:0;line-height:1.6}
   function restart() {
     fadeText.textContent = '';
     fade.style.opacity = '1';
+    ring();
     fadeTo(0);
   }
 
