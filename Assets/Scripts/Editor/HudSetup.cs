@@ -53,6 +53,13 @@ public static class HudSetup
         // 노치·펀치홀·홈 바를 피해 안전 영역 안에 둔다. 밖은 필드 잔디가 보인다 (CameraFit · 맵 배치).
         hud.gameObject.AddComponent<SafeArea>();
 
+        // 배경음. GameManager가 게임을 시작할 때 튼다.
+        SerializedObject bgm = new SerializedObject(hud.gameObject.AddComponent<BgmPlayer>());
+        SerializedProperty songs = bgm.FindProperty("songs");
+        songs.arraySize = 1;
+        songs.GetArrayElementAtIndex(0).FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_game.ogg");
+        bgm.ApplyModifiedPropertiesWithoutUndo();
+
         // 위쪽 두 줄 (미리보기 top 6, 좌우 8 → 10, 13): 시간 바와 몬스터 바. 직업 정보를 띄우면 숨긴다 (GameUI).
         RectTransform topBars = NewRect("TopBars", hud);
         topBars.anchorMin = new Vector2(0, 1);

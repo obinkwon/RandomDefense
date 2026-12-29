@@ -35,6 +35,9 @@ public class GameManager : MonoBehaviour
     {
         SceneFade.Reveal();
         StartGame();
+        BgmPlayer bgm = FindFirstObjectByType<BgmPlayer>();
+        if (bgm != null)
+            bgm.Play(0);
         if (MultiGame.IsOn)
             gameObject.AddComponent<MultiGame>();
     }

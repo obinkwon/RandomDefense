@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 배경음 하나를 끊김 없이 반복한다. 음량은 설정 창의 배경음 슬라이더(VolumeSlider)를 바로 따른다.
-// 씬마다 하나씩 둔다. 지금은 메인화면(Lobby)에만 있다 (LobbySetup.AddBackground). LobbyScreen이 모드를 고를 때 Play를 부른다.
+// 씬마다 하나씩 둔다. 메인화면(LobbySetup.AddBackground)은 LobbyScreen이 모드를 고를 때, 게임 화면(HudSetup)은 GameManager가 시작할 때 Play를 부른다.
 public class BgmPlayer : MonoBehaviour
 {
     [System.Serializable]
@@ -13,7 +13,7 @@ public class BgmPlayer : MonoBehaviour
         public AudioClip loop;
     }
 
-    [Tooltip("LobbyScreen.ModeNames와 같은 순서")]
+    [Tooltip("메인화면은 LobbyScreen.ModeNames와 같은 순서, 게임 화면은 한 곡만")]
     [SerializeField] private Song[] songs;
 
     private AudioSource introSource, loopSource;
