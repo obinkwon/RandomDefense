@@ -93,7 +93,7 @@ a{color:var(--accent)}
 <div>
 <a href="index.html" class="muted">← 보드 목록</a>
 <h1>증강 카드 창</h1>
-<p class="muted">2026-12-30 시안. 카드를 누르면 바로 골라지고 창이 닫힙니다. 차원문 틀만 확정이고, 창 배치는 아직 제안입니다. 카드 아이콘은 이미 있는 아이콘을 종류별로 빌려 쓴 임시이고, 뒤 필드는 어림 그림입니다.</p>
+<p class="muted">2026-12-30 시안. 카드를 누르면 바로 골라지고 창이 닫힙니다. 차원문 틀과 종류별 아이콘 6개는 확정이고, 창 배치는 아직 제안입니다. 뒤 필드는 어림 그림입니다.</p>
 </div>
 <div class="controls" aria-label="등급 바꿔 보기">
 <button type="button" data-tier="silver">실버</button>
@@ -172,8 +172,8 @@ a{color:var(--accent)}
     ]
   };
   var TIER = { silver: '실버', gold: '골드', prism: '프리즘' };
-  // 종류별 임시 아이콘
-  var ICON = { '공격': 'icon_upgrade', '경제': 'icon_crystal', '수비': 'icon_barrier', '소환': 'icon_summon', '제어': 'icon_time', '도박': 'icon_skill_allin' };
+  // 종류별 아이콘
+  var ICON = { '공격': 'icon_augment_attack', '경제': 'icon_augment_economy', '수비': 'icon_augment_defense', '소환': 'icon_augment_summon', '제어': 'icon_augment_control', '도박': 'icon_augment_gamble' };
   var PRISM = ['#ff86b4', '#ffbe58', '#74e4ac'];
   var WAVES = [1, 11, 21, 31, 41];   // 어려움 기준 5번
   var $ = function (id) { return document.getElementById(id); };
