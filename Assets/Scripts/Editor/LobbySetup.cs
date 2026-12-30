@@ -20,7 +20,7 @@ public static class LobbySetup
     private const float Side = 13f;    // 화면 좌우 여백
     private const float Pad = 36f;     // 액자 안쪽 여백
     private const float RowHeight = 104f, RowGap = 8f;
-    private static readonly Vector2 CampSize = new Vector2(1072, 2000), AltarSize = new Vector2(944, 1900), RampartSize = new Vector2(720, 1560), ObservatorySize = new Vector2(923, 2000);
+    private static readonly Vector2 CampSize = new Vector2(1072, 2000), AltarSize = new Vector2(944, 1900), GatesSize = new Vector2(944, 2000), ObservatorySize = new Vector2(923, 2000);
 
     private static readonly Color TextColor = new Color32(0xf3, 0xe6, 0xd0, 0xff);
     private static readonly Color HeadColor = new Color32(0xff, 0xe2, 0xa8, 0xff);
@@ -117,7 +117,7 @@ public static class LobbySetup
         scenes.arraySize = 4;
         AddCamp(so, scenes.GetArrayElementAtIndex(0), area);
         AddAltar(scenes.GetArrayElementAtIndex(1), area);
-        AddRampart(scenes.GetArrayElementAtIndex(2), area);
+        AddGates(scenes.GetArrayElementAtIndex(2), area);
         AddObservatory(scenes.GetArrayElementAtIndex(3), area);
         so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -179,29 +179,32 @@ public static class LobbySetup
         altar.gameObject.SetActive(false);
     }
 
-    // 끝없는 성벽 (무한 방어 모드). 뒤에서부터 성벽(소환술사 포함, 결계석 빛은 낮춰 둠) → 결계석 빛 → 소환문 → 횃불.
-    // 닉네임 칸이 결계석을 가리지 않게 배경을 84 내린다. 버튼은 오른쪽 횃불에 닿지 않게 너비를 160으로 줄인다.
-    private static void AddRampart(SerializedProperty scene, RectTransform area)
+    // 세 갈래 차원문 (증강 모드 배경. 모드 이름과 규칙은 아직 무한 방어다). 뒤에서부터 성벽 마당(소환술사 포함) → 차원문 3개 → 횃불.
+    // 배경을 40 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
+    private static void AddGates(SerializedProperty scene, RectTransform area)
     {
-        RectTransform rampart = AddScene("Rampart", scene, area, RampartSize, 553, 120, 84, 160, 247);
-        AddLayer("lobby_bg_rampart_top", rampart, new Rect(0, -240, RampartSize.x, 240), RampartSize);
-        AddLayer("lobby_bg_rampart_land", rampart, new Rect(Vector2.zero, RampartSize), RampartSize);
+        RectTransform gates = AddScene("Gates", scene, area, GatesSize, 472, 129, 40, 180, 530);
+        AddLayer("lobby_bg_gates_top", gates, new Rect(0, -200, GatesSize.x, 200), GatesSize);
+        AddLayer("lobby_bg_gates_land", gates, new Rect(Vector2.zero, GatesSize), GatesSize);
 
-        // 위쪽 _top에 이어지는 빛기둥까지 한 장이라 배경 위로 240 올라간다.
-        SerializedProperty glows = scene.FindPropertyRelative("glows");
-        glows.arraySize = 1;
-        SetGlow(glows.GetArrayElementAtIndex(0), AddLayer("lobby_bg_rampart_stone_glow", rampart, new Rect(90, -240, 360, 840), RampartSize), 5f, 0f,
-            Curve(0f, 0.3f, 0.5f, 1f, 1f, 0.3f));
-
-        // 횃불은 제단 그림을 제단 화면에서 보이는 크기(96 × 0.821)로 쓴다.
+        // 12초 동안 왼쪽 → 가운데 → 오른쪽 순서로 서서히 나타나고, 같은 순서로 서서히 사라진다. 소용돌이는 그동안에도 돈다.
+        Rect[] spots = { new Rect(138, 212, 176, 256), new Rect(376, 108, 192, 280), new Rect(632, 212, 176, 256) };
         SerializedProperty sheets = scene.FindPropertyRelative("sheets");
-        sheets.arraySize = 3;
-        SetSheet(sheets.GetArrayElementAtIndex(0), AddSheet("lobby_bg_rampart_portal_move", rampart, new Rect(505, 281, 96, 160), RampartSize), 8, 4, 0.15f, 0);
-        SetSheet(sheets.GetArrayElementAtIndex(1), AddSheet("lobby_bg_altar_torch_move", rampart, new Rect(20, 109, 78.8f, 78.8f), RampartSize), 8, 1, 0.12f, 0);
-        SetSheet(sheets.GetArrayElementAtIndex(2), AddSheet("lobby_bg_altar_torch_move", rampart, new Rect(621, 109, 78.8f, 78.8f), RampartSize), 8, 1, 0.12f, 3);
-        rampart.gameObject.SetActive(false);
-    }
+        sheets.arraySize = spots.Length + 2;
+        SerializedProperty glows = scene.FindPropertyRelative("glows");
+        glows.arraySize = spots.Length;
+        for (int i = 0; i < spots.Length; i++)
+        {
+            RawImage portal = AddSheet($"lobby_bg_gates_portal_{i + 1}_move", gates, spots[i], GatesSize);
+            SetSheet(sheets.GetArrayElementAtIndex(i), portal, 8, 4, 0.15f, 0);
+            float on = 0.02f + 0.1f * i;
+            SetGlow(glows.GetArrayElementAtIndex(i), portal, 12f, 0f, Curve(0f, 0f, on, 0f, on + 0.12f, 1f, on + 0.64f, 1f, on + 0.76f, 0f, 1f, 0f));
+        }
 
+        SetSheet(sheets.GetArrayElementAtIndex(3), AddSheet("lobby_bg_altar_torch_move", gates, new Rect(14, 115, 96, 96), GatesSize), 8, 1, 0.12f, 0);
+        SetSheet(sheets.GetArrayElementAtIndex(4), AddSheet("lobby_bg_altar_torch_move", gates, new Rect(834, 115, 96, 96), GatesSize), 8, 1, 0.12f, 3);
+        gates.gameObject.SetActive(false);
+    }
     // 달의 천문대 (오늘의 차원문 모드). 뒤에서부터 천문대(소환술사 포함, 달과 수정은 빛을 낮춰 둠) → 소용돌이 → 수정 불빛 → 달빛.
     // 배경을 40 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
     private static void AddObservatory(SerializedProperty scene, RectTransform area)
@@ -273,7 +276,7 @@ public static class LobbySetup
         return new AnimationCurve(keys);
     }
 
-    private static void SetGlow(SerializedProperty glow, Image image, float cycleTime, float startTime, AnimationCurve alpha)
+    private static void SetGlow(SerializedProperty glow, Graphic image, float cycleTime, float startTime, AnimationCurve alpha)
     {
         image.color = new Color(1f, 1f, 1f, alpha.Evaluate(0f));
         glow.FindPropertyRelative("image").objectReferenceValue = image;

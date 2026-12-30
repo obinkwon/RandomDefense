@@ -41,19 +41,26 @@ p{margin:0;line-height:1.6}
 .scene .crystal{top:460px;animation:pulse 4s ease-in-out infinite}
 .scene .circle{left:170px;top:630px;animation:pulse 5s ease-in-out -2s infinite}
 @keyframes pulse{0%,100%{opacity:.05}50%{opacity:.8}}
-/* 무한 방어: 성벽 720×1560 원래 크기. 닉네임 칸이 결계석을 가리지 않게 84 내린다 */
-.scene.rampart{display:none;left:0;top:calc(84px + var(--n));width:720px;height:1560px;transform:none}
-.endless .scene.camp{display:none}
-.endless .scene.rampart{display:block}
-.scene .ramparttop{top:-240px}
-/* 결계석 빛: 어둡게 한 바탕 위에 원래 빛을 겹쳐 진하기만 바꾼다. 1이면 원본 그림 그대로 */
-.scene .ward{left:90px;top:-240px;animation:ward 5s ease-in-out infinite}
-@keyframes ward{0%,100%{opacity:.3}50%{opacity:1}}
-.rampgate{position:absolute;left:505px;top:281px;width:96px;height:160px;background:url(assets/title/lobby_bg_rampart_portal_move.png?v=1) 0 0 / 768px 640px;animation:rampx 1.2s steps(8) infinite,rampy 4.8s steps(4) infinite}
-@keyframes rampx{from{background-position-x:0}to{background-position-x:-768px}}
-@keyframes rampy{from{background-position-y:0}to{background-position-y:-640px}}
-/* 제단 횃불을 제단 화면과 같은 크기(0.821배)로 */
-.rampart .torch{top:109px;transform:scale(.82105);transform-origin:0 0}
+/* 증강: 차원문 3개 944×2000을 화면 높이에 맞춰 0.78배, 40 내린다 */
+.scene.gates{display:none;left:-8.16px;top:calc(40px + var(--n));width:944px;height:2000px;transform:scale(.78)}
+.augment .scene.camp{display:none}
+.augment .scene.gates{display:block}
+.scene .gatestop{top:-200px}
+/* 차원문 3개: 왼쪽·가운데·오른쪽 순서로 서서히 나타나고, 같은 순서로 서서히 사라진다 (12초) */
+.gate{position:absolute;animation:12s ease-in-out infinite}
+.g1{left:138px;top:212px;width:176px;height:256px;animation-name:gate1}
+.g2{left:376px;top:108px;width:192px;height:280px;animation-name:gate2}
+.g3{left:632px;top:212px;width:176px;height:256px;animation-name:gate3}
+@keyframes gate1{0%,2%{opacity:0}14%,66%{opacity:1}78%,100%{opacity:0}}
+@keyframes gate2{0%,12%{opacity:0}24%,76%{opacity:1}88%,100%{opacity:0}}
+@keyframes gate3{0%,22%{opacity:0}34%,86%{opacity:1}98%,100%{opacity:0}}
+.gate i{position:absolute;left:32px;top:40px;width:112px;height:176px;background:url(assets/title/lobby_bg_gates_swirl_side_move.png?v=1) 0 0 / 896px 704px;animation:gsx 1.2s steps(8) infinite,gsy 4.8s steps(4) infinite}
+@keyframes gsx{from{background-position-x:0}to{background-position-x:-896px}}
+@keyframes gsy{from{background-position-y:0}to{background-position-y:-704px}}
+.g2 i{left:32px;top:43px;width:128px;height:192px;background:url(assets/title/lobby_bg_gates_swirl_mid_move.png?v=1) 0 0 / 1024px 768px;animation-name:gmx,gmy}
+@keyframes gmx{from{background-position-x:0}to{background-position-x:-1024px}}
+@keyframes gmy{from{background-position-y:0}to{background-position-y:-768px}}
+.gates .torch{top:115px}
 .scene.observatory{display:none;left:0;top:calc(40px + var(--n));width:923px;height:2000px;transform:scale(.7801)}
 .daily .scene.camp{display:none}
 .daily .scene.observatory{display:block}
@@ -79,7 +86,7 @@ p{margin:0;line-height:1.6}
 .modebtn{left:479px;top:calc(181px + var(--n))}
 .multi .modebtn{left:268.5px;top:calc(129px + var(--n))}
 .daily .modebtn{left:270px;top:calc(521px + var(--n))}
-.endless .modebtn{left:473px;top:calc(267px + var(--n));width:160px!important}
+.augment .modebtn{left:270px;top:calc(389px + var(--n))}
 /* 높이 64라 테두리를 한 칸 2.4로 (3.2면 위아래 테두리 합 83이 버튼보다 커서 아래로 삐져나오고 글자가 위로 쏠려 보인다) */
 .modebtn .st{border-width:31.2px;border-image-width:31.2px}
 .screen .modebtn{display:flex;align-items:center;justify-content:center}
@@ -178,7 +185,7 @@ p{margin:0;line-height:1.6}
 <header>
 <p class="muted">랜덤직업디펜스 · 메인화면 (Lobby 씬, 세로형)</p>
 <h1>메인화면 미리보기</h1>
-<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, <b>무한 방어</b>를 고르면 결계석이 선 성벽으로, <b>오늘의 차원문</b>을 고르면 달의 천문대로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 멀티의 방 만들기와 대기방 시안은 <a href="multi-lobby-preview.html">멀티 미리보기</a>에 있어요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 <a href="loading-preview.html">로딩 화면</a>이 나온 뒤 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 오늘의 차원문은 그날의 규칙과 기록이 게임 시작 위에 나오고, 난이도 없이 바로 시작해요. 실제 게임에서는 서버 주소가 없으면 멀티를 고를 수 없어요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
+<p class="muted"><a href="title-preview.html">홈 화면</a>에서 <b>입장하기</b>를 누르면 나와요. 소환문 위 <b>모드 변경</b>을 누르면 모드 4개가 나와요. <b>멀티</b>를 고르면 배경이 소환 제단으로 바뀌고, <b>증강</b>을 고르면 차원문 3개가 차례로 나타났다 사라지는 성벽 마당으로, <b>오늘의 차원문</b>을 고르면 달의 천문대로 바뀌고, 싱글을 고르면 야영지로 돌아와요. 멀티의 방 만들기와 대기방 시안은 <a href="multi-lobby-preview.html">멀티 미리보기</a>에 있어요. 고른 모드 이름은 게임 시작 버튼 위에 나와요. <b>게임 시작</b>을 누르면 같은 자리에 난이도 3개가 한 줄로 나오고, 하나를 누르면 <a href="loading-preview.html">로딩 화면</a>이 나온 뒤 게임으로 가요. 바깥을 누르면 게임 시작으로 돌아가요. 왼쪽 위 칸을 누르면 닉네임을 바꾸고, 오른쪽 위 <b>톱니</b>를 누르면 설정 창이 열려요. 왼쪽 동그란 버튼 <b>업적</b>, <b>기록</b>, <b>친구 추가</b>는 준비 중이라 흐리게 보이고 안내만 떠요. 만들어 둔 업적 창과 기록 창은 아래 버튼으로 볼 수 있어요. 업적 창에서 달성한 업적을 누르면 그 칭호를 써요. 이 미리보기에서는 모드 4개를 모두 골라 볼 수 있어요. 오늘의 차원문은 그날의 규칙과 기록이 게임 시작 위에 나오고, 난이도 없이 바로 시작해요. 실제 게임에서는 서버 주소가 없으면 멀티를 고를 수 없어요. 게임은 <code>Editor/LobbySetup.cs</code>가 이 미리보기 × 1.6 크기로 만들어요. 숫자는 예시예요.</p>
 </header>
 
 <div class="controls">
@@ -210,7 +217,7 @@ p{margin:0;line-height:1.6}
       <div class="torch" style="left:95px"></div>
       <div class="torch" style="left:753px;animation-delay:-.36s"></div>
     </div>
-    <div class="scene rampart" aria-hidden="true"><img class="ramparttop" src="assets/title/lobby_bg_rampart_top.png?v=1" alt=""><img src="assets/title/lobby_bg_rampart_land.png?v=2" alt=""><img class="ward" src="assets/title/lobby_bg_rampart_stone_glow.png?v=1" alt=""><div class="rampgate"></div><div class="torch" style="left:20px"></div><div class="torch" style="left:621px;animation-delay:-.36s"></div></div>
+    <div class="scene gates" aria-hidden="true"><img class="gatestop" src="assets/title/lobby_bg_gates_top.png?v=1" alt=""><img src="assets/title/lobby_bg_gates_land.png?v=1" alt=""><div class="gate g1"><img src="assets/title/lobby_bg_gates_portal_1.png?v=1" alt=""><i></i></div><div class="gate g2"><img src="assets/title/lobby_bg_gates_portal_2.png?v=1" alt=""><i></i></div><div class="gate g3"><img src="assets/title/lobby_bg_gates_portal_3.png?v=1" alt=""><i></i></div><div class="torch" style="left:14px"></div><div class="torch" style="left:834px;animation-delay:-.36s"></div></div>
     <div class="scene observatory" aria-hidden="true"><img class="obstop" src="assets/title/lobby_bg_observatory_top.png?v=1" alt=""><img src="assets/title/lobby_bg_observatory_land.png?v=1" alt=""><div class="spin"><img src="assets/title/lobby_bg_observatory_portal_spin.png?v=1" alt=""></div><img class="gold" src="assets/title/lobby_bg_observatory_gold_glow.png?v=1" alt=""><img class="red" src="assets/title/lobby_bg_observatory_red_glow.png?v=1" alt=""><img class="moon" style="left:222px;top:596px;animation-name:moon1" src="assets/title/lobby_bg_observatory_moon_1_glow.png?v=1" alt=""><img class="moon" style="left:179px;top:489px;animation-name:moon2" src="assets/title/lobby_bg_observatory_moon_2_glow.png?v=1" alt=""><img class="moon" style="left:190px;top:366px;animation-name:moon3" src="assets/title/lobby_bg_observatory_moon_3_glow.png?v=1" alt=""><img class="moon" style="left:257px;top:267px;animation-name:moon4" src="assets/title/lobby_bg_observatory_moon_4_glow.png?v=1" alt=""><img class="moon" style="left:406px;top:212px;animation-name:moon5" src="assets/title/lobby_bg_observatory_moon_5_glow.png?v=1" alt=""><img class="moon" style="left:555px;top:266px;animation-name:moon6" src="assets/title/lobby_bg_observatory_moon_6_glow.png?v=1" alt=""><img class="moon" style="left:620px;top:366px;animation-name:moon7" src="assets/title/lobby_bg_observatory_moon_7_glow.png?v=1" alt=""><img class="moon" style="left:632px;top:488px;animation-name:moon8" src="assets/title/lobby_bg_observatory_moon_8_glow.png?v=1" alt=""><img class="moon" style="left:588px;top:596px;animation-name:moon9" src="assets/title/lobby_bg_observatory_moon_9_glow.png?v=1" alt=""></div>
     <button type="button" class="profile" id="profile" aria-label="닉네임 변경"><div class="fp thin"></div><div class="t" id="profileText"></div><div class="c sub">변경</div></button>
     <button type="button" class="gear" id="gear" aria-label="설정"><img src="assets/ui/ui_btn_settings.png?v=2" alt=""></button>
@@ -237,7 +244,7 @@ p{margin:0;line-height:1.6}
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var MODES = ['싱글', '멀티', '무한 방어', '오늘의 차원문'];
+  var MODES = ['싱글', '멀티', '증강', '오늘의 차원문'];
   var STARS = ['클리어', '결계석을 잃지 않고 클리어', '직업을 팔지 않고 클리어'];
   var DIFF = [
     { name: '쉬움', max: 30, hp: 1, ready: true, best: 30, stars: [1, 0, 1] },
@@ -279,7 +286,7 @@ p{margin:0;line-height:1.6}
     return b;
   }
 
-  // 소환문 위. 미리보기에서는 네 모드를 모두 골라 볼 수 있다. 멀티(1)면 배경이 소환 제단으로, 무한 방어(2)면 성벽으로, 오늘의 차원문(3)이면 천문대로 바뀐다.
+  // 소환문 위. 미리보기에서는 네 모드를 모두 골라 볼 수 있다. 멀티(1)면 배경이 소환 제단으로, 증강(2)이면 차원문 3개가 뜬 성벽 마당으로, 오늘의 차원문(3)이면 천문대로 바뀐다.
   var mode = 0;
   var modeButton = stone($('menu'), 'width:180px;height:64px', 24, '모드 변경', function () { open('modeWindow'); });
   modeButton.classList.add('modebtn');
@@ -292,17 +299,14 @@ p{margin:0;line-height:1.6}
   function pickMode(picked) {
     mode = picked;
     modeButtons.forEach(function (b, i) { b.classList.toggle('on', i === mode); b.classList.toggle('un', i !== mode); });
-    $('modeName').textContent = MODES[mode] + (mode < 2 ? ' 모드' : '');
-    // 무한 방어: 이름 밑에 난이도별 최고 웨이브(예시), 난이도 버튼에는 웨이브 수 대신 체력 배율
-    if (mode === 2) $('modeName').innerHTML += '<div style="font-size:24px;line-height:35px;color:#f3e6d0">최고 웨이브&nbsp; 쉬움 57 · 보통 43</div>';
+    $('modeName').textContent = MODES[mode] + (mode < 3 ? ' 모드' : '');
     // 오늘의 차원문: 규칙 이름, 좋은 점(금색), 나쁜 점(붉은색), 오늘의 기록(예시)
     if (mode === 3) $('modeName').innerHTML = '오늘의 차원문 · 열린 틈<div style="font-size:24px;line-height:35px">난입 대기 시간 절반<br><span style="color:#ff8a7a">적 체력 1.2배</span><br><span style="color:#f3e6d0">최고 웨이브 24 / 30</span></div>';
-    diffButtons.forEach(function (b, i) { b.querySelector('small').textContent = mode === 2 ? '체력 ' + DIFF[i].hp + '배' : DIFF[i].max + ' 웨이브'; });
     $('screen').classList.toggle('multi', mode === 1);
-    $('screen').classList.toggle('endless', mode === 2);
+    $('screen').classList.toggle('augment', mode === 2);
     $('screen').classList.toggle('daily', mode === 3);
     $('modeWindow').classList.remove('open');
-    if (bgm) pickSongs(); // 무한 방어는 아직 배경음이 없다
+    if (bgm) pickSongs(); // 증강은 아직 배경음이 없다
   }
   // 게임 시작을 누르면 같은 줄에 난이도 3개 (각 210×112, 간격 15)
   var start = stone($('menu'), 'width:400px;height:112px;left:160px;bottom:calc(144px + var(--b))', 40, '게임 시작', function () {
@@ -366,7 +370,7 @@ p{margin:0;line-height:1.6}
   var SONGS = [
     ['bgm_lobby_single.ogg', 0],
     ['bgm_lobby_multi_full.ogg', 42.67827],
-    null, // 무한 방어는 아직 곡이 없다
+    null, // 증강은 아직 곡이 없다
     ['bgm_lobby_daily.ogg', 0]
   ];
   var song = SONGS[0];

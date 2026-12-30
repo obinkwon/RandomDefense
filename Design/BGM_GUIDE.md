@@ -10,6 +10,7 @@
 | 메인화면 (싱글, 해 진 야영지) | 모닥불 앞에서 쉬는 조용하고 신비로운 밤. 기타·낮은 나무 피리·하프·낮은 현악기·가벼운 손북. 라단조, 약 75BPM | `bgm_lobby_single.ogg` (74초) | **확정**, 2026-12-29 게임 반영 |
 | 메인화면 (멀티, 소환 제단) | 신비롭고 따뜻한 기다림. 높은 첼레스타·수정 종만으로 작게 시작하고 첼로·하프·낮은 북이 들어온다. 라단조, 92BPM으로 주문 | `bgm_lobby_multi_intro.ogg` (앞부분 43초, 한 번만) + `bgm_lobby_multi.ogg` (반복 81초). 미리보기는 둘을 이어 붙인 `bgm_lobby_multi_full.ogg` | **확정**, 2026-12-30 게임 반영 |
 | 메인화면 (오늘의 차원문, 달의 천문대) | 별이 뜬 밤하늘, 호기심과 운명. 오르골·유리종·피치카토·하프·시계태엽 소리, 뒤에 옅은 신시사이저. 라단조에 밝은 장조가 살짝, 느린 왈츠(3/4), 88BPM으로 주문 | `bgm_lobby_daily.ogg` (63초) | **확정**, 2026-12-30 게임 반영 |
+| 메인화면 (증강, 세 갈래 차원문) | 셋 중 하나를 고르기 직전의 설렘과 조용한 결의. 짧은 세 음을 하프 → 호른 → 나무 피리가 차례로 주고받고, 낮은 현악기와 부드러운 손북이 받친다. 오르골·종소리는 다른 모드와 겹쳐서 뺀다. 라단조, 84BPM, 4/4 | `bgm_lobby_augment` (예정) | 느낌과 주문 문장만 정함 (2026-12-30, [§7](#7-주문-문장-만들기-전)), 곡은 아직 없음 |
 | 게임 플레이 (웨이브 전투) | 귀엽고 경쾌한 긴장감. 현악기 뜯는 소리와 기타가 통통 튀는 반주, 손북 행진, 나무 피리와 호른이 짧은 멜로디를 주고받는다. 라단조, 112BPM | `bgm_game.ogg` (68초) | **확정**, 2026-12-30 게임 반영 |
 
 새 곡을 만들면 이 표에 한 줄 더한다.
@@ -28,7 +29,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 이름 | `bgm_<화면>.ogg`. 메인화면은 모드별로 나눈다: 싱글 `bgm_lobby_single`, 멀티 `bgm_lobby_multi`, 무한 방어 `bgm_lobby_endless`, 오늘의 차원문 `bgm_lobby_daily`. 시안은 뒤에 번호를 붙인다 (`bgm_lobby_multi_1`) |
+| 이름 | `bgm_<화면>.ogg`. 메인화면은 모드별로 나눈다: 싱글 `bgm_lobby_single`, 멀티 `bgm_lobby_multi`, 증강 `bgm_lobby_augment`(게임의 모드 이름은 아직 무한 방어), 오늘의 차원문 `bgm_lobby_daily`. 시안은 뒤에 번호를 붙인다 (`bgm_lobby_multi_1`) |
 | 형식 | OGG, 48kHz, 스테레오. MP3는 앞뒤에 빈 소리가 붙어 반복할 때 끊기므로 넣지 않는다 |
 | 길이 | 반복 구간 60~80초. 마디 중간에서 자르지 않는다 |
 | 크기 | **-20 LUFS** (귀에 들리는 크기, 0.2까지 차이 허용). 곡마다 같게 해서 화면을 옮길 때 갑자기 커지지 않고 효과음이 묻히지 않게 한다. PixelLab 곡은 -14 LUFS쯤으로 크게 나오니 `level_bgm.py`로 낮춘다 |
@@ -80,3 +81,21 @@
 | 2026-12-30 | `bgm_lobby_daily` (63초, 확정) / 고르지 않은 63초 (1번을 반복 곡으로 변환. `loop.ogg`만 씀) | `8821e8ee-3162-44b4-9629-e9b919e9d62b` / `90a81376-0b2c-4966-8797-7f36cd8951f0` (원본 `637861c7-df36-40ec-955f-99edb0b46d6a`) | 4회 |
 | 2026-12-29 | 버림: 라장조라 라단조로 다시 만듦 | `c6927379-4f18-4e7f-86fd-877c010f572c` / `f6057fbe-e963-4ca0-89fd-b844c53fbe16` (원본 `90ed9b0a-7ced-4f76-864e-795622778d76`) | 14회 |
 | 2026-12-29 | 버림: 기존 음원과 비슷하다고 거절됨 | `1b1d7fab-7865-490c-8385-7e23a2c3a0c9` | 위에 포함 |
+
+## 7. 주문 문장 (만들기 전)
+
+### 증강 모드 메인화면 `bgm_lobby_augment`
+
+2026-12-30 제안. `length_s` 85, `style_weight` 0.75, 노래 없음.
+
+`style`:
+
+```text
+In D minor throughout, chords Dm, Bb, Gm, Am. Main menu music for a fantasy defense game: a lone summoner on a castle wall at night looks up as three magic portals appear one by one. Quiet anticipation and gentle resolve, the moment before an important choice. 84 BPM, 4/4. A simple three-note motif is passed between three instruments: clear harp first, soft warm French horn answers, light wooden flute finishes. Low strings play a calm steady pulse, soft hand drum keeps a light walking rhythm. Warm, slightly light-hearted fantasy, not scary, not sad. Steady volume throughout, sparse arrangement that stays in the background.
+```
+
+`exclude`:
+
+```text
+choir, vocals, major key, cheerful, bright, fade out, loud cymbals, epic drums, electric guitar, synth lead, sudden dynamics, sound effects, music box, celesta, bells
+```

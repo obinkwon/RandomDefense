@@ -42,7 +42,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `story-preview.html` | 오프닝 스토리 미리보기 (세로형, 첫 실행에만 홈 화면 전에 4컷, 누르거나 5초면 다음 컷, 오른쪽 위 건너뛰기 버튼, 홈 화면 오른쪽 위 스토리 다시보기, 컷 네 장 목록) | 움직임 |
 | `title-preview.html` | 홈 화면 미리보기 (세로형: 배경 일러스트 + 로고, 검은 화면에서 밝아짐, 아래 글자 입장하기 → 메인화면, 오른쪽 위 재생 아이콘 + 스토리 다시보기) | 움직임 |
 | `sfx-preview.html` | 효과음 듣기 (확정한 소리 듣기, 배경음과 같이·연속으로 듣기) | 소리 |
-| `lobby-preview.html` | 메인화면 미리보기 (세로형: 소환문 위 모드 변경 → 모드 창, 멀티를 고르면 배경이 소환 제단으로, 무한 방어를 고르면 끝없는 성벽으로, 오늘의 차원문을 고르면 달의 천문대로, 게임 시작 → 같은 자리에 난이도 3개(오늘의 차원문은 오늘의 규칙이 보이고 바로 시작), 오른쪽 위 톱니 → 설정 창, 업적 창과 칭호 고르기, 기록 창, 닉네임 변경 창, 왼쪽 둥근 업적·기록·친구 추가 버튼은 준비 중 안내, 예시 기록·처음 켰을 때 바꿔 보기) | 움직임 |
+| `lobby-preview.html` | 메인화면 미리보기 (세로형: 소환문 위 모드 변경 → 모드 창, 멀티를 고르면 배경이 소환 제단으로, 증강을 고르면 차원문 3개가 뜬 성벽 마당으로, 오늘의 차원문을 고르면 달의 천문대로, 게임 시작 → 같은 자리에 난이도 3개(오늘의 차원문은 오늘의 규칙이 보이고 바로 시작), 오른쪽 위 톱니 → 설정 창, 업적 창과 칭호 고르기, 기록 창, 닉네임 변경 창, 왼쪽 둥근 업적·기록·친구 추가 버튼은 준비 중 안내, 예시 기록·처음 켰을 때 바꿔 보기) | 움직임 |
 | `assets/bgm/` | 규칙은 [BGM_GUIDE](../BGM_GUIDE.md). 메인화면 싱글 모드 `bgm_lobby_single.ogg`(라단조, 74초, PixelLab, 2026-12-29 게임 반영: `Assets/Audio/bgm_lobby_single.ogg`, `BgmPlayer`). 멀티 모드 `bgm_lobby_multi_full.ogg`(라단조, 124초, 앞부분 42.678초는 한 번만 틀고 뒤 81초를 반복, 2026-12-30 게임 반영: `Assets/Audio/bgm_lobby_multi_intro.ogg`와 `bgm_lobby_multi.ogg`). 오늘의 차원문 `bgm_lobby_daily.ogg`(63초, 2026-12-30 게임 반영), 라단조, 파일 전체를 반복한다. 배경음 2026-12-26 시안. 홈 화면 팡파르 `bgm_title.ogg`(29초, 2026-12-30 게임 반영: `Assets/Audio/bgm_title.ogg`, `TitleScreen`). 예전 홈 화면 곡 `bgm_title.wav`(느리고 웅장한 라단조, 84BPM, 69초), 예전 메인화면 소리 `bgm_lobby.wav`(노래 없이 모닥불·귀뚜라미 소리, 60초, 2026-12-29부터 쓰지 않음). 둘 다 끊김 없이 반복된다. `make_bgm.py`를 고치고 다시 실행하면 새로 만들어진다. PixelLab 곡의 크기는 `level_bgm.py`로 -20 LUFS에 맞춘다. 게임 플레이 `bgm_game.ogg`(68초, 효과음 자리를 비우려고 -24 LUFS, 2026-12-30 게임 반영: `Assets/Audio/bgm_game.ogg`, `BgmPlayer`)는 `combine-preview-portrait.html` 맨 위 버튼으로 듣는다. 미리보기 재생은 `bgm.js` | 소리 |
 | `assets/sfx/` | 규칙은 [SFX_GUIDE](../SFX_GUIDE.md). 1차 효과음 `sfx_<무엇>.wav` 6개(2026-12-30, PixelLab, 게임 반영: `Assets/Resources/Sfx/`). `level_sfx.py`는 받은 WAV를 규칙에 맞추는 스크립트 |
 | `loading-preview.html` | 로딩 화면 (세로형, 요리사·양봉가·광부·곤충학자 장면 4개를 한꺼번에 재생, 장면 480×320) | 움직임 |
@@ -114,7 +114,7 @@ Claude Code 데스크톱 앱에서는 `.claude/launch.json`의 `design-preview` 
 | `fx_` | `effects/` | 이펙트 프레임 | `fx_sell_1` |
 | `unit_` | `units/` | 직업 캐릭터 | `unit_archer_6f_2_left`, `unit_base_body_right` |
 | `enemy_` | `units/` | 적 캐릭터 | `enemy_slime_king_move3` |
-| `lobby_bg_` | `title/` | 메인화면 배경 시안 (야영지 1072×2000, 제단 944×1900, 무한 방어 성벽 `lobby_bg_rampart` 720×1560, 오늘의 차원문 천문대 `lobby_bg_observatory` 923×2000(`_spin`은 돌리는 소용돌이 한 장). `_move`는 움직임: 모닥불 64×64·횃불 96×96 8장 가로, 소환문 176×288(성벽은 96×160) 32장 8×4. `_glow`는 깜박이는 불빛. 후보 목록은 `Design/LOBBY_BACKGROUND.md`, 배경만 보기 `lobby-bg.html`) | `lobby_bg_night` (합친 것), `lobby_bg_night_cloud` (층 하나) |
+| `lobby_bg_` | `title/` | 메인화면 배경 시안 (야영지 1072×2000, 제단 944×1900, 증강 차원문 3개 `lobby_bg_gates` 944×1680(`_land`는 아래로 이어 944×2000, `_portal_1~3`은 차원문, `_swirl_mid_move`·`_swirl_side_move`는 가운데·양옆 소용돌이 32장 8×4), 예전 무한 방어 성벽 `lobby_bg_rampart` 720×1560(쓰지 않음), 오늘의 차원문 천문대 `lobby_bg_observatory` 923×2000(`_spin`은 돌리는 소용돌이 한 장). `_move`는 움직임: 모닥불 64×64·횃불 96×96 8장 가로, 소환문 176×288(성벽은 96×160) 32장 8×4. `_glow`는 깜박이는 불빛. 후보 목록은 `Design/LOBBY_BACKGROUND.md`, 배경만 보기 `lobby-bg.html`) | `lobby_bg_night` (합친 것), `lobby_bg_night_cloud` (층 하나) |
 | `story_` | `story/` | 오프닝 스토리 컷 (Canva로 만든 1264×1264를 1024×1024로 줄임) | `story_1` |
 
 - `_left`는 왼쪽을 보는 반전본이다.

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // 메인화면 배경의 움직임. 장면은 네 개이고 고른 모드에 따라 하나만 보인다 (LobbyScreen이 Show를 부른다).
-// 해 진 야영지: 흐르는 구름, 모닥불, 소환문, 깜박이는 천막 등불. 소환 제단: 횃불 2개, 소환문, 깜박이는 마나 결정과 마법진. 끝없는 성벽: 횃불 2개, 소환문, 깜박이는 결계석. 달의 천문대: 차례로 켜지는 달 9개, 번갈아 밝아지는 수정 2개, 도는 소환문.
+// 해 진 야영지: 흐르는 구름, 모닥불, 소환문, 깜박이는 천막 등불. 소환 제단: 횃불 2개, 소환문, 깜박이는 마나 결정과 마법진. 세 갈래 차원문: 횃불 2개, 차례로 나타났다 사라지는 차원문 3개. 달의 천문대: 차례로 켜지는 달 9개, 번갈아 밝아지는 수정 2개, 도는 소환문.
 // 노치가 있으면 배경도 안전 영역 위쪽 끝까지 내려서, 안전 영역 안의 버튼과 배경 그림의 자리가 늘 맞게 한다.
 // 자리는 Editor/LobbySetup.cs가 깐다. 숫자의 기준은 Design/LOBBY_BACKGROUND.md (미리보기 lobby-preview.html).
 public class LobbyBackground : MonoBehaviour
@@ -27,11 +27,11 @@ public class LobbyBackground : MonoBehaviour
         }
     }
 
-    // 진하기만 바뀌는 불빛 그림
+    // 진하기만 바뀌는 그림 (불빛, 나타났다 사라지는 차원문)
     [System.Serializable]
     public class Glow
     {
-        public Image image;
+        public Graphic image;
         [Tooltip("한 번 깜박이는 시간(초)")]
         public float cycleTime = 5f;
         [Tooltip("시작할 때 이미 지난 시간(초)")]
@@ -85,7 +85,7 @@ public class LobbyBackground : MonoBehaviour
     [Tooltip("소환문 위 모드 변경 버튼. 자리를 소환문에 맞춘다")]
     [SerializeField] private RectTransform gateButton;
     [SerializeField] private float screenMargin = 13f;
-    [Tooltip("0 해 진 야영지, 1 소환 제단, 2 끝없는 성벽, 3 달의 천문대. LobbyScreen.ModeNames와 같은 순서")]
+    [Tooltip("0 해 진 야영지, 1 소환 제단, 2 세 갈래 차원문, 3 달의 천문대. LobbyScreen.ModeNames와 같은 순서")]
     [SerializeField] private Scene[] scenes;
 
     [Header("야영지 구름")]
