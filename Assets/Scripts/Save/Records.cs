@@ -59,17 +59,16 @@ public static class Records
     private const string KillsKey = "kills";
 
     // 난이도는 에셋 파일 이름(Easy·Normal·Hard)으로 구분한다. 파일 이름을 바꾸면 기록이 끊긴다.
-    // 무한 방어의 최고 웨이브는 난이도 기록과 따로 둔다.
-    private static string BestKey(DifficultyData difficulty, bool endless) => (endless ? "best_endless_" : "best_") + difficulty.name;
+    private static string BestKey(DifficultyData difficulty) => "best_" + difficulty.name;
     private static string StarsKey(DifficultyData difficulty) => "stars_" + difficulty.name;
     private static string AchievementKey(string id) => "achievement_" + id;
 
-    public static int BestStage(DifficultyData difficulty, bool endless = false) => PlayerPrefs.GetInt(BestKey(difficulty, endless), 0);
+    public static int BestStage(DifficultyData difficulty) => PlayerPrefs.GetInt(BestKey(difficulty), 0);
 
-    public static void ReachStage(DifficultyData difficulty, int stage, bool endless)
+    public static void ReachStage(DifficultyData difficulty, int stage)
     {
-        if (stage > BestStage(difficulty, endless))
-            PlayerPrefs.SetInt(BestKey(difficulty, endless), stage);
+        if (stage > BestStage(difficulty))
+            PlayerPrefs.SetInt(BestKey(difficulty), stage);
     }
 
     // 오늘의 차원문 (F-64): 마지막으로 한 날의 기록만 남는다. day는 DailyTable.Today와 같은 날 번호. 다른 날이면 기록이 없는 것이다.

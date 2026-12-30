@@ -7,7 +7,6 @@ using UnityEngine;
 public static class RunRecord
 {
     private static DifficultyData difficulty;
-    private static bool endless;     // 무한 방어
     private static int bestBefore;   // 이 판을 시작할 때의 최고 웨이브
     private static int stage;
     private static int kills;        // 아직 Records에 더하지 않은 처치 수
@@ -17,17 +16,16 @@ public static class RunRecord
     // 결과 창에 보이는 값
     public static bool IsNewBest => stage > bestBefore;
     // 하는 모드의 최고 웨이브. 오늘의 차원문은 판을 시작한 날의 것
-    public static int Best => DailyTable.IsOn ? Records.DailyBest(DailyTable.Day) : Records.BestStage(difficulty, endless);
+    public static int Best => DailyTable.IsOn ? Records.DailyBest(DailyTable.Day) : Records.BestStage(difficulty);
 
     // 1스테이지가 시작될 때 (StageManager)
-    public static void Begin(DifficultyData data, bool isEndless)
+    public static void Begin(DifficultyData data)
     {
         if (MultiGame.IsOn)
             return;
 
         Save(); // 앞 판에서 남은 처치 수
         difficulty = data;
-        endless = isEndless;
         bestBefore = Best;
         stage = 0;
         stoneLost = false;
@@ -43,7 +41,7 @@ public static class RunRecord
         if (DailyTable.IsOn)
             Records.ReachDaily(DailyTable.Day, number);
         else
-            Records.ReachStage(difficulty, number, endless);
+            Records.ReachStage(difficulty, number);
         Save();
     }
 

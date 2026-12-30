@@ -110,7 +110,7 @@ UI는 **빈 패널 + 아이콘 + 숫자 텍스트**를 게임에서 조립한다
 | UI 아이콘·패널 | 카운터 5, 둥근 버튼 9(등급 강화 2026-12-16 시안, 난입 2026-12-22 시안), 설정 창 배경음·효과음 `icon_bgm`·`icon_sfx`, 이펙트 `icon_effect`, 메인화면 업적·기록·친구 추가 `icon_achievement`·`icon_record`·`icon_friend`(2026-12-23 시안), 다른 사람 화면 보기 `icon_view_prev`·`icon_view_next`(2026-12-24 게임 반영, `UI/btn_view_prev`·`btn_view_next`)와 음량 슬라이더 `slider_knob`·`gauge_fill_volume`(2026-12-22 게임 반영), 패널, 체력바, 보스 배너·경고 띠, 조합표 기호, 선택 표시, 꾹 누르기 원(2026-12-18), 판매 표, 앱 아이콘 | 모두 | 모두 |
 | 맵 | 잔디, 길 11장, 나무, 덤불, 배치 칸 점선, 무너진 탑 | 모두 | 모두 |
 | 스토리·타이틀 | 스토리 4장, 타이틀 배경·로고 | 모두 | 모두 |
-| 메인화면 배경 | 1 (후보 3개, [LOBBY_BACKGROUND](LOBBY_BACKGROUND.md)) | 해 진 야영지 `lobby_bg_night`, 소환 제단 실내 `lobby_bg_altar` (2026-12-23). **기본은 야영지, 멀티 모드는 소환 제단으로 확정**. 증강 모드는 세 갈래 차원문 `lobby_bg_gates`(2026-12-30, 예전 무한 방어 배경 `lobby_bg_rampart`는 쓰지 않음), 오늘의 차원문은 달의 천문대 `lobby_bg_observatory` (2026-12-28) | 그림·움직임 코드(`LobbySetup`, `LobbyBackground`) 준비됨, 메인화면 씬 만들기 전 |
+| 메인화면 배경 | 1 (후보 3개, [LOBBY_BACKGROUND](LOBBY_BACKGROUND.md)) | 해 진 야영지 `lobby_bg_night`, 소환 제단 실내 `lobby_bg_altar` (2026-12-23). **기본은 야영지, 멀티 모드는 소환 제단으로 확정**. 증강 모드는 세 갈래 차원문 `lobby_bg_gates`(2026-12-30, 예전 무한 방어 배경 `lobby_bg_rampart`는 미리보기에만 남김), 오늘의 차원문은 달의 천문대 `lobby_bg_observatory` (2026-12-28) | 그림·움직임 코드(`LobbySetup`, `LobbyBackground`) 준비됨, 메인화면 씬 만들기 전 |
 | 로딩 화면 장면 | 4 (나중에 농부·과학자·경호원 후보) | 요리사·양봉가·광부·곤충학자 `title/loading_chef`·`loading_beekeeper`·`loading_miner`·`loading_entomologist` (192×128 8장을 가로로, 검은 화면에 캐릭터 뒤만 은은한 베이지 빛·액자 없음, 2026-12-24, `loading-preview.html`) | 그림·코드(`LobbySetup`, `LoadingScreen`) 준비됨, 메인화면 씬 다시 만들기 전 |
 | 위쪽 HUD 개편 | 웨이브 깃발, 시간·몬스터 바 틀과 채움 3색, 결계석 3장, 거대한 탑 | 모두 (2026-12-18) | 모두 |
 

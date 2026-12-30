@@ -32,7 +32,7 @@ public class FieldStatus : MonoBehaviour
         {
             shownStage = current;
             shownMax = stage.MaxStage;
-            waveText.text = stage.IsEndless ? $"{shownStage}" : $"{shownStage}/{shownMax}";
+            waveText.text = $"{shownStage}/{shownMax}";
         }
 
         bool danger = enemies >= stage.EnemyLimit;

@@ -397,7 +397,7 @@ public static class LobbySetup
         so.FindProperty("startButton").objectReferenceValue = start.GetComponent<Button>();
 
         // 고른 모드 이름: 게임 시작 버튼 위. 난이도가 나와 있을 때도 보인다.
-        // 무한 방어는 밑에 최고 웨이브 한 줄, 오늘의 차원문은 좋은 점·나쁜 점·오늘의 기록 세 줄이 더 붙어서, 아래쪽에 맞춰 위로 늘어나게 한다.
+        // 오늘의 차원문은 밑에 좋은 점·나쁜 점·오늘의 기록 세 줄이 더 붙어서, 아래쪽에 맞춰 위로 늘어나게 한다.
         TMP_Text modeName = TitleSetup.NewText("ModeName", safe, 34, new Color32(0xf2, 0xc2, 0x30, 0xff));
         modeName.rectTransform.sizeDelta = new Vector2(600, 170);
         TitleSetup.Anchor(modeName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 265));

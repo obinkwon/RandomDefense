@@ -24,9 +24,7 @@ public class StageManager : MonoBehaviour
     public float HpMultiplier => (difficulty != null ? difficulty.hpMultiplier : 1f) * DailyTable.Now.hpMultiplier;
     public float SpeedMultiplier => difficulty != null ? difficulty.speedMultiplier : 1f;
     // 난이도마다 다르다: 쉬움 30, 보통 40, 어려움 50 (F-02, 밸런스 시트 "스테이지 적").
-    // 무한 방어는 마지막 스테이지가 없다 (IsLastStage가 늘 false라 클리어도 없고 난입도 막히지 않는다).
-    public int MaxStage => IsEndless ? int.MaxValue : difficulty.maxStage;
-    public bool IsEndless { get; private set; }
+    public int MaxStage => difficulty.maxStage;
     public DifficultyData Difficulty => difficulty;
     public string DifficultyName => difficulty.displayName;
     public float RemainingTime => stageTimer;
@@ -41,7 +39,6 @@ public class StageManager : MonoBehaviour
 
         if (DifficultyData.Selected != null)
             difficulty = DifficultyData.Selected;
-        IsEndless = DifficultyData.EndlessSelected;
     }
 
     public void SetDifficulty(DifficultyData data)
@@ -197,7 +194,7 @@ public class StageManager : MonoBehaviour
 
         if (currentStage == 1)
         {
-            RunRecord.Begin(difficulty, IsEndless);
+            RunRecord.Begin(difficulty);
             // 두 줄을 읽을 수 있게 다른 안내보다 오래 띄운다.
             if (DailyTable.IsOn)
                 GameMessage.Info($"{DailyTable.Now.Title}\n{DailyTable.Now.Describe("   ")}", 3.5f);

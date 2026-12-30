@@ -10,7 +10,6 @@ using UnityEngine.UI;
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
 // 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
 // 증강(Planning/09_증강_모드_명세서.md)은 배경이 세 갈래 차원문으로 바뀐다. 규칙을 아직 만들지 않아서 모드는 고를 수 있지만 게임 시작은 막아 둔다.
-// 무한 방어(F-63)는 자리를 증강에 내주어 지금은 고를 수 없다. 난이도는 체력 배율만 바꾸고, 난이도 버튼에도 웨이브 수 대신 체력 배율이 나온다.
 // 오늘의 차원문(F-64)은 배경이 천문대로 바뀌고, 게임 시작 위에 오늘의 규칙과 기록이 나온다. 난이도 없이 바로 시작한다.
 // 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
@@ -27,7 +26,6 @@ public class LobbyScreen : MonoBehaviour
 
     public static readonly string[] ModeNames = { "싱글", "멀티", "증강", "오늘의 차원문" };
     public const int Single = 0, Multi = 1, Augment = 2, Daily = 3;
-    private const int Endless = -1; // 모드 창에 자리가 없다. 다시 넣으면 ModeNames의 순서로 바꾼다
 
     [Header("위쪽")]
     [Tooltip("닉네임과 칭호. 누르면 닉네임 변경 창")]
@@ -158,6 +156,7 @@ public class LobbyScreen : MonoBehaviour
         for (int i = 0; i < difficultyButtons.Length; i++)
         {
             DifficultyData data = difficulties[i];
+            difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = $"{data.displayName}\n<size=20><color=#d9c7a8>{data.maxStage} 웨이브</color></size>";
             difficultyButtons[i].onClick.AddListener(() => StartGame(data));
             if (!data.isReady)
                 SetLocked(difficultyButtons[i]);
@@ -181,7 +180,7 @@ public class LobbyScreen : MonoBehaviour
     // 화면이 아직 검을 때 꺼져 있는 창·난이도 버튼과 안내에 쓰는 글자를 미리 만들어 둔다.
     private void PrepareFont()
     {
-        StringBuilder letters = new StringBuilder("업적은 기록은 친구 추가는 모드는 준비 중입니다 난이도는 아직 미완성입니다 한글·영문·숫자 0123456789~자로 적어 주세요 닉네임을 바꿨습니다 최고 웨이브 기록 없음 체력 배 ·.");
+        StringBuilder letters = new StringBuilder("업적은 기록은 친구 추가는 모드는 준비 중입니다 난이도는 아직 미완성입니다 한글·영문·숫자 0123456789~자로 적어 주세요 닉네임을 바꿨습니다 최고 웨이브 기록 없음 ·.");
         foreach (GameObject hidden in new[] { modeWindow.root, settingsWindow.root, nicknameWindow.root, difficultyGroup })
             foreach (TMP_Text text in hidden.GetComponentsInChildren<TMP_Text>(true))
                 letters.Append(text.text);
@@ -204,38 +203,16 @@ public class LobbyScreen : MonoBehaviour
             startGroup = startButton.gameObject.AddComponent<CanvasGroup>();
         startGroup.alpha = mode == Augment ? LockedAlpha : 1f;
         modeName.text = mode == Single || mode == Multi || mode == Augment ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
-        if (mode == Endless)
-            modeName.text += $"\n<size=24><color=#f3e6d0>{EndlessBestLine()}</color></size>";
         if (mode == Daily)
         {
             shownDay = DailyTable.Today;
             DailyTable.Rule rule = dailyTable.RuleOf(shownDay);
             modeName.text = $"{rule.Title}\n<size=24>{rule.Describe("\n")}\n<color=#f3e6d0>{DailyBestLine()}</color></size>";
         }
-        for (int i = 0; i < difficultyButtons.Length; i++)
-        {
-            DifficultyData data = difficulties[i];
-            string detail = mode == Endless ? $"체력 {data.hpMultiplier:0.#}배" : $"{data.maxStage} 웨이브";
-            difficultyButtons[i].GetComponentInChildren<TMP_Text>(true).text = $"{data.displayName}\n<size=20><color=#d9c7a8>{detail}</color></size>";
-        }
         background.Show(mode);
         background.GetComponent<BgmPlayer>().Play(mode);
         modeWindow.root.SetActive(false);
         ShowDifficulties(false);
-    }
-
-    // 무한 방어의 난이도별 최고 웨이브. 해 본 난이도만 (예: "최고 웨이브  쉬움 57 · 보통 43")
-    private string EndlessBestLine()
-    {
-        StringBuilder line = new StringBuilder();
-        foreach (DifficultyData data in difficulties)
-        {
-            int best = Records.BestStage(data, true);
-            if (best > 0)
-                line.Append(line.Length == 0 ? "최고 웨이브  " : " · ").Append($"{data.displayName} {best}");
-        }
-
-        return line.Length > 0 ? line.ToString() : "기록 없음";
     }
 
     private string DailyBestLine()
@@ -381,7 +358,6 @@ public class LobbyScreen : MonoBehaviour
         }
 
         DifficultyData.Selected = data;
-        DifficultyData.EndlessSelected = mode == Endless;
         DailyTable.End();
         Leave(true);
     }
@@ -400,7 +376,6 @@ public class LobbyScreen : MonoBehaviour
         }
 
         DifficultyData.Selected = dailyTable.difficulty;
-        DifficultyData.EndlessSelected = false;
         dailyTable.Begin(shownDay);
         Leave(true);
     }
@@ -409,7 +384,6 @@ public class LobbyScreen : MonoBehaviour
     private void StartMulti(DifficultyData data)
     {
         DifficultyData.Selected = data;
-        DifficultyData.EndlessSelected = false;
         DailyTable.End();
         MultiGame.Open();
         Leave(false);
