@@ -123,7 +123,7 @@ public static class LobbySetup
 
         SerializedObject bgm = new SerializedObject(area.gameObject.AddComponent<BgmPlayer>());
         SerializedProperty songs = bgm.FindProperty("songs");
-        songs.arraySize = LobbyScreen.ModeNames.Length; // 무한 방어는 아직 곡이 없다
+        songs.arraySize = LobbyScreen.ModeNames.Length; // 증강은 아직 곡이 없다
         songs.GetArrayElementAtIndex(LobbyScreen.Single).FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_single.ogg");
         SerializedProperty multi = songs.GetArrayElementAtIndex(LobbyScreen.Multi);
         multi.FindPropertyRelative("intro").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_multi_intro.ogg");
@@ -179,7 +179,7 @@ public static class LobbySetup
         altar.gameObject.SetActive(false);
     }
 
-    // 세 갈래 차원문 (증강 모드 배경. 모드 이름과 규칙은 아직 무한 방어다). 뒤에서부터 성벽 마당(소환술사 포함) → 차원문 3개 → 횃불.
+    // 세 갈래 차원문 (증강 모드 배경. 규칙은 아직 없어 게임 시작이 막혀 있다). 뒤에서부터 성벽 마당(소환술사 포함) → 차원문 3개 → 횃불.
     // 배경을 40 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
     private static void AddGates(SerializedProperty scene, RectTransform area)
     {

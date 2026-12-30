@@ -9,7 +9,8 @@ using UnityEngine.UI;
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
 // "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
 // 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
-// 무한 방어(F-63)는 배경이 세 갈래 차원문으로 바뀌고, 난이도는 체력 배율만 바꾼다. 난이도 버튼에도 웨이브 수 대신 체력 배율이 나온다.
+// 증강(Planning/09_증강_모드_명세서.md)은 배경이 세 갈래 차원문으로 바뀐다. 규칙을 아직 만들지 않아서 모드는 고를 수 있지만 게임 시작은 막아 둔다.
+// 무한 방어(F-63)는 자리를 증강에 내주어 지금은 고를 수 없다. 난이도는 체력 배율만 바꾸고, 난이도 버튼에도 웨이브 수 대신 체력 배율이 나온다.
 // 오늘의 차원문(F-64)은 배경이 천문대로 바뀌고, 게임 시작 위에 오늘의 규칙과 기록이 나온다. 난이도 없이 바로 시작한다.
 // 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
@@ -24,8 +25,9 @@ public class LobbyScreen : MonoBehaviour
         public Button close;
     }
 
-    public static readonly string[] ModeNames = { "싱글", "멀티", "무한 방어", "오늘의 차원문" };
-    public const int Single = 0, Multi = 1, Endless = 2, Daily = 3;
+    public static readonly string[] ModeNames = { "싱글", "멀티", "증강", "오늘의 차원문" };
+    public const int Single = 0, Multi = 1, Augment = 2, Daily = 3;
+    private const int Endless = -1; // 모드 창에 자리가 없다. 다시 넣으면 ModeNames의 순서로 바꾼다
 
     [Header("위쪽")]
     [Tooltip("닉네임과 칭호. 누르면 닉네임 변경 창")]
@@ -111,7 +113,9 @@ public class LobbyScreen : MonoBehaviour
 
         startButton.onClick.AddListener(() =>
         {
-            if (mode == Daily)
+            if (mode == Augment)
+                GameMessage.Info("증강 모드는 준비 중입니다");
+            else if (mode == Daily)
                 StartDaily();
             else
                 ShowDifficulties(true);
@@ -190,13 +194,16 @@ public class LobbyScreen : MonoBehaviour
         modeName.font.TryAddCharacters(letters.ToString());
     }
 
-    // 고른 모드를 버튼과 배경에 보여 주고 창을 닫는다. 이름은 게임 시작 버튼 위에 나온다. 배경 장면은 모드와 같은 순서다 (싱글 야영지, 멀티 소환 제단, 무한 방어 세 갈래 차원문, 오늘의 차원문 천문대).
+    // 고른 모드를 버튼과 배경에 보여 주고 창을 닫는다. 이름은 게임 시작 버튼 위에 나온다. 배경 장면은 모드와 같은 순서다 (싱글 야영지, 멀티 소환 제단, 증강 세 갈래 차원문, 오늘의 차원문 천문대).
     private void PickMode(int picked)
     {
         mode = picked;
         for (int i = 0; i < modeButtons.Length; i++)
             SetPicked(modeButtons[i], i == mode);
-        modeName.text = mode == Single || mode == Multi ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
+        if (!startButton.TryGetComponent(out CanvasGroup startGroup))
+            startGroup = startButton.gameObject.AddComponent<CanvasGroup>();
+        startGroup.alpha = mode == Augment ? LockedAlpha : 1f;
+        modeName.text = mode == Single || mode == Multi || mode == Augment ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
         if (mode == Endless)
             modeName.text += $"\n<size=24><color=#f3e6d0>{EndlessBestLine()}</color></size>";
         if (mode == Daily)

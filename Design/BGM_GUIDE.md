@@ -29,7 +29,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 이름 | `bgm_<화면>.ogg`. 메인화면은 모드별로 나눈다: 싱글 `bgm_lobby_single`, 멀티 `bgm_lobby_multi`, 증강 `bgm_lobby_augment`(게임의 모드 이름은 아직 무한 방어), 오늘의 차원문 `bgm_lobby_daily`. 시안은 뒤에 번호를 붙인다 (`bgm_lobby_multi_1`) |
+| 이름 | `bgm_<화면>.ogg`. 메인화면은 모드별로 나눈다: 싱글 `bgm_lobby_single`, 멀티 `bgm_lobby_multi`, 증강 `bgm_lobby_augment`, 오늘의 차원문 `bgm_lobby_daily`. 시안은 뒤에 번호를 붙인다 (`bgm_lobby_multi_1`) |
 | 형식 | OGG, 48kHz, 스테레오. MP3는 앞뒤에 빈 소리가 붙어 반복할 때 끊기므로 넣지 않는다 |
 | 길이 | 반복 구간 60~80초. 마디 중간에서 자르지 않는다 |
 | 크기 | **-20 LUFS** (귀에 들리는 크기, 0.2까지 차이 허용). 곡마다 같게 해서 화면을 옮길 때 갑자기 커지지 않고 효과음이 묻히지 않게 한다. PixelLab 곡은 -14 LUFS쯤으로 크게 나오니 `level_bgm.py`로 낮춘다 |
@@ -59,7 +59,7 @@
 
 - 고른 파일을 `Assets/Audio/`에 §3의 이름으로 넣는다 (메인화면은 모드별 이름). 같은 화면의 옛 파일이 있으면 그 `.meta`의 이름만 바꿔 이어 쓴다. guid가 같아서 씬 연결이 유지된다.
 - 에디터 스크립트에 적힌 파일 경로도 바꾼다 (메인화면은 `LobbySetup.AddBackground`).
-- 재생은 `BgmPlayer`를 씬마다 하나 둔다. 음량은 설정 창의 배경음 슬라이더를 따른다. 게임 플레이는 `GameManager`가 시작할 때 `Play(0)`을 부른다 (HUD 배치가 `HUD`에 단다). 메인화면은 모드를 고를 때 `LobbyScreen`이 `Play(모드)`를 부르고, `songs`(모드 순서)의 곡이 나온다. 앞부분(`intro`)은 한 번만 틀고 `loop`를 반복한다. 비워 둔 모드(무한 방어)는 소리가 없다.
+- 재생은 `BgmPlayer`를 씬마다 하나 둔다. 음량은 설정 창의 배경음 슬라이더를 따른다. 게임 플레이는 `GameManager`가 시작할 때 `Play(0)`을 부른다 (HUD 배치가 `HUD`에 단다). 메인화면은 모드를 고를 때 `LobbyScreen`이 `Play(모드)`를 부르고, `songs`(모드 순서)의 곡이 나온다. 앞부분(`intro`)은 한 번만 틀고 `loop`를 반복한다. 비워 둔 모드(증강)는 소리가 없다.
 
 ## 6. 만든 기록
 

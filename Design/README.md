@@ -28,4 +28,4 @@ python -m http.server 8765 --directory Design/Preview
 
 ## 밸런스 시트
 
-캐릭터 외형·모션 입력은 [랜덤 직업 디펜스 직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu)의 '이미지' 시트를 본다.
+캐릭터 입력은 [랜덤 직업 디펜스 직업 밸런스 시트](https://claude.ai/artifact/QNzGBGJyJkFYGCwtXKBQxu)를 본다. 외형은 '외형 이미지' 시트, 직업 공격 모션과 적 이동 모션은 '공격/이동 이미지' 시트에 있다.
