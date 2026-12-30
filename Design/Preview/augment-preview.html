@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>증강 카드 창 미리보기 (세로형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dbe0;--fg:#1f2328;--muted:#4b5563;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Noto Sans KR',sans-serif}
+main{max-width:520px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0 6px;font-size:26px}
+h2{margin:0;font-size:16px}
+p{margin:0;line-height:1.6}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.controls button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;cursor:pointer}
+.controls button:hover{border-color:var(--accent)}
+
+/* 게임 화면: 게임 좌표(720×1560) 그대로 그리고 칸 너비에 맞게 줄인다 (기본 450×975 = 1/1.6) */
+.frame{width:100%;max-width:450px;aspect-ratio:720/1560;position:relative;overflow:hidden;background:#0a0a0f;border-radius:8px}
+.screen{position:absolute;left:0;top:0;width:720px;height:1560px;transform-origin:0 0;overflow:hidden;color:#f3e6d0;word-break:keep-all}
+.screen img{display:block;image-rendering:pixelated}
+.screen button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.screen button:focus-visible{outline:4px solid #ffe2a8}
+
+/* 뒤 필드는 어림 그림 (한 칸 120). 실제 배치는 combine-preview-portrait.html */
+.field{position:absolute;inset:0;background:url(assets/maps/map_grass_1.png) 0 0 / 120px 120px;image-rendering:pixelated}
+.field img{position:absolute}
+.bar{position:absolute;left:0;right:0;bottom:46px;display:flex;justify-content:center;gap:28px}
+.bar img{width:99px;height:99px}
+
+/* 카드 창 */
+.win{position:absolute;inset:0;transition:transform .25s ease-in,visibility 0s}
+.win.down{transform:translateY(1560px);visibility:hidden;transition:transform .25s ease-in,visibility 0s .25s}
+.dim{position:absolute;inset:0;background:rgba(10,8,6,.72);transition:opacity .25s}
+.dim.off{opacity:0;pointer-events:none}
+.head{position:absolute;left:0;right:0;top:248px;text-align:center;text-shadow:3px 3px 0 #1d140d}
+.head b{display:block;font-size:44px;line-height:56px}
+.head span{display:block;margin-top:8px;font-size:24px;line-height:32px}
+.silver .grade{color:#d8dee6}
+.gold .grade{color:#fbd964}
+/* 프리즘 글자는 글자마다 틀과 같은 색 */
+.grade i{font-style:normal}
+
+/* 카드 한 장 = 차원문 틀 224×320 (112×160을 2배) + 밑에 글 칸. 3장 × 224 + 간격 12 × 2 = 696, 양옆 12 */
+.cards{position:absolute;left:12px;top:392px;width:696px;height:640px}
+.screen .card{position:absolute;top:0;width:224px;height:640px;text-align:center;transition:transform .2s,opacity .2s}
+.card:nth-child(2){left:236px}
+.card:nth-child(3){left:472px}
+.card.in{animation:rise .35s ease-out backwards}
+.card:nth-child(2).in{animation-delay:.1s}
+.card:nth-child(3).in{animation-delay:.2s}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.card.picked{transform:translateY(-24px)}
+.card.rest{opacity:.2}
+.gate{position:absolute;left:0;top:0;width:224px;height:320px}
+.gate>.ring{position:absolute;left:0;top:0;width:224px;height:320px}
+/* 소용돌이: 메인화면 증강 배경의 가운데 문 그림(128×192, 8×4장)을 2배로 놓고 가운데만 보인다. 틀 안쪽 구멍은 132×214 */
+.swirl{position:absolute;left:40px;top:45px;width:144px;height:224px;border-radius:50%;background:url(assets/title/lobby_bg_gates_swirl_mid_move.png?v=1) -56px -80px / 2048px 1536px #020a49;image-rendering:pixelated;animation:sx 1.2s steps(8) infinite,sy 4.8s steps(4) infinite}
+@keyframes sx{from{background-position-x:-56px}to{background-position-x:-2104px}}
+@keyframes sy{from{background-position-y:-80px}to{background-position-y:-1616px}}
+/* 아이콘 32×32를 3배 */
+.gate>.ic{position:absolute;left:64px;top:109px;width:96px;height:96px}
+.text{position:absolute;left:0;right:0;top:328px;height:312px;padding:26px 16px 20px;display:flex;flex-direction:column;align-items:center}
+.text>*{position:relative}
+.name{font-size:26px;line-height:34px;font-weight:700;white-space:nowrap;text-shadow:3px 3px 0 #1d140d}
+.kind{margin-top:4px;font-size:18px;line-height:26px;color:#d9c7a8}
+.eff{margin-top:8px;font-size:20px;line-height:28px}
+.eff em{font-style:normal;font-weight:700;color:#f2c230}
+/* 액자(frame_panel)와 돌 버튼(panel_stone): 그림 한 칸 1.6 */
+.screen .fp,.screen .st{position:absolute;inset:0;border:20.8px solid transparent;background:linear-gradient(#482a17,#482a17) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box;image-rendering:pixelated;pointer-events:none}
+.fp{border-image:url(assets/ui/ui_frame_panel.png?v=2) 13 fill / 20.8px round}
+.st{border-image:url(assets/ui/ui_panel_stone.png?v=2) 13 fill / 20.8px round}
+.screen .stone{position:absolute;height:96px;font-size:26px;font-weight:700}
+.stone span{position:relative;text-shadow:3px 3px 0 #1d140d}
+.stone:disabled{filter:brightness(.55);cursor:default}
+#reroll{left:36px;top:1080px;width:316px}
+#hide{left:368px;top:1080px;width:316px}
+#show{left:202px;top:1270px;width:316px}
+/* 안내 꼬리표: 일반 메시지와 같은 색 */
+.msg{position:absolute;left:50%;top:360px;transform:translateX(-50%);max-width:640px;padding:14px 28px;background:rgba(29,20,13,.7);font-size:28px;font-weight:700;text-align:center;white-space:nowrap}
+[hidden]{display:none!important}
+.picks{margin:0;padding-left:20px;font-size:14px;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.swirl,.card.in{animation:none}.win,.dim,.card{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div>
+<a href="index.html" class="muted">← 보드 목록</a>
+<h1>증강 카드 창</h1>
+<p class="muted">2026-12-30 시안. 카드를 누르면 바로 골라지고 창이 닫힙니다. 차원문 틀만 확정이고, 창 배치는 아직 제안입니다. 카드 아이콘은 이미 있는 아이콘을 종류별로 빌려 쓴 임시이고, 뒤 필드는 어림 그림입니다.</p>
+</div>
+<div class="controls" aria-label="등급 바꿔 보기">
+<button type="button" data-tier="silver">실버</button>
+<button type="button" data-tier="gold">골드</button>
+<button type="button" data-tier="prism">프리즘</button>
+<button type="button" id="long">가장 긴 글 3장</button>
+<button type="button" id="reset">처음부터</button>
+</div>
+<div class="frame" id="frame"><div class="screen" id="screen">
+<div class="field" id="field" aria-hidden="true"></div>
+<div class="dim" id="dim"></div>
+<div class="win" id="win" role="dialog" aria-label="증강 고르기">
+<div class="head"><b>증강 고르기</b><span><span id="wave" style="display:inline"></span> · <span class="grade" id="grade" style="display:inline"></span></span></div>
+<div class="cards" id="cards"></div>
+<button type="button" class="stone" id="reroll"><i class="st"></i><span id="rerollText"></span></button>
+<button type="button" class="stone" id="hide"><i class="st"></i><span>필드 보기</span></button>
+</div>
+<button type="button" class="stone" id="show" hidden><i class="st"></i><span>증강 고르기</span></button>
+<div class="msg" id="msg" role="status" hidden></div>
+</div></div>
+<div class="controls"><button type="button" id="next" hidden></button></div>
+<div>
+<h2>고른 증강</h2>
+<ol class="picks" id="picks"></ol>
+<p class="muted" id="none">아직 없음</p>
+</div>
+</main>
+<script>
+(function () {
+  // 번호, 이름, 효과, 종류: Planning/09_증강_모드_명세서.md의 증강 목록과 같다
+  var DATA = {
+    silver: [
+      [1, '날 선 무기', '모든 직업 피해량 +15%', '공격'],
+      [2, '보이지 않는 손', '모든 직업 공격속도 +12%', '공격'],
+      [3, '기부', '마나 결정 30개를 바로 받음', '경제'],
+      [4, '불안한 여유', '적 한계 수 100 → 120마리', '수비'],
+      [5, '거인 사냥', '보스에게 주는 피해량 +25%', '공격'],
+      [6, '알뜰 소비', '소환 비용 6 → 5', '경제'],
+      [7, '모둠 세트', '서로 다른 일반 직업 4명과 무작위 고급 직업 1명을 바로 받음', '소환'],
+      [8, '티끌모아 티끌', '일반 적을 처치하면 25% 확률로 결정 1개', '경제'],
+      [9, '외톨이', '둘레 1칸에 아군이 없는 직업의 피해량 +40%', '공격'],
+      [10, '막판 스퍼트', '웨이브가 10초 남았을 때부터 공격속도 +30%', '공격'],
+      [11, '기선 제압', '체력이 가득 찬 적을 처음 때릴 때 피해 1.5배', '공격'],
+      [12, '액땜', '결계석을 잃을 때마다 결정 40개', '수비'],
+      [13, '텅장의 힘', '가진 결정이 30개 미만일 때, 30개에서 모자란 1개마다 모든 직업 피해량 +1% (최대 +30%)', '공격']
+    ],
+    gold: [
+      [14, '한 놈만 노려', '단일 딜러 피해량 +30%', '공격'],
+      [15, '싹쓸이 전문가', '광역 딜러 피해량 +30%', '공격'],
+      [16, '체포하겠어', '둔화·속박 지속 시간 +50%', '제어'],
+      [17, '파격 할인', '강화 비용 절반', '경제'],
+      [18, '틈새시장', '난입 대기 시간 90 → 45초', '경제'],
+      [19, '뜻밖의 인재', '다음 소환에서 희귀 직업 확정', '소환'],
+      [20, '쌍둥이', '같은 직업이 정확히 2명일 때 둘의 피해량 +45%', '공격'],
+      [21, '무지개 부대', '배치한 직업 종류 하나마다 모든 직업 피해량 +3%', '공격'],
+      [22, '오늘의 주인공', '웨이브마다 무작위 3명의 피해량 3배', '도박'],
+      [23, '원 플러스 원', '소환할 때 30% 확률로 무작위 일반 직업 1명 추가', '소환'],
+      [24, '유리 대포', '모든 직업 피해량 +70%, 대신 결계석이 1개만 남음', '공격'],
+      [25, '외상 장부', '마나 결정 200개를 바로 받고, 일반 적 100마리를 잡을 때까지 처치 보상 없음', '경제'],
+      [26, '소수 정예', '배치한 직업이 12명 이하일 때 모든 직업 피해량 +60%', '공격']
+    ],
+    prism: [
+      [27, '막타 장인', '일반 적의 체력이 30% 이하가 되면 즉시 처치', '공격'],
+      [28, '평범함의 반란', '일반 직업 피해량 +100%', '공격'],
+      [29, '환상의 팀워크', '주변 버프 효과 2배', '공격'],
+      [30, '귀한 손님', '소환 확률이 일반 81%·고급 15%·희귀 4% (원래 95·4·1)', '소환'],
+      [31, '속도광', '모든 직업 공격속도 +100%, 피해량 -30%', '공격'],
+      [32, '티끌모아 태산', '일반 적 처치 보상 2 → 3', '경제'],
+      [33, '짧고 굵게', '지정한 직업 1명의 사거리를 1칸으로 줄이고, 줄인 1칸마다 피해량 +80%', '공격'],
+      [34, '운명의 주사위', '웨이브마다 주사위를 굴려 눈 하나당 모든 직업 피해량 +20%', '도박'],
+      [35, '폭설주의보', '10초마다 눈이 내려 2초 동안 모든 적의 이동속도 -80%', '제어'],
+      [36, '폭탄 돌리기', '일반 적이 죽을 때 둘레 1칸에 최대 체력의 10% 피해', '공격'],
+      [37, '묵직한 한 방', '지정한 직업 1명의 공격속도를 0.2로 줄이고, 줄인 만큼 피해량을 높인 뒤 +200%', '공격'],
+      [38, '스킬 룰렛', '웨이브마다 뽑힌 스킬 하나를 모든 직업이 그 웨이브 동안 추가로 얻음', '도박'],
+      [39, '명당 자리', '무작위 칸 2개가 게임이 끝날 때까지 명당이 되고, 거기 놓은 직업의 피해량 3배', '공격']
+    ]
+  };
+  var TIER = { silver: '실버', gold: '골드', prism: '프리즘' };
+  // 종류별 임시 아이콘
+  var ICON = { '공격': 'icon_upgrade', '경제': 'icon_crystal', '수비': 'icon_barrier', '소환': 'icon_summon', '제어': 'icon_time', '도박': 'icon_skill_allin' };
+  var PRISM = ['#ff86b4', '#ffbe58', '#74e4ac'];
+  var WAVES = [1, 11, 21, 31, 41];   // 어려움 기준 5번
+  var $ = function (id) { return document.getElementById(id); };
+  var turn, rerolls, taken, tier, shown, busy, timer;
+
+  function fit() { $('screen').style.transform = 'scale(' + ($('frame').clientWidth / 720) + ')'; }
+
+  function field() {
+    var h = '', S = 120, T = 240, x, y;
+    function tile(n, cx, cy) { h += '<img src="assets/maps/map_path_' + n + '.png" alt="" style="left:' + cx * S + 'px;top:' + (T + cy * S) + 'px;width:120px;height:120px">'; }
+    for (x = 1; x < 5; x++) { tile('h', x, 0); tile('h', x, 6); }
+    for (y = 1; y < 6; y++) { tile('v', 0, y); tile('v', 5, y); }
+    tile('c_es', 0, 0); tile('c_sw', 5, 0); tile('c_ne', 0, 6); tile('c_nw', 5, 6);
+    [['swordsman', 1, 1], ['archer', 3, 1], ['farmer', 2, 2], ['miner', 4, 3], ['chef', 1, 4], ['scientist', 3, 5]].forEach(function (u) {
+      h += '<img src="assets/units/unit_' + u[0] + '_6f_6.png" alt="" style="left:' + (u[1] * S - 4) + 'px;top:' + (T + u[2] * S - 20) + 'px;width:128px;height:128px">';
+    });
+    h += '<div class="bar">' + ['combo_table', 'upgrade', 'intrusion', 'fast', 'settings'].map(function (n) { return '<img src="assets/ui/ui_btn_' + n + '.png" alt="">'; }).join('') + '</div>';
+    $('field').innerHTML = h;
+  }
+
+  // 등급 확률: 실버 50, 골드 35, 프리즘 15
+  function rollTier() { var r = Math.random() * 100; return r < 50 ? 'silver' : r < 85 ? 'gold' : 'prism'; }
+
+  // 고른 증강과 바로 전에 보인 3장을 빼고 서로 다른 3장
+  function draw(skip) {
+    var pool = DATA[tier].filter(function (a) { return taken.indexOf(a[0]) < 0 && skip.indexOf(a[0]) < 0; }), out = [];
+    while (out.length < 3) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    return out;
+  }
+
+  function mark(s) { return s.replace(/[+-]?\d+(?:\.\d+)?(?:%|개|초|마리|명|칸|배)?/g, '<em>$&</em>'); }
+
+  function render() {
+    $('win').className = 'win ' + tier;
+    $('wave').textContent = WAVES[turn] + '웨이브';
+    $('grade').innerHTML = tier === 'prism' ? TIER.prism.split('').map(function (c, i) { return '<i style="color:' + PRISM[i] + '">' + c + '</i>'; }).join('') : TIER[tier];
+    $('cards').innerHTML = shown.map(function (a) {
+      return '<button type="button" class="card in"><span class="gate"><i class="swirl"></i>' +
+        '<img class="ic" src="assets/ui/' + ICON[a[3]] + '.png" alt=""><img class="ring" src="assets/ui/ui_augment_gate_' + tier + '.png?v=2" alt=""></span>' +
+        '<span class="text"><i class="fp"></i><span class="name">' + a[1] + '</span><span class="kind">' + a[3] + '</span><span class="eff">' + mark(a[2]) + '</span></span></button>';
+    }).join('');
+    Array.prototype.forEach.call($('cards').children, function (b, i) { b.onclick = function () { pick(i); }; });
+    $('rerollText').textContent = '다시 뽑기 ' + rerolls + '/2';
+    $('reroll').disabled = rerolls === 0;
+  }
+
+  function open(t, cards) {
+    clearTimeout(timer);
+    busy = false; tier = t; shown = cards || draw([]);
+    $('show').hidden = true; $('msg').hidden = true; $('next').hidden = true;
+    $('dim').className = 'dim';
+    render();
+  }
+
+  function lower(down) {
+    if (busy) return;
+    $('win').classList.toggle('down', down);
+    $('dim').classList.toggle('off', down);
+    $('show').hidden = !down;
+    $(down ? 'show' : 'hide').focus();
+  }
+
+  function pick(i) {
+    if (busy) return;
+    busy = true;
+    var a = shown[i];
+    taken.push(a[0]);
+    Array.prototype.forEach.call($('cards').children, function (b, k) { b.className = 'card ' + (k === i ? 'picked' : 'rest'); });
+    $('reroll').disabled = true;
+    var li = document.createElement('li');
+    li.textContent = WAVES[turn] + '웨이브 · ' + TIER[tier] + ' · ' + a[1] + ': ' + a[2];
+    $('picks').appendChild(li); $('none').hidden = true;
+    timer = setTimeout(function () {
+      $('win').classList.add('down'); $('dim').classList.add('off');
+      $('msg').textContent = '증강 적용: ' + a[1]; $('msg').hidden = false;
+      turn++;
+      $('next').hidden = turn >= WAVES.length;
+      if (turn < WAVES.length) $('next').textContent = '다음 고르기 (' + WAVES[turn] + '웨이브)';
+      timer = setTimeout(function () { $('msg').hidden = true; }, 2000);
+    }, 600);
+  }
+
+  function reset(t) {
+    turn = 0; rerolls = 2; taken = [];
+    $('picks').innerHTML = ''; $('none').hidden = false;
+    open(t || rollTier());
+  }
+
+  $('reroll').onclick = function () {
+    if (busy || !rerolls) return;
+    rerolls--;
+    shown = draw(shown.map(function (a) { return a[0]; }));
+    render();
+  };
+  $('hide').onclick = function () { lower(true); };
+  $('show').onclick = function () { lower(false); };
+  $('next').onclick = function () { open(rollTier()); };
+  $('reset').onclick = function () { reset(); };
+  $('long').onclick = function () {
+    reset('prism');
+    open('prism', DATA.prism.slice().sort(function (a, b) { return b[2].length - a[2].length; }).slice(0, 3));
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tier]'), function (b) { b.onclick = function () { reset(b.getAttribute('data-tier')); }; });
+  window.addEventListener('resize', fit);
+  fit(); field(); reset('silver');
+})();
+</script>
+</body>
+</html>
