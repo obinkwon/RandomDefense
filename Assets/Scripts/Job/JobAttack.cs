@@ -579,6 +579,10 @@ public class JobAttack : MonoBehaviour
         hitTimer = HitDelay;
         hitPending = true;
 
+        // 이번에 맞히면 헤드샷일 때 조준하는 철컥 소리. 쏘는 소리는 Launch에서 그대로 난다.
+        if (!IsSealed && job.id == SniperId && job.triggerValue > 0f && headshotHits + 1 >= job.triggerValue)
+            Sfx.Play(Sfx.SkillHeadshot);
+
         // 공격 그림이 6장이 아니면 타격 장면이 없으므로 바로 날린다.
         if (job.attackFrames == null || job.attackFrames.Length != AttackFrameTimes.Length)
             Launch(job);
@@ -802,6 +806,7 @@ public class JobAttack : MonoBehaviour
 
         EffectLibrary lib = EffectLibrary.Instance;
         bool dynamite = job.id == DemolitionExpertId;
+        Sfx.Play(dynamite ? Sfx.SkillDynamite : Sfx.SkillFault);
         for (int i = 0; lib != null && i < cells; i++)
         {
             Vector3 from = target.PointOnPath(start + i);
@@ -829,6 +834,7 @@ public class JobAttack : MonoBehaviour
         if (job.effectDuration <= 0f || lib == null)
             return;
 
+        Sfx.Play(Sfx.SkillSwarm);
         float scale = job.effectValue / 100f;
         // 단층처럼: 앞뒤 specialRange칸 → 길 조각 specialRange*2개 (1.5칸이면 3조각).
         int cells = Mathf.Max(1, Mathf.RoundToInt(job.specialRange * 2f));

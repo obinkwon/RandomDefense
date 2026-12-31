@@ -23,6 +23,11 @@ public class Sfx : MonoBehaviour
     public const string Warning = "sfx_warning";
     public const string StoneBreak = "sfx_stone_break";
     public const string Intrusion = "sfx_intrusion";
+    public const string SkillFault = "sfx_skill_fault";
+    public const string SkillDynamite = "sfx_skill_dynamite";
+    public const string SkillSwarm = "sfx_skill_swarm";
+    public const string SkillHeadshot = "sfx_skill_headshot";
+    public const string SkillLink = "sfx_skill_link";
     private const string ButtonPress = "sfx_button";
 
     private const float SameGap = 0.08f;  // 같은 소리 사이 (실제 시간, 초)

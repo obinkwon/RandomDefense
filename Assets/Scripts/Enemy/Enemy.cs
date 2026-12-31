@@ -837,6 +837,7 @@ public class Enemy : MonoBehaviour
         if (!IsAlive || IsBound || duration <= 0f)
             return;
 
+        Sfx.Play(Sfx.SkillLink);
         bindTimer = duration;
         bindAge = 0f;
         animator.enabled = false;
