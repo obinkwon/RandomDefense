@@ -430,6 +430,7 @@ public class SummonManager : MonoBehaviour
         if (ManaCrystalManager.Instance.CurrentCrystals < SummonCost)
         {
             GameMessage.Info("마나 결정이 부족합니다");
+            Sfx.Play(Sfx.Deny);
             return false;
         }
 
@@ -560,6 +561,7 @@ public class SummonManager : MonoBehaviour
     public void Sell(JobUnit unit)
     {
         ManaCrystalManager.Instance.AddCrystals(unit.JobData.sellPrice);
+        Sfx.Play(Sfx.Crystal);
         RunRecord.OnSold();
         // 시안: 판매 연기는 소환과 같은 높이(0.36칸 위)에서 피어오른다.
         if (EffectToggle.On)

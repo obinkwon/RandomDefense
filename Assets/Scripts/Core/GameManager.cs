@@ -85,6 +85,7 @@ public class GameManager : MonoBehaviour
             return;
 
         life--;
+        Sfx.Play(Sfx.StoneBreak);
         RunRecord.OnStoneLost();
 
         if (life <= 0)

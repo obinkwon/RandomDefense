@@ -105,6 +105,7 @@ public class IntrusionManager : MonoBehaviour
     private IEnumerator Open(IntrusionTable.Level level)
     {
         Vector3 position = EnemySpawner.Instance.HalfwayPoint(out int nextWaypoint);
+        Sfx.Play(Sfx.Intrusion);
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null && EffectToggle.On)
             EffectLibrary.Play(lib.intrusionPortal, position + new Vector3(0f, PortalRise, 0f), PortalOrder, 1f / PortalFrameTime);
@@ -147,6 +148,7 @@ public class IntrusionManager : MonoBehaviour
 
         intruder = null;
         ManaCrystalManager.Instance.AddCrystals(reward);
+        Sfx.Play(Sfx.Crystal);
         GameMessage.Info($"난입 저지! 마나 결정 +{reward}");
         RunRecord.OnIntruderStopped(calledLevel);
     }

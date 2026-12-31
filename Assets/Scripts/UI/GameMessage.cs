@@ -155,6 +155,8 @@ public class GameMessage : MonoBehaviour
         bool show = warning.on && !(BossIntro.Instance != null && BossIntro.Instance.IsPlaying);
         if (!show && !warning.Visible)
             return false;
+        if (show && !warning.Visible)
+            Sfx.Play(Sfx.Warning);
 
         warning.fade = Mathf.MoveTowards(warning.fade, show ? 1f : 0f, Time.unscaledDeltaTime / (show ? 0.15f : 0.3f));
         // 둘이 같이 떠도 박자가 맞게 같은 시계로 깜박인다. 글자는 계속 읽히게 BlinkAlpha까지만.

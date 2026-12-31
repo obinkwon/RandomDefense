@@ -122,6 +122,7 @@ public class GameUI : MonoBehaviour
                 if (DailyTable.Now.noUpgrade)
                 {
                     GameMessage.Info("오늘은 강화할 수 없습니다");
+                    Sfx.Play(Sfx.Deny);
                     return;
                 }
                 upgradePanel.Toggle();

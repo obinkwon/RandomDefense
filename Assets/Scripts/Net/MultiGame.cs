@@ -340,7 +340,10 @@ public class MultiGame : MonoBehaviour
         if (CanChangeSpeed)
             client.SetSpeed(!GameManager.Instance.IsFast);
         else
+        {
             GameMessage.Info("배속은 호스트만 바꿀 수 있습니다");
+            Sfx.Play(Sfx.Deny);
+        }
     }
 
     // 방에 남은 채 대기방으로 돌아간다. MultiLobby가 방을 보고 대기방을 띄운다.

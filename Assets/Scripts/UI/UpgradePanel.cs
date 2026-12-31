@@ -81,8 +81,12 @@ public class UpgradePanel : MonoBehaviour
         if (upgrades == null)
             return;
 
-        if (upgrades.TryUpgrade(grade) == UpgradeManager.Result.Done)
+        UpgradeManager.Result result = upgrades.TryUpgrade(grade);
+        if (result == UpgradeManager.Result.NotEnough)
+            Sfx.Play(Sfx.Deny);
+        else if (result == UpgradeManager.Result.Done)
         {
+            Sfx.Play(Sfx.Upgrade);
             Flash(System.Array.IndexOf(UpgradeManager.Grades, grade));
             SummonManager.Instance.PlayUpgrade(grade);
         }

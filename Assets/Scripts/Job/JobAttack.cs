@@ -397,6 +397,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         ManaCrystalManager.Instance.AddCrystals(amount);
+        Sfx.Play(Sfx.Crystal);
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
             EffectLibrary.Play(lib.businessmanInterest, transform.position + new Vector3(0f, HarvestRise, 0f), 50, HarvestFrameTimes);
@@ -431,6 +432,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         ManaCrystalManager.Instance.AddCrystals(amount);
+        Sfx.Play(Sfx.Crystal);
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
             EffectLibrary.Play(lib.jewelerAppraise, transform.position + new Vector3(0f, HarvestRise, 0f), 50, AppraiseFrameTimes);
@@ -457,12 +459,14 @@ public class JobAttack : MonoBehaviour
         if (IsSealed)
         {
             GameMessage.Info("특수공격이 봉인되었습니다");
+            Sfx.Play(Sfx.Deny);
             return;
         }
 
         if (mana.CurrentCrystals < GambleBet)
         {
             GameMessage.Info("마나 결정이 부족합니다");
+            Sfx.Play(Sfx.Deny);
             return;
         }
 
@@ -474,12 +478,14 @@ public class JobAttack : MonoBehaviour
         if (multiplier == 0)
         {
             GameMessage.Info("도박 실패");
+            Sfx.Play(Sfx.GambleLose);
             return;
         }
 
         int won = GambleBet * multiplier;
         mana.AddCrystals(won);
         GameMessage.Info($"도박 {multiplier}배! 마나 결정 +{won}");
+        Sfx.Play(Sfx.GambleWin);
         RunRecord.OnGambleWon(multiplier);
 
         // 배수마다 다른 그림. 0배는 그림 없음. 시간은 감정(보석상)과 같고, 나오는 동안 도박사는 어두워진다.
