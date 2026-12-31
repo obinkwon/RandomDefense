@@ -184,11 +184,12 @@ public static class LobbySetup
     private static void AddGates(SerializedProperty scene, RectTransform area)
     {
         RectTransform gates = AddScene("Gates", scene, area, GatesSize, 472, 129, 40, 180, 530);
+        gates.pivot = new Vector2(0.5f, 1f); // 9:16처럼 짧은 화면에서 위쪽이 잘려 차원문이 화면 끝에 붙지 않게, 넘치는 높이는 아래쪽만 자른다
         AddLayer("lobby_bg_gates_top", gates, new Rect(0, -200, GatesSize.x, 200), GatesSize);
         AddLayer("lobby_bg_gates_land", gates, new Rect(Vector2.zero, GatesSize), GatesSize);
 
         // 12초 동안 왼쪽 → 가운데 → 오른쪽 순서로 서서히 나타나고, 같은 순서로 서서히 사라진다. 소용돌이는 그동안에도 돈다.
-        Rect[] spots = { new Rect(138, 212, 176, 256), new Rect(376, 108, 192, 280), new Rect(632, 212, 176, 256) };
+        Rect[] spots = { new Rect(138, 232, 176, 256), new Rect(376, 128, 192, 280), new Rect(632, 232, 176, 256) };
         SerializedProperty sheets = scene.FindPropertyRelative("sheets");
         sheets.arraySize = spots.Length + 2;
         SerializedProperty glows = scene.FindPropertyRelative("glows");
@@ -210,6 +211,7 @@ public static class LobbySetup
     private static void AddObservatory(SerializedProperty scene, RectTransform area)
     {
         RectTransform observatory = AddScene("Observatory", scene, area, ObservatorySize, 461.5f, 129, 40, 180, 699);
+        observatory.pivot = new Vector2(0.5f, 0.85f); // 9:16처럼 짧은 화면에서 달 고리가 닉네임 칸에 가리지 않게, 넘치는 높이는 위 15%, 아래 85%로 나눠 자른다
         AddLayer("lobby_bg_observatory_top", observatory, new Rect(0, -210, ObservatorySize.x, 210), ObservatorySize);
         AddLayer("lobby_bg_observatory_land", observatory, new Rect(Vector2.zero, ObservatorySize), ObservatorySize);
 

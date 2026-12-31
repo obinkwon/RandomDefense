@@ -130,7 +130,7 @@ public class LobbyBackground : MonoBehaviour
             gateButton.sizeDelta = new Vector2(scene.gateWidth, gateButton.sizeDelta.y);
         float limit = (((RectTransform)gateButton.parent).rect.width - gateButton.rect.width) * 0.5f - screenMargin;
         float height = scene.root.rect.height;
-        float bottom = scene.drop + (area.rect.height - height) * 0.5f + height * scene.gateBottom;
+        float bottom = scene.drop + (area.rect.height - height) * (1f - scene.root.pivot.y) + height * scene.gateBottom;
         float top = Mathf.Max(scene.gateTop, bottom - gateButton.rect.height);
         Vector2 position = new Vector2(Mathf.Min(scene.root.rect.width * scene.gateOffset, limit), -top);
         if (gateButton.anchoredPosition != position)
