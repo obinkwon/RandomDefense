@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f6f8;color:#1f2328;font-family:'Noto Sans KR',sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:20px}
+main{max-width:1120px;margin:0 auto;padding:40px 16px 64px;display:flex;flex-direction:column;gap:20px}
 h1{margin:4px 0 8px;font-size:28px}
 h2{margin:0;font-size:16px}
 p{margin:0;line-height:1.6}
@@ -17,9 +17,10 @@ p{margin:0;line-height:1.6}
 .box{padding:16px;background:#fff;border:1px solid #d8dbe0;border-radius:12px;font-size:14px}
 .controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .controls label{display:flex;align-items:center;gap:6px}
-#list{display:flex;flex-direction:column;gap:12px}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:720px){#list{grid-template-columns:minmax(0,1fr)}}
 .take{display:flex;gap:12px;align-items:center;margin-top:10px}
-button{font:inherit;min-width:88px;min-height:44px;border:1px solid #d8dbe0;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
+button{font:inherit;flex:none;min-width:88px;min-height:44px;border:1px solid #d8dbe0;border-radius:8px;background:#fff;color:#1f2328;cursor:pointer}
 button:hover{background:#eef0f3}
 </style>
 </head>
@@ -55,9 +56,9 @@ const sounds = [
   ['stone_break', '결계석 깨짐', {'': '확정. 돌이 갈라지고 유리 조각이 흩어짐'}],
   ['intrusion', '난입 문 열림', {'': '확정. 돌문이 거칠게 열림'}],
   ['skill_fault', '지질학자 단층', {'': '확정. 쿠, 구, 궁. 땅 울림만'}],
-  ['skill_dynamite', '폭파 전문가 다이너마이트', {5: '추천. 작고 짧은 퍼벙', 6: '더 둥글고 먹먹한 퍼벙'}],
+  ['skill_dynamite', '폭파 전문가 다이너마이트', {'': '확정. 연막탄처럼 퍼벙 터지고 연기가 푸슉 빠짐'}],
   ['skill_swarm', '양봉가 벌떼', {'': '확정. 바로 윙윙하고 점점 작아짐'}],
-  ['skill_headshot', '저격수 헤드샷', {5: '추천. 묵직한 철컥 뒤에 한 음으로 울리는 지잉', 6: '묵직한 철컥 뒤에 높은 데서 내려가는 지잉'}],
+  ['skill_headshot', '저격수 헤드샷', {'': '확정. 철컥 뒤에 작고 낮게 위이잉'}],
   ['skill_link', '마술사 속박', {'': '확정. 짧게 한 번에 촤라락'}],
 ];
 const many = document.getElementById('many');
