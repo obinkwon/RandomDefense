@@ -123,11 +123,14 @@ public static class LobbySetup
 
         SerializedObject bgm = new SerializedObject(area.gameObject.AddComponent<BgmPlayer>());
         SerializedProperty songs = bgm.FindProperty("songs");
-        songs.arraySize = LobbyScreen.ModeNames.Length; // 증강은 아직 곡이 없다
+        songs.arraySize = LobbyScreen.ModeNames.Length;
         songs.GetArrayElementAtIndex(LobbyScreen.Single).FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_single.ogg");
         SerializedProperty multi = songs.GetArrayElementAtIndex(LobbyScreen.Multi);
         multi.FindPropertyRelative("intro").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_multi_intro.ogg");
         multi.FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_multi.ogg");
+        SerializedProperty augment = songs.GetArrayElementAtIndex(LobbyScreen.Augment);
+        augment.FindPropertyRelative("intro").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_augment_intro.ogg");
+        augment.FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_augment.ogg");
         songs.GetArrayElementAtIndex(LobbyScreen.Daily).FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_lobby_daily.ogg");
         bgm.ApplyModifiedPropertiesWithoutUndo();
         return motion;

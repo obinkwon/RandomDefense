@@ -220,7 +220,7 @@ body{margin:0}
 <script src="bgm.js?v=2"></script>
 <script>
 // 게임 플레이 배경음. 설정 창 음량과는 이어져 있지 않다.
-previewBgm('assets/bgm/bgm_game.ogg?v=1', document.getElementById('bgm'));
+previewBgm('assets/bgm/bgm_game_full.ogg?v=1', document.getElementById('bgm')).loopStart = 2269240 / 48000; // 앞부분 47.276초는 한 번만 튼다
 </script>
 <style>
 .vol{-webkit-appearance:none;appearance:none;flex:none;width:198px;height:40px;margin:0;background:none;cursor:pointer}

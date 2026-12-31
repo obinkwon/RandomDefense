@@ -57,6 +57,7 @@ public static class HudSetup
         SerializedObject bgm = new SerializedObject(hud.gameObject.AddComponent<BgmPlayer>());
         SerializedProperty songs = bgm.FindProperty("songs");
         songs.arraySize = 1;
+        songs.GetArrayElementAtIndex(0).FindPropertyRelative("intro").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_game_intro.ogg");
         songs.GetArrayElementAtIndex(0).FindPropertyRelative("loop").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/bgm_game.ogg");
         bgm.ApplyModifiedPropertiesWithoutUndo();
 

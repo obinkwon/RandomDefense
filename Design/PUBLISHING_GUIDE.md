@@ -265,7 +265,7 @@ UI 프리팹은 손으로 만들지 않고 메뉴로 만든다. 손으로 고치
 | `LobbySetup.cs`, 메인화면 배경·로딩 화면 그림, 업적 목록(`Records.Achievements`) | RandomDefense › 메인화면 씬 만들기 |
 | 결계석 수(`GameRules.asset`의 `wardStones`) | RandomDefense › 맵 배치 |
 | 그 밖의 밸런스 수치 (`Assets/Data/`) | 없음. 에셋 값만 고치면 된다 |
-| 메인화면 배경음 (싱글, 멀티, 오늘의 차원문) | 없음. `Assets/Audio/`의 `bgm_lobby_single.ogg`, `bgm_lobby_multi_intro.ogg`·`bgm_lobby_multi.ogg`, `bgm_lobby_daily.ogg`를 덮어쓴다 ([BGM_GUIDE](BGM_GUIDE.md) §5). 곡이 없던 모드에 새로 넣을 때는 `LobbySetup.cs`에 경로를 더하고 RandomDefense › 메인화면 씬 만들기 |
+| 메인화면 배경음 (싱글, 멀티, 증강, 오늘의 차원문) | 없음. `Assets/Audio/`의 `bgm_lobby_single.ogg`, `bgm_lobby_multi_intro.ogg`·`bgm_lobby_multi.ogg`, `bgm_lobby_augment_intro.ogg`·`bgm_lobby_augment.ogg`, `bgm_lobby_daily.ogg`를 덮어쓴다 ([BGM_GUIDE](BGM_GUIDE.md) §5). 곡이 없던 모드에 새로 넣을 때는 `LobbySetup.cs`에 경로를 더하고 RandomDefense › 메인화면 씬 만들기 |
 | 앱 아이콘 | RandomDefense › 앱 아이콘 적용 |
 | 이펙트 장 수 | `Assets/Resources/EffectLibrary.asset` 수정 |
 

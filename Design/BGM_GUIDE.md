@@ -10,8 +10,8 @@
 | 메인화면 (싱글, 해 진 야영지) | 모닥불 앞에서 쉬는 조용하고 신비로운 밤. 기타·낮은 나무 피리·하프·낮은 현악기·가벼운 손북. 라단조, 약 75BPM | `bgm_lobby_single.ogg` (74초) | **확정**, 2026-12-29 게임 반영 |
 | 메인화면 (멀티, 소환 제단) | 신비롭고 따뜻한 기다림. 높은 첼레스타·수정 종만으로 작게 시작하고 첼로·하프·낮은 북이 들어온다. 라단조, 92BPM으로 주문 | `bgm_lobby_multi_intro.ogg` (앞부분 43초, 한 번만) + `bgm_lobby_multi.ogg` (반복 81초). 미리보기는 둘을 이어 붙인 `bgm_lobby_multi_full.ogg` | **확정**, 2026-12-30 게임 반영 |
 | 메인화면 (오늘의 차원문, 달의 천문대) | 별이 뜬 밤하늘, 호기심과 운명. 오르골·유리종·피치카토·하프·시계태엽 소리, 뒤에 옅은 신시사이저. 라단조에 밝은 장조가 살짝, 느린 왈츠(3/4), 88BPM으로 주문 | `bgm_lobby_daily.ogg` (63초) | **확정**, 2026-12-30 게임 반영 |
-| 메인화면 (증강, 세 갈래 차원문) | 셋 중 하나를 고르기 직전의 설렘과 조용한 결의. 짧은 세 음을 하프 → 호른 → 나무 피리가 차례로 주고받고, 낮은 현악기와 부드러운 손북이 받친다. 오르골·종소리는 다른 모드와 겹쳐서 뺀다. 라단조, 84BPM, 4/4 | `bgm_lobby_augment_1.mp3`, `_2.mp3` (시안 원본, 85초) | 시안 2곡 중 고르는 중 (2026-12-31, 주문 문장은 [§7](#7-주문-문장-만들기-전)). 게임에는 아직 없음 |
-| 게임 플레이 (웨이브 전투) | 귀엽고 경쾌한 긴장감. 현악기 뜯는 소리와 기타가 통통 튀는 반주, 손북 행진, 나무 피리와 호른이 짧은 멜로디를 주고받는다. 라단조, 112BPM | `bgm_game.ogg` (68초) | **확정**, 2026-12-30 게임 반영 |
+| 메인화면 (증강, 세 갈래 차원문) | 알쏭달쏭, 뭐가 나올지 모르는 호기심. 현악기 뜯는 소리가 살금살금 걷고, 낮은 클라리넷이 묻고 나무 피리가 끝맺지 않은 채 답한다. 하프·마림바·가벼운 손 타악기. 오르골·종소리는 다른 모드와 겹쳐서 뺀다. 라단조, 84BPM, 4/4 | `bgm_lobby_augment_intro.ogg` (앞부분 45초, 한 번만) + `bgm_lobby_augment.ogg` (반복 46초). 미리보기는 둘을 이어 붙인 `bgm_lobby_augment_full.ogg` | **확정**, 2026-12-31 게임 반영 (주문 문장은 [§7](#7-주문-문장)) |
+| 게임 플레이 (웨이브 전투) | 귀엽고 경쾌한 긴장감. 현악기 뜯는 소리와 기타가 통통 튀는 반주, 손북 행진, 나무 피리와 호른이 짧은 멜로디를 주고받는다. 라단조, 112BPM | `bgm_game_intro.ogg` (앞부분 47초, 한 번만) + `bgm_game.ogg` (반복 68초). 미리보기는 둘을 이어 붙인 `bgm_game_full.ogg` | **확정**, 2026-12-30 게임 반영, 앞부분은 2026-12-31 추가 |
 
 새 곡을 만들면 이 표에 한 줄 더한다.
 
@@ -59,13 +59,16 @@
 
 - 고른 파일을 `Assets/Audio/`에 §3의 이름으로 넣는다 (메인화면은 모드별 이름). 같은 화면의 옛 파일이 있으면 그 `.meta`의 이름만 바꿔 이어 쓴다. guid가 같아서 씬 연결이 유지된다.
 - 에디터 스크립트에 적힌 파일 경로도 바꾼다 (메인화면은 `LobbySetup.AddBackground`).
-- 재생은 `BgmPlayer`를 씬마다 하나 둔다. 음량은 설정 창의 배경음 슬라이더를 따른다. 게임 플레이는 `GameManager`가 시작할 때 `Play(0)`을 부른다 (HUD 배치가 `HUD`에 단다). 메인화면은 모드를 고를 때 `LobbyScreen`이 `Play(모드)`를 부르고, `songs`(모드 순서)의 곡이 나온다. 앞부분(`intro`)은 한 번만 틀고 `loop`를 반복한다. 비워 둔 모드(증강)는 소리가 없다.
+- 재생은 `BgmPlayer`를 씬마다 하나 둔다. 음량은 설정 창의 배경음 슬라이더를 따른다. 게임 플레이는 `GameManager`가 시작할 때 `Play(0)`을 부른다 (HUD 배치가 `HUD`에 단다). 메인화면은 모드를 고를 때 `LobbyScreen`이 `Play(모드)`를 부르고, `songs`(모드 순서)의 곡이 나온다. 앞부분(`intro`)은 한 번만 틀고 `loop`를 반복한다. 비워 둔 모드는 소리가 없다.
 
 ## 6. 만든 기록
 
 | 날짜 | 곡 | PixelLab 곡 id | 생성 |
 | --- | --- | --- | --- |
-| 2026-12-31 | `bgm_lobby_augment_1` / `_2` (원본, 반복 곡 변환 전) | `7a117f1a-5316-4f21-a9c7-634ee58cf799` / `afb647c7-2e33-43c1-8142-6ec1ffe6fdc3` | 10회 |
+| 2026-12-31 | 고르지 않은 `bgm_lobby_augment_5` / `bgm_lobby_augment` 확정 (`_6`. 3번을 반복 곡으로 변환. `intro.ogg`와 `loop.ogg`를 이어 붙임. 5번은 2215741번째 샘플, 6번은 2147753번째 샘플부터 반복) | `8df0117d-495f-4f4b-941b-520bb1743aec` / `bd050eb3-14fb-4a3f-962c-01165ffdbc1e` (원본 `76118dab-3c94-4df7-b1a0-a28cdf8f65eb`) | 4회 |
+| 2026-12-31 | `bgm_lobby_augment_3` / `_4` (원본, 반복 곡 변환 전. 알쏭달쏭한 느낌. 3번을 고름) | `76118dab-3c94-4df7-b1a0-a28cdf8f65eb` / `6f977299-0482-467f-8d1e-9ad61a15a88a` | 10회 |
+| 2026-12-31 | 고르지 않은 `bgm_lobby_augment_1` / `_2` (원본. 설렘과 결의 느낌이라 다시 만듦) | `7a117f1a-5316-4f21-a9c7-634ee58cf799` / `afb647c7-2e33-43c1-8142-6ec1ffe6fdc3` | 10회 |
+| 2026-12-31 | `bgm_game_intro` (확정 곡의 `intro.ogg`. 필터·누르는 기준·키우는 비율은 `bgm_game`과 같게. 미리보기용 `_full`은 2269240번째 샘플, 47.276초부터 반복) | `c00223e5-6191-418f-ae9e-325c787e5583` | 0회 |
 | 2026-12-30 | `bgm_game` (68초, 확정) / 고르지 않은 75초 | `c00223e5-6191-418f-ae9e-325c787e5583` / `2460bc96-8eea-4810-8d3c-ab4c0026b215` (원본 `c07eae6a-1957-4ccb-9841-e2141e8b0ccb`, 고르지 않은 원본 `21bd8d05-58e0-48bc-98f2-c977f33380a3`) | 14회 |
 | 2026-12-30 | `bgm_title` (확정) / 고르지 않은 곡 | `d1ee1703-6f20-403d-9a2e-4a33e9e58736` / `ef49cb2b-051a-496e-9767-9272ac1bf00e` | 10회 |
 | 2026-12-29 | 버림: 북 위주 홈 화면 곡. 무거워서 팡파르로 다시 만듦 | `de29cac9-2ed8-40ea-a40e-258ff9ff54fe` / `c6490cdc-dcd5-4eb3-9f65-bcd3a1e9d78b` | 10회 |
@@ -83,20 +86,20 @@
 | 2026-12-29 | 버림: 라장조라 라단조로 다시 만듦 | `c6927379-4f18-4e7f-86fd-877c010f572c` / `f6057fbe-e963-4ca0-89fd-b844c53fbe16` (원본 `90ed9b0a-7ced-4f76-864e-795622778d76`) | 14회 |
 | 2026-12-29 | 버림: 기존 음원과 비슷하다고 거절됨 | `1b1d7fab-7865-490c-8385-7e23a2c3a0c9` | 위에 포함 |
 
-## 7. 주문 문장 (만들기 전)
+## 7. 주문 문장
 
 ### 증강 모드 메인화면 `bgm_lobby_augment`
 
-2026-12-30 제안. `length_s` 85, `style_weight` 0.75, 노래 없음.
+2026-12-31 시안 3·4번에 쓴 문장. `length_s` 85, `style_weight` 0.75, 노래 없음.
 
 `style`:
 
 ```text
-In D minor throughout, chords Dm, Bb, Gm, Am. Main menu music for a fantasy defense game: a lone summoner on a castle wall at night looks up as three magic portals appear one by one. Quiet anticipation and gentle resolve, the moment before an important choice. 84 BPM, 4/4. A simple three-note motif is passed between three instruments: clear harp first, soft warm French horn answers, light wooden flute finishes. Low strings play a calm steady pulse, soft hand drum keeps a light walking rhythm. Warm, slightly light-hearted fantasy, not scary, not sad. Steady volume throughout, sparse arrangement that stays in the background.
+In D minor throughout, staying in one key from start to end, chords Dm, Gm, Bb, A. Main menu music for a fantasy defense game: three mysterious portals float in the night sky and nobody knows what will come out. Curious, puzzling and playful, like peeking into a mystery box. 84 BPM, 4/4. Tiptoeing pizzicato strings play a sneaky, slightly syncopated bass pattern. A low clarinet asks a short winding question with chromatic neighbor notes, and a wooden flute answers with a phrase that stops on an unresolved note. Harp adds small rising ripples like something about to appear. Soft marimba and light hand percussion tick quietly, with little pauses that leave you guessing. Whimsical and mysterious, warm, not scary, not sad. Steady volume throughout, sparse arrangement that stays in the background.
 ```
 
 `exclude`:
 
 ```text
-choir, vocals, major key, cheerful, bright, fade out, loud cymbals, epic drums, electric guitar, synth lead, sudden dynamics, sound effects, music box, celesta, bells
+choir, vocals, key change, major key, cheerful, bright, horror, fade out, loud cymbals, epic drums, electric guitar, synth lead, sudden dynamics, sound effects, music box, celesta, bells
 ```
