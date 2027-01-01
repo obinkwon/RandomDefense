@@ -18,6 +18,7 @@ public class StageManager : MonoBehaviour
     private int currentStage;
     private float stageTimer;
     private float lifeLossTimer;
+    private bool choosing; // 증강 카드 창을 띄웠고, 고르고 나면 다음 웨이브를 시작한다
 
     public StageTable Table => table;
     public int CurrentStage => currentStage;
@@ -57,9 +58,9 @@ public class StageManager : MonoBehaviour
             return;
         }
 
-        if (currentStage == 0)
+        if (currentStage == 0 || choosing)
         {
-            StartNextStage();
+            ChooseThenStart();
             return;
         }
 
@@ -88,6 +89,14 @@ public class StageManager : MonoBehaviour
 
         // 마지막 스테이지는 남은 적을 다 잡을 때까지 기다린다.
         if (!IsLastStage)
+            ChooseThenStart();
+    }
+
+    // 증강을 고르는 웨이브면 카드 창부터 띄운다. 그동안 게임이 멈춰 있다가, 고른 뒤 다시 돌 때 웨이브를 시작한다.
+    private void ChooseThenStart()
+    {
+        choosing = !choosing && AugmentManager.Instance != null && AugmentManager.Instance.Choose(currentStage + 1);
+        if (!choosing)
             StartNextStage();
     }
 
@@ -201,6 +210,8 @@ public class StageManager : MonoBehaviour
         }
         RunRecord.OnStage(currentStage);
         StageStarted?.Invoke(currentStage);
+        if (AugmentManager.Instance != null)
+            AugmentManager.Instance.OnStage();
     }
 
     public static bool IsBossAlive()

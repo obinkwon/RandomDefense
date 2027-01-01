@@ -1,0 +1,215 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 408e1c6bd17543988a94f8720199021b, type: 3}
+  m_Name: AugmentTable
+  m_EditorClassIdentifier: Assembly-CSharp::AugmentTable
+  tierRates:
+  - 50
+  - 35
+  - 15
+  rerolls: 1
+  augments:
+  - id: 1
+    name: "날 선 무기"
+    effect: "모든 직업 피해량 +15%"
+    tier: 0
+    kind: 0
+  - id: 2
+    name: "보이지 않는 손"
+    effect: "모든 직업 공격속도 +12%"
+    tier: 0
+    kind: 0
+  - id: 3
+    name: "기부"
+    effect: "마나 결정 30개를 바로 받음"
+    tier: 0
+    kind: 1
+  - id: 4
+    name: "불안한 여유"
+    effect: "적 한계 수 100 → 120마리"
+    tier: 0
+    kind: 2
+  - id: 5
+    name: "거인 사냥"
+    effect: "보스에게 주는 피해량 +25%"
+    tier: 0
+    kind: 0
+  - id: 6
+    name: "알뜰 소비"
+    effect: "소환 비용 6 → 5"
+    tier: 0
+    kind: 1
+  - id: 7
+    name: "모둠 세트"
+    effect: "서로 다른 일반 직업 4명과 무작위 고급 직업 1명을 바로 받음"
+    tier: 0
+    kind: 3
+  - id: 8
+    name: "티끌모아 티끌"
+    effect: "일반 적을 처치하면 25% 확률로 결정 1개"
+    tier: 0
+    kind: 1
+  - id: 9
+    name: "외톨이"
+    effect: "둘레 1칸에 아군이 없는 직업의 피해량 +40%"
+    tier: 0
+    kind: 0
+  - id: 10
+    name: "막판 스퍼트"
+    effect: "웨이브가 10초 남았을 때부터 공격속도 +30%"
+    tier: 0
+    kind: 0
+  - id: 11
+    name: "기선 제압"
+    effect: "체력이 가득 찬 적을 처음 때릴 때 피해 1.5배"
+    tier: 0
+    kind: 0
+  - id: 12
+    name: "액땜"
+    effect: "결계석을 잃을 때마다 결정 40개"
+    tier: 0
+    kind: 2
+  - id: 13
+    name: "텅장의 힘"
+    effect: "가진 결정이 30개 미만일 때, 30개에서 모자란 1개마다 모든 직업 피해량 +1% (최대 +30%)"
+    tier: 0
+    kind: 0
+  - id: 14
+    name: "한 놈만 노려"
+    effect: "단일 딜러 피해량 +30%"
+    tier: 1
+    kind: 0
+  - id: 15
+    name: "싹쓸이 전문가"
+    effect: "광역 딜러 피해량 +30%"
+    tier: 1
+    kind: 0
+  - id: 16
+    name: "체포하겠어"
+    effect: "둔화·속박 지속 시간 +50%"
+    tier: 1
+    kind: 4
+  - id: 17
+    name: "파격 할인"
+    effect: "강화 비용 절반"
+    tier: 1
+    kind: 1
+  - id: 18
+    name: "틈새시장"
+    effect: "난입 대기 시간 90 → 45초"
+    tier: 1
+    kind: 1
+  - id: 19
+    name: "뜻밖의 인재"
+    effect: "다음 소환에서 희귀 직업 확정"
+    tier: 1
+    kind: 3
+  - id: 20
+    name: "쌍둥이"
+    effect: "같은 직업이 정확히 2명일 때 둘의 피해량 +45%"
+    tier: 1
+    kind: 0
+  - id: 21
+    name: "무지개 부대"
+    effect: "배치한 직업 종류 하나마다 모든 직업 피해량 +3%"
+    tier: 1
+    kind: 0
+  - id: 22
+    name: "오늘의 주인공"
+    effect: "웨이브마다 무작위 3명의 피해량 3배"
+    tier: 1
+    kind: 5
+  - id: 23
+    name: "원 플러스 원"
+    effect: "소환할 때 30% 확률로 무작위 일반 직업 1명 추가"
+    tier: 1
+    kind: 3
+  - id: 24
+    name: "유리 대포"
+    effect: "모든 직업 피해량 +70%, 대신 결계석이 1개만 남음"
+    tier: 1
+    kind: 0
+  - id: 25
+    name: "외상 장부"
+    effect: "마나 결정 200개를 바로 받고, 일반 적 100마리를 잡을 때까지 처치 보상 없음"
+    tier: 1
+    kind: 1
+  - id: 26
+    name: "소수 정예"
+    effect: "배치한 직업이 12명 이하일 때 모든 직업 피해량 +60%"
+    tier: 1
+    kind: 0
+  - id: 27
+    name: "막타 장인"
+    effect: "일반 적의 체력이 30% 이하가 되면 즉시 처치"
+    tier: 2
+    kind: 0
+  - id: 28
+    name: "평범함의 반란"
+    effect: "일반 직업 피해량 +100%"
+    tier: 2
+    kind: 0
+  - id: 29
+    name: "환상의 팀워크"
+    effect: "주변 버프 효과 2배"
+    tier: 2
+    kind: 0
+  - id: 30
+    name: "귀한 손님"
+    effect: "소환 확률이 일반 81%·고급 15%·희귀 4% (원래 95·4·1)"
+    tier: 2
+    kind: 3
+  - id: 31
+    name: "속도광"
+    effect: "모든 직업 공격속도 +100%, 피해량 -30%"
+    tier: 2
+    kind: 0
+  - id: 32
+    name: "티끌모아 태산"
+    effect: "일반 적 처치 보상 2 → 3"
+    tier: 2
+    kind: 1
+  - id: 33
+    name: "짧고 굵게"
+    effect: "지정한 직업 1명의 사거리를 1칸으로 줄이고, 줄인 1칸마다 피해량 +80%"
+    tier: 2
+    kind: 0
+  - id: 34
+    name: "운명의 주사위"
+    effect: "웨이브마다 주사위를 굴려 눈 하나당 모든 직업 피해량 +20%"
+    tier: 2
+    kind: 5
+  - id: 35
+    name: "폭설주의보"
+    effect: "10초마다 눈이 내려 2초 동안 모든 적의 이동속도 -80%"
+    tier: 2
+    kind: 4
+  - id: 36
+    name: "폭탄 돌리기"
+    effect: "일반 적이 죽을 때 둘레 1칸에 최대 체력의 10% 피해"
+    tier: 2
+    kind: 0
+  - id: 37
+    name: "묵직한 한 방"
+    effect: "지정한 직업 1명의 공격속도를 0.2로 줄이고, 줄인 만큼 피해량을 높인 뒤 +200%"
+    tier: 2
+    kind: 0
+  - id: 38
+    name: "스킬 룰렛"
+    effect: "웨이브마다 뽑힌 스킬 하나를 모든 직업이 그 웨이브 동안 추가로 얻음"
+    tier: 2
+    kind: 5
+  - id: 39
+    name: "명당 자리"
+    effect: "무작위 칸 2개가 게임이 끝날 때까지 명당이 되고, 거기 놓은 직업의 피해량 3배"
+    tier: 2
+    kind: 0

@@ -40,6 +40,8 @@ public class GameManager : MonoBehaviour
             bgm.Play(0);
         if (MultiGame.IsOn)
             gameObject.AddComponent<MultiGame>();
+        if (AugmentManager.IsOn)
+            gameObject.AddComponent<AugmentManager>();
     }
 
     public void StartGame()

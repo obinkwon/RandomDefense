@@ -38,6 +38,7 @@ public class SummonManager : MonoBehaviour
     private JobUnit[] occupants;
     // 고른 칸. 없으면 -1. 이 칸 기준으로 직업 정보·사거리 네모·판매·조합 버튼을 띄운다.
     private int selected = -1;
+    private JobUnit shownUnit; // 고르지 않았지만 고른 것처럼 표시만 하는 직업
     // 선택 꺾쇠, 사거리 네모, 놓을 수 있는 칸 표시. 바뀔 때마다 지우고 다시 만든다.
     private readonly List<GameObject> marks = new List<GameObject>();
     // 소환 이펙트가 도는 동안 비워 두는 칸 (직업은 0.3초 뒤에 나온다)
@@ -69,6 +70,18 @@ public class SummonManager : MonoBehaviour
     }
 
     public CombinationTable Combinations => combinations;
+
+    // 소환과 조합으로 나오는 모든 직업. 겹치거나 null이 있을 수 있다.
+    public IEnumerable<JobData> AllJobs
+    {
+        get
+        {
+            foreach (JobData job in jobs)
+                yield return job;
+            foreach (CombinationTable.Recipe recipe in combinations.recipes)
+                yield return recipe.result;
+        }
+    }
 
     public int SummonCost => DailyTable.Pick(DailyTable.Now.summonCost, GameManager.Instance.Rules.summonCost);
     public IReadOnlyList<JobUnit> Occupants => occupants;
@@ -189,6 +202,13 @@ public class SummonManager : MonoBehaviour
         RefreshMarks();
     }
 
+    // 고른 직업을 풀고, unit에 꺾쇠와 사거리 네모만 보인다 (지정 증강의 설명 창). null이면 지운다.
+    public void ShowAsSelected(JobUnit unit)
+    {
+        shownUnit = unit;
+        ClearSelection();
+    }
+
     // 0.4초를 채웠다: 원래 칸에는 흐린 대기 그림을 남기고, 같은 그림이 손가락을 따라다닌다.
     private void BeginDrag(Vector2 world)
     {
@@ -304,17 +324,18 @@ public class SummonManager : MonoBehaviour
             return;
         }
 
-        if (selected < 0 || occupants[selected] == null)
+        int slot = selected >= 0 ? selected : shownUnit != null ? shownUnit.SlotIndex : -1;
+        if (slot < 0 || occupants[slot] == null)
             return;
 
         // 꺾쇠는 칸 가운데에 두고 직업(0) 뒤, 그림자(-11) 위에 그린다 (미리보기 .cp-br). 유닛과 같은 PPU 109라 늘리지 않는다.
         GameObject select = new GameObject("SelectMark", typeof(SpriteRenderer));
-        select.transform.position = slots[selected].position;
+        select.transform.position = slots[slot].position;
         SpriteRenderer sr = select.GetComponent<SpriteRenderer>();
         sr.sprite = selectSprite;
         sr.sortingOrder = -3;
         marks.Add(select);
-        marks.Add(RangeSquare(slots[selected].position, occupants[selected].JobData.attackRange));
+        marks.Add(RangeSquare(slots[slot].position, occupants[slot].JobData.attackRange));
     }
 
     // 놓을 칸: 칸 안쪽 4%를 띄운 금색 네모 (미리보기 .cp-ov).
@@ -600,13 +621,23 @@ public class SummonManager : MonoBehaviour
     public bool SellSelected()
     {
         JobUnit unit = Selected;
-        if (GameManager.Instance.CurrentState != GameState.Playing || unit == null || DailyTable.Now.noSell)
+        if (GameManager.Instance.CurrentState != GameState.Playing || unit == null || DailyTable.Now.noSell || AugmentManager.IsHeavy(unit))
             return false;
 
         ClearSelection();
         StartCoroutine(FloatUp(Text(null, unit.transform.position + new Vector3(0f, 0.8f, 0f), "+" + unit.JobData.sellPrice, 2.9f, 40)));
         Sell(unit);
         return true;
+    }
+
+    // 고른 직업에 묵직한 한 방을 준다 (UnitActions의 버튼). 이제 조합 재료가 아니므로 재료 테두리도 다시 정한다.
+    public void PickHeavy()
+    {
+        if (Selected == null || !AugmentManager.IsPickingHeavy || GameManager.Instance.CurrentState != GameState.Playing)
+            return;
+
+        AugmentManager.Instance.SetHeavy(Selected);
+        RefreshOutlines();
     }
 
     // 0.8초 동안 0.37칸 올라가며 끝 30%에서 사라진다.
@@ -644,7 +675,7 @@ public class SummonManager : MonoBehaviour
     {
         used.Clear();
         JobUnit unit = Selected;
-        if (unit == null || recipe.result == null)
+        if (unit == null || recipe.result == null || AugmentManager.IsHeavy(unit))
             return false;
 
         bool selectedUsed = false;
@@ -660,7 +691,7 @@ public class SummonManager : MonoBehaviour
             int found = -1;
             for (int i = 0; i < occupants.Length && found < 0; i++)
             {
-                if (i != selected && occupants[i] != null && occupants[i].JobData.id == material.id && !used.Contains(i))
+                if (i != selected && occupants[i] != null && occupants[i].JobData.id == material.id && !used.Contains(i) && !AugmentManager.IsHeavy(occupants[i]))
                     found = i;
             }
 
@@ -708,7 +739,7 @@ public class SummonManager : MonoBehaviour
         List<JobData> field = new List<JobData>();
         foreach (JobUnit unit in occupants)
         {
-            if (unit != null)
+            if (unit != null && !AugmentManager.IsHeavy(unit))
                 field.Add(unit.JobData);
         }
 
@@ -725,7 +756,7 @@ public class SummonManager : MonoBehaviour
         foreach (JobUnit unit in occupants)
         {
             if (unit != null)
-                unit.SetOutline(ready.Contains(unit.JobData.id) ? OutlineColor : (Color?)null);
+                unit.SetOutline(ready.Contains(unit.JobData.id) && !AugmentManager.IsHeavy(unit) ? OutlineColor : (Color?)null);
         }
     }
 

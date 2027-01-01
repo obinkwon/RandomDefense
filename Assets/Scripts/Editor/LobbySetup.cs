@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 // 메인화면(Lobby.unity)을 만든다. 다시 실행하면 덮어쓴다. 홈 화면(타이틀)과 게임 사이 (LobbyScreen).
 // 세로형 (기준 720×1560 = Design/Preview/lobby-preview.html × 1.6). 그리는 도구는 TitleSetup과 같이 쓴다.
-// 위: 닉네임·칭호 칸, 설정(톱니), 소환문 위에 모드 변경. 왼쪽 천막 아래에 둥근 메뉴 3개, 아래 가운데에 게임 시작.
+// 위: 닉네임·칭호 칸, 설정(톱니). 배경 속 소환술사 머리 위(싱글은 발밑)에 모드 변경. 왼쪽 천막 아래에 둥근 메뉴 3개, 아래 가운데에 게임 시작.
 // 그 위에 설정 창(TitleSetup.BuildSettings), 모드 창, 업적 창, 기록 창, 닉네임 창 (처음엔 꺼 둔다).
 // 멀티(MultiLobby)의 버튼 2개, 대기방, 코드 입력 창, 들어가는 중 창도 만든다 (Design/Preview/multi-lobby-preview.html, 게임 크기 그대로).
 // 맨 위에는 게임으로 넘어갈 때의 로딩 화면(LoadingScreen)을 꺼 둔 채로 둔다.
@@ -112,7 +112,6 @@ public static class LobbySetup
         LobbyBackground motion = area.gameObject.AddComponent<LobbyBackground>();
         SerializedObject so = new SerializedObject(motion);
         so.FindProperty("area").objectReferenceValue = area;
-        so.FindProperty("screenMargin").floatValue = Side;
         SerializedProperty scenes = so.FindProperty("scenes");
         scenes.arraySize = 4;
         AddCamp(so, scenes.GetArrayElementAtIndex(0), area);
@@ -137,9 +136,10 @@ public static class LobbySetup
     }
 
     // 해 진 야영지. 뒤에서부터 하늘 → 구름 → 땅(소환술사 포함) → 천막 등불 불빛 → 소환문 → 모닥불.
+    // 버튼은 머리 위에 두면 모닥불을 가려서, 이 장면만 소환술사 발밑, 화면 가운데.
     private static void AddCamp(SerializedObject so, SerializedProperty scene, RectTransform area)
     {
-        RectTransform camp = AddScene("Camp", scene, area, CampSize, 804, 181, 0);
+        RectTransform camp = AddScene("Camp", scene, area, CampSize, 129, 0, 180, 975);
         AddLayer("lobby_bg_night_top", camp, new Rect(0, -200, CampSize.x, 200), CampSize);
         AddLayer("lobby_bg_night_sky", camp, new Rect(Vector2.zero, CampSize), CampSize);
         // 구름 그림(960)은 배경보다 좁아서 가로로 이어 붙인다. 처음엔 110만큼 오른쪽.
@@ -160,10 +160,10 @@ public static class LobbySetup
     }
 
     // 소환 제단 (멀티 모드). 뒤에서부터 방(소환술사 포함) → 마나 결정·마법진 불빛 → 소환문 → 횃불.
-    // 소환문이 화면 가운데 높이 있어서, 배경을 84 내리고 버튼을 129에 두어 돌 아치를 가리지 않게 한다.
+    // 배경을 84 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
     private static void AddAltar(SerializedProperty scene, RectTransform area)
     {
-        RectTransform altar = AddScene("Altar", scene, area, AltarSize, 470, 129, 84);
+        RectTransform altar = AddScene("Altar", scene, area, AltarSize, 129, 84, 180, 598);
         AddLayer("lobby_bg_altar_top", altar, new Rect(0, -240, AltarSize.x, 240), AltarSize);
         AddLayer("lobby_bg_altar_land", altar, new Rect(Vector2.zero, AltarSize), AltarSize);
 
@@ -182,11 +182,11 @@ public static class LobbySetup
         altar.gameObject.SetActive(false);
     }
 
-    // 세 갈래 차원문 (증강 모드 배경. 규칙은 아직 없어 게임 시작이 막혀 있다). 뒤에서부터 성벽 마당(소환술사 포함) → 차원문 3개 → 횃불.
+    // 세 갈래 차원문 (증강 모드 배경). 뒤에서부터 성벽 마당(소환술사 포함) → 차원문 3개 → 횃불.
     // 배경을 40 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
     private static void AddGates(SerializedProperty scene, RectTransform area)
     {
-        RectTransform gates = AddScene("Gates", scene, area, GatesSize, 472, 129, 40, 180, 530);
+        RectTransform gates = AddScene("Gates", scene, area, GatesSize, 129, 40, 180, 530);
         gates.pivot = new Vector2(0.5f, 1f); // 9:16처럼 짧은 화면에서 위쪽이 잘려 차원문이 화면 끝에 붙지 않게, 넘치는 높이는 아래쪽만 자른다
         AddLayer("lobby_bg_gates_top", gates, new Rect(0, -200, GatesSize.x, 200), GatesSize);
         AddLayer("lobby_bg_gates_land", gates, new Rect(Vector2.zero, GatesSize), GatesSize);
@@ -213,7 +213,7 @@ public static class LobbySetup
     // 배경을 40 내린다. 버튼은 소환술사 머리 바로 위, 화면 가운데.
     private static void AddObservatory(SerializedProperty scene, RectTransform area)
     {
-        RectTransform observatory = AddScene("Observatory", scene, area, ObservatorySize, 461.5f, 129, 40, 180, 699);
+        RectTransform observatory = AddScene("Observatory", scene, area, ObservatorySize, 129, 40, 180, 699);
         observatory.pivot = new Vector2(0.5f, 0.85f); // 9:16처럼 짧은 화면에서 달 고리가 닉네임 칸에 가리지 않게, 넘치는 높이는 위 15%, 아래 85%로 나눠 자른다
         AddLayer("lobby_bg_observatory_top", observatory, new Rect(0, -210, ObservatorySize.x, 210), ObservatorySize);
         AddLayer("lobby_bg_observatory_land", observatory, new Rect(Vector2.zero, ObservatorySize), ObservatorySize);
@@ -253,8 +253,8 @@ public static class LobbySetup
         new Vector2(555, 266), new Vector2(620, 366), new Vector2(632, 488), new Vector2(588, 596)
     };
 
-    // gateX: 배경 그림에서 버튼 가운데의 가로 자리. gateBottom: 버튼 아래쪽 끝의 세로 자리(그림 픽셀). gateTop·drop·gateWidth는 LobbyBackground.Scene 설명 참고.
-    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateX, float gateTop, float drop, float gateWidth = 180, float gateBottom = 0)
+    // gateBottom: 버튼 아래쪽 끝의 세로 자리(그림 픽셀). gateTop·drop·gateWidth는 LobbyBackground.Scene 설명 참고.
+    private static RectTransform AddScene(string name, SerializedProperty scene, RectTransform area, Vector2 size, float gateTop, float drop, float gateWidth = 180, float gateBottom = 0)
     {
         RectTransform background = TitleSetup.NewRect(name, area);
         AspectRatioFitter fitter = background.gameObject.AddComponent<AspectRatioFitter>();
@@ -264,7 +264,6 @@ public static class LobbySetup
         background.gameObject.AddComponent<Canvas>();
 
         scene.FindPropertyRelative("root").objectReferenceValue = background;
-        scene.FindPropertyRelative("gateOffset").floatValue = (gateX - size.x * 0.5f) / size.x;
         scene.FindPropertyRelative("gateTop").floatValue = gateTop;
         scene.FindPropertyRelative("gateBottom").floatValue = gateBottom / size.y;
         scene.FindPropertyRelative("drop").floatValue = drop;
@@ -330,7 +329,7 @@ public static class LobbySetup
         rt.offsetMax = Vector2.zero;
     }
 
-    // 왼쪽 위 닉네임·칭호 칸 (누르면 닉네임 변경), 소환문 위 모드 변경
+    // 왼쪽 위 닉네임·칭호 칸 (누르면 닉네임 변경), 소환술사 머리 위(싱글은 발밑) 모드 변경
     // 돌려주는 것은 모드 변경 버튼.
     private static RectTransform BuildTop(SerializedObject so, RectTransform safe)
     {
@@ -354,10 +353,10 @@ public static class LobbySetup
         change.alignment = TextAlignmentOptions.MidlineRight;
         change.text = "변경";
 
-        // 모드 변경: 배경의 소환문 위. 자리는 LobbyBackground가 배경의 소환문에 맞춘다
+        // 모드 변경: 화면 가운데. 높이는 LobbyBackground가 배경 속 소환술사에 맞춘다 (머리 위, 싱글은 발밑)
         RectTransform mode = TitleSetup.StoneButton("Button_Mode", safe, new Vector2(180, 64), Vector2.zero, "모드 변경");
         mode.anchorMin = mode.anchorMax = mode.pivot = new Vector2(0.5f, 1f);
-        mode.anchoredPosition = new Vector2(209, -181);
+        mode.anchoredPosition = new Vector2(0, -696.5f);
         // 낮은 버튼이라 테두리를 한 칸 2.4로 줄인다 (3.2면 위아래 테두리 합이 버튼보다 크다)
         mode.GetComponent<Image>().pixelsPerUnitMultiplier = 1f / 2.4f;
         mode.GetComponentInChildren<TMP_Text>().fontSize = 24;

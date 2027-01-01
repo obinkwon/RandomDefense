@@ -229,4 +229,26 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c69c239e2edf49358a58a3e8f613a5d6, type: 3}
   - {fileID: 21300000, guid: ed291d3ab3834180b6d3485fad5a3c43, type: 3}
   - {fileID: 21300000, guid: 6066b47af9fc4070ae96cc12b528b38d, type: 3}
+  augmentDice:
+  - {fileID: 21300000, guid: 8c5205b5a273488496530854562840c9, type: 3}
+  - {fileID: 21300000, guid: c25cfb97046d44e9a53f51f39e679493, type: 3}
+  - {fileID: 21300000, guid: acffd742df8345efbf2918dfa70a16e6, type: 3}
+  - {fileID: 21300000, guid: 711ba5f69b7f47ca99b02bc8e8b28a6c, type: 3}
+  - {fileID: 21300000, guid: 2451aad434fc4dc6af4e554726cb1aa3, type: 3}
+  - {fileID: 21300000, guid: 12ed69633547417da1dba604ad5d5d47, type: 3}
+  augmentDiceRoll:
+  - {fileID: 21300000, guid: a9631c9f901c4583875caa38a92f3fef, type: 3}
+  - {fileID: 21300000, guid: b9c3747deadb4cdaaeb11b0531eae9a6, type: 3}
+  augmentRoulette: {fileID: 21300000, guid: 2118d2e942b041cdaafeb0af71c7e090, type: 3}
+  augmentSnow:
+  - {fileID: 21300000, guid: 00457bda4d62423687d91f8627059d62, type: 3}
+  - {fileID: 21300000, guid: ea899bec8aac4853a4dae6d111a8bfaf, type: 3}
+  - {fileID: 21300000, guid: d4957b7bb69c4ba5a5cdd997cc0afc24, type: 3}
+  - {fileID: 21300000, guid: cbddb33b4adb4f779cca99adfcca2b82, type: 3}
+  augmentHeavyShot:
+  - {fileID: 21300000, guid: 900d777d60a4468090189d2fcc66c923, type: 3}
+  - {fileID: 21300000, guid: 281cc0beac2640e0a2bf27d90225ff38, type: 3}
+  - {fileID: 21300000, guid: db41dbe2767d4535a889c79a23ac7265, type: 3}
+  - {fileID: 21300000, guid: daa3e809f84f412890a24c36b22a79dc, type: 3}
+  augmentSpot: {fileID: 21300000, guid: 0fb28cb99aa84949810e56c111e76a0e, type: 3}
   fieldFont: {fileID: 11400000, guid: 4b2717b227c75ae4386efa55ab72c66c, type: 2}

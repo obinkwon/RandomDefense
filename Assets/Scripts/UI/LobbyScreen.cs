@@ -7,9 +7,9 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 // 메인화면 (Lobby 씬): 홈 화면(타이틀)과 게임 사이 (F-01, F-02).
-// "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환문 위 "모드 변경"으로 연다.
+// "게임 시작"을 누르면 그 자리에 난이도 버튼 3개가 한 줄로 나오고, 난이도를 누르면 로딩 화면(LoadingScreen)을 거쳐 InGame 씬을 연다. 모드는 소환술사 머리 위(싱글은 발밑) "모드 변경"으로 연다.
 // 멀티를 고르면 배경이 소환 제단으로 바뀌고, 게임 시작 자리에 방 만들기와 코드 입력이 나온다. 그 뒤와 대기방은 MultiLobby가 맡는다.
-// 증강(Planning/09_증강_모드_명세서.md)은 배경이 세 갈래 차원문으로 바뀐다. 규칙을 아직 만들지 않아서 모드는 고를 수 있지만 게임 시작은 막아 둔다.
+// 증강(Planning/09_증강_모드_명세서.md)은 배경이 세 갈래 차원문으로 바뀐다. 싱글처럼 난이도를 골라 시작한다.
 // 오늘의 차원문(F-64)은 배경이 천문대로 바뀌고, 게임 시작 위에 오늘의 규칙과 기록이 나온다. 난이도 없이 바로 시작한다.
 // 닉네임 변경은 창으로 뜬다. 업적·기록·친구 추가는 아직 막아 두어서 누르면 준비 중 안내만 뜬다.
 // 화면 구성은 Editor/LobbySetup.cs가 만든다 (메뉴 RandomDefense/메인화면 씬 만들기). 내용은 Records와 PlayerProfile에서 읽는다.
@@ -37,7 +37,7 @@ public class LobbyScreen : MonoBehaviour
     [Header("모드 창 (ModeNames와 같은 순서)")]
     [Tooltip("고른 모드에 따라 장면을 바꾼다")]
     [SerializeField] private LobbyBackground background;
-    [Tooltip("소환문 위 버튼")]
+    [Tooltip("소환술사 머리 위(싱글은 발밑) 버튼")]
     [SerializeField] private Button modeButton;
     [Tooltip("고른 모드 이름. 게임 시작 버튼 위")]
     [SerializeField] private TMP_Text modeName;
@@ -111,9 +111,7 @@ public class LobbyScreen : MonoBehaviour
 
         startButton.onClick.AddListener(() =>
         {
-            if (mode == Augment)
-                GameMessage.Info("증강 모드는 준비 중입니다");
-            else if (mode == Daily)
+            if (mode == Daily)
                 StartDaily();
             else
                 ShowDifficulties(true);
@@ -199,9 +197,6 @@ public class LobbyScreen : MonoBehaviour
         mode = picked;
         for (int i = 0; i < modeButtons.Length; i++)
             SetPicked(modeButtons[i], i == mode);
-        if (!startButton.TryGetComponent(out CanvasGroup startGroup))
-            startGroup = startButton.gameObject.AddComponent<CanvasGroup>();
-        startGroup.alpha = mode == Augment ? LockedAlpha : 1f;
         modeName.text = mode == Single || mode == Multi || mode == Augment ? $"{ModeNames[mode]} 모드" : ModeNames[mode];
         if (mode == Daily)
         {
@@ -359,6 +354,7 @@ public class LobbyScreen : MonoBehaviour
 
         DifficultyData.Selected = data;
         DailyTable.End();
+        AugmentManager.IsOn = mode == Augment;
         Leave(true);
     }
 
@@ -377,6 +373,7 @@ public class LobbyScreen : MonoBehaviour
 
         DifficultyData.Selected = dailyTable.difficulty;
         dailyTable.Begin(shownDay);
+        AugmentManager.IsOn = false;
         Leave(true);
     }
 
@@ -385,6 +382,7 @@ public class LobbyScreen : MonoBehaviour
     {
         DifficultyData.Selected = data;
         DailyTable.End();
+        AugmentManager.IsOn = false;
         MultiGame.Open();
         Leave(false);
     }

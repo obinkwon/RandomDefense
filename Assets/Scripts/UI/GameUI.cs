@@ -214,7 +214,7 @@ public class GameUI : MonoBehaviour
         // 마나 결정: 버튼 줄 바로 위. 강화·난입 창이 열려 있으면 창 위 10 (미리보기 6px)
         bool raised = upgradeOpen || intrusionOpen;
         crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, raised ? 1f : 0f);
-        crystalCounter.anchoredPosition = new Vector2(0f, raised ? 10f : CrystalBottom);
+        crystalCounter.anchoredPosition = new Vector2(AugmentManager.Instance != null ? CrystalAugmentX : 0f, raised ? 10f : CrystalBottom);
     }
 
     private static void PressFast()
@@ -245,6 +245,7 @@ public class GameUI : MonoBehaviour
 
     private const float CrowdRatio = 0.8f;       // 몬스터가 한도의 이만큼이면 위험
     private const float CrystalBottom = 150f; // 미리보기 bottom 94
+    private const float CrystalAugmentX = 184f; // 증강 모드에서는 왼쪽에 고른 증강 5칸이 들어가게 오른쪽으로 옮긴다
     private const float InfoTop = 10f;          // 정보 창 위 끝 (미리보기 6px)
     private const float InfoScale = 0.83f;      // 맵과 같은 배율
     private const float InfoSideMargin = 13f;

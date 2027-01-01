@@ -12,6 +12,7 @@ public class BossIntro : MonoBehaviour
     public static BossIntro Instance { get; private set; }
 
     private const float Duration = 3.2f;
+    private const float SoundTime = 0.62f; // 소리 "두둥"의 "둥"(0.18초)이 현판이 부딪히는 0.8초에 맞는다
 
     [SerializeField] private TMP_FontAsset font;
     [SerializeField] private Sprite bannerSprite;
@@ -47,11 +48,18 @@ public class BossIntro : MonoBehaviour
     {
         bannerText.text = bossName;
         SetVisible(true);
+        bool sounded = false;
 
         // UI 연출이라 배속·일시정지와 상관없이 실제 시간으로 흐른다 (N-04).
         for (float time = 0f; time < Duration; time += Time.unscaledDeltaTime)
         {
             Apply(time / Duration);
+            if (!sounded && time >= SoundTime)
+            {
+                sounded = true;
+                Sfx.Play(Sfx.BossAppear);
+            }
+
             yield return null;
         }
 

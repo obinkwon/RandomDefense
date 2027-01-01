@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // 고른 직업 옆 버튼과 꾹 누르기 원 (세로형 미리보기 combine-preview-portrait.html).
 //   위: 판매 버튼(가격). 아래: 이 직업이 재료로 들어가고 지금 만들 수 있는 조합마다 결과 얼굴 버튼.
 //         도박사를 고르면 같은 줄 맨 앞에 도박 버튼 (판매 버튼과 같은 모양. 올인: 마나 결정을 걸고 0~3배, JobAttack.Gamble).
+//         증강 "묵직한 한 방"을 받을 직업을 아직 안 정했으면 그다음에 "묵직한 한 방" 버튼. 누르면 이 직업으로 정해진다.
 //   버튼은 화면 좌우 밖으로 나가지 않게 안쪽으로 민다. 메뉴 RandomDefense > HUD 배치 가 만든다.
 public class UnitActions : MonoBehaviour
 {
@@ -36,6 +37,7 @@ public class UnitActions : MonoBehaviour
     private int shownPrice = -1;
     private JobAttack gambler;        // 고른 도박사. 도박사가 아니면 null
     private CanvasGroup gambleGroup;  // 도박 버튼. 없으면 null
+    private bool pickingHeavy;        // "묵직한 한 방" 버튼을 띄웠는지
 
     private void Awake()
     {
@@ -54,7 +56,7 @@ public class UnitActions : MonoBehaviour
 
         JobUnit unit = summon.Selected;
         bool show = unit != null && !tablePanel.IsOpen && GameManager.Instance.CurrentState == GameState.Playing;
-        sellButton.gameObject.SetActive(show && !DailyTable.Now.noSell);
+        sellButton.gameObject.SetActive(show && !DailyTable.Now.noSell && !AugmentManager.IsHeavy(unit));
         combineRoot.gameObject.SetActive(show);
         if (!show)
             return;
@@ -68,9 +70,10 @@ public class UnitActions : MonoBehaviour
         summon.SelectedRecipes(recipes);
         // 팔아서 사라진 도박사도 "없음"과 다르게 보도록 참조로 비교한다.
         JobAttack attack = unit.TryGetComponent(out JobAttack found) && found.CanGamble ? found : null;
-        if (!ReferenceEquals(attack, gambler) || !Same(recipes, shown))
+        if (!ReferenceEquals(attack, gambler) || pickingHeavy != AugmentManager.IsPickingHeavy || !Same(recipes, shown))
         {
             gambler = attack;
+            pickingHeavy = AugmentManager.IsPickingHeavy;
             BuildCombineButtons();
         }
 
@@ -137,16 +140,27 @@ public class UnitActions : MonoBehaviour
         for (int i = combineRoot.childCount - 1; i >= 0; i--)
             Destroy(combineRoot.GetChild(i).gameObject);
 
-        float width = Mathf.Max(0f, shown.Count * CombineStep - (CombineStep - CombineWidth));
-        float left = 0f; // 첫 조합 버튼의 왼쪽 끝
+        float left = 0f; // 다음 버튼의 왼쪽 끝
         gambleGroup = null;
         if (gambler != null)
         {
-            gambleGroup = BuildGambleButton(out float gambleWidth);
-            left = gambleWidth + GambleGap;
-            width = shown.Count > 0 ? left + width : gambleWidth;
+            Button button = BuildSideButton("Button_Gamble", "도박", ref left);
+            TMP_Text[] texts = button.GetComponentsInChildren<TMP_Text>(true); // 앞: 이름, 뒤: 가격
+            texts[texts.Length - 1].text = gambler.GambleBet.ToString();
+            button.onClick.AddListener(() => gambler.Gamble());
+            gambleGroup = button.gameObject.AddComponent<CanvasGroup>();
         }
 
+        if (pickingHeavy)
+        {
+            Button button = BuildSideButton("Button_Heavy", "묵직한 한 방", ref left);
+            Transform content = button.GetComponentInChildren<TMP_Text>(true).transform.parent;
+            for (int i = 1; i < content.childCount; i++)
+                content.GetChild(i).gameObject.SetActive(false); // 마나 결정 아이콘과 가격
+            button.onClick.AddListener(() => SummonManager.Instance.PickHeavy());
+        }
+
+        float width = Mathf.Max(0f, left + (shown.Count > 0 ? shown.Count * CombineStep - (CombineStep - CombineWidth) : -GambleGap));
         combineRoot.sizeDelta = new Vector2(width, CombineHeight);
         for (int i = 0; i < shown.Count; i++)
         {
@@ -186,21 +200,17 @@ public class UnitActions : MonoBehaviour
         }
     }
 
-    // 도박 버튼: 판매 버튼을 그대로 베껴 글자만 "도박 [마나 결정] 10"으로 바꾼다 (코드로 붙인 판매 동작은 복사되지 않는다).
-    private CanvasGroup BuildGambleButton(out float width)
+    // 도박·묵직한 한 방 버튼: 판매 버튼을 그대로 베껴 글자만 바꾼다 (코드로 붙인 판매 동작은 복사되지 않는다). left는 다음 버튼 자리로 옮긴다.
+    private Button BuildSideButton(string name, string label, ref float left)
     {
         Button button = Instantiate(sellButton, combineRoot, false);
-        button.name = "Button_Gamble";
+        button.name = name;
         button.gameObject.SetActive(true);
         RectTransform rt = (RectTransform)button.transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = Vector2.zero;
-        width = rt.sizeDelta.x;
-
-        TMP_Text[] texts = button.GetComponentsInChildren<TMP_Text>(true); // 앞: 이름, 뒤: 가격
-        texts[0].text = "도박";
-        texts[texts.Length - 1].text = gambler.GambleBet.ToString();
-        button.onClick.AddListener(() => gambler.Gamble());
-        return button.gameObject.AddComponent<CanvasGroup>();
+        rt.anchoredPosition = new Vector2(left, 0f);
+        left += rt.sizeDelta.x + GambleGap;
+        button.GetComponentInChildren<TMP_Text>(true).text = label;
+        return button;
     }
 }

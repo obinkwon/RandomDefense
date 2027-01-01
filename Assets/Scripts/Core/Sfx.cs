@@ -28,6 +28,12 @@ public class Sfx : MonoBehaviour
     public const string SkillSwarm = "sfx_skill_swarm";
     public const string SkillHeadshot = "sfx_skill_headshot";
     public const string SkillLink = "sfx_skill_link";
+    public const string BossAppear = "sfx_boss_appear";
+    public const string BossSplit = "sfx_boss_split";
+    public const string BossRage = "sfx_boss_rage";
+    public const string BossGuard = "sfx_boss_guard";
+    public const string BossShield = "sfx_boss_shield";
+    public const string BossRoar = "sfx_boss_roar";
     private const string ButtonPress = "sfx_button";
 
     private const float SameGap = 0.08f;  // 같은 소리 사이 (실제 시간, 초)

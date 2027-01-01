@@ -27,11 +27,14 @@ public class JobAttack : MonoBehaviour
     private const float TrailBodyRise = 38f / PixelsPerCell; // 궤적이 지나는 높이: 발밑에서 몸 가운데까지
     private const float TrailStart = 44f / PixelsPerCell;    // 몸 가운데에서 궤적이 나오는 곳까지 (무기 끝)
     private const int ShotOrder = 25; // 적 몸·벌떼(20) 위, 체력바(30) 아래
+    private const float HeavyShotTime = 0.35f; // 묵직한 한 방 (증강 37): 천천히 날고, 감싸는 그림이 바로 뒤에서 같이 간다
 
     private class Shot
     {
         public JobData job;
         public PooledEffect fx;
+        public PooledEffect cover; // 묵직한 한 방의 감싸는 그림. 아니면 null
+        public float flyTime;
         public Vector3 from;
         public bool left;
         public float age;
@@ -61,12 +64,32 @@ public class JobAttack : MonoBehaviour
     public const string DemolitionExpertId = "demolition_expert";
     public const string KillerId = "killer";
     private const string MagicianId = "magician";
-    private const string GamblerId = "gambler";
+    public const string GamblerId = "gambler";
 
     // 헤드샷 (저격수): triggerValue번째로 맞힌 공격마다 피해량 specialMultiplier배. 맞은 적 체력바 바로 위에 조준경 4장.
     // 적을 따라다니게 적에게 붙이고, 그 한 방에 처치되면 그 자리에 남긴다 (적을 풀에 돌려놓을 때 붙은 이펙트를 거두므로).
     private static readonly float[] HeadshotFrameTimes = { 0.1f, 0.1f, 0.1f, 0.2f };
     private int headshotHits;
+
+    // 이 직업이 지금 쓰는 스킬의 데이터. 원래 가진 스킬이거나, 스킬 룰렛(증강 38)으로 이번 웨이브 동안 얻은 스킬. 없으면 null.
+    private JobData SkillOf(string id) => unit.JobData.id == id ? unit.JobData : RolledSkillOf(id);
+
+    // 룰렛으로 얻은 스킬만. 원래 가진 스킬이 뽑혔으면 겹쳐 쓰지 않으므로 null.
+    private JobData RolledSkillOf(string id)
+    {
+        JobData rolled = AugmentManager.RolledSkill;
+        return rolled != null && rolled.id == id && unit.JobData.id != id ? rolled : null;
+    }
+
+    // 맞힌 공격을 세어 triggerValue번째면 그 스킬을, 아니면 null을 준다.
+    private JobData CountHit(string id, ref int hits)
+    {
+        JobData skill = SkillOf(id);
+        if (skill == null || skill.triggerValue <= 0f || ++hits < skill.triggerValue)
+            return null;
+        hits = 0;
+        return skill;
+    }
 
     // 타겟 지정 표식 (킬러): 보스가 킬러 사거리 안에 있는 동안 보스 머리 위(헤드샷과 같은 자리)에 빨간 X 4장 반복, 한 장 0.12초. 때릴 때와 상관없다.
     // 킬러가 여럿이어도 보스마다 하나. 사거리를 벗어나면 거두고, 보스가 죽으면 적을 풀에 돌려놓을 때 붙은 이펙트와 같이 거둬진다.
@@ -105,6 +128,7 @@ public class JobAttack : MonoBehaviour
     private static readonly float[] FaultFrameTimes = { 0.1f, 0.1f, 0.15f, 0.15f };
     // 다이너마이트 (폭파 전문가)도 같은 방식: triggerValue번째 공격마다 맞은 적 앞뒤 길 specialRange칸씩 폭발, 피해량 specialMultiplier배. 그림만 다르다.
     private int faultHits;
+    private int dynamiteHits;
 
     // 벌떼 (양봉가): 쿨타임(triggerValue초)이 끝난 뒤 처음 맞힌 공격에 맞은 적 앞뒤 길 specialRange칸씩에 벌떼가 effectDuration초 머문다. 그 위의 적은 1초마다 그 공격 피해의 effectValue% 피해.
     // 벌떼를 부르면 쿨타임이 다시 시작된다. 앞 벌떼와 겹쳐도 그대로 둔다 (겹친 곳의 적은 벌떼마다 피해). 그림은 단층처럼 길 한 칸 조각(가로·세로)을 칸 가운데에서 다음 칸 가운데까지 잇는다.
@@ -158,8 +182,20 @@ public class JobAttack : MonoBehaviour
     private static readonly float[] MealFrameTimes = { 0.12f, 0.12f, 0.12f, 0.3f };
     private float mealTimer;
 
-    // 풍작 · 받은 든든한 한 끼 · 받은 성장 촉진제 · 등급 강화 · 오늘의 규칙으로 늘어난 피해 배율 (모두 기본 피해의 %를 더한 뒤 한 번 곱함). 정보 창에도 보인다.
-    public float DamageMultiplier => 1f + (harvestPercent + MealBonusPercent + GrowthBonusPercent + UpgradeDamagePercent + DailyTable.Now.damagePercent) / 100f;
+    // 풍작 · 받은 든든한 한 끼 · 받은 성장 촉진제 · 등급 강화 · 오늘의 규칙 · 운명의 주사위로 늘어난 피해 배율 (모두 기본 피해의 %를 더한 뒤 한 번 곱함). 정보 창에도 보인다.
+    // 명당 자리와 묵직한 한 방은 그 결과에 곱한다.
+    public float DamageMultiplier => (1f + (harvestPercent + RolledHarvestPercent + MealBonusPercent + GrowthBonusPercent + UpgradeDamagePercent + DailyTable.Now.damagePercent + AugmentManager.DamagePercent) / 100f)
+        * AugmentManager.DamageMultiplierOf(unit);
+
+    // 룰렛으로 얻은 풍작은 웨이브가 끝나면 사라지므로, 그 웨이브 동안 한 스테이지만큼만 늘린다.
+    private float RolledHarvestPercent
+    {
+        get
+        {
+            JobData skill = RolledSkillOf(FarmerId);
+            return skill != null ? skill.effectValue : 0f;
+        }
+    }
 
     // 이 직업 등급의 강화 % (히든은 0). Planning/05_등급_강화_명세서.md
     public float UpgradeDamagePercent => unit != null && unit.JobData != null ? UpgradeManager.DamagePercent(unit.JobData.grade) : 0f;
@@ -187,11 +223,16 @@ public class JobAttack : MonoBehaviour
             if (Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.y)) <= source.specialRange)
                 total += source.effectValue;
         }
-        return total;
+
+        // 룰렛으로 얻으면 자기에게만 걸린다. 같은 버프를 아군에게도 받으면 더하지 않고 큰 쪽만.
+        JobData rolled = IsSealed ? null : RolledSkillOf(sourceId);
+        return rolled != null ? Mathf.Max(total, rolled.effectValue) : total;
     }
 
-    // 받은 집중 경호와 등급 강화로 늘어난 공격속도 배율 (%를 더한 뒤 한 번 곱함).
-    public float AttackSpeedMultiplier => 1f + GuardBonusPercent / 100f;
+    // 받은 집중 경호와 등급 강화로 늘어난 공격속도 배율 (%를 더한 뒤 한 번 곱함). 묵직한 한 방을 받은 직업은 무엇을 받아도 정해진 공격속도 그대로다.
+    public float AttackSpeedMultiplier => AugmentManager.IsHeavy(unit)
+        ? AugmentManager.HeavyAttackSpeed / unit.JobData.attackSpeed
+        : 1f + GuardBonusPercent / 100f;
 
     // 정보 창 특수공격 자세히의 값 줄 (combine-preview-portrait.html). 동작이 있는 특수공격만, 없으면 false. 설명은 JobData.skillDescription (밸런스 시트 '특수공격 설명' 그대로).
     public bool TryGetSkillValue(out string value)
@@ -275,7 +316,7 @@ public class JobAttack : MonoBehaviour
         EndSwarms();
         EndShots();
         EndSeal();
-        if (unit.JobData != null && unit.JobData.id == KillerId)
+        if (unit.JobData != null && SkillOf(KillerId) != null)
             UpdateTargetMarks(true); // 마지막 킬러가 빠져도 표식이 남지 않게
         StageManager.StageStarted -= OnStageStarted;
     }
@@ -295,7 +336,7 @@ public class JobAttack : MonoBehaviour
         sealTimer = duration;
         EffectLibrary lib = EffectLibrary.Instance;
         // 특수공격이 없는 직업(검사·궁수)은 막을 것이 없으므로 표시하지 않는다.
-        if (sealFx != null || string.IsNullOrEmpty(unit.JobData.skillName) || lib == null || lib.ancientDragonSeal == null || lib.ancientDragonSeal.Length == 0)
+        if (sealFx != null || (string.IsNullOrEmpty(unit.JobData.skillName) && AugmentManager.RolledSkill == null) || lib == null || lib.ancientDragonSeal == null || lib.ancientDragonSeal.Length == 0)
             return;
 
         sealFx = EffectLibrary.Loop(lib.ancientDragonSeal, SealPosition, 50).GetComponent<PooledEffect>();
@@ -369,11 +410,10 @@ public class JobAttack : MonoBehaviour
         if (stage <= 1 || job == null)
             return;
 
-        if (job.id == BusinessmanId)
-        {
-            PayInterest(job);
-            return;
-        }
+        // 룰렛으로 얻은 이자도 여기서 준 뒤에 사라진다 (다음 룰렛은 StageStarted 뒤에 돈다).
+        JobData interest = SkillOf(BusinessmanId);
+        if (interest != null)
+            PayInterest(interest);
 
         if (job.id != FarmerId)
             return;
@@ -411,8 +451,8 @@ public class JobAttack : MonoBehaviour
     {
         foreach (JobAttack jeweler in All)
         {
-            JobData job = jeweler.unit.JobData;
-            if (job == null || job.id != JewelerId || jeweler.IsSealed)
+            JobData job = jeweler.unit.JobData != null ? jeweler.SkillOf(JewelerId) : null;
+            if (job == null || jeweler.IsSealed)
                 continue;
 
             Vector2 d = position - jeweler.transform.position;
@@ -580,7 +620,8 @@ public class JobAttack : MonoBehaviour
         hitPending = true;
 
         // 이번에 맞히면 헤드샷일 때 조준하는 철컥 소리. 쏘는 소리는 Launch에서 그대로 난다.
-        if (!IsSealed && job.id == SniperId && job.triggerValue > 0f && headshotHits + 1 >= job.triggerValue)
+        JobData headshot = IsSealed ? null : SkillOf(SniperId);
+        if (headshot != null && headshot.triggerValue > 0f && headshotHits + 1 >= headshot.triggerValue)
             Sfx.Play(Sfx.SkillHeadshot);
 
         // 공격 그림이 6장이 아니면 타격 장면이 없으므로 바로 날린다.
@@ -614,10 +655,21 @@ public class JobAttack : MonoBehaviour
 
         bool left = spriteRenderer.flipX;
         Vector2 origin = job.shotOrigin / PixelsPerCell;
+        EffectLibrary lib = EffectLibrary.Instance;
+        bool heavy = AugmentManager.IsHeavy(unit);
+        PooledEffect cover = null;
+        if (heavy && lib != null && lib.augmentHeavyShot != null && lib.augmentHeavyShot.Length > 0)
+        {
+            cover = PooledEffect.Get(transform.position, ShotOrder - 1);
+            cover.Animator.PlayLoop(lib.augmentHeavyShot); // 한 장 0.1초
+        }
+
         Shot shot = new Shot
         {
             job = job,
             fx = PooledEffect.Get(transform.position, ShotOrder),
+            cover = cover,
+            flyTime = heavy ? HeavyShotTime : FlyTime(job),
             from = transform.position + (IsTrail(job) ? new Vector3(0f, TrailBodyRise, 0f) : new Vector3(left ? -origin.x : origin.x, origin.y, 0f)),
             left = left,
             target = target,
@@ -646,20 +698,19 @@ public class JobAttack : MonoBehaviour
 
             bool area = shot.job.areaRadius > 0f;
             shot.age += Time.deltaTime;
-            if ((alive || area) && shot.age < FlyTime(shot.job))
+            if ((alive || area) && shot.age < shot.flyTime)
             {
                 DrawShot(shot);
                 continue;
             }
 
             shots.RemoveAt(i);
-            if (shot.fx != null)
-                shot.fx.Release();
+            EndShot(shot);
 
             if (alive)
                 Hit(shot.job, shot.target);
             else if (area) // 특수공격은 맞은 적이 있어야 하므로 세지 않고 범위 피해만 준다
-                HitArea(shot.job, shot.feet, shot.job.areaRadius, DamageCalculator.Calculate(shot.job, DamageMultiplier));
+                HitArea(shot.feet, shot.job.areaRadius, DamageCalculator.Calculate(shot.job, DamageMultiplier));
         }
     }
 
@@ -669,7 +720,7 @@ public class JobAttack : MonoBehaviour
             return;
 
         JobData job = shot.job;
-        float t = Mathf.Clamp01(shot.age / FlyTime(job));
+        float t = Mathf.Clamp01(shot.age / shot.flyTime);
         Vector3 way = shot.aim - shot.from;
         Vector3 at = Vector3.Lerp(shot.from, shot.aim, t);
         if (IsTrail(job))
@@ -683,56 +734,72 @@ public class JobAttack : MonoBehaviour
         shot.fx.transform.position = at;
         shot.fx.Renderer.sprite = job.shotFrames[Mathf.Min((int)(t * job.shotFrames.Length), job.shotFrames.Length - 1)];
         // 그림은 오른쪽을 본다.
+        Quaternion turn = Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
         if (job.shotTurns)
-            shot.fx.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
+            shot.fx.transform.rotation = turn;
         else
             shot.fx.Renderer.flipX = shot.left;
+
+        if (shot.cover != null)
+        {
+            shot.cover.Renderer.enabled = EffectToggle.On;
+            shot.cover.transform.SetPositionAndRotation(at, turn);
+        }
+    }
+
+    private static void EndShot(Shot shot)
+    {
+        if (shot.fx != null)
+            shot.fx.Release();
+        if (shot.cover != null)
+            shot.cover.Release();
     }
 
     // 유닛이 사라질 때(판매·조합) 날아가던 것도 거둔다.
     private void EndShots()
     {
         foreach (Shot shot in shots)
-        {
-            if (shot.fx != null)
-                shot.fx.Release();
-        }
+            EndShot(shot);
         shots.Clear();
     }
 
     // 닿는 순간: 피해와, 공격할 때 나가는 특수공격
     private void Hit(JobData job, Enemy target)
     {
+        // 룰렛으로 스킬을 하나 더 얻으면 한 번에 둘이 나갈 수도 있다.
         bool canSkill = !IsSealed;
-        bool fault = canSkill && (job.id == GeologistId || job.id == DemolitionExpertId) && job.triggerValue > 0f && ++faultHits >= job.triggerValue;
-        bool headshot = canSkill && job.id == SniperId && job.triggerValue > 0f && ++headshotHits >= job.triggerValue;
-        float multiplier = fault || headshot ? DamageMultiplier * job.specialMultiplier : DamageMultiplier;
-        // 타겟 지정 (킬러): 보스에게 주는 피해 specialMultiplier배.
-        if (canSkill && job.id == KillerId && target.Data.isBoss)
-            multiplier *= job.specialMultiplier;
-        Damage damage = DamageCalculator.Calculate(job, multiplier);
+        JobData fault = canSkill ? CountHit(GeologistId, ref faultHits) : null;
+        JobData dynamite = canSkill ? CountHit(DemolitionExpertId, ref dynamiteHits) : null;
+        JobData headshot = canSkill ? CountHit(SniperId, ref headshotHits) : null;
+        JobData swarm = canSkill && swarmCooldown <= 0f ? SkillOf(BeekeeperId) : null;
+        Damage damage = DamageCalculator.Calculate(job, DamageMultiplier * (headshot != null ? headshot.specialMultiplier : 1f));
 
-        // 벌떼 자리는 때리기 전에 잡는다 (이번 타격에 처치되면 적이 풀로 돌아가므로).
-        if (canSkill && job.id == BeekeeperId && swarmCooldown <= 0f)
+        // 벌떼 자리와 길 위의 자리는 때리기 전에 잡는다 (이번 타격에 처치되면 적이 풀로 돌아가므로).
+        float distance = target.PathDistance;
+        int spawnId = target.SpawnId;
+        if (swarm != null)
         {
-            swarmCooldown = job.triggerValue;
-            StartSwarm(job, target, damage);
+            swarmCooldown = swarm.triggerValue;
+            StartSwarm(swarm, target, damage);
         }
 
-        if (headshot)
+        GameObject mark = headshot != null ? PlayHeadshot(target) : null;
+
+        // 단층·다이너마이트는 그 공격을 대신한다.
+        if (fault != null)
+            HitFault(fault, target, distance, damage * fault.specialMultiplier);
+        if (dynamite != null)
+            HitFault(dynamite, target, distance, damage * dynamite.specialMultiplier);
+        if (fault == null && dynamite == null)
         {
-            headshotHits = 0;
-            HitHeadshot(job, target, damage);
+            if (job.areaRadius > 0f)
+                HitArea(target.transform.position, job.areaRadius, damage);
+            else
+                Strike(target, damage);
         }
-        else if (fault)
-        {
-            faultHits = 0;
-            HitFault(job, target, damage);
-        }
-        else if (job.areaRadius > 0f)
-            HitArea(job, target.transform.position, job.areaRadius, damage);
-        else
-            Strike(job, target, damage);
+
+        if (mark != null && target.IsAlive && target.SpawnId == spawnId)
+            mark.transform.SetParent(target.transform, true);
     }
 
     // 프레임마다 한 번만 (직업 아무나의 Update에서). force면 이번 프레임에 이미 했어도 다시 한다.
@@ -778,30 +845,25 @@ public class JobAttack : MonoBehaviour
     {
         foreach (JobAttack attack in All)
         {
-            JobData job = attack.unit.JobData;
-            if (job != null && job.id == KillerId && !attack.IsSealed && attack.targeting.InRange(enemy))
+            if (attack.unit.JobData != null && attack.SkillOf(KillerId) != null && !attack.IsSealed && attack.targeting.InRange(enemy))
                 return true;
         }
         return false;
     }
 
-    private void HitHeadshot(JobData job, Enemy target, Damage damage)
+    private static GameObject PlayHeadshot(Enemy target)
     {
         EffectLibrary lib = EffectLibrary.Instance;
-        GameObject fx = lib != null
+        return lib != null
             ? EffectLibrary.Play(lib.sniperHeadshot, target.transform.position + new Vector3(0f, target.HeadEffectHeight, 0f), 50, HeadshotFrameTimes)
             : null;
-
-        Strike(job, target, damage);
-
-        if (fx != null && target.IsAlive)
-            fx.transform.SetParent(target.transform, true);
     }
 
-    private void HitFault(JobData job, Enemy target, Damage damage)
+    // job: 단층이나 다이너마이트를 원래 가진 직업의 데이터. distance: 맞은 적이 있던 길 위의 자리
+    private void HitFault(JobData job, Enemy target, float distance, Damage damage)
     {
         int cells = Mathf.RoundToInt(job.specialRange * 2f);
-        float start = Mathf.Round(target.PathDistance - job.specialRange);
+        float start = Mathf.Round(distance - job.specialRange);
         float lap = target.PathLength;
 
         EffectLibrary lib = EffectLibrary.Instance;
@@ -824,7 +886,7 @@ public class JobAttack : MonoBehaviour
             Enemy enemy = Enemy.Alive[i];
 
             if (Mathf.Repeat(enemy.PathDistance - start, lap) <= cells)
-                Strike(job, enemy, damage);
+                Strike(enemy, damage);
         }
     }
 
@@ -844,7 +906,7 @@ public class JobAttack : MonoBehaviour
             useIds = new int[cells],
             centers = new Vector3[cells],
             directions = new Vector3[cells],
-            damage = new Damage { physical = damage.physical * scale, magic = damage.magic * scale },
+            damage = damage * scale,
             start = Mathf.Round(target.PathDistance - job.specialRange),
             lap = target.PathLength,
             life = job.effectDuration,
@@ -944,8 +1006,9 @@ public class JobAttack : MonoBehaviour
 
     // 곡괭이 깨기 (광부) / 부식 (과학자): 때릴 때마다 맞은 적이 받는 물리 / 마법 피해 +effectValue% (effectDuration초). 이번 타격부터 적용.
     // 곤충 채집 (곤충학자): 맞은 적 이동속도 감소. 링 연결 마술 (마술사): 맞은 적을 effectDuration초 속박(제자리에 멈춤).
+    // 타겟 지정 (킬러): 보스에게 주는 피해 specialMultiplier배.
     // 봉인된 동안에는 피해만 준다.
-    private void Strike(JobData job, Enemy enemy, Damage damage)
+    private void Strike(Enemy enemy, Damage damage)
     {
         if (IsSealed)
         {
@@ -953,14 +1016,21 @@ public class JobAttack : MonoBehaviour
             return;
         }
 
-        if (job.id == MinerId)
-            enemy.ApplyBreak(job.effectValue, job.effectDuration);
-        else if (job.id == ScientistId)
-            enemy.ApplyCorrode(job.effectValue, job.effectDuration);
-        else if (job.id == EntomologistId)
-            enemy.ApplyNet(job.effectValue, job.effectDuration);
-        else if (job.id == MagicianId)
-            enemy.ApplyBind(job.effectDuration);
+        JobData skill = SkillOf(MinerId);
+        if (skill != null)
+            enemy.ApplyBreak(skill.effectValue, skill.effectDuration);
+        skill = SkillOf(ScientistId);
+        if (skill != null)
+            enemy.ApplyCorrode(skill.effectValue, skill.effectDuration);
+        skill = SkillOf(EntomologistId);
+        if (skill != null)
+            enemy.ApplyNet(skill.effectValue, skill.effectDuration);
+        skill = SkillOf(MagicianId);
+        if (skill != null)
+            enemy.ApplyBind(skill.effectDuration);
+        skill = SkillOf(KillerId);
+        if (skill != null && enemy.Data.isBoss)
+            damage *= skill.specialMultiplier;
 
         enemy.TakeDamage(damage);
     }
@@ -972,7 +1042,7 @@ public class JobAttack : MonoBehaviour
             spriteRenderer.flipX = target.transform.position.x <= transform.position.x + 0.2f;
     }
 
-    private void HitArea(JobData job, Vector2 center, float radius, Damage damage)
+    private void HitArea(Vector2 center, float radius, Damage damage)
     {
         // 처치되면 Alive에서 빠지므로 뒤에서부터 돈다.
         for (int i = Enemy.Alive.Count - 1; i >= 0; i--)
@@ -980,7 +1050,7 @@ public class JobAttack : MonoBehaviour
             Enemy enemy = Enemy.Alive[i];
 
             if (Vector2.Distance(center, enemy.transform.position) <= radius)
-                Strike(job, enemy, damage);
+                Strike(enemy, damage);
         }
     }
 }

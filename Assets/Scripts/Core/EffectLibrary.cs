@@ -115,6 +115,23 @@ public class EffectLibrary : ScriptableObject
     public Sprite[] gamblerAllinCash;
     [Tooltip("gambler_allin_bag: 올인 3배. 작은 주머니 → 불룩한 주머니 → 금화가 솟구침 → 금화가 흩어짐 (자리·시간은 1배와 같음)")]
     public Sprite[] gamblerAllinBag;
+
+    [Header("Augment")]
+    // AugmentManager가 쓴다. 묵직한 한 방만 JobAttack (Planning/09_증강_모드_명세서.md)
+    [Tooltip("augment_dice: 운명의 주사위 눈 1~6 (64×64, 가운데 기준)")]
+    public Sprite[] augmentDice;
+    [Tooltip("augment_dice_roll: 주사위가 구르는 두 장 (한 장 0.1초씩 번갈아 0.8초, 그 뒤 나온 눈)")]
+    public Sprite[] augmentDiceRoll;
+    [Tooltip("ui_augment_roulette: 스킬 룰렛 창 (128×128). 가운데 빈 곳에 스킬 아이콘")]
+    public Sprite augmentRoulette;
+    [Tooltip("augment_snow: 폭설주의보. 맵 전체에 이어 깔고(Tiled) 불투명도 60%로 반복 (128×128, 한 장 0.1초)")]
+    public Sprite[] augmentSnow;
+    [Tooltip("augment_heavy_shot: 묵직한 한 방. 원래 투사체(근접은 궤적) 바로 뒤에 겹쳐 같이 날아감. 기준점 = 투사체 가운데, 오른쪽이 앞 (128×128, 한 장 0.1초 반복, 날아가는 시간 0.35초)")]
+    public Sprite[] augmentHeavyShot;
+    [Tooltip("augment_spot: 명당 자리 칸 바닥 (128×128, 가운데 = 칸 가운데, 직업 몸 뒤)")]
+    public Sprite augmentSpot;
+
+    [Header("Font")]
     [Tooltip("필드 위에 떠오르는 글씨 (풍작 +10% 등)")]
     public TMPro.TMP_FontAsset fieldFont;
 

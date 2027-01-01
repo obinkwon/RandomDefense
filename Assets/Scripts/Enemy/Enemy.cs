@@ -203,6 +203,7 @@ public class Enemy : MonoBehaviour
         this.speedMultiplier = speedMultiplier;
         moveSpeed = enemyData.moveSpeed * speedMultiplier;
         Alive.Add(this);
+        UpdateBodyLook(); // 폭설 중에 나온 적
 
         animator = TryGetComponent(out FrameAnimator a) ? a : gameObject.AddComponent<FrameAnimator>();
         animator.enabled = true; // 속박된 채 처치된 적을 다시 쓸 때
@@ -392,7 +393,7 @@ public class Enemy : MonoBehaviour
             spriteRenderer.flipX = dx < 0f;
         UpdateDust();
 
-        transform.position = Vector3.MoveTowards(transform.position, target, moveSpeed * slowRate * HopFactor() * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, target, moveSpeed * Mathf.Min(slowRate, AugmentManager.SnowRate) * HopFactor() * Time.deltaTime);
 
         if (transform.position == target)
             nextWaypoint = (nextWaypoint + 1) % waypoints.Length;
@@ -516,10 +517,17 @@ public class Enemy : MonoBehaviour
 
         FlashHit();
 
+        // 소리는 여기서만 낸다 (이어 하기로 되돌릴 때의 Rage·Guard는 조용히)
         if (enemyData.rageAtHalfHp && !raged && currentHp <= maxHp * 0.5f)
+        {
             Rage();
+            Sfx.Play(Sfx.BossRage);
+        }
         if (enemyData.guardAtHalfHp && !guarded && currentHp <= maxHp * 0.5f)
+        {
             Guard();
+            Sfx.Play(Sfx.BossGuard);
+        }
         CheckSplit();
     }
 
@@ -567,6 +575,7 @@ public class Enemy : MonoBehaviour
         if (shieldTimer > 0f)
             return;
 
+        Sfx.Play(Sfx.BossShield);
         shieldTimer += enemyData.shieldInterval;
         shieldHp = maxHp * enemyData.shieldHpPercent / 100f;
         shieldLeft = enemyData.shieldDuration;
@@ -595,6 +604,7 @@ public class Enemy : MonoBehaviour
         if (roarTimer > 0f)
             return;
 
+        Sfx.Play(Sfx.BossRoar);
         roarTimer += enemyData.roarInterval;
         EffectLibrary lib = EffectLibrary.Instance;
         if (lib != null)
@@ -646,6 +656,7 @@ public class Enemy : MonoBehaviour
         if (due > splitsDone)
         {
             Split(due - splitsDone);
+            Sfx.Play(Sfx.BossSplit);
             splitsDone = due;
         }
     }
@@ -772,6 +783,13 @@ public class Enemy : MonoBehaviour
             UpdateBodyLook();
     }
 
+    // 폭설(증강)이 내리기 시작하거나 그칠 때 모든 적의 몸 색을 다시 정한다.
+    public static void RefreshLooks()
+    {
+        foreach (Enemy enemy in Alive)
+            enemy.UpdateBodyLook();
+    }
+
     // 몸 재질을 고른다: 피격(빨강) > 느려짐(하늘색) > 기본.
     // 분노·철벽 중인 보스는 느려져도 그 색(붉은색·쇠 회색) 그대로 둔다.
     private void UpdateBodyLook()
@@ -782,7 +800,7 @@ public class Enemy : MonoBehaviour
         {
             if (hitFlashTimer > 0f && lib.enemyHit != null)
                 look = lib.enemyHit;
-            else if (IsSlowed && !raged && !guarded && lib.enemySlow != null)
+            else if ((IsSlowed || AugmentManager.IsSnowing) && !raged && !guarded && lib.enemySlow != null)
                 look = lib.enemySlow;
         }
         spriteRenderer.sharedMaterial = look;

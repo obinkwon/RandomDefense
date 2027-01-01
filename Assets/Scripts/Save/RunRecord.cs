@@ -16,7 +16,7 @@ public static class RunRecord
     // 결과 창에 보이는 값
     public static bool IsNewBest => stage > bestBefore;
     // 하는 모드의 최고 웨이브. 오늘의 차원문은 판을 시작한 날의 것
-    public static int Best => DailyTable.IsOn ? Records.DailyBest(DailyTable.Day) : Records.BestStage(difficulty);
+    public static int Best => DailyTable.IsOn ? Records.DailyBest(DailyTable.Day) : Records.BestStage(difficulty, AugmentManager.IsOn);
 
     // 1스테이지가 시작될 때 (StageManager)
     public static void Begin(DifficultyData data)
@@ -41,7 +41,7 @@ public static class RunRecord
         if (DailyTable.IsOn)
             Records.ReachDaily(DailyTable.Day, number);
         else
-            Records.ReachStage(difficulty, number);
+            Records.ReachStage(difficulty, number, AugmentManager.IsOn);
         Save();
     }
 
@@ -109,6 +109,13 @@ public static class RunRecord
         if (DailyTable.IsOn)
         {
             Records.ClearDaily(DailyTable.Day);
+            Save();
+            return;
+        }
+
+        // 증강 모드도 별과 난이도 클리어 업적이 없다.
+        if (AugmentManager.IsOn)
+        {
             Save();
             return;
         }

@@ -80,7 +80,32 @@ a{color:var(--accent)}
 .stone:disabled{filter:brightness(.55);cursor:default}
 #reroll{left:36px;top:1080px;width:316px}
 #hide{left:368px;top:1080px;width:316px}
-#show{left:202px;top:1270px;width:316px}
+#show{left:202px;top:1225px;width:316px}
+/* 마나 결정: 바닥에서 150, 240×77. 증강 모드에서는 왼쪽에 증강 5칸이 들어가게 가운데에서 184 오른쪽 */
+.crystal{position:absolute;left:424px;bottom:150px;width:240px;height:77px;font-size:29px;font-weight:700;line-height:77px}
+.crystal img{position:absolute;left:29px;top:14px;width:48px;height:48px}
+.crystal span{position:absolute;left:87px;text-shadow:3px 3px 0 #1d140d}
+/* 고른 증강 줄: 마나 결정 왼쪽. 칸은 마나 결정과 같은 높이 77(등급 색 테 6.5 + 아이콘 64) 5개, 간격 4 */
+#owned{position:absolute;left:13px;bottom:150px;display:flex;gap:4px}
+.screen #owned button{width:77px;height:77px}
+#owned button[aria-expanded=true] .slot{outline:4px solid #fff4dc}
+/* 지정한 직업: 게임에서 직업을 골랐을 때와 같은 꺾쇠(128)와 사거리 네모 */
+.screen .brace{position:absolute;width:128px;height:128px}
+.reach{position:absolute;border:6px dashed #fff;background:rgba(255,255,255,.12)}
+.slot{display:block;flex:none;width:77px;height:77px;padding:6.5px;background:#d8dee6}
+.slot.gold{background:#fbd964}
+.slot.prism{background:linear-gradient(135deg,#ff86b4,#ffbe58 50%,#74e4ac)}
+.slot img{width:64px;height:64px;background:#2a1a10}
+/* 설명 창: 줄 위 10 */
+.info{position:absolute;left:13px;right:13px;bottom:237px;padding:30px 32px}
+.info .item{position:relative;display:flex;align-items:flex-start;gap:18px}
+.info .kind{margin-left:12px;font-weight:400;text-shadow:none}
+.info .eff{margin-top:2px}
+/* 지정 증강: 지정한 직업의 얼굴과 이름 */
+.target{margin-top:6px;display:flex;align-items:center;gap:10px;font-size:20px;line-height:28px}
+.target img{width:48px;height:48px;object-fit:contain}
+.target b{color:#ffe2a8}
+.target.none{color:#d9c7a8}
 /* 안내 꼬리표: 일반 메시지와 같은 색 */
 .msg{position:absolute;left:50%;top:360px;transform:translateX(-50%);max-width:640px;padding:14px 28px;background:rgba(29,20,13,.7);font-size:28px;font-weight:700;text-align:center;white-space:nowrap}
 [hidden]{display:none!important}
@@ -93,17 +118,24 @@ a{color:var(--accent)}
 <div>
 <a href="index.html" class="muted">← 보드 목록</a>
 <h1>증강 카드 창</h1>
-<p class="muted">2026-12-30 시안. 카드를 누르면 바로 골라지고 창이 닫힙니다. 차원문 틀과 종류별 아이콘 6개는 확정이고, 창 배치는 아직 제안입니다. 뒤 필드는 어림 그림입니다.</p>
+<p class="muted">2027-01-01 배치 확정. 카드를 누르면 바로 골라지고 창이 닫힙니다. 차원문 틀과 종류별 아이콘 6개는 확정이고 게임에도 넣었습니다. 뒤 필드는 어림 그림입니다.</p>
+<p class="muted">마나 결정 왼쪽의 고른 증강 줄도 게임에 넣었습니다 (2027-01-02). 아이콘을 누르면 그 증강의 설명이 열립니다. 지정 증강이면 지정한 직업도 필드에서 선택된 모습으로 보입니다. 다시 누르거나 창 밖을 누르면 닫힙니다.</p>
 </div>
 <div class="controls" aria-label="등급 바꿔 보기">
 <button type="button" data-tier="silver">실버</button>
 <button type="button" data-tier="gold">골드</button>
 <button type="button" data-tier="prism">프리즘</button>
 <button type="button" id="long">가장 긴 글 3장</button>
+<button type="button" id="five">고른 증강 5개 보기</button>
+<button type="button" id="five-long">고른 증강 5개 (가장 긴 글)</button>
 <button type="button" id="reset">처음부터</button>
 </div>
 <div class="frame" id="frame"><div class="screen" id="screen">
 <div class="field" id="field" aria-hidden="true"></div>
+<div id="chosen" aria-hidden="true"></div>
+<div class="crystal"><i class="fp"></i><img src="assets/ui/icon_crystal.png" alt="마나 결정"><span>85</span></div>
+<div id="owned" role="group" aria-label="고른 증강"></div>
+<div class="info" id="info" hidden></div>
 <div class="dim" id="dim"></div>
 <div class="win" id="win" role="dialog" aria-label="증강 고르기">
 <div class="head"><b>증강 고르기</b><span><span id="wave" style="display:inline"></span> · <span class="grade" id="grade" style="display:inline"></span></span></div>
@@ -171,12 +203,14 @@ a{color:var(--accent)}
       [39, '명당 자리', '무작위 칸 2개가 게임이 끝날 때까지 명당이 되고, 거기 놓은 직업의 피해량 3배', '공격']
     ]
   };
+  var PICK_ONE = [33, 37];   // 직업 1명을 지정하는 증강
   var TIER = { silver: '실버', gold: '골드', prism: '프리즘' };
   // 종류별 아이콘
   var ICON = { '공격': 'icon_augment_attack', '경제': 'icon_augment_economy', '수비': 'icon_augment_defense', '소환': 'icon_augment_summon', '제어': 'icon_augment_control', '도박': 'icon_augment_gamble' };
   var PRISM = ['#ff86b4', '#ffbe58', '#74e4ac'];
   var WAVES = [1, 11, 21, 31, 41];   // 어려움 기준 5번
   var $ = function (id) { return document.getElementById(id); };
+  var targets = {};   // 증강 번호 → 지정한 직업 [그림 이름, 이름, 칸 x, 칸 y, 사거리]
   var turn, rerolls, taken, tier, shown, busy, timer;
 
   function fit() { $('screen').style.transform = 'scale(' + ($('frame').clientWidth / 720) + ')'; }
@@ -216,13 +250,63 @@ a{color:var(--accent)}
         '<span class="text"><i class="fp"></i><span class="name">' + a[1] + '</span><span class="kind">' + a[3] + '</span><span class="eff">' + mark(a[2]) + '</span></span></button>';
     }).join('');
     Array.prototype.forEach.call($('cards').children, function (b, i) { b.onclick = function () { pick(i); }; });
-    $('rerollText').textContent = '다시 뽑기 ' + rerolls + '/2';
+    $('rerollText').textContent = '다시 뽑기 ' + rerolls + '/1';
     $('reroll').disabled = rerolls === 0;
+  }
+
+  // 고른 증강 줄. 고른 순서대로 놓고, 하나를 누르면 그 증강의 설명만 연다
+  var openId = 0;
+  function find(id) {
+    for (var t in DATA) for (var i = 0; i < DATA[t].length; i++) if (DATA[t][i][0] === id) return { tier: t, a: DATA[t][i] };
+  }
+  function slot(o) { return '<span class="slot ' + o.tier + '"><img src="assets/ui/' + ICON[o.a[3]] + '.png" alt=""></span>'; }
+
+  // id 0이면 닫는다
+  function showInfo(id) {
+    openId = id;
+    $('info').hidden = !id;
+    Array.prototype.forEach.call($('owned').children, function (b, i) { b.setAttribute('aria-expanded', taken[i] === id); });
+    $('chosen').innerHTML = '';
+    if (!id) return;
+    var o = find(id), t = targets[id];
+    $('info').innerHTML = '<i class="fp"></i><div class="item">' + slot(o) + '<div><div class="name">' + o.a[1] + '<span class="kind">' + TIER[o.tier] + ' · ' + o.a[3] + '</span></div><div class="eff">' + mark(o.a[2]) + '</div>' + target(id) + '</div></div>';
+    if (PICK_ONE.indexOf(id) < 0 || !t) return;
+    var x = t[2] * 120 + 60, y = 240 + t[3] * 120 + 60, r = t[4] * 120;
+    $('chosen').innerHTML = '<i class="reach" style="left:' + (x - r) + 'px;top:' + (y - r) + 'px;width:' + r * 2 + 'px;height:' + r * 2 + 'px"></i>' +
+      '<img class="brace" src="assets/ui/ui_unit_select.png?v=3" alt="" style="left:' + (x - 64) + 'px;top:' + (y - 64) + 'px">';
+  }
+
+  function target(id) {
+    if (PICK_ONE.indexOf(id) < 0) return '';
+    var t = targets[id];
+    return t ? '<div class="target">지정한 직업<img src="assets/units/unit_' + t[0] + '_face.png" alt=""><b>' + t[1] + '</b></div>'
+      : '<div class="target none">아직 직업을 지정하지 않음</div>';
+  }
+
+  function renderOwned() {
+    $('owned').innerHTML = taken.map(function (id) {
+      var o = find(id);
+      return '<button type="button" aria-label="' + o.a[1] + ' 설명" aria-controls="info" aria-expanded="false">' + slot(o) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('owned').children, function (b, i) { b.onclick = function () { showInfo(openId === taken[i] ? 0 : taken[i]); }; });
+  }
+
+  // 카드 창 없이 5개를 모두 고른 상태
+  function fill(list) {
+    reset('prism');
+    busy = true; turn = WAVES.length;
+    taken = list.map(function (a) { return a[0]; });
+    $('win').classList.add('down'); $('dim').classList.add('off');
+    $('picks').innerHTML = list.map(function (a) { return '<li>' + a[1] + ': ' + a[2] + '</li>'; }).join('');
+    $('none').hidden = true;
+    targets = { 33: ['archer', '궁수', 3, 1, 3], 37: ['swordsman', '검사', 1, 1, 1.5] };
+    renderOwned(); showInfo(taken.indexOf(37) >= 0 ? 37 : taken[0]);
   }
 
   function open(t, cards) {
     clearTimeout(timer);
-    busy = false; tier = t; shown = cards || draw([]);
+    showInfo(0);
+    busy = false; rerolls = 1; tier = t; shown = cards || draw([]);
     $('show').hidden = true; $('msg').hidden = true; $('next').hidden = true;
     $('dim').className = 'dim';
     render();
@@ -241,6 +325,7 @@ a{color:var(--accent)}
     busy = true;
     var a = shown[i];
     taken.push(a[0]);
+    renderOwned();
     Array.prototype.forEach.call($('cards').children, function (b, k) { b.className = 'card ' + (k === i ? 'picked' : 'rest'); });
     $('reroll').disabled = true;
     var li = document.createElement('li');
@@ -257,7 +342,8 @@ a{color:var(--accent)}
   }
 
   function reset(t) {
-    turn = 0; rerolls = 2; taken = [];
+    turn = 0; taken = []; targets = {};
+    renderOwned();
     $('picks').innerHTML = ''; $('none').hidden = false;
     open(t || rollTier());
   }
@@ -271,6 +357,12 @@ a{color:var(--accent)}
   $('hide').onclick = function () { lower(true); };
   $('show').onclick = function () { lower(false); };
   $('next').onclick = function () { open(rollTier()); };
+  $('screen').addEventListener('click', function (e) { if (!e.target.closest('#owned,#info')) showInfo(0); });
+  // 게임에 있는 5개
+  $('five').onclick = function () { fill(DATA.prism.filter(function (a) { return [34, 35, 37, 38, 39].indexOf(a[0]) >= 0; })); };
+  $('five-long').onclick = function () {
+    fill(DATA.silver.concat(DATA.gold, DATA.prism).sort(function (a, b) { return b[2].length - a[2].length; }).slice(0, 5));
+  };
   $('reset').onclick = function () { reset(); };
   $('long').onclick = function () {
     reset('prism');

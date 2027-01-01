@@ -65,15 +65,13 @@ public class LobbyBackground : MonoBehaviour
     public class Scene
     {
         public RectTransform root;
-        [Tooltip("배경 그림 가운데에서 소환문 가운데까지 (배경 폭에 대한 비율)")]
-        public float gateOffset;
         [Tooltip("모드 변경 버튼 위쪽 끝까지, 안전 영역 위에서부터")]
         public float gateTop;
         [Tooltip("모드 변경 버튼 아래쪽 끝이 닿을 배경 그림의 세로 자리 (위에서부터, 배경 높이에 대한 비율). 화면 비율이 달라도 그림을 따라가고, gateTop보다 위로는 안 간다. 0이면 gateTop 그대로")]
         public float gateBottom;
         [Tooltip("모드 변경 버튼 너비")]
         public float gateWidth = 180f;
-        [Tooltip("소환문 위에 버튼 자리가 나게 배경을 내리는 높이. 드러난 위쪽은 _top 그림이 채운다")]
+        [Tooltip("닉네임 칸이 볼거리를 가리지 않게 배경을 내리는 높이. 드러난 위쪽은 _top 그림이 채운다")]
         public float drop;
         public Sheet[] sheets;
         public Glow[] glows;
@@ -82,9 +80,8 @@ public class LobbyBackground : MonoBehaviour
 
     [Tooltip("배경을 담은 칸. 화면과 같은 크기로 두고 노치 높이만큼 내린다")]
     [SerializeField] private RectTransform area;
-    [Tooltip("소환문 위 모드 변경 버튼. 자리를 소환문에 맞춘다")]
+    [Tooltip("모드 변경 버튼. 가로는 화면 가운데, 높이는 배경 속 소환술사에 맞춘다 (머리 위, 싱글은 발밑)")]
     [SerializeField] private RectTransform gateButton;
-    [SerializeField] private float screenMargin = 13f;
     [Tooltip("0 해 진 야영지, 1 소환 제단, 2 세 갈래 차원문, 3 달의 천문대. LobbyScreen.ModeNames와 같은 순서")]
     [SerializeField] private Scene[] scenes;
 
@@ -128,11 +125,10 @@ public class LobbyBackground : MonoBehaviour
 
         if (gateButton.sizeDelta.x != scene.gateWidth)
             gateButton.sizeDelta = new Vector2(scene.gateWidth, gateButton.sizeDelta.y);
-        float limit = (((RectTransform)gateButton.parent).rect.width - gateButton.rect.width) * 0.5f - screenMargin;
         float height = scene.root.rect.height;
         float bottom = scene.drop + (area.rect.height - height) * (1f - scene.root.pivot.y) + height * scene.gateBottom;
         float top = Mathf.Max(scene.gateTop, bottom - gateButton.rect.height);
-        Vector2 position = new Vector2(Mathf.Min(scene.root.rect.width * scene.gateOffset, limit), -top);
+        Vector2 position = new Vector2(0f, -top);
         if (gateButton.anchoredPosition != position)
             gateButton.anchoredPosition = position;
     }

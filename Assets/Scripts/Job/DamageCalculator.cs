@@ -7,6 +7,8 @@ public struct Damage
     public float magic;
 
     public float Total => physical + magic;
+
+    public static Damage operator *(Damage damage, float scale) => new Damage { physical = damage.physical * scale, magic = damage.magic * scale };
 }
 
 public static class DamageCalculator

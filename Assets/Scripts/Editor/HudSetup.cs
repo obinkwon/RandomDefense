@@ -112,6 +112,9 @@ public static class HudSetup
         RectTransform crystalRect = (RectTransform)crystal.transform.parent;
         Anchor(crystalRect, new Vector2(0.5f, 0), new Vector2(0, RowTop));
 
+        // 고른 증강 줄: 마나 결정에 붙어 함께 움직인다.
+        AugmentList augmentList = BuildAugmentList(crystalRect);
+
         // 등급별 강화 창: 길 바로 밑부터 버튼 줄 위까지.
         UpgradePanel upgradePanel = BuildUpgradePanel(bottomArea, (RectTransform)upgradeButton.transform);
         SetupUpgradeManager();
@@ -151,6 +154,9 @@ public static class HudSetup
         SerializedObject actionsSo = new SerializedObject(unitActions);
         actionsSo.FindProperty("tablePanel").objectReferenceValue = tablePanel;
         actionsSo.ApplyModifiedProperties();
+
+        // 증강 카드 창: 조합표 위, 설정 창 아래
+        BuildAugmentPanel(hud, augmentList);
 
         // 설정 창: 조합표 위, 결과 화면 아래
         BuildSettings(hud, settings);
@@ -737,6 +743,266 @@ public static class HudSetup
         so.FindProperty("table").objectReferenceValue = table;
         so.ApplyModifiedProperties();
     }
+
+    // 증강 카드 창. 미리보기 augment-preview.html은 게임 좌표(720×1560) 그대로라 1.6을 곱하지 않는다.
+    // 화면 가운데에 720×1560 칸을 두고 그 안에 왼쪽 위 기준으로 놓는다. AugmentPanel은 켜 두고 안의 Window만 켜고 끈다.
+    private static void BuildAugmentPanel(RectTransform hud, AugmentList list)
+    {
+        Vector2 screen = new Vector2(720, 1560);
+        RectTransform root = NewRect("Augment", hud);
+        Stretch(root);
+        RectTransform window = NewRect("Window", root);
+        Stretch(window);
+
+        RectTransform dimRect = NewRect("Dim", window);
+        Stretch(dimRect);
+        dimRect.gameObject.AddComponent<SafeAreaBleed>(); // 어둡게 가리기는 안전 영역 밖까지
+        Image dim = dimRect.gameObject.AddComponent<Image>();
+        dim.color = new Color(10 / 255f, 8 / 255f, 6 / 255f, 0.72f);
+
+        RectTransform content = NewRect("Content", window);
+        content.sizeDelta = screen;
+
+        TMP_Text title = AugmentText(content, "Title", 0, 248, 720, 56, 44);
+        title.text = "증강 고르기";
+        TMP_Text head = AugmentText(content, "Head", 0, 312, 720, 32, 24);
+
+        AugmentPanel panel = root.gameObject.AddComponent<AugmentPanel>();
+        SerializedObject so = new SerializedObject(panel);
+        SerializedProperty cards = so.FindProperty("cards");
+        cards.arraySize = 3;
+        for (int i = 0; i < 3; i++)
+            BuildAugmentCard(content, i, cards.GetArrayElementAtIndex(i));
+
+        Button reroll = AugmentButton(content, "Button_Reroll", "다시 뽑기", 36, 1080);
+        Button hide = AugmentButton(content, "Button_Field", "필드 보기", 368, 1080);
+
+        // 창을 내린 동안에만 보인다. 미리보기(1270)보다 45 위: 마나 결정 카운터와 겹치지 않게.
+        RectTransform fieldView = NewRect("FieldView", window);
+        fieldView.sizeDelta = screen;
+        Button show = AugmentButton(fieldView, "Button_Show", "증강 고르기", 202, 1225);
+
+        so.FindProperty("table").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AugmentTable>("Assets/Data/Augments/AugmentTable.asset");
+        so.FindProperty("list").objectReferenceValue = list;
+        so.FindProperty("window").objectReferenceValue = window.gameObject;
+        so.FindProperty("dim").objectReferenceValue = dim;
+        so.FindProperty("content").objectReferenceValue = content;
+        so.FindProperty("headText").objectReferenceValue = head;
+        so.FindProperty("rerollButton").objectReferenceValue = reroll;
+        so.FindProperty("rerollText").objectReferenceValue = reroll.GetComponentInChildren<TMP_Text>();
+        so.FindProperty("hideButton").objectReferenceValue = hide;
+        so.FindProperty("showButton").objectReferenceValue = show;
+        // 순서는 AugmentTable.Tier, AugmentTable.Kind와 같다
+        SetArray(so.FindProperty("gateSprites"), System.Array.ConvertAll(new[] { "silver", "gold", "prism" }, tier => (Object)LoadSprite("augment_gate_" + tier)));
+        SetArray(so.FindProperty("kindSprites"), System.Array.ConvertAll(new[] { "attack", "economy", "defense", "summon", "control", "gamble" }, kind => (Object)LoadSprite("icon_augment_" + kind)));
+        so.ApplyModifiedProperties();
+
+        window.gameObject.SetActive(false);
+    }
+
+    // 고른 증강 줄: 마나 결정과 같은 높이의 칸 77 × 5개, 간격 4 = 401. 마나 결정 왼쪽 10. 설명 창은 줄 위 10, 폭 694.
+    private static AugmentList BuildAugmentList(RectTransform crystal)
+    {
+        const float size = 77f, gap = 4f, left = -411f;
+        RectTransform row = NewRect("Augments", crystal);
+        row.anchorMin = row.anchorMax = row.pivot = Vector2.zero;
+        row.sizeDelta = new Vector2(5 * size + 4 * gap, size);
+        row.anchoredPosition = new Vector2(left, 0);
+
+        AugmentList list = row.gameObject.AddComponent<AugmentList>();
+        SerializedObject so = new SerializedObject(list);
+        SerializedProperty slots = so.FindProperty("slots");
+        slots.arraySize = 5;
+        for (int i = 0; i < 5; i++)
+        {
+            RectTransform cell = At(NewRect("Augment_" + (i + 1), row), i * (size + gap), 0, size, size);
+            SerializedProperty slot = slots.GetArrayElementAtIndex(i);
+            Image outline = NewRect("Outline", cell).gameObject.AddComponent<Image>();
+            outline.rectTransform.sizeDelta = new Vector2(size + 8, size + 8);
+            outline.color = new Color32(0xff, 0xf4, 0xdc, 0xff);
+            outline.raycastTarget = false;
+            slot.FindPropertyRelative("outline").objectReferenceValue = outline.gameObject;
+            AugmentFrame frame = BuildAugmentIcon(cell, size, slot);
+            frame.raycastTarget = true;
+            Button button = cell.gameObject.AddComponent<Button>();
+            button.targetGraphic = frame;
+            button.transition = Selectable.Transition.None;
+            slot.FindPropertyRelative("button").objectReferenceValue = button;
+        }
+
+        RectTransform info = NewRect("AugmentInfo", crystal);
+        info.anchorMin = info.anchorMax = new Vector2(0, 1);
+        info.pivot = Vector2.zero;
+        info.sizeDelta = new Vector2(694, 0);
+        info.anchoredPosition = new Vector2(left, 10);
+        Tiled(info, "frame_panel", 1.6f);
+        LayoutRow(info, 18, TextAnchor.UpperLeft).padding = new RectOffset(32, 32, 30, 30);
+        info.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        RectTransform icon = NewRect("Slot", info);
+        Size(icon, size, size);
+        icon.GetComponent<LayoutElement>().minWidth = size;
+        BuildAugmentIcon(icon, size, so.FindProperty("infoSlot"));
+
+        RectTransform texts = NewRect("Texts", info);
+        texts.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+        VerticalLayoutGroup column = texts.gameObject.AddComponent<VerticalLayoutGroup>();
+        column.spacing = 4;
+        column.childControlWidth = column.childControlHeight = true;
+        column.childForceExpandWidth = true;
+        column.childForceExpandHeight = false;
+
+        TMP_Text name = AugmentInfoText(texts, "Name", 26);
+        TMP_Text effect = AugmentInfoText(texts, "Effect", 20);
+        effect.fontStyle = FontStyles.Normal;
+        effect.textWrappingMode = TextWrappingModes.Normal;
+
+        RectTransform target = NewRect("Target", texts);
+        LayoutRow(target, 10, TextAnchor.MiddleLeft);
+        TMP_Text targetLabel = AugmentInfoText(target, "Label", 20);
+        targetLabel.color = new Color32(0xd9, 0xc7, 0xa8, 0xff);
+        RectTransform face = NewRect("Face", target);
+        Size(face, 48, 48);
+        TMP_Text targetName = AugmentInfoText(target, "JobName", 20);
+        targetName.color = new Color32(0xff, 0xe2, 0xa8, 0xff);
+
+        so.FindProperty("info").objectReferenceValue = info;
+        so.FindProperty("infoName").objectReferenceValue = name;
+        so.FindProperty("infoEffect").objectReferenceValue = effect;
+        so.FindProperty("targetRow").objectReferenceValue = target.gameObject;
+        so.FindProperty("targetLabel").objectReferenceValue = targetLabel;
+        so.FindProperty("targetFace").objectReferenceValue = face;
+        so.FindProperty("targetName").objectReferenceValue = targetName;
+        so.ApplyModifiedProperties();
+        info.gameObject.SetActive(false);
+        return list;
+    }
+
+    // 등급 색 바탕 위에 어두운 바탕과 아이콘(32의 2배)
+    private static AugmentFrame BuildAugmentIcon(RectTransform cell, float size, SerializedProperty slot)
+    {
+        AugmentFrame frame = NewRect("Frame", cell).gameObject.AddComponent<AugmentFrame>();
+        frame.rectTransform.sizeDelta = new Vector2(size, size);
+        frame.raycastTarget = false;
+        Image back = NewRect("Back", cell).gameObject.AddComponent<Image>();
+        back.rectTransform.sizeDelta = new Vector2(64, 64);
+        back.color = new Color32(0x2a, 0x1a, 0x10, 0xff);
+        back.raycastTarget = false;
+        Image icon = NewRect("Icon", cell).gameObject.AddComponent<Image>();
+        icon.rectTransform.sizeDelta = new Vector2(64, 64);
+        icon.raycastTarget = false;
+        slot.FindPropertyRelative("frame").objectReferenceValue = frame;
+        slot.FindPropertyRelative("icon").objectReferenceValue = icon;
+        return frame;
+    }
+
+    private static HorizontalLayoutGroup LayoutRow(RectTransform rt, float spacing, TextAnchor align)
+    {
+        HorizontalLayoutGroup row = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = spacing;
+        row.childAlignment = align;
+        row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = row.childForceExpandHeight = false;
+        return row;
+    }
+
+    // 레이아웃이 크기를 정하는 왼쪽 정렬 글
+    private static TMP_Text AugmentInfoText(RectTransform parent, string name, float size)
+    {
+        TMP_Text text = NewRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+        text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        text.fontSize = size;
+        text.alignment = TextAlignmentOptions.Left;
+        Outlined(text, new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        return text;
+    }
+
+    // 카드 224×640: 위에 차원문 틀(112×160의 2배), 밑에 글 칸 224×312. 카드 사이 12.
+    private static void BuildAugmentCard(RectTransform content, int index, SerializedProperty card)
+    {
+        RectTransform slot = At(NewRect("Slot_" + (index + 1), content), 12 + 236 * index, 392, 224, 640);
+        RectTransform rect = NewRect("Card", slot); // AugmentPanel이 이 칸을 위아래로 움직인다
+        Stretch(rect);
+        rect.gameObject.AddComponent<Image>().color = Color.clear; // 틀의 투명한 곳도 눌리게
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.transition = Selectable.Transition.None;
+
+        // 소용돌이 → 아이콘(32의 3배) → 틀
+        RawImage swirl = At(NewRect("Swirl", rect), 40, 45, 144, 224).gameObject.AddComponent<RawImage>();
+        swirl.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Sprites/UI/augment_swirl.png");
+        swirl.raycastTarget = false;
+        Image icon = At(NewRect("Icon", rect), 64, 109, 96, 96).gameObject.AddComponent<Image>();
+        icon.raycastTarget = false;
+        Image gate = At(NewRect("Gate", rect), 0, 0, 224, 320).gameObject.AddComponent<Image>();
+        gate.raycastTarget = false;
+
+        RectTransform frame = At(NewRect("Text", rect), 0, 328, 224, 312);
+        Tiled(frame, "frame_panel", 1.6f).raycastTarget = false;
+        TMP_Text nameText = AugmentText(frame, "Name", 8, 26, 208, 34, 26);
+        TMP_Text kindText = AugmentText(frame, "Kind", 16, 64, 192, 26, 18);
+        kindText.color = new Color32(0xd9, 0xc7, 0xa8, 0xff);
+        kindText.fontStyle = FontStyles.Normal;
+        TMP_Text effectText = AugmentText(frame, "Effect", 16, 98, 192, 194, 20);
+        effectText.fontStyle = FontStyles.Normal;
+        effectText.alignment = TextAlignmentOptions.Top;
+        effectText.textWrappingMode = TextWrappingModes.Normal;
+        effectText.enableAutoSizing = true; // 가장 긴 글이 칸을 넘으면 조금 줄인다
+        effectText.fontSizeMin = 17;
+        effectText.fontSizeMax = 20;
+
+        card.FindPropertyRelative("button").objectReferenceValue = button;
+        card.FindPropertyRelative("group").objectReferenceValue = rect.gameObject.AddComponent<CanvasGroup>();
+        card.FindPropertyRelative("swirl.image").objectReferenceValue = swirl;
+        card.FindPropertyRelative("swirl.columns").intValue = 8;
+        card.FindPropertyRelative("swirl.rows").intValue = 4;
+        card.FindPropertyRelative("swirl.frameTime").floatValue = 0.15f;
+        card.FindPropertyRelative("icon").objectReferenceValue = icon;
+        card.FindPropertyRelative("gate").objectReferenceValue = gate;
+        card.FindPropertyRelative("nameText").objectReferenceValue = nameText;
+        card.FindPropertyRelative("kindText").objectReferenceValue = kindText;
+        card.FindPropertyRelative("effectText").objectReferenceValue = effectText;
+    }
+
+    private static TMP_Text AugmentText(RectTransform parent, string name, float x, float top, float width, float height, float size)
+    {
+        TMP_Text text = Label(At(NewRect(name, parent), x, top, width, height), "", size);
+        Outlined(text, new Color32(0xf3, 0xe6, 0xd0, 0xff));
+        return text;
+    }
+
+    // 돌 버튼 316×96. 카드 글 칸처럼 테두리를 1.6배로 얇게.
+    private static Button AugmentButton(RectTransform parent, string name, string label, float x, float top)
+    {
+        Button button = TextButton(name, label, parent, 316, 96);
+        At((RectTransform)button.transform, x, top, 316, 96);
+        button.GetComponent<Image>().pixelsPerUnitMultiplier = 1f / 1.6f;
+        ColorBlock colors = button.colors;
+        colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 1f);
+        button.colors = colors;
+        return button;
+    }
+
+    // 부모의 왼쪽 위에서 x, top만큼 떨어진 자리
+    private static RectTransform At(RectTransform rt, float x, float top, float width, float height)
+    {
+        Anchor(rt, new Vector2(0, 1), new Vector2(x, -top));
+        rt.sizeDelta = new Vector2(width, height);
+        return rt;
+    }
+
+    // 고르는 웨이브를 기다리지 않고 카드 창을 열어 보는 메뉴. 증강 모드로 게임을 하는 중에만 된다.
+    [MenuItem("RandomDefense/증강 카드 창 열기 (게임 실행 중)")]
+    private static void OpenAugmentPanel()
+    {
+        AugmentPanel panel = Object.FindFirstObjectByType<AugmentPanel>();
+        if (panel == null)
+            Debug.LogError("InGame 씬에 증강 카드 창이 없습니다. HUD 배치를 실행하고 씬을 저장하세요.");
+        else
+            panel.Open(StageManager.Instance.CurrentStage);
+    }
+
+    [MenuItem("RandomDefense/증강 카드 창 열기 (게임 실행 중)", true)]
+    private static bool CanOpenAugmentPanel() => Application.isPlaying && AugmentManager.Instance != null;
 
     // 클리어·게임 오버 화면 (F-10). 화면 전체를 어둡게 가리고(뒤 버튼·필드는 눌리지 않음) 가운데에 결과 창.
     // 제목·문구는 ResultPanel이 띄울 때 정한다. Result는 켜 두고 안의 Window만 켜고 끈다.

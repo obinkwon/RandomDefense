@@ -1020,10 +1020,13 @@ tblH: scrH - 168, dimH: scrH - 164, upT, // 조합표는 위쪽 정보 줄 바�
 , pickDev: (e) => this.setState({ dev: Number(e.target.value) }), towerLeft: L * CELL - 39, towerTop: mapTop + TOP * rowH - 238, riftLeft: L * CELL + CELL / 2 - 50, riftTop: mapTop + TOP * rowH + rowH * 0.15 - 50, riftOpen: t < 2, riftLoop: t >= 2 && t <= 18, riftClose: t >= 19 && t <= 20,
       boss: !!this.state.boss,
       bossShow: () => {
-        clearTimeout(this.bossT); clearTimeout(this.bossT2);
+        clearTimeout(this.bossT); clearTimeout(this.bossT2); clearTimeout(this.bossT3);
+        this.bossSfx = this.bossSfx || new Audio('assets/sfx/sfx_boss_appear.wav'); // 두둥
+        this.bossSfx.pause(); this.bossSfx.currentTime = 0;
         this.setState({ boss: false });
         this.bossT2 = setTimeout(() => {
           this.setState({ boss: true, bossAt: this.state.tick, wave: 10, sMs: 0 });
+          this.bossT3 = setTimeout(() => this.bossSfx.play(), 620); // 소리 속 '둥'(0.18초)이 현판이 부딪히는 0.8초에 맞는다
           this.bossT = setTimeout(() => this.setState({ boss: false }), 3300);
         }, 30);
       },

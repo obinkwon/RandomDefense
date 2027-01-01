@@ -212,7 +212,7 @@ p{margin:0;line-height:1.6}
 
   // ---------- 메인화면 ----------
   var ROW = 'height:112px;bottom:calc(144px + var(--b));';
-  stone($('menu'), 'width:180px;height:64px;left:268.5px;top:calc(129px + var(--n))', 24, '모드 변경', function () { say('모드 창은 메인화면 미리보기에 있어요'); }).classList.add('low');
+  stone($('menu'), 'width:180px;height:64px;left:270px;top:calc(511px + var(--n))', 24, '모드 변경', function () { say('모드 창은 메인화면 미리보기에 있어요'); }).classList.add('low');
   var make = stone($('menu'), ROW + 'width:322px;left:30px', 38, '방 만들기', function () { pick(true); });
   var enter = stone($('menu'), ROW + 'width:322px;left:368px', 38, '코드 입력', function () { $('input').value = ''; open('codeWindow'); });
   // 방 만들기를 누르면 같은 줄에 난이도 3개 (싱글과 같은 자리와 크기)

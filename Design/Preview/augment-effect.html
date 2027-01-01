@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>증강 게임 중 이미지</title>
+<style>
+body{margin:0;background:#f5f6f8;color:#1f2328;font-family:'Noto Sans KR',sans-serif}
+main{max-width:1240px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1{margin:4px 0;font-size:28px}h2{margin:0;font-size:18px}p{margin:0;font-size:14px;line-height:1.5;color:#374151}a{color:#1d4ed8}
+.row{background:#fff;border:1px solid #d8dbe0;border-radius:12px;padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.info{width:240px;display:flex;flex-direction:column;gap:6px}.info code{font-size:12px;color:#4b5563;overflow-wrap:anywhere}
+.cells{flex:1;min-width:240px;display:flex;flex-wrap:wrap;gap:8px}
+.cell{position:relative;width:132px;height:132px;border-radius:8px;background:#20242e;display:flex;align-items:center;justify-content:center}
+.cell img{width:128px;height:128px;image-rendering:pixelated}.cell span{position:absolute;left:6px;top:4px;font-size:12px;font-weight:700;color:#c9cfdb}
+.demo{position:relative;width:256px;height:256px;border-radius:8px;overflow:hidden;background:url(assets/maps/map_grass_1.png) 0 0/128px 128px;image-rendering:pixelated}
+.demo img{position:absolute;image-rendering:pixelated}
+.unit{top:88px;width:128px;height:128px}
+.mid{left:0;top:0;width:256px;height:256px}#dice{left:64px;top:64px;width:128px;height:128px}
+.skill{left:96px;top:96px;width:64px;height:64px}
+.snow{position:absolute;inset:0;opacity:.6;background-size:128px 128px}
+.one{left:64px;top:64px;width:128px;height:128px}.wide{width:384px}.in{left:86px;top:63px;transform:translate(-50%,-50%)}.heavy{position:absolute;left:24px;top:84px;width:128px;height:128px;animation:fly 1.4s linear infinite}
+@keyframes fly{0%{transform:none;visibility:visible}25%{transform:translateX(200px);visibility:visible}25.1%,100%{transform:translateX(200px);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.heavy{animation:none}}
+.floor{left:64px;top:110px;width:128px;height:128px}
+</style>
+</head>
+<body>
+<main>
+<div><a href="index.html">← 보드 목록</a><h1>증강 게임 중 이미지</h1><p>2027-01-01 확정. 새 그림 18장과 다이너마이트 폭발 4장을 씁니다. 그림과 띄우는 코드 모두 게임에 넣었습니다. 오른쪽은 잔디 위에서 보이는 모습입니다.</p></div>
+<section class="row"><div class="info"><h2>주사위</h2><p>34 운명의 주사위. 구르는 두 장을 0.1초씩 번갈아 0.8초, 그 뒤 나온 눈. 64×64, 움직임은 2배</p><code>fx_augment_dice_roll_1~2.png, fx_augment_dice_1~6.png</code></div><div class="cells"><div class="cell"><img src="assets/effects/fx_augment_dice_roll_1.png?v=1" alt="구름 1"><span>구름 1</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_roll_2.png?v=1" alt="구름 2"><span>구름 2</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_1.png?v=1" alt="1"><span>1</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_2.png?v=1" alt="2"><span>2</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_3.png?v=1" alt="3"><span>3</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_4.png?v=1" alt="4"><span>4</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_5.png?v=1" alt="5"><span>5</span></div><div class="cell"><img src="assets/effects/fx_augment_dice_6.png?v=1" alt="6"><span>6</span></div></div><div class="demo"><img class="mid" id="dice" src="assets/effects/fx_augment_dice_1.png" alt=""></div></section>
+<section class="row"><div class="info"><h2>룰렛 창</h2><p>38 스킬 룰렛. 가운데 빈 곳에 스킬 아이콘이 바뀌다 멈춤. 128×128, 움직임은 아이콘 32×32를 그대로 넣음</p><code>ui_augment_roulette.png</code></div><div class="cells"><div class="cell"><img src="assets/ui/ui_augment_roulette.png?v=1" alt="1"><span>1</span></div></div><div class="demo"><img class="mid" src="assets/ui/ui_augment_roulette.png?v=1" alt=""><img class="skill" id="skill" src="assets/ui/icon_skill_headshot.png" alt=""></div></section>
+<section class="row"><div class="info"><h2>눈 내리는 이펙트</h2><p>35 폭설주의보. 바람에 날려 오른쪽 아래 대각선으로 내림. 느낌만 주는 화면 연출이라 적에게 맞는 것과는 상관없음. 맵 전체에 이어 깔고 반투명(불투명도 60%)으로 반복. 128×128, 한 장 0.1초</p><code>fx_augment_snow_1~4.png</code></div><div class="cells"><div class="cell"><img src="assets/effects/fx_augment_snow_1.png?v=3" alt="1"><span>1</span></div><div class="cell"><img src="assets/effects/fx_augment_snow_2.png?v=3" alt="2"><span>2</span></div><div class="cell"><img src="assets/effects/fx_augment_snow_3.png?v=3" alt="3"><span>3</span></div><div class="cell"><img src="assets/effects/fx_augment_snow_4.png?v=3" alt="4"><span>4</span></div></div><div class="demo"><img class="unit" src="assets/units/unit_swordsman_6f_idle.png" alt="" style="left:64px"><div class="snow" id="snow"></div></div></section>
+<section class="row"><div class="info"><h2>작은 폭발</h2><p>36 폭탄 돌리기. 새 그림 없이 다이너마이트 폭발의 한 칸 조각을 죽은 적 자리에 하나만 씀. 0.1·0.1·0.15·0.15초, 한 번</p><code>fx_demolition_expert_dynamite_1~4.png</code></div><div class="cells"><div class="cell"><img src="assets/effects/fx_demolition_expert_dynamite_1.png" alt="1"><span>1</span></div><div class="cell"><img src="assets/effects/fx_demolition_expert_dynamite_2.png" alt="2"><span>2</span></div><div class="cell"><img src="assets/effects/fx_demolition_expert_dynamite_3.png" alt="3"><span>3</span></div><div class="cell"><img src="assets/effects/fx_demolition_expert_dynamite_4.png" alt="4"><span>4</span></div></div><div class="demo"><img class="one" id="blast" src="assets/effects/fx_demolition_expert_dynamite_1.png" alt=""></div></section>
+<section class="row"><div class="info"><h2>묵직한 투사체</h2><p>37 묵직한 한 방. 원래 투사체(근접은 궤적)를 겉에서 감싸고 함께 적에게 천천히 날아감. 뒤쪽은 전부 꼬리이고 등급 강화처럼 가는 빛줄기로 흘러나옴. 이펙트를 뒤에, 원래 투사체를 그 위에 그림. 투사체 가운데는 그림의 (86, 63). 오른쪽이 앞이고 둘을 함께 적 쪽으로 돌림. 128×128, 한 장 0.1초 반복, 날아가는 시간 0.35초 (보통 투사체 0.12초)</p><code>fx_augment_heavy_shot_1~4.png</code></div><div class="cells"><div class="cell"><img src="assets/effects/fx_augment_heavy_shot_1.png?v=4" alt="1"><span>1</span></div><div class="cell"><img src="assets/effects/fx_augment_heavy_shot_2.png?v=4" alt="2"><span>2</span></div><div class="cell"><img src="assets/effects/fx_augment_heavy_shot_3.png?v=4" alt="3"><span>3</span></div><div class="cell"><img src="assets/effects/fx_augment_heavy_shot_4.png?v=4" alt="4"><span>4</span></div></div><div class="demo wide"><img class="unit" id="shooter" src="assets/units/unit_archer_6f_idle.png" alt="" style="left:0"><img class="unit" src="assets/units/enemy_orc_idle.png" alt="" style="left:256px"><div class="heavy" id="heavy"><img id="cover" src="assets/effects/fx_augment_heavy_shot_1.png" alt=""><img class="in" id="inner" src="assets/effects/fx_archer_shot.png" alt=""></div></div></section>
+<section class="row"><div class="info"><h2>명당 칸 바닥</h2><p>39 명당 자리. 명당 칸 바닥, 직업 몸 뒤. 128×128</p><code>fx_augment_spot.png</code></div><div class="cells"><div class="cell"><img src="assets/effects/fx_augment_spot.png?v=1" alt="1"><span>1</span></div></div><div class="demo"><img class="floor" src="assets/effects/fx_augment_spot.png?v=1" alt=""><img class="unit" src="assets/units/unit_magician_6f_idle.png" alt="" style="left:64px"></div></section>
+</main>
+<script>
+(function(){
+var E='assets/effects/fx_augment_',$=function(i){return document.getElementById(i)},SK=['headshot','link','swarm','dynamite','fault','meal'],face=1,pick=0,last=-1;
+function img(k){new Image().src=E+k+'.png'}
+for(var i=1;i<7;i++)img('dice_'+i);[1,2].forEach(function(i){img('dice_roll_'+i)});
+['snow','heavy_shot'].forEach(function(k){for(var i=1;i<5;i++)img(k+'_'+i)});
+var DY=[1,2,3,3,4,4]; // 3·4번 장은 조금 길게
+function boom(t){var f=t%14;$('blast').style.visibility=f<6?'visible':'hidden';if(f<6)$('blast').src='assets/effects/fx_demolition_expert_dynamite_'+DY[f]+'.png'}
+function tick(){ // 한 장 0.1초
+var t=last+1,d=t%24;last=t;
+$('snow').style.backgroundImage='url('+E+'snow_'+(t%4+1)+'.png?v=3)';
+boom(t);$('cover').src=E+'heavy_shot_'+(t%4+1)+'.png?v=4';
+if(d===0){face=1+Math.floor(Math.random()*6);pick=Math.floor(Math.random()*SK.length)}
+$('dice').src=E+'dice_'+(d<8?'roll_'+(d%2+1):face)+'.png';
+$('skill').src='assets/ui/icon_skill_'+SK[d<12?t%SK.length:pick]+'.png'}
+var SH=[['archer','archer_shot',32],['geologist','geologist_shot',32],['demolition_expert','demolition_expert_shot',48],['scientist','scientist_shot',32],['sniper','sniper_shot',32],['swordsman','melee_swing_2',64]],n=0; // 직업, 투사체, 크기
+function load(){var s=SH[n%SH.length];n++;$('shooter').src='assets/units/unit_'+s[0]+'_6f_idle.png';$('inner').src='assets/effects/fx_'+s[1]+'.png';$('inner').style.width=s[2]+'px'}
+load();$('heavy').addEventListener('animationiteration',load);
+tick();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(tick,100);
+})();
+</script>
+</body>
+</html>
