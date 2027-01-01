@@ -166,6 +166,7 @@ public static class HudSetup
         BuildMultiResult(hud);
 
         so.FindProperty("crystalText").objectReferenceValue = crystal;
+        so.FindProperty("augmentList").objectReferenceValue = augmentList;
         so.FindProperty("crystalCounter").objectReferenceValue = crystalRect;
         so.FindProperty("topBars").objectReferenceValue = topBars.gameObject;
         so.FindProperty("timeText").objectReferenceValue = time;
@@ -765,7 +766,6 @@ public static class HudSetup
 
         TMP_Text title = AugmentText(content, "Title", 0, 248, 720, 56, 44);
         title.text = "증강 고르기";
-        TMP_Text head = AugmentText(content, "Head", 0, 312, 720, 32, 24);
 
         AugmentPanel panel = root.gameObject.AddComponent<AugmentPanel>();
         SerializedObject so = new SerializedObject(panel);
@@ -777,17 +777,16 @@ public static class HudSetup
         Button reroll = AugmentButton(content, "Button_Reroll", "다시 뽑기", 36, 1080);
         Button hide = AugmentButton(content, "Button_Field", "필드 보기", 368, 1080);
 
-        // 창을 내린 동안에만 보인다. 미리보기(1270)보다 45 위: 마나 결정 카운터와 겹치지 않게.
+        // 창을 내린 동안에만 보인다. 고른 증강 줄과 겹치지 않는 높이.
         RectTransform fieldView = NewRect("FieldView", window);
         fieldView.sizeDelta = screen;
-        Button show = AugmentButton(fieldView, "Button_Show", "증강 고르기", 202, 1225);
+        Button show = AugmentButton(fieldView, "Button_Show", "증강 고르기", 202, 1130);
 
         so.FindProperty("table").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AugmentTable>("Assets/Data/Augments/AugmentTable.asset");
         so.FindProperty("list").objectReferenceValue = list;
         so.FindProperty("window").objectReferenceValue = window.gameObject;
         so.FindProperty("dim").objectReferenceValue = dim;
         so.FindProperty("content").objectReferenceValue = content;
-        so.FindProperty("headText").objectReferenceValue = head;
         so.FindProperty("rerollButton").objectReferenceValue = reroll;
         so.FindProperty("rerollText").objectReferenceValue = reroll.GetComponentInChildren<TMP_Text>();
         so.FindProperty("hideButton").objectReferenceValue = hide;
@@ -800,14 +799,17 @@ public static class HudSetup
         window.gameObject.SetActive(false);
     }
 
-    // 고른 증강 줄: 마나 결정과 같은 높이의 칸 77 × 5개, 간격 4 = 401. 마나 결정 왼쪽 10. 설명 창은 줄 위 10, 폭 694.
+    // 고른 증강 줄: 마나 결정과 같은 높이의 칸 77 × 최대 5개, 간격 4. 마나 결정 위 10에 고른 수만큼 가운데로 모은다. 설명 창은 줄 위 10, 폭 694.
     private static AugmentList BuildAugmentList(RectTransform crystal)
     {
-        const float size = 77f, gap = 4f, left = -411f;
+        const float size = 77f;
         RectTransform row = NewRect("Augments", crystal);
-        row.anchorMin = row.anchorMax = row.pivot = Vector2.zero;
-        row.sizeDelta = new Vector2(5 * size + 4 * gap, size);
-        row.anchoredPosition = new Vector2(left, 0);
+        row.anchorMin = row.anchorMax = new Vector2(0.5f, 1);
+        row.pivot = new Vector2(0.5f, 0);
+        row.sizeDelta = new Vector2(0, size);
+        row.anchoredPosition = new Vector2(0, 10);
+        LayoutRow(row, 4, TextAnchor.MiddleCenter);
+        row.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         AugmentList list = row.gameObject.AddComponent<AugmentList>();
         SerializedObject so = new SerializedObject(list);
@@ -815,7 +817,8 @@ public static class HudSetup
         slots.arraySize = 5;
         for (int i = 0; i < 5; i++)
         {
-            RectTransform cell = At(NewRect("Augment_" + (i + 1), row), i * (size + gap), 0, size, size);
+            RectTransform cell = NewRect("Augment_" + (i + 1), row);
+            Size(cell, size, size);
             SerializedProperty slot = slots.GetArrayElementAtIndex(i);
             Image outline = NewRect("Outline", cell).gameObject.AddComponent<Image>();
             outline.rectTransform.sizeDelta = new Vector2(size + 8, size + 8);
@@ -828,13 +831,14 @@ public static class HudSetup
             button.targetGraphic = frame;
             button.transition = Selectable.Transition.None;
             slot.FindPropertyRelative("button").objectReferenceValue = button;
+            cell.gameObject.SetActive(false); // 고른 만큼만 AugmentList가 켠다
         }
 
         RectTransform info = NewRect("AugmentInfo", crystal);
-        info.anchorMin = info.anchorMax = new Vector2(0, 1);
-        info.pivot = Vector2.zero;
+        info.anchorMin = info.anchorMax = new Vector2(0.5f, 1);
+        info.pivot = new Vector2(0.5f, 0);
         info.sizeDelta = new Vector2(694, 0);
-        info.anchoredPosition = new Vector2(left, 10);
+        info.anchoredPosition = new Vector2(0, 10 + size + 10);
         Tiled(info, "frame_panel", 1.6f);
         LayoutRow(info, 18, TextAnchor.UpperLeft).padding = new RectOffset(32, 32, 30, 30);
         info.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -998,7 +1002,7 @@ public static class HudSetup
         if (panel == null)
             Debug.LogError("InGame 씬에 증강 카드 창이 없습니다. HUD 배치를 실행하고 씬을 저장하세요.");
         else
-            panel.Open(StageManager.Instance.CurrentStage);
+            panel.Open();
     }
 
     [MenuItem("RandomDefense/증강 카드 창 열기 (게임 실행 중)", true)]
@@ -1626,7 +1630,7 @@ public static class HudSetup
 
     // 받은 버프·디버프 자세히: 특수공격 자세히와 같은 창. 한 줄에 이름(17 → 27, 금색) 왼쪽 · 값(13 → 21) 오른쪽, 받은 것 전부.
     // 값 색은 버프 초록, 디버프 빨강. 줄마다 따로 칸: 값은 제 길이만큼, 이름은 남은 폭을 쓴다 (GameUI).
-    private const int BuffPopupRows = 4;
+    private const int BuffPopupRows = 7; // 받은 버프 3 + 증강 4 (오늘의 규칙은 증강과 겹치지 않음)
     private static (GameObject root, TMP_Text[] names, TMP_Text[] values) BuildBuffPopup(RectTransform panel, string popupName, Color32 valueColor)
     {
         RectTransform root = PopupFrame(panel, popupName);

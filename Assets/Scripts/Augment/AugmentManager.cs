@@ -49,6 +49,9 @@ public class AugmentManager : MonoBehaviour
     public static bool IsSnowing => Instance != null && Instance.snowing;
     public static float SnowRate => IsSnowing ? 1f - Instance.table.snowSlowPercent / 100f : 1f;
 
+    // 이번 웨이브에 나온 주사위 눈. 아직 안 굴렸으면 0
+    public static int Pips => Instance != null ? Instance.pips : 0;
+
     // 룰렛으로 모든 직업이 이번 웨이브 동안 더 얻은 스킬. 없으면 null
     public static JobData RolledSkill => Instance != null ? Instance.rolledSkill : null;
 
@@ -61,18 +64,13 @@ public class AugmentManager : MonoBehaviour
     public static float HeavyAttackSpeed => Instance.table.heavyAttackSpeed; // IsHeavy일 때만 쓴다
 
     // "+%"를 모두 더한 뒤에 곱하는 배율 (명당 자리, 묵직한 한 방)
-    public static float DamageMultiplierOf(JobUnit unit)
-    {
-        if (Instance == null || unit == null)
-            return 1f;
+    public static float DamageMultiplierOf(JobUnit unit) => SpotMultiplierOf(unit) * HeavyMultiplierOf(unit);
 
-        float multiplier = 1f;
-        if (Instance.spots.Contains(unit.SlotIndex))
-            multiplier *= Instance.table.spotDamageMultiplier;
-        if (IsHeavy(unit))
-            multiplier *= unit.JobData.attackSpeed / HeavyAttackSpeed * Instance.table.heavyDamageMultiplier;
-        return multiplier;
-    }
+    public static float SpotMultiplierOf(JobUnit unit) =>
+        Instance != null && unit != null && Instance.spots.Contains(unit.SlotIndex) ? Instance.table.spotDamageMultiplier : 1f;
+
+    public static float HeavyMultiplierOf(JobUnit unit) =>
+        IsHeavy(unit) ? unit.JobData.attackSpeed / HeavyAttackSpeed * Instance.table.heavyDamageMultiplier : 1f;
 
     private void Awake()
     {
@@ -95,7 +93,7 @@ public class AugmentManager : MonoBehaviour
     {
         yield return new WaitForSeconds(FirstChoiceDelay);
         yield return new WaitUntil(IsPlaying); // 설정 창 등으로 멈춰 있으면 기다린다
-        if (panel == null || !panel.Open(1))
+        if (panel == null || !panel.Open())
             yield break;
 
         yield return new WaitUntil(IsPlaying);
@@ -105,7 +103,7 @@ public class AugmentManager : MonoBehaviour
     private static bool IsPlaying() => GameManager.Instance.CurrentState == GameState.Playing;
 
     // wave를 시작하기 전에 StageManager가 부른다. 고르는 웨이브(11·21·31·41)면 카드 창을 띄우고 true. 고르고 나면 게임이 다시 돈다.
-    public bool Choose(int wave) => wave > 1 && wave % 10 == 1 && panel != null && panel.Open(wave);
+    public bool Choose(int wave) => wave > 1 && wave % 10 == 1 && panel != null && panel.Open();
 
     // 카드를 고른 순간 (AugmentPanel)
     public void Apply(int id)

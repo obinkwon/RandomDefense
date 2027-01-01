@@ -16,6 +16,8 @@ public class GameUI : MonoBehaviour
     [SerializeField] private TMP_Text crystalText;
     [Tooltip("마나 결정 카운터. 강화 창을 열면 그 위로 올라간다")]
     [SerializeField] private RectTransform crystalCounter;
+    [Tooltip("마나 결정 위의 고른 증강 줄")]
+    [SerializeField] private AugmentList augmentList;
 
     [Header("Top Bars (직업 정보를 띄우면 숨김)")]
     [SerializeField] private GameObject topBars;
@@ -214,7 +216,10 @@ public class GameUI : MonoBehaviour
         // 마나 결정: 버튼 줄 바로 위. 강화·난입 창이 열려 있으면 창 위 10 (미리보기 6px)
         bool raised = upgradeOpen || intrusionOpen;
         crystalCounter.anchorMin = crystalCounter.anchorMax = new Vector2(0.5f, raised ? 1f : 0f);
-        crystalCounter.anchoredPosition = new Vector2(AugmentManager.Instance != null ? CrystalAugmentX : 0f, raised ? 10f : CrystalBottom);
+        crystalCounter.anchoredPosition = new Vector2(0f, raised ? 10f : CrystalBottom);
+        // 강화·난입 창이 열리면 줄이 필드까지 올라가므로 숨긴다.
+        if (augmentList != null)
+            augmentList.Show(!raised);
     }
 
     private static void PressFast()
@@ -245,7 +250,6 @@ public class GameUI : MonoBehaviour
 
     private const float CrowdRatio = 0.8f;       // 몬스터가 한도의 이만큼이면 위험
     private const float CrystalBottom = 150f; // 미리보기 bottom 94
-    private const float CrystalAugmentX = 184f; // 증강 모드에서는 왼쪽에 고른 증강 5칸이 들어가게 오른쪽으로 옮긴다
     private const float InfoTop = 10f;          // 정보 창 위 끝 (미리보기 6px)
     private const float InfoScale = 0.83f;      // 맵과 같은 배율
     private const float InfoSideMargin = 13f;
@@ -353,7 +357,7 @@ public class GameUI : MonoBehaviour
             }
         }
 
-        // 받은 버프▲ 칸: 오늘의 규칙, 경호원 집중 경호, 요리사 든든한 한 끼, 종자 연구원 성장 촉진제. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
+        // 받은 버프▲ 칸: 오늘의 규칙, 경호원 집중 경호, 요리사 든든한 한 끼, 종자 연구원 성장 촉진제, 증강. 받은 게 없으면 칸과 목록을 숨긴다. 여럿이면 한 줄씩.
         if (infoBuffButton != null)
         {
             float meal = hasAttack ? attack.MealBonusPercent : 0f;
@@ -367,6 +371,16 @@ public class GameUI : MonoBehaviour
                 rows.Add(("든든한 한 끼", $"피해량 +{meal:0.##}%"));
             if (guard > 0f)
                 rows.Add(("집중 경호", $"공격속도 +{guard:0.##}%"));
+            if (AugmentManager.DamagePercent > 0f)
+                rows.Add(("운명의 주사위", $"피해량 +{AugmentManager.DamagePercent:0.##}%"));
+            if (AugmentManager.SpotMultiplierOf(unit) > 1f)
+                rows.Add(("명당 자리", $"피해량 {AugmentManager.SpotMultiplierOf(unit):0.##}배"));
+            if (AugmentManager.IsHeavy(unit))
+                rows.Add(("묵직한 한 방", $"피해량 {AugmentManager.HeavyMultiplierOf(unit):0.##}배"));
+            // 뽑힌 스킬을 원래 가진 직업은 더 얻는 것이 없다.
+            JobData rolled = AugmentManager.RolledSkill;
+            if (rolled != null && rolled.id != job.id)
+                rows.Add(("스킬 룰렛", rolled.skillName));
             ShowList(infoBuffButton, buffPopup, buffPopupNames, buffPopupValues);
         }
 

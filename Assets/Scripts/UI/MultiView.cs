@@ -207,7 +207,7 @@ public class MultiView : MonoBehaviour
 
                 Enemy enemy = enemies[used++];
                 enemy.gameObject.SetActive(true);
-                enemy.ShowCopy(data, at[1], intruder ? intrusion.bodyScale : 1f, intruder ? intrusion.bodyTint : Color.white);
+                enemy.ShowCopy(data, at[1], intruder, intruder ? intrusion.bodyScale : 1f, intruder ? intrusion.bodyTint : Color.white);
                 enemy.MoveCopy(at[0]);
                 SetLayer(enemy.transform);
                 distances.Add(at[0]);

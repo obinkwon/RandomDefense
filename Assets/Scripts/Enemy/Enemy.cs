@@ -144,7 +144,9 @@ public class Enemy : MonoBehaviour
     private static readonly float[] RoarFrameTimes = { 0.12f, 0.12f, 0.3f, 0.12f };
     private const float RoarAlpha = 0.75f;
     private const int RoarOrder = 60; // 다른 이펙트(50)보다 앞
-    private const int BossOrder = 1; // 일반 적(0)과 순서가 같으면 겹쳤을 때 앞뒤가 바뀌며 깜박인다
+    // 일반 적(0) < 난입 몬스터 < 보스. 순서가 같으면 겹쳤을 때 앞뒤가 바뀌며 깜박인다
+    private const int IntruderOrder = 1;
+    private const int BossOrder = 2;
     private float roarTimer; // 다음 포효까지 남은 시간
 
     // 분열 (슬라임 킹). 미리보기: 한 장 0.12초, 이펙트 아래 가운데가 보스 발밑에서 앞으로 24px, 4번째 장(웅덩이)에서 작은 슬라임이 나옴.
@@ -234,6 +236,7 @@ public class Enemy : MonoBehaviour
     public void MakeIntruder(float scale, Color tint)
     {
         IsIntruder = true;
+        spriteRenderer.sortingOrder = IntruderOrder;
         transform.localScale = baseScale * scale;
         spriteRenderer.color = baseColor * tint;
 
@@ -455,16 +458,16 @@ public class Enemy : MonoBehaviour
         maxHp = 100f;
     }
 
-    public void ShowCopy(EnemyData data, float hpPercent, float scale, Color tint)
+    public void ShowCopy(EnemyData data, float hpPercent, bool intruder, float scale, Color tint)
     {
         if (enemyData != data || animator.FrameIndex < 0)
         {
             enemyData = data;
-            spriteRenderer.sortingOrder = data.isBoss ? BossOrder : 0;
             animator.SetSprite(data.idleSprite);
             animator.PlayLoop(data.moveFrames);
             SetupHpBar(data, true);
         }
+        spriteRenderer.sortingOrder = intruder ? IntruderOrder : data.isBoss ? BossOrder : 0;
         transform.localScale = baseScale * scale;
         spriteRenderer.color = baseColor * tint;
         currentHp = hpPercent;

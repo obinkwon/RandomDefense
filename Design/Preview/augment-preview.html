@@ -40,11 +40,6 @@ a{color:var(--accent)}
 .dim.off{opacity:0;pointer-events:none}
 .head{position:absolute;left:0;right:0;top:248px;text-align:center;text-shadow:3px 3px 0 #1d140d}
 .head b{display:block;font-size:44px;line-height:56px}
-.head span{display:block;margin-top:8px;font-size:24px;line-height:32px}
-.silver .grade{color:#d8dee6}
-.gold .grade{color:#fbd964}
-/* 프리즘 글자는 글자마다 틀과 같은 색 */
-.grade i{font-style:normal}
 
 /* 카드 한 장 = 차원문 틀 224×320 (112×160을 2배) + 밑에 글 칸. 3장 × 224 + 간격 12 × 2 = 696, 양옆 12 */
 .cards{position:absolute;left:12px;top:392px;width:696px;height:640px}
@@ -80,13 +75,13 @@ a{color:var(--accent)}
 .stone:disabled{filter:brightness(.55);cursor:default}
 #reroll{left:36px;top:1080px;width:316px}
 #hide{left:368px;top:1080px;width:316px}
-#show{left:202px;top:1225px;width:316px}
-/* 마나 결정: 바닥에서 150, 240×77. 증강 모드에서는 왼쪽에 증강 5칸이 들어가게 가운데에서 184 오른쪽 */
-.crystal{position:absolute;left:424px;bottom:150px;width:240px;height:77px;font-size:29px;font-weight:700;line-height:77px}
+#show{left:202px;top:1130px;width:316px}
+/* 마나 결정: 바닥에서 150, 가운데 240×77 */
+.crystal{position:absolute;left:240px;bottom:150px;width:240px;height:77px;font-size:29px;font-weight:700;line-height:77px}
 .crystal img{position:absolute;left:29px;top:14px;width:48px;height:48px}
 .crystal span{position:absolute;left:87px;text-shadow:3px 3px 0 #1d140d}
-/* 고른 증강 줄: 마나 결정 왼쪽. 칸은 마나 결정과 같은 높이 77(등급 색 테 6.5 + 아이콘 64) 5개, 간격 4 */
-#owned{position:absolute;left:13px;bottom:150px;display:flex;gap:4px}
+/* 고른 증강 줄: 마나 결정 위 10, 고른 수만큼 가운데로 모음. 칸은 마나 결정과 같은 높이 77(등급 색 테 6.5 + 아이콘 64) 5개, 간격 4 */
+#owned{position:absolute;left:50%;bottom:237px;transform:translateX(-50%);display:flex;gap:4px}
 .screen #owned button{width:77px;height:77px}
 #owned button[aria-expanded=true] .slot{outline:4px solid #fff4dc}
 /* 지정한 직업: 게임에서 직업을 골랐을 때와 같은 꺾쇠(128)와 사거리 네모 */
@@ -97,13 +92,14 @@ a{color:var(--accent)}
 .slot.prism{background:linear-gradient(135deg,#ff86b4,#ffbe58 50%,#74e4ac)}
 .slot img{width:64px;height:64px;background:#2a1a10}
 /* 설명 창: 줄 위 10 */
-.info{position:absolute;left:13px;right:13px;bottom:237px;padding:30px 32px}
+.info{position:absolute;left:13px;right:13px;bottom:324px;padding:30px 32px}
 .info .item{position:relative;display:flex;align-items:flex-start;gap:18px}
 .info .kind{margin-left:12px;font-weight:400;text-shadow:none}
 .info .eff{margin-top:2px}
 /* 지정 증강: 지정한 직업의 얼굴과 이름 */
 .target{margin-top:6px;display:flex;align-items:center;gap:10px;font-size:20px;line-height:28px}
 .target img{width:48px;height:48px;object-fit:contain}
+.target .big{width:64px;height:64px}
 .target b{color:#ffe2a8}
 .target.none{color:#d9c7a8}
 /* 안내 꼬리표: 일반 메시지와 같은 색 */
@@ -119,7 +115,7 @@ a{color:var(--accent)}
 <a href="index.html" class="muted">← 보드 목록</a>
 <h1>증강 카드 창</h1>
 <p class="muted">2027-01-01 배치 확정. 카드를 누르면 바로 골라지고 창이 닫힙니다. 차원문 틀과 종류별 아이콘 6개는 확정이고 게임에도 넣었습니다. 뒤 필드는 어림 그림입니다.</p>
-<p class="muted">마나 결정 왼쪽의 고른 증강 줄도 게임에 넣었습니다 (2027-01-02). 아이콘을 누르면 그 증강의 설명이 열립니다. 지정 증강이면 지정한 직업도 필드에서 선택된 모습으로 보입니다. 다시 누르거나 창 밖을 누르면 닫힙니다.</p>
+<p class="muted">고른 증강 줄은 마나 결정 위 가운데로 확정하고 게임에도 넣었습니다 (2027-01-02). 게임에서는 강화·난입 창이 열려 있는 동안 줄을 숨깁니다. 아이콘을 누르면 그 증강의 설명이 열립니다. 지정 증강이면 지정한 직업도 필드에서 선택된 모습으로 보입니다. 다시 누르거나 창 밖을 누르면 닫힙니다.</p>
 </div>
 <div class="controls" aria-label="등급 바꿔 보기">
 <button type="button" data-tier="silver">실버</button>
@@ -138,7 +134,7 @@ a{color:var(--accent)}
 <div class="info" id="info" hidden></div>
 <div class="dim" id="dim"></div>
 <div class="win" id="win" role="dialog" aria-label="증강 고르기">
-<div class="head"><b>증강 고르기</b><span><span id="wave" style="display:inline"></span> · <span class="grade" id="grade" style="display:inline"></span></span></div>
+<div class="head"><b>증강 고르기</b></div>
 <div class="cards" id="cards"></div>
 <button type="button" class="stone" id="reroll"><i class="st"></i><span id="rerollText"></span></button>
 <button type="button" class="stone" id="hide"><i class="st"></i><span>필드 보기</span></button>
@@ -207,7 +203,6 @@ a{color:var(--accent)}
   var TIER = { silver: '실버', gold: '골드', prism: '프리즘' };
   // 종류별 아이콘
   var ICON = { '공격': 'icon_augment_attack', '경제': 'icon_augment_economy', '수비': 'icon_augment_defense', '소환': 'icon_augment_summon', '제어': 'icon_augment_control', '도박': 'icon_augment_gamble' };
-  var PRISM = ['#ff86b4', '#ffbe58', '#74e4ac'];
   var WAVES = [1, 11, 21, 31, 41];   // 어려움 기준 5번
   var $ = function (id) { return document.getElementById(id); };
   var targets = {};   // 증강 번호 → 지정한 직업 [그림 이름, 이름, 칸 x, 칸 y, 사거리]
@@ -242,8 +237,6 @@ a{color:var(--accent)}
 
   function render() {
     $('win').className = 'win ' + tier;
-    $('wave').textContent = WAVES[turn] + '웨이브';
-    $('grade').innerHTML = tier === 'prism' ? TIER.prism.split('').map(function (c, i) { return '<i style="color:' + PRISM[i] + '">' + c + '</i>'; }).join('') : TIER[tier];
     $('cards').innerHTML = shown.map(function (a) {
       return '<button type="button" class="card in"><span class="gate"><i class="swirl"></i>' +
         '<img class="ic" src="assets/ui/' + ICON[a[3]] + '.png" alt=""><img class="ring" src="assets/ui/ui_augment_gate_' + tier + '.png?v=2" alt=""></span>' +
@@ -277,6 +270,10 @@ a{color:var(--accent)}
   }
 
   function target(id) {
+    // 운명의 주사위: 이번 웨이브에 나온 눈 (예: 4)
+    if (id === 34) return '<div class="target">이번 웨이브 눈<img class="big" src="assets/effects/fx_augment_dice_4.png" alt=""><b>4 (피해량 +80%)</b></div>';
+    // 스킬 룰렛: 이번 웨이브에 뽑힌 스킬 (예: 헤드샷)
+    if (id === 38) return '<div class="target">이번 웨이브 스킬<img class="big" src="assets/ui/icon_skill_headshot.png" alt=""><b>헤드샷</b></div>';
     if (PICK_ONE.indexOf(id) < 0) return '';
     var t = targets[id];
     return t ? '<div class="target">지정한 직업<img src="assets/units/unit_' + t[0] + '_face.png" alt=""><b>' + t[1] + '</b></div>'

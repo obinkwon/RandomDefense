@@ -34,26 +34,19 @@ public class AugmentPanel : MonoBehaviour
     }
 
     public static readonly string[] KindNames = { "공격", "경제", "수비", "소환", "제어", "도박" };
-    private static readonly string[] TierNames =
-    {
-        "<color=#D8DEE6>실버</color>",
-        "<color=#FBD964>골드</color>",
-        "<color=#FF86B4>프</color><color=#FFBE58>리</color><color=#74E4AC>즘</color>",
-    };
     private static readonly Color LabelColor = new Color32(0xf3, 0xe6, 0xd0, 0xff);
 
     private const float DimAlpha = 0.72f;
     private const float SlideTime = 0.25f;
 
     [SerializeField] private AugmentTable table;
-    [Tooltip("고른 증강을 늘어놓는 줄 (마나 결정 왼쪽)")]
+    [Tooltip("고른 증강을 늘어놓는 줄 (마나 결정 위)")]
     [SerializeField] private AugmentList list;
     [SerializeField] private GameObject window;
     [Tooltip("창 뒤를 어둡게 가리는 막. 필드를 보는 동안에는 투명해지지만 뒤 버튼은 계속 막는다")]
     [SerializeField] private Image dim;
     [Tooltip("내리고 올리는 부분 (제목, 카드, 아래 버튼 2개)")]
     [SerializeField] private RectTransform content;
-    [SerializeField] private TMP_Text headText;
     [SerializeField] private Card[] cards;
     [SerializeField] private Button rerollButton;
     [SerializeField] private TMP_Text rerollText;
@@ -100,7 +93,7 @@ public class AugmentPanel : MonoBehaviour
     }
 
     // 게임을 멈추고 새 등급으로 카드를 띄운다. 증강 모드에서 게임이 돌고 있고 고를 증강이 남았을 때만 열리고 true.
-    public bool Open(int wave)
+    public bool Open()
     {
         GameManager game = GameManager.Instance;
         if (window.activeSelf || AugmentManager.Instance == null || game == null || game.CurrentState != GameState.Playing || !table.TryRollTier(taken, out tier))
@@ -115,7 +108,6 @@ public class AugmentPanel : MonoBehaviour
         busy = false;
         rerollsLeft = table.rerolls;
         shown = new AugmentTable.Augment[cards.Length];
-        headText.text = $"{wave}웨이브 · {TierNames[(int)tier]}";
         showButton.gameObject.SetActive(false);
         window.SetActive(true);
         Slide(0f);
